@@ -1,0 +1,65 @@
+# Fictional demo data, loaded into each sandboxed demo workspace.
+# Every name, number and phone here is made up. Never put real client data in this repo.
+clients:
+  - key: ramesh
+    name: Ramesh Kumar
+    phone_e164: "+919800000001"
+    preferred_language: ta
+  - key: lakshmi
+    name: Lakshmi Narayanan
+    phone_e164: "+919800000002"
+    preferred_language: ta
+  - key: anita
+    name: Anita Sharma
+    phone_e164: "+919800000003"
+    preferred_language: hi
+  - key: joseph
+    name: Joseph Fernandes
+    phone_e164: "+919800000004"
+    preferred_language: en
+cases:
+  - case_number: O.S. No. 412 of 2025
+    petitioner: Ramesh Kumar
+    respondent: Suresh Babu
+    title: Ramesh vs Suresh
+    category: Rental dispute
+    court_name: II Additional District Court, Chennai
+    court_hall: "Hall 4"
+    client: ramesh
+    next_date: 2026-11-30
+  - case_number: O.S. No. 88 of 2024
+    petitioner: Ramesh Kumar
+    respondent: Saravanan
+    title: Ramesh vs Saravanan
+    category: Money recovery
+    court_name: II Additional District Court, Chennai
+    court_hall: "Hall 2"
+    client: ramesh
+    next_date: 2026-12-02
+  - case_number: H.M.O.P. No. 156 of 2025
+    petitioner: Lakshmi Narayanan
+    respondent: Karthik Narayanan
+    title: Lakshmi vs Karthik
+    category: Family
+    court_name: Family Court, Chennai
+    court_hall: "Hall 1"
+    client: lakshmi
+    next_date: 2026-11-30
+  - case_number: C.C. No. 2031 of 2025
+    petitioner: Anita Sharma
+    respondent: M/s Bright Builders
+    title: Anita Sharma vs Bright Builders
+    category: Cheque bounce (NI Act s.138)
+    court_name: Metropolitan Magistrate Court, Saidapet
+    court_hall: "Court 7"
+    client: anita
+    next_date: 2026-12-01
+  - case_number: O.S. No. 977 of 2023
+    petitioner: Joseph Fernandes
+    respondent: Chennai Metro Housing Society
+    title: Joseph vs Chennai Metro Housing
+    category: Property
+    court_name: City Civil Court, Chennai
+    court_hall: "Hall 4"
+    client: joseph
+    next_date: 2026-12-03

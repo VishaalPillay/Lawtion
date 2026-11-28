@@ -1,0 +1,45 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter/wght.css";
+@import "@fontsource/noto-sans-tamil/tamil-400.css";
+@import "@fontsource/noto-sans-tamil/tamil-600.css";
+@import "@fontsource/noto-sans-devanagari/devanagari-400.css";
+@import "@fontsource/noto-sans-devanagari/devanagari-600.css";
+
+/*
+ * LAWTION design tokens (from the concept deck).
+ * Navy = primary, gold = accent + mic, cream = surfaces, teal = share/success,
+ * amber = inferred/ambiguous field, red = missing field / errors only.
+ * Light, high-contrast theme on purpose: used outdoors in court corridors.
+ */
+@theme {
+  --color-navy-950: #0d1527;
+  --color-navy-900: #15213b;
+  --color-navy-700: #2b3a5c;
+  --color-navy-500: #5b6a8a;
+  --color-gold-500: #c9a14a;
+  --color-gold-300: #e6cf94;
+  --color-cream-50: #fdfaf3;
+  --color-cream-100: #f7f1e3;
+  --color-cream-200: #ece3cf;
+  --color-teal-600: #2e7d6b;
+  --color-teal-100: #dff0ea;
+  --color-amber-600: #b7791f;
+  --color-amber-100: #fbf0d9;
+  --color-danger-600: #b3261e;
+  --color-danger-100: #f9e1df;
+
+  --font-sans: "Inter Variable", "Noto Sans Tamil", "Noto Sans Devanagari", system-ui, sans-serif;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    @apply bg-cream-50 text-navy-900 antialiased;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none;
+  }
+}

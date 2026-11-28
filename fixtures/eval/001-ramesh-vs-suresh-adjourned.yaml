@@ -1,0 +1,21 @@
+# One spoken hearing update + what a perfect extraction returns.
+# Add more: accents, Tanglish, noisy corridors, dates without years, disposed/reserved.
+# Optional: drop a recording next to it as <same-name>.wav for STT benchmarks.
+transcript: >-
+  Ramesh versus Suresh, rental dispute. Matter adjourned to 14th January.
+  Opposite party has to file their reply. I need to collect the original
+  rent receipts from my client before the next hearing.
+input_language: en
+today: 2026-11-28
+expected:
+  case_title: Ramesh vs Suresh
+  outcome: adjourned
+  next_date: 2027-01-14          # year inferred -> status should be "inferred"
+  next_purpose: Reply by opposite party
+  tasks:
+    - owner: opposite_party
+      description: File reply
+    - owner: lawyer
+      description: Collect original rent receipts from client
+    - owner: client
+      description: Bring original rent receipts

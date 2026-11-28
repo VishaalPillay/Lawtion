@@ -1,0 +1,68 @@
+"""Application settings.
+
+Every setting has a safe default so the app boots with no `.env` (hackathon rule).
+Provider keys are optional; features that need them report "key not set" via
+`/api/capabilities` instead of failing.
+"""
+
+from functools import lru_cache
+from pathlib import Path
+from typing import Literal
+
+from pydantic import AliasChoices, Field, SecretStr, field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+SttProviderName = Literal["sarvam", "openai", "gemini", "browser"]
+LlmProviderName = Literal["openai", "gemini", "sarvam", "none"]
+TranslatorName = Literal["sarvam", "openai", "gemini", "templates"]
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_prefix="LAWTION_",
+        env_file=(".env", "../.env"),
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
+    env: Literal["dev", "prod", "test"] = "dev"
+    database_url: str = Field(
+        default="postgresql+asyncpg://lawtion:lawtion@localhost:5432/lawtion",
+        # Railway/Heroku inject a bare DATABASE_URL.
+        validation_alias=AliasChoices("LAWTION_DATABASE_URL", "DATABASE_URL"),
+    )
+    # Built SPA served by FastAPI in the single-image deploy. Unset in dev (Vite serves it).
+    static_dir: Path | None = None
+
+    # --- Optional AI providers (all optional; never required to boot) ---
+    sarvam_api_key: SecretStr | None = None
+    openai_api_key: SecretStr | None = None
+    gemini_api_key: SecretStr | None = None
+
+    # Which provider to use per capability when its key is present.
+    stt_provider: SttProviderName = "sarvam"
+    llm_provider: LlmProviderName = "openai"
+    translator: TranslatorName = "sarvam"
+
+    # Model IDs are config, never hardcoded. Defaults are picked from our eval set.
+    llm_model: str | None = None
+    stt_model: str | None = None
+
+    @field_validator("database_url")
+    @classmethod
+    def _force_asyncpg(cls, v: str) -> str:
+        # Railway / Heroku-style URLs come as postgres:// or postgresql://.
+        for prefix in ("postgres://", "postgresql://"):
+            if v.startswith(prefix):
+                return "postgresql+asyncpg://" + v.removeprefix(prefix)
+        return v
+
+    @field_validator("sarvam_api_key", "openai_api_key", "gemini_api_key", mode="before")
+    @classmethod
+    def _blank_is_none(cls, v: object) -> object:
+        return None if v == "" else v
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

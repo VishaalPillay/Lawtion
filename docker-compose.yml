@@ -1,0 +1,35 @@
+# `docker compose up` -> http://localhost:3000
+# Works with NO .env: every setting has a default and AI keys are optional.
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: lawtion
+      POSTGRES_PASSWORD: lawtion
+      POSTGRES_DB: lawtion
+    ports:
+      - "127.0.0.1:5432:5432" # for running the API on the host during development
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lawtion -d lawtion"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  app:
+    build: .
+    ports:
+      # The app always listens on 3000 inside; set LAWTION_PORT if 3000 is busy on your machine.
+      - "${LAWTION_PORT:-3000}:3000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      LAWTION_DATABASE_URL: postgresql+asyncpg://lawtion:lawtion@db:5432/lawtion
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:

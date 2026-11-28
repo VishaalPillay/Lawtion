@@ -1,0 +1,75 @@
+import { fileURLToPath, URL } from "node:url";
+import tailwindcss from "@tailwindcss/vite";
+import react from "@vitejs/plugin-react";
+import { VitePWA } from "vite-plugin-pwa";
+import { defineConfig } from "vitest/config";
+
+const API_TARGET = process.env.LAWTION_API_URL ?? "http://localhost:8000";
+
+export default defineConfig({
+  plugins: [
+    react(),
+    tailwindcss(),
+    VitePWA({
+      // Custom service worker (src/sw.ts) so we can add offline/outbox logic later.
+      strategies: "injectManifest",
+      srcDir: "src",
+      filename: "sw.ts",
+      registerType: "autoUpdate",
+      injectRegister: false,
+      devOptions: { enabled: false, type: "module" },
+      injectManifest: {
+        globPatterns: ["**/*.{js,css,html,svg,png,woff2,webmanifest}"],
+        // Only precache the scripts we render (Latin UI, Tamil, Hindi); browsers fetch others lazily.
+        globIgnores: ["**/*-{cyrillic,cyrillic-ext,greek,greek-ext,vietnamese}-*.woff2"],
+      },
+      manifest: {
+        id: "/",
+        name: "LAWTION: your voice munshi",
+        short_name: "LAWTION",
+        description:
+          "Voice-first court diary: speak after a hearing, get the diary entry and the client update.",
+        lang: "en-IN",
+        start_url: "/?source=pwa",
+        scope: "/",
+        display: "standalone",
+        orientation: "portrait",
+        theme_color: "#15213b",
+        background_color: "#15213b",
+        categories: ["productivity", "business"],
+        icons: [
+          { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+          { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+          {
+            src: "/icons/icon-maskable-512.png",
+            sizes: "512x512",
+            type: "image/png",
+            purpose: "maskable",
+          },
+        ],
+        shortcuts: [
+          {
+            name: "Record hearing update",
+            short_name: "Record",
+            url: "/capture?source=shortcut",
+            icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }],
+          },
+        ],
+      },
+    }),
+  ],
+  resolve: {
+    alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
+  },
+  server: {
+    port: 5173,
+    proxy: {
+      "/api": { target: API_TARGET, changeOrigin: true },
+      "/ws": { target: API_TARGET.replace(/^http/, "ws"), ws: true },
+    },
+  },
+  test: {
+    environment: "jsdom",
+    setupFiles: ["./src/test-setup.ts"],
+  },
+});
