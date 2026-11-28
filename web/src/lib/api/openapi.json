@@ -1,0 +1,674 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "LAWTION API",
+    "summary": "Voice-first court diary for India's district-court lawyers.",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/health": {
+      "get": {
+        "tags": [
+          "system"
+        ],
+        "summary": "Health",
+        "description": "Liveness: the process is up. Does not touch the DB.",
+        "operationId": "health_api_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object",
+                  "title": "Response Health Api Health Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/health/ready": {
+      "get": {
+        "tags": [
+          "system"
+        ],
+        "summary": "Ready",
+        "description": "Readiness: the DB is reachable.",
+        "operationId": "ready_api_health_ready_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object",
+                  "title": "Response Ready Api Health Ready Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/capabilities": {
+      "get": {
+        "tags": [
+          "system"
+        ],
+        "summary": "Capabilities",
+        "operationId": "capabilities_api_capabilities_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Capabilities"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/drafts/extract": {
+      "post": {
+        "tags": [
+          "drafts"
+        ],
+        "summary": "Extract Draft",
+        "description": "Transcript -> HearingDraft (fields + flags + case match). Not persisted.",
+        "operationId": "extract_draft_api_drafts_extract_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExtractRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HearingDraft"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Capabilities": {
+        "properties": {
+          "stt": {
+            "$ref": "#/components/schemas/CapabilityStatus"
+          },
+          "llm": {
+            "$ref": "#/components/schemas/CapabilityStatus"
+          },
+          "translate": {
+            "$ref": "#/components/schemas/CapabilityStatus"
+          },
+          "tts": {
+            "$ref": "#/components/schemas/CapabilityStatus"
+          }
+        },
+        "type": "object",
+        "required": [
+          "stt",
+          "llm",
+          "translate",
+          "tts"
+        ],
+        "title": "Capabilities",
+        "description": "What works right now. Unconfigured features show \"key not set\" in the UI."
+      },
+      "CapabilityStatus": {
+        "properties": {
+          "provider": {
+            "type": "string",
+            "title": "Provider"
+          },
+          "configured": {
+            "type": "boolean",
+            "title": "Configured"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "provider",
+          "configured"
+        ],
+        "title": "CapabilityStatus"
+      },
+      "CaseCandidate": {
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Case Id"
+          },
+          "case_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Number"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "score": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Score"
+          }
+        },
+        "type": "object",
+        "required": [
+          "case_id",
+          "case_number",
+          "title",
+          "score"
+        ],
+        "title": "CaseCandidate"
+      },
+      "CaseMatch": {
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/CaseMatchStatus",
+            "default": "none"
+          },
+          "case_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Id"
+          },
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/CaseCandidate"
+            },
+            "type": "array",
+            "title": "Candidates"
+          }
+        },
+        "type": "object",
+        "title": "CaseMatch"
+      },
+      "CaseMatchStatus": {
+        "type": "string",
+        "enum": [
+          "matched",
+          "ambiguous",
+          "none"
+        ],
+        "title": "CaseMatchStatus"
+      },
+      "DraftTask": {
+        "properties": {
+          "owner": {
+            "$ref": "#/components/schemas/Extracted_TaskOwner_"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "evidence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence"
+          }
+        },
+        "type": "object",
+        "required": [
+          "owner",
+          "description"
+        ],
+        "title": "DraftTask"
+      },
+      "ExtractRequest": {
+        "properties": {
+          "transcript": {
+            "type": "string",
+            "maxLength": 5000,
+            "minLength": 1,
+            "title": "Transcript"
+          },
+          "input_language": {
+            "$ref": "#/components/schemas/Language",
+            "default": "en"
+          },
+          "today": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Today",
+            "description": "Client's local date; server date if unset."
+          },
+          "case_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Id",
+            "description": "Set when the lawyer pre-selected a case."
+          }
+        },
+        "type": "object",
+        "required": [
+          "transcript"
+        ],
+        "title": "ExtractRequest"
+      },
+      "Extracted_Outcome_": {
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Outcome"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/FieldStatus",
+            "default": "missing"
+          },
+          "evidence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence",
+            "description": "Transcript span the value came from. Required unless missing."
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note",
+            "description": "Why it is inferred/ambiguous, for the UI."
+          }
+        },
+        "type": "object",
+        "title": "Extracted[Outcome]"
+      },
+      "Extracted_TaskOwner_": {
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TaskOwner"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/FieldStatus",
+            "default": "missing"
+          },
+          "evidence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence",
+            "description": "Transcript span the value came from. Required unless missing."
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note",
+            "description": "Why it is inferred/ambiguous, for the UI."
+          }
+        },
+        "type": "object",
+        "title": "Extracted[TaskOwner]"
+      },
+      "Extracted_date_": {
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "status": {
+            "$ref": "#/components/schemas/FieldStatus",
+            "default": "missing"
+          },
+          "evidence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence",
+            "description": "Transcript span the value came from. Required unless missing."
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note",
+            "description": "Why it is inferred/ambiguous, for the UI."
+          }
+        },
+        "type": "object",
+        "title": "Extracted[date]"
+      },
+      "Extracted_str_": {
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "status": {
+            "$ref": "#/components/schemas/FieldStatus",
+            "default": "missing"
+          },
+          "evidence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence",
+            "description": "Transcript span the value came from. Required unless missing."
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note",
+            "description": "Why it is inferred/ambiguous, for the UI."
+          }
+        },
+        "type": "object",
+        "title": "Extracted[str]"
+      },
+      "ExtractionSource": {
+        "type": "string",
+        "enum": [
+          "rules",
+          "llm",
+          "merged"
+        ],
+        "title": "ExtractionSource"
+      },
+      "FieldStatus": {
+        "type": "string",
+        "enum": [
+          "ok",
+          "inferred",
+          "ambiguous",
+          "missing"
+        ],
+        "title": "FieldStatus",
+        "description": "How much we trust an extracted value. Drives the confirm-card colours."
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HearingDraft": {
+        "properties": {
+          "transcript": {
+            "type": "string",
+            "title": "Transcript"
+          },
+          "input_language": {
+            "$ref": "#/components/schemas/Language",
+            "default": "en"
+          },
+          "hearing_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Hearing Date"
+          },
+          "case_match": {
+            "$ref": "#/components/schemas/CaseMatch"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/Extracted_Outcome_"
+          },
+          "next_date": {
+            "$ref": "#/components/schemas/Extracted_date_"
+          },
+          "next_purpose": {
+            "$ref": "#/components/schemas/Extracted_str_"
+          },
+          "directions": {
+            "items": {
+              "$ref": "#/components/schemas/Extracted_str_"
+            },
+            "type": "array",
+            "title": "Directions"
+          },
+          "tasks": {
+            "items": {
+              "$ref": "#/components/schemas/DraftTask"
+            },
+            "type": "array",
+            "title": "Tasks"
+          },
+          "extraction_source": {
+            "$ref": "#/components/schemas/ExtractionSource",
+            "default": "rules"
+          },
+          "flags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Flags",
+            "description": "Human-readable review warnings."
+          }
+        },
+        "type": "object",
+        "required": [
+          "transcript",
+          "hearing_date"
+        ],
+        "title": "HearingDraft",
+        "description": "Unsaved result of understanding one spoken update. Never persisted as-is."
+      },
+      "Language": {
+        "type": "string",
+        "enum": [
+          "en",
+          "ta",
+          "hi"
+        ],
+        "title": "Language"
+      },
+      "Outcome": {
+        "type": "string",
+        "enum": [
+          "adjourned",
+          "heard",
+          "order_reserved",
+          "disposed"
+        ],
+        "title": "Outcome"
+      },
+      "TaskOwner": {
+        "type": "string",
+        "enum": [
+          "lawyer",
+          "client",
+          "opposite_party"
+        ],
+        "title": "TaskOwner"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}

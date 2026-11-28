@@ -229,3 +229,5 @@ web/dev-dist/
 *.local
 .vite/
 *.tsbuildinfo
+# The Python template above ignores every lib/ folder; the web app's lib/ is source code.
+!web/src/lib/
