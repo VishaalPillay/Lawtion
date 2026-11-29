@@ -1,11 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  addBusinessDays,
   addDays,
   differenceInCalendarDays,
   format,
   isSameDay,
+  isWeekend,
   parseISO,
   startOfDay,
+  subDays,
 } from "date-fns";
 import type { Schemas } from "@/lib/api/client";
 
@@ -77,11 +80,12 @@ export const DEMO_IDS = {
 /**
  * The fictional demo diary from fixtures/seed/demo.yaml, with a short invented hearing
  * history per case. Dates are set relative to the device's today so the demo never goes
- * stale: one hearing today (to record after court), the rest over the coming days.
- * Every name, number and event here is made up.
+ * stale: on a weekday, one hearing today (to record after court) and the rest over the next
+ * court days. Courts don't sit on weekends, so no demo hearing ever lands on one: on a
+ * Saturday or Sunday the first hearing is on Monday. Every name, number and event here is made up.
  */
 export function demoDiary(today: Date): Diary {
-  const on = (days: number) => format(addDays(today, days), "yyyy-MM-dd");
+  const on = (days: number) => format(courtDay(today, days), "yyyy-MM-dd");
   return {
     demo: true,
     cases: [
@@ -258,6 +262,22 @@ export function demoDiary(today: Date): Diary {
       },
     ],
   };
+}
+
+/**
+ * A weekday `days` court days from `today`. 0 is today when court sits, else the next Monday;
+ * later days skip weekends. Past days (negative) step back to the Friday before a weekend.
+ */
+export function courtDay(today: Date, days: number): Date {
+  const day0 = startOfDay(today);
+  if (days < 0) {
+    let d = addDays(day0, days);
+    while (isWeekend(d)) d = subDays(d, 1);
+    return d;
+  }
+  let first = day0;
+  while (isWeekend(first)) first = addDays(first, 1);
+  return addBusinessDays(first, days);
 }
 
 const diaryKey = () => ["diary", format(new Date(), "yyyy-MM-dd")];

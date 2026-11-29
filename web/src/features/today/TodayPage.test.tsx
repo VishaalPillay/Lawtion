@@ -10,10 +10,12 @@ import { DEMO_IDS, type Diary, demoDiary } from "@/features/diary/diary";
 import { TodayView } from "./TodayPage";
 
 // Sunday, 29 November 2026, evening.
-const NOW = new Date(2026, 10, 29, 19, 30);
+// Monday, 30 November 2026, evening: a court day.
+const NOW = new Date(2026, 10, 30, 19, 30);
+const SUNDAY = new Date(2026, 10, 29, 19, 30);
 
-async function renderToday(diary: Diary = demoDiary(NOW)) {
-  const rootRoute = createRootRoute({ component: () => <TodayView diary={diary} now={NOW} /> });
+async function renderToday(diary: Diary = demoDiary(NOW), now = NOW) {
+  const rootRoute = createRootRoute({ component: () => <TodayView diary={diary} now={now} /> });
   const router = createRouter({
     routeTree: rootRoute,
     history: createMemoryHistory({ initialEntries: ["/"] }),
@@ -30,13 +32,13 @@ describe("Today", () => {
       screen.getByText("One hearing today: Hall 4, item 12. Record it the moment you walk out."),
     ).toBeInTheDocument();
     expect(screen.getByText("Demo diary. The cases are fictional.")).toBeInTheDocument();
-    expect(screen.getByRole("banner")).toHaveTextContent("Sunday, 29 November 2026");
+    expect(screen.getByRole("banner")).toHaveTextContent("Monday, 30 November 2026");
   });
 
   it("pins the cause list with only the lawyer's own matter readable", async () => {
     await renderToday();
     const board = screen.getByRole("region", { name: "Cause list, pinned on the notice board" });
-    expect(within(board).getByText("29·11·2026 · HALL 4")).toBeInTheDocument();
+    expect(within(board).getByText("30·11·2026 · HALL 4")).toBeInTheDocument();
     expect(within(board).getAllByRole("listitem")).toHaveLength(1);
     expect(within(board).getByText("O.S. 412/2025 · RAMESH VS SURESH")).toBeInTheDocument();
     expect(within(board).getByRole("link", { name: /Ball's in your court: 3/ })).toHaveAttribute(
@@ -51,8 +53,8 @@ describe("Today", () => {
       "article",
     );
     expect(tickets).toHaveLength(5);
-    expect(within(tickets[0] as HTMLElement).getByText("Sunday, 29 November 2026")).toBeVisible();
-    expect(within(tickets[1] as HTMLElement).getByText("Monday, 30 November 2026")).toBeVisible();
+    expect(within(tickets[0] as HTMLElement).getByText("Monday, 30 November 2026")).toBeVisible();
+    expect(within(tickets[1] as HTMLElement).getByText("Tuesday, 1 December 2026")).toBeVisible();
   });
 
   it("offers recording only for today's hearings, with the case already chosen", async () => {
@@ -76,6 +78,15 @@ describe("Today", () => {
       ...diary,
       cases: diary.cases.filter((c) => c.id !== DEMO_IDS.ramesh412),
     });
+    expect(screen.getByRole("heading", { name: "Court's out today." })).toBeInTheDocument();
+    expect(
+      screen.getByText(/^Nothing listed today. Next up Tuesday, 1 December 2026/),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Record the update for/ })).not.toBeInTheDocument();
+  });
+
+  it("keeps court out on a Sunday: the demo's first hearing is Monday", async () => {
+    await renderToday(demoDiary(SUNDAY), SUNDAY);
     expect(screen.getByRole("heading", { name: "Court's out today." })).toBeInTheDocument();
     expect(
       screen.getByText(/^Nothing listed today. Next up Monday, 30 November 2026/),
