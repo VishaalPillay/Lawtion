@@ -1,0 +1,1759 @@
+# GENERATED training data (outcome) by lawtion-ml-datagen (openai/gpt-oss-120b, openai/gpt-oss-20b, qwen/qwen3.8-27b).
+# Fictional. Format: label | text. Hold-out sets (test_*.txt) are hand-written.
+adjourned | Aaj fresh counsel aaye the, so they needed time to read the file. Hence, stayed. No arguments made.
+adjourned | Aaj ka hearing adjourn hua ho gaya, next date 15th Nov ko milega. The paper work khaali the, so abhi kuchh discuss karne ka matlab nahi tha. Just took the date and came out.
+adjourned | Aaj ka hearing sirf procedural thi, case ko abhi ke liye postpone kiya gaya hai.
+adjourned | Aaj ka sitting cancel ho gaya tha bilkul. So the matter is adjourned sine die, literally. Kuchh decide nahi ho raha tha today.
+adjourned | Aaj kal court mein jamdar asti, isliye time soch liya. Nothing was argued or examined. Just a procedural delay, call on next Thursday.
+adjourned | Aaj ke hearing me koi final verdict nahi, case ko agle mahine tak ke liye hold kiya gaya.
+adjourned | Aaj ke hearing mein koi final decision nahi hua, case ko next week ke liye hold kiya gaya.
+adjourned | Aaj ki hearing ke baad judge ki leave hai, isliye case ko phir se schedule kiya jayega.
+adjourned | Aaj ki hearing sirf preliminaries thi, case ko agle mahine tak ke liye postpone kiya gaya.
+adjourned | Aaj sabhi parties ko samjhaaya ki matter ko postpone karna zaroori hai, next hearing 3 October par rakhi gayi hai.
+adjourned | Aaj sirf technical objections sunne the, unhe bhi nahi suna. Matter deferred. Next date is scheduled for 20th Dec.
+adjourned | Aaj weather ki wajah se court band tha, officially. So no hearing could be recorded. Case will be listed next date.
+adjourned | Aapko inform karna tha ki bench ne matter ko stand over kar diya, next date abhi decide nahi hui.
+adjourned | Abhi court ne case ko posted kar diya, aur naya date 5 December ke liye schedule kiya.
+adjourned | Abhi tak koi final order nahi mila, court ne case ko phir se postpone kar diya hai.
+adjourned | According to the bench, the case is stood over and will be taken up after the holidays.
+adjourned | actually the bench gave a calendar date for the next hearing on 9th July
+adjourned | Adjourned on the record; date 11 Sep.
+adjourned | Adjourned to 7th September, no judgment today.
+adjourned | Adjourned until further notice, no ruling today.
+adjourned | Adjourned, case back on 15th October.
+adjourned | Adjourned, case back to docket on 5th September.
+adjourned | Adjourned, no order made, will reconvene next week.
+adjourned | Adjourned, will revisit next month, no final decision.
+adjourned | Adjourned; next date fixed 28 Aug.
+adjourned | Adjournment granted; re-hearing on 30 Apr.
+adjourned | Adjournment noted, we’ll be back later, no order issued.
+adjourned | Adjournment sought; re-listing on 3 Nov.
+adjourned | Advocate ke roop me main ne note kiya ki bench ne case ko postpone kar diya.
+adjourned | After a brief discussion, the magistrate has decided to post the case of Lakshmi vs. State, file 456/2024, for a later hearing, scheduled for January 14, 2025.
+adjourned | After a brief overview of the facts, the magistrate has not yet ruled on the dispute between Lakshmi Enterprises and the Municipal Corporation, docket 789/2024, and will reconvene on the 22nd of December.
+adjourned | After a short hearing, the judge has postponed the case of Nisha vs. Housing Board, docket 901/2024, and will reconvene on the 21st of December 2024.
+adjourned | After a short overview, the bench has placed a hold on the case of Ajay vs. State, docket 890/2024, with a rescheduled hearing for December 27, 2024.
+adjourned | After a short recess, the case of Khan vs. State (Criminal Appeal No. 2022/1818) was stood over, and the bench set 27 October for the continuation in Court Hall 4.
+adjourned | After an opening statement, the judge has decided to stand over the case of Anjali vs. Government, docket 879/2024, and will reconvene on the 4th of January 2025.
+adjourned | After preliminary remarks, the court has postponed the proceedings of Meera vs. NPL, file 567/2024, with a new hearing slated for January 7, 2025.
+adjourned | After reviewing the initial submissions, the bench has adjourned the matter of Dr. Sharma against the Health Department, docket 987/2024, and will meet again on the 20th of December 2024.
+adjourned | After the counsel's submission, the bench said the matter will be stood over and a new date will be issued.
+adjourned | After the court reconvened, the dispute between Singh & Co. and XYZ Enterprises (Civil Suit No. 2024/0012) was deferred, with the judge directing a fresh hearing on 22 January.
+adjourned | After the judge's directions, the matter was set aside pending further submissions.
+adjourned | Alright, the matter is not decided, next listing on 3 Dec.
+adjourned | apparently it's been put back to the next docket
+adjourned | Appeals for stay were not taken up today, so the main suit is merely posted for fresh hearing.
+adjourned | Ariyaga, proceedings adjourned, next hearing will be announced.
+adjourned | Arrears matter ACJ 901 pending in Civil Court 1 has been stayed for the next session.
+adjourned | as far as I know the bench gave a continuation till the 18th of May
+adjourned | As per the bench's direction, the suit of Kumar vs. Municipal Corporation (Land Acquisition No. 2021/3321) will be continued, and the case is now listed for 10 February in Hall 3.
+adjourned | As per the order, the hearing is postponed till the next Monday, 9th October.
+adjourned | As the clock struck noon, the litigation of Kapoor vs. State (Criminal No. 2024/9999) was stood over, with a fresh date of 14 February in Hall 5.
+adjourned | As the matter stands, it will be taken up again on a date to be confirmed.
+adjourned | At the close of the day, the litigation of Gupta vs. XYZ Pharmaceuticals (Patent Infringement No. 2024/1616) was deferred, and the next appearance is on 12 August in Courtroom 3.
+adjourned | Babulal was requested to return on the 22nd after the court adjourned matter 15 of the fast track list.
+adjourned | Bail application BA 45 was not listed today and has been shifted to the 16th of the same month.
+adjourned | Banda, the case is pending, court has booked a new slot.
+adjourned | basically the judge said they'll reconvene on the 15th
+adjourned | Because the counsel requested more time, the matter is adjourned till the end of the week.
+adjourned | Bench said we’ll reconvene after the holidays, no verdict.
+adjourned | Bench scheduled a continuation, still awaiting outcome.
+adjourned | Bhai, case ko postpone karne ka order aaj pass hua, naya date 18 February ko rakha gaya.
+adjourned | Both advocates requested for adjournment to settle the matter extrinsically. Court gave 15 days. No judgment or order today.
+adjourned | Brief me mention karna hai ki court ne case ko postpone kar diya, naya hearing slot 2 December hai.
+adjourned | Brief – tomorrow’s slot cancelled, new date 15 Mar.
+adjourned | Call on 15th Aug; matter stood over.
+adjourned | Call on counsel; hearing re-scheduled 14 Jun.
+adjourned | Call on next week; re-listing 18 Oct.
+adjourned | Case is stayed till further notice, next date yet to be fixed.
+adjourned | Case ko aaj ke liye hold kar diya gaya, next hearing ke liye date confirm karna baaki hai.
+adjourned | Case paused, back to schedule on 30th September.
+adjourned | Case stayed, judge will decide after recess.
+adjourned | Case was not taken up as the record was incomplete. We requested for time to file reply. Hence, postponed for further consideration.
+adjourned | Check – today’s session ended without decision, next on 4 Oct.
+adjourned | Cite to appear on the 9th of next month if the accused does not produce the sureties.
+adjourned | clearly the matter is listed again for the 10th of October
+adjourned | Client ko inform karna hai ki matter ko aaj adjourn kiya gaya, aur next hearing 12 April hogi.
+adjourned | Conclusion ke roop me main batana chahta hun ki court ne case ko postpone kiya aur 25 March ko dobara sunega.
+adjourned | Considering the schedule, the hearing has been deferred to the following week.
+adjourned | Contempt petition pe aaj nahi baat ki. It was stayed pending the main case outcome. No argument concluded.
+adjourned | Counsel requested adjournment; next slot 21 Jun.
+adjourned | Court adjourned till next Wednesday, judge will reconvene after break.
+adjourned | Court has noted the need for further documents and has adjourned the proceeding to next week.
+adjourned | Court ke order se case ko aaj ke liye adjourn karna pada, next date aane wali hai.
+adjourned | Court ke order se case ko next month ke liye adjourn karna pada.
+adjourned | Court ne aaj ke din ke liye sabhi arguments ko defer kar diya, agla hearing schedule ho chuka hai.
+adjourned | Court ne aaj ke liye case ko postpone kar diya, agla hearing date abhi decide karna baaki hai.
+adjourned | Court ne aaj ke liye case ko stand over karte hue agla date fix kiya.
+adjourned | Court ne case ko aaj ke liye stand over kar diya, next hearing date jaldi batayenge.
+adjourned | Court ne case ko adjourn kar diya, kal ke liye fresh date decide ki jayegi.
+adjourned | Court ne kaha diya, 'Take it up next month.' Aaj kuchh heard nahi hua. Just a listing, that's all. No final view formed by the bench.
+adjourned | Court ordered stay; hearing re-scheduled 19 Feb.
+adjourned | Court put the matter on hold, next hearing set for next Monday.
+adjourned | Court stayed; hearing re-set to 16 Feb.
+adjourned | Court told me to appear again on the 5th, no order given.
+adjourned | Court will hold next session on 9th September, case stays.
+adjourned | Court will meet again next month, no final order.
+adjourned | Court will reconvene next session, no decision taken.
+adjourned | Court's time exhausted, will revisit next Friday.
+adjourned | Date final nahi hua, lekin bench ne case ko stand over kar diya, next hearing 4 October hogi.
+adjourned | Date of hearing for the maintenance petition was rescheduled to the 21st of the current month.
+adjourned | Didi, judge ne aaj ki hearing ko adjourn kar diya, humari taraf se bhi time extension liya gaya hai.
+adjourned | Due to a heavy docket, this file was not called today and has been rescheduled for the following Wednesday.
+adjourned | Due to the judge's leave, the case will be heard again after his return.
+adjourned | During the adjournment motion, the case of Rao vs. Health Department (Public Health No. 2023/1414) was postponed, and the next date is 8 June in Bench 2.
+adjourned | During the brief, the matter of Sharma vs. ABC Ltd. (Commercial Suit No. 2023/777) was postponed, with the next appearance scheduled for 5 March in Courtroom 1.
+adjourned | Endha oru maari vaakku
+adjourned | Eppadi na
+adjourned | Eventually the court will reconvene on the appointed date of 25th December.
+adjourned | evidently the hearing was lifted and set for the 4th November
+adjourned | File reh gayi internal bench mein, isliye aaj sirf status update hua. Nothing was decided. We are yet to be heard properly.
+adjourned | Final note: case postponed, next date 21 Mar.
+adjourned | Following a brief discussion, the magistrate has postponed the hearing of Shreya vs. City Hospital, case 765/2024, to a later date, with the next session on January 10, 2025.
+adjourned | Following a brief review, the magistrate has decided to reschedule the hearing in the suit of Ravi vs. Metro Transport, file 345/2024, for the 12th of January 2025.
+adjourned | Following a technical glitch, the entire 11th lane case was moved to the 14th of June.
+adjourned | Following initial observations, the court has put a pause on the case of Sunil vs. Education Department, docket 234/2024, and will resume on December 30, 2024.
+adjourned | Following the arguments, the bench decided to schedule the case for a later date.
+adjourned | Following the counsel's motion, the dispute of Patel vs. ABC Builders (Construction Suit No. 2024/1313) was deferred, with the bench fixing 19 May in Court Hall 6.
+adjourned | Following the initial brief, the court has postponed proceedings in the suit of Priya vs. State, file 789/2024, and will meet again on January 5, 2025.
+adjourned | Following the preliminary remarks, the judge has decided to defer the case of Shankar & Sons against Kumar Industries, file 456/2024, to a later date, with a new hearing date announced for January 5th 2025.
+adjourned | Following the submissions, the judge ordered the case to be listed again on 3rd March.
+adjourned | Following today's session, the case of Mehta vs. State of Maharashtra (Civil Suit No. 2023/4567) in Court Hall 5 was stood over to 15 November pending further documents.
+adjourned | frankly the court told us to appear again on 28th September
+adjourned | From the bench, it was conveyed that the case of Ali vs. State (Criminal Appeal No. 2024/6666) will be continued, and the court has fixed 18 November in Hall 2.
+adjourned | from what I gather the case is not finished we have to return on the 30th
+adjourned | FYI, they’ve set a call‑on for the 18th, same time.
+adjourned | Given the circumstances, the matter has been listed for a future date.
+adjourned | Given the procedural issues, the matter is posted for a later date, likely mid‑December.
+adjourned | Got a new listing for 19 Nov, same bench.
+adjourned | Got the bench saying we’ll be back on the 12th, no decision yet.
+adjourned | guess they told us the case will be taken up again on the 1st of January
+adjourned | Heads up, the court called a time‑sought for tomorrow.
+adjourned | Hearing ke baad court ne case ko aage ke liye adjourn kar diya, date pending hai.
+adjourned | Hearing ke baad court ne case ko abhi ke liye postpone karna zaroori samjha.
+adjourned | Hearing ke baad court ne case ko postpone kar diya, next date 9 August tak confirm hai.
+adjourned | Hearing ke baad court ne kaha ki case ko agle hafte tak ke liye adjourn karna padega.
+adjourned | Hearing on the consumer dispute filed by Ramesh Gupta was continued to the 10th of next month.
+adjourned | Hearing on the FIR no. 12 regarding Rohit Verma was adjourned until the 29th of this month.
+adjourned | Hearing paused, next hearing scheduled on 12th August.
+adjourned | Hearing paused, reconvene on the 9th, no final order.
+adjourned | Hearing paused, rescheduled for next week.
+adjourned | Hearing postponed, judge will deliberate later.
+adjourned | Hold – the bench deferred the issue, next date 7 Jan.
+adjourned | honestly we have a continuance till the 2nd of August
+adjourned | Honorable bench has noted the need for additional evidence and therefore adjourned the hearing.
+adjourned | Honorable bench, the case is listed for a later date as the counsel sought additional time.
+adjourned | I think the next hearing is scheduled for the 14th
+adjourned | I was told that the next listing will be on 20th December, so today's session ends without a decision.
+adjourned | I wish to note that the court has placed the matter on the calendar for a subsequent hearing.
+adjourned | In a decision to allow more time for submissions, the court has adjourned the matter of Prakash vs. State, case number 678/2024, to the 16th of December 2024.
+adjourned | In a move to allow more time for documentation, the judge has postponed the hearing in the suit of Neha vs. ABC Pvt. Ltd., case 654/2024, to the 15th of December 2024.
+adjourned | In an effort to accommodate all parties, the court has put on hold the proceedings in the matter of Rajiv vs. XYZ Corp., case number 546/2024, for a new date of December 30, 2024.
+adjourned | In an effort to allow more time for evidence, the magistrate has decided to defer the hearing in the matter of Shalini vs. State, case 101/2025, to a later date, with the next session on January 2, 2025.
+adjourned | In order to gather more evidence, the judge has placed a hold on the case of Arjun vs. State, docket 234/2024, and will resume on the 23rd of December 2024.
+adjourned | In response to the counsel's request, the matter of Joshi vs. XYZ Motors (Motor Accident No. 2023/7777) has been deferred, with the next date set for 6 December in Court Hall 3.
+adjourned | In the matter of Patel vs. Union Bank (Criminal Revision No. 2022/8910), Bench 2 of the district court announced a postponement, setting the next date for 3 December.
+adjourned | In today's session, the counsel was asked to file a reply and the hearing is postponed till next month.
+adjourned | In today's session, the judge called for a brief adjournment and a new date will be notified.
+adjourned | indeed the matter is stayed till the next session
+adjourned | Info – the judge postponed, we’ll be back on 14 Jul.
+adjourned | Item 5 on the criminal list, concerning Mohan Lal, was pushed back to the 30th of this month.
+adjourned | Judge asked for more time, hearing postponed to next week.
+adjourned | Judge called off, next hearing on 23rd August.
+adjourned | Judge has directed a time extension and the matter will be called on 22nd November.
+adjourned | Judge ke leave ke karan case ko phir se schedule karna pada, aaj ka hearing adjourned hai.
+adjourned | Judge ki leave ke chalte case ko abhi ke liye defer kiya gaya, date jaldi announce hogi.
+adjourned | Judge ki personal emergency ke chalte case ko aaj ke liye defer kar diya gaya.
+adjourned | Judge ki unavailability ke chalte case ko aaj ke liye defer kar diya gaya.
+adjourned | Judge ne aaj ke din case ko stand over karne ka order diya, nayi date baad mein aayegi.
+adjourned | Judge ne aaj ki hearing ko stand over kar diya, next hearing 12 July ko set hai.
+adjourned | Judge ne aaj ki proceedings ko pause kar diya, aur aage ki hearing 2 January hogi.
+adjourned | Judge ne case ko abhi ke liye suspend kar diya, naya date announce kiya jayega.
+adjourned | Judge ne case ko hold kar diya aur agla hearing date calendar mein daal di.
+adjourned | Judge on leave due to health issues, in case bas stay ho gaya. No final order aane wala tha. Humne bas note kar liya ki next hearing kab hai.
+adjourned | Judge on leave, hearing pushed to later, no decision today.
+adjourned | Judge on leave; case stood over till 25 Nov.
+adjourned | Judge on leave; hearing postponed to 5 Oct.
+adjourned | Judge on leave; matter stood over till 21 Jul.
+adjourned | Judge postponed, case back on docket next week.
+adjourned | Judge postponed, case to be heard next month.
+adjourned | Judge put it on the calendar for next week, case still open.
+adjourned | Judge reserved decision; hearing adjourned to 14 May.
+adjourned | Judge said we’ll be back on the 22nd, same courtroom.
+adjourned | Judge was on personal leave, so the hearing was not reached and we have been directed to appear next Tuesday.
+adjourned | Judge’s leave noted, hearing resumed later, case not closed.
+adjourned | Judicial inquiry committee ka report aaya hi nahi. So, the case is adjourned to receive the report.
+adjourned | Just got word the hearing is standing over till next week.
+adjourned | Kal ke session me judge ne time sought ki request accept ki, isliye case ko 10 November ko dobara sunega.
+adjourned | Kanda, no verdict today, court has set a new hearing date.
+adjourned | Kattum, case has been postponed, next session arranged by judge.
+adjourned | Ladies and gentlemen, the hearing was postponed and we shall appear again on the new docket.
+adjourned | likely the judge is away so we will be back on 6th December
+adjourned | Looks like the case is postponed till the 5th of November.
+adjourned | Madam judge ji aaj upar gayi the, isliye case toh stand over kar diya. No arguments were put on record, bas hume time de diya hai. Raatehi rahein aap log.
+adjourned | Madam, case ko stand over kar diya gaya, judge ne leave liya hai, phir se 22 September ko aayega.
+adjourned | Madam, the judge is on leave and the case is posted for 10th January, so we will reconvene then.
+adjourned | Madam, today’s session was stood over and a fresh date will be fixed shortly.
+adjourned | Maine court se poocha ki kya aaj final order aayega, par unhone case ko adjourn kar diya.
+adjourned | Mandate ke tahat judge ne aaj ki hearing ko defer kar diya, aur 19 November ko dobara aayega.
+adjourned | Mark that the judge is away, we’ll continue after his return.
+adjourned | Matter CL 88 for the accused Sanjay was struck off for now and listed again for the 27th.
+adjourned | Matter re-listed; next appearance 23 Mar.
+adjourned | Matter re-listed; next date 23 Mar.
+adjourned | Matter stood over; hearing re-posted 28 Jul.
+adjourned | maybe the case is not disposed just scheduled for a later date
+adjourned | Meanwhile the judge is on leave, so the matter is listed for after his return.
+adjourned | Media queries bahut thae, isliye court baithna ruka. Technical adjournment. No case was called.
+adjourned | Mujhe aaj ka notice mila ki case ko agle mahine tak ke liye stand over kiya gaya hai.
+adjourned | Mujhe aaj ka order mil gaya ki case ko next month tak ke liye hold kiya jaye.
+adjourned | Mundhu, no decision today, judge has called for a rescheduled hearing.
+adjourned | Muthirai, no ruling today, hearing will be resumed later.
+adjourned | Muzhu, no verdict, case postponed to next hearing date.
+adjourned | My client was informed that the matter will be taken up again after the holidays.
+adjourned | Naan oru problem maathitenre
+adjourned | Naan, the hearing is deferred, next session scheduled for August 15th.
+adjourned | Naanam, no final order today, court will meet again on September 5th.
+adjourned | Namma, the matter is adjourne, new date will be fixed soon.
+adjourned | Next date posted for the 20th, we’re not done.
+adjourned | Next hearing posted for next week, case still pending.
+adjourned | Next hearing scheduled for 2 May, no order today.
+adjourned | Nira, case is adjourned, next hearing scheduled for next week.
+adjourned | No decision, hearing stayed for future hearing.
+adjourned | no final ruling today the judge has put the case on a new calendar date
+adjourned | No judgment, hearing stayed until 2nd October.
+adjourned | No ruling today, case stayed until 3 PM next week.
+adjourned | No substantive argument was heard as the court was reviewing the prior orders, thus it stands adjourned.
+adjourned | No verdict, hearing stayed for a fortnight.
+adjourned | Note the judge is on leave, we reconvene after his return.
+adjourned | Noted that the defendant’s vakalatnama was not in order, so the hearing was naturally postponed for compliance.
+adjourned | Nothing substantive occurred in Matrimonial Case 203 today; the hearing was resumed for the 5th of next month.
+adjourned | Notice ke hisaab se case ko aaj ki date par stand over kiya gaya, aage ki tithi 30 June hai.
+adjourned | Notice: the matter is standing over, new date 6 Aug.
+adjourned | okay the hearing is not concluded we have a new date set for 3rd March
+adjourned | Okay, the bench pushed the matter to next Thursday, 3 pm.
+adjourned | Opponent side aaya nahi, so we moved for adjournment. Court ne deny nahi kiya. Matter stayed for next week.
+adjourned | Oru maari vaakku
+adjourned | Oru periya maari vaakku
+adjourned | Oru, hearing deferred, judge will reconvene at a later date.
+adjourned | Our arguments will resume on 7th February, as per the adjournment order.
+adjourned | Our client is advised that the matter is called on a future date, pending the judge's return.
+adjourned | P.H. allowed; next date 7 May.
+adjourned | P.H. granted; next date 22/09.
+adjourned | P.H. granted; next hearing on 4 Aug.
+adjourned | Palliyam, no decision, case moved to future hearing.
+adjourned | Pattathu, we are not hearing full arguments, case moved to a future date.
+adjourned | perhaps the bench postponed the matter to a later date
+adjourned | Piran, we are not concluding today, case will be heard again soon.
+adjourned | Point – the hearing is held over till Jan 5.
+adjourned | Postponed CRP No. 402 for Rajesh Kumar versus State of M.P. in Court No. 4 to the 15th of next month.
+adjourned | Postponement approved; date 30 Apr set.
+adjourned | Presently the case is stood over and will be resumed on 18th November.
+adjourned | Previously the bench asked for more submissions, thus the hearing is deferred to a later date.
+adjourned | Proceedings adjourned; re-list for 9 Jan.
+adjourned | Proceedings ko aaj ke liye suspend kar diya gaya, aur judge ne 14 July ko phir milne ki baat kahi.
+adjourned | Proceedings stood; new date fixed 12 Dec.
+adjourned | Proceedings were interrupted due to the judge’s leave, and a fresh date will be allotted.
+adjourned | Quick note: next date fixed for 12 Oct, 10 am.
+adjourned | Record me likha gaya ki hearing ko adjourn kar diya gaya aur naya date 23 May ko set kiya gaya.
+adjourned | Remember, we’re not done, next hearing 23 Dec.
+adjourned | Reminder: the case is not settled, next appearance 25 Jun.
+adjourned | Report pending from the department, isliye matter toh simply fell through. No decision rendered. We are waiting for the report.
+adjourned | right the judge is on leave so we are told to appear on 5th Dec
+adjourned | Roz kya hua? Case had not been taken up. File se dikha diye hi the, bas itna hua. Deferred to next week for fresh hearing.
+adjourned | Sari, the matter is put on hold, a fresh date will be announced.
+adjourned | Schedule ke mutabik case ko aaj adjourn kar diya gaya, agla din 21 September hai.
+adjourned | seems the court has set a new date and adjourned the proceeding
+adjourned | Seen that the docket moved the case to the 9th.
+adjourned | Since the applicant failed to appear, the matter was regularized and placed on the calendar for next week.
+adjourned | Since the counsel requested additional time, the matter has been postponed to a later slot.
+adjourned | Since the opposing party could not produce the original contracts, the case was stood over for a week.
+adjourned | Since the rival counsel requested to study the new documents, we agreed to a short break in proceedings.
+adjourned | Since the witness could not appear, the court has deferred the hearing to a subsequent date.
+adjourned | Sir, aaj ki hearing court ne adjourn kar di hai, agla date 15 August ko fix hai.
+adjourned | Sir, the bench has fixed the next date for 15th December, so today's matter is stood over.
+adjourned | Sir, the judge has deferred the matter to 15th December and we will reconvene then.
+adjourned | so basically the case is called for next Monday
+adjourned | so it looks like the next slot is scheduled for the 3rd of June
+adjourned | so the bench has deferred the decision and will reconvene later
+adjourned | so the bench has marked a fresh date for the matter
+adjourned | so the court has scheduled another day for this matter
+adjourned | so the judge asked for more time and will list it again
+adjourned | so the judge is on leave and the case will be listed after his return
+adjourned | so they’ve given a fresh listing for the 2nd of July
+adjourned | so they’ve set a new hearing for the 5th of next month
+adjourned | Soodama, today's proceedings adjourned, court will reconvene later this month.
+adjourned | Statement ke mutabik case ko aaj ke liye stand over kiya gaya, next date 8 February hai.
+adjourned | Sundar, hearing postponed, court will meet again next month.
+adjourned | supposedly we have a fresh slot on the 22nd
+adjourned | surely the matter is stood over till next week
+adjourned | Suthiram, court postponed the case, new date to be posted later.
+adjourned | Sutrithu, hearing postponed, next court appearance set for next Monday.
+adjourned | Take note, the court asked for a further date, 11 Sep.
+adjourned | Team ko bata du ki court ne case ko stand over kar diya, next date 7 March ko fix hai.
+adjourned | The addl. sessions judge postponed the witness examination phase to the 20th of October.
+adjourned | The bench has a call on the 15th, still no judgment.
+adjourned | The bench has chosen to put this case on hold—Sandeep vs. Ministry, docket 890/2024—and will meet again on December 28, 2024.
+adjourned | The bench has directed an adjournment, and we will be back on 30th September.
+adjourned | The bench has not rendered any order and the matter is set for a later date.
+adjourned | The bench has opted to stand over the proceedings in the suit of Manoj vs. State, file 112/2024, with a new date set for January 9, 2025.
+adjourned | The bench has postponed the matter to 15th December, so we will reconvene then.
+adjourned | The bench has reserved the matter for a later date, which will be set soon.
+adjourned | The bench in Criminal Court 3 gave a next day listing for the 5th of next month on the theft case.
+adjourned | The bench in Hall 2 simply issued a next date of October 4th for the bail application of Sunita Devi.
+adjourned | The bench was engaged in another high-profile matter, so our turn aaya nahi. It stands adjourned. No argument heard.
+adjourned | The bench was not available due to administrative reasons, so our cause list item was shifted forward.
+adjourned | The case has been stood over and the next date will be communicated soon.
+adjourned | the case is being held for future proceedings we have a tentative hearing date set
+adjourned | The case is now fixed for 20th May to ensure all parties have adequate notice of the proceedings ahead.
+adjourned | the case is on hold today we have been given a provisional hearing date
+adjourned | The case was lifted and the docket shows a fresh slot on 29th October.
+adjourned | the case was not closed it will be heard again in the next session
+adjourned | The case was not decided today; a further date will be fixed shortly.
+adjourned | the case was taken over to next week the judge said we will hear again on that date
+adjourned | the case will be taken up later the judge gave us a future hearing date
+adjourned | The court adjourned the summoning of process for Anita Sharma to the 12th of the following month.
+adjourned | The court appreciated the need for further scrutiny of the title deeds and accordingly pushed the date.
+adjourned | The court clerk recorded that the suit of Desai vs. City Bank (Loan Recovery No. 2022/8888) is postponed, and the hearing is now scheduled for 23 January in Bench 1.
+adjourned | The court directed the parties in the land reclamation suit to appear on the 2nd of next month.
+adjourned | The court has called a recess in the matter of Kiran vs. PQR Industries, file 432/2024, and has scheduled a future hearing for the 18th of December 2024.
+adjourned | The court has chosen to set aside the current session for the case involving Mr. Patel versus City Council, file 321/2024, with a rescheduled hearing slated for the 8th of January 2025.
+adjourned | The court has deferred the hearing, with a new date to be announced in due course.
+adjourned | The court has granted a continuance, with the next hearing slated for 18th January.
+adjourned | The court has not delivered any decision today and the next date is yet to be announced.
+adjourned | the court has postponed the case we have a new hearing date in the future
+adjourned | The court has postponed the matter, and we await the next hearing notice.
+adjourned | the court has said we will meet again next month we got a tentative hearing date
+adjourned | The court judge took a memo on the 19th of next month for the next submission on case 502.
+adjourned | The court listed this petition for tomorrow morning since today’s schedule got stretched beyond available hours.
+adjourned | The court noted that the evidence was not ready for appreciation, so it opted to post the matter further.
+adjourned | The docket entry shows that the dispute of Rao vs. Public Works Department (Civil Suit No. 2023/5555) has been stood over, with the next appearance on 2 October in Bench 4.
+adjourned | The docket shows a fresh slot, case remains undecided.
+adjourned | The grievance application filed by Pooja Verma was taken up only to fix the next date as the 3rd of July.
+adjourned | the hearing got called off for now we have a new docket date scheduled
+adjourned | The hearing in the case of Nair vs. Telecom Ltd. (Consumer Complaint No. 2023/5432) was postponed, and the docket now reflects a continuation on 30 June in Court Hall 2.
+adjourned | The hearing was concluded without a final order, and we will return on 9th April.
+adjourned | The hearing was interrupted and will resume on the date fixed by the court.
+adjourned | the hearing was interrupted the judge postponed the case to a future date
+adjourned | The hearing was paused, and we are to be listed again on 12th December.
+adjourned | the hearing was put off the judge gave us a future date for proceedings
+adjourned | The hearing was suspended, and we are to appear again on 14th July.
+adjourned | The judge announced that the specific issue in case 304 would be taken up on the 24th of the month.
+adjourned | The judge directed parties to be present on the 18th regarding the anticipatory bail petition filed by Vikram Singh.
+adjourned | The judge has chosen to call a recess in the matter of Subhash vs. Central Bank, docket 567/2024, with the next hearing on the 18th of December 2024.
+adjourned | The judge has indicated a further hearing will be scheduled after a short recess.
+adjourned | The judge has placed the case on hold, pending a future hearing date.
+adjourned | the judge has said we will hear again next week it is postponed
+adjourned | the judge has said we will reappear in court next week it is postponed for now
+adjourned | the judge said the case will be taken up next session the date has been scheduled
+adjourned | the judge said we are taking a break we have a new hearing date set
+adjourned | the judge said we will reconvene next month the hearing is adjourned for now
+adjourned | The judge was reviewing the draft order of a different case, unki galat suna. So we stepped out. Case not disposed.
+adjourned | The last date was missed due to bureaucratic delay. So, new date granted. Matter is pending further orders. No hearing happened today.
+adjourned | The magistrate has asked us to appear again next month for further hearing.
+adjourned | The magistrate signaled a postponement in the matter of Verma vs. Insurance Co. (Insurance Claim No. 2022/4444), directing a new hearing on 21 September in Hall 1.
+adjourned | The magistrate, citing the need for additional evidence, has delayed the case of Suresh vs. State, file 213/2024, with the next hearing set for the 9th of January 2025.
+adjourned | The matter has been lifted for now, and we await the next scheduled date.
+adjourned | The matter has been set aside for now, with a new hearing to be scheduled.
+adjourned | The matter has been stayed pending a later date, which will be communicated shortly.
+adjourned | The matter is deferred to next Friday, still awaiting decision.
+adjourned | The matter is not decided today; the court has set a new date for 2nd February.
+adjourned | The matter is not resolved today and will be listed for a subsequent hearing.
+adjourned | The matter is scheduled again, nothing resolved today.
+adjourned | The matter is stood over till next month, still pending.
+adjourned | The matter remains pending as the court required the judgment on the pre-requisites to be declared first.
+adjourned | The matter was listed for continuation in the suit of Sinha vs. State Electricity Board (Service Dispute No. 2022/1212), now set for 27 April in Hall 7.
+adjourned | The matter was posted for 12th March as the learned counsel for the respondent needed time to arrange the documents.
+adjourned | The matter was taken up for a moment but required judicial deliberation on a precedent, so it was posted.
+adjourned | The next hearing is slated for 15 November in the dispute of Iyer vs. XYZ Insurance (Insurance Claim No. 2024/1919), as the bench decided to defer the matter today.
+adjourned | The next iteration of the civil suit hearing is scheduled for the 1st of December.
+adjourned | The presiding judge noted that the case of Ramesh vs. State (Criminal No. 2024/0456) is to be stood over, with a new date fixed for 28 April in Hall 4.
+adjourned | The presiding officer suggested we gather more medical reports, leading to a one-month adjournment.
+adjourned | The proceedings have been deferred, and the next date will be notified.
+adjourned | The proceedings were lifted, and a fresh date will be communicated soon.
+adjourned | The schedule indicates that the matter will be revisited after the upcoming holidays.
+adjourned | The schedule now reflects a postponement in the matter of Sharma vs. City Municipality (Tax Assessment No. 2023/1717), with the next hearing on 4 September in Hall 9.
+adjourned | The senior judge observed that the suit of Singh vs. Railway Ministry (Railway Accident No. 2022/1515) will be stood over, with a new hearing slated for 30 July in Hall 8.
+adjourned | The session concluded without a decision, and a subsequent date will be fixed.
+adjourned | The session was ended with a directive to reconvene on 21st August.
+adjourned | The special court indicated that the next round of proceedings is tentatively set for the 15th of November.
+adjourned | The transfer petition for Anil Mehra was continued to the 8th of next month after the brief discussion.
+adjourned | The tribunal has placed the case on the calendar for a subsequent sitting.
+adjourned | There was a technical delay in the e-filing system, so the court decided to give us another weekend to sort it out.
+adjourned | Therefore the docket shows a fresh date of 12th January for the next hearing.
+adjourned | they said we will reconvene in a few weeks the matter has been put on hold
+adjourned | They’ve postponed the matter, no conclusion reached.
+adjourned | They’ve scheduled a continuation, nothing finalized.
+adjourned | They’ve set a fresh deadline, we’re not at the end yet.
+adjourned | They’ve set a new date, nothing resolved today.
+adjourned | Thirumba, we didn't get a ruling, judge postponed to next session.
+adjourned | Time sought by both sides for preparing documents. No hearing happened in substance. Court se permission li, ab 10 din baad milenge.
+adjourned | Time sought by counsel; case re-set for 7 Jan.
+adjourned | Time sought; next date 2 Dec.
+adjourned | Today we got a stay on the hearing and the next slot is scheduled for 5th February.
+adjourned | Today's hearing was not concluded and the matter will stand over for further consideration.
+adjourned | Today's proceedings in the suit of Gupta vs. State of Karnataka (Environmental No. 2021/1122) resulted in a stay, with the next date slated for 14 July in Hall 6.
+adjourned | Today's session was lifted, and the next date is fixed for 3rd January.
+adjourned | Today, the Hon’ble Court has postponed proceedings in the matter of Ramesh vs. State, case number 123/2024, and has scheduled a further hearing for the 12th of December 2024.
+adjourned | Translation of the document paani nahi mila aaj, isliye case hold hua. Adjourned to allow time for translation.
+adjourned | uh i think the judge has adjourned the case to the following session no final order
+adjourned | uh so the bench said we’ll reconvene next week on the 12th
+adjourned | uh so the hearing got postponed today no final decision uh we got a new date set
+adjourned | uh the case is not decided today and will be listed for next week
+adjourned | uh the case is postponed and we’ll be back on a future date
+adjourned | uh the court said they'll call on the parties on 20th Jan
+adjourned | uh the hearing is delayed we have a tentative date for the next session
+adjourned | uh the hearing is stayed for now and a new date will be fixed
+adjourned | uh the hearing was adjourned the case will come back next week
+adjourned | uh the hearing was put on hold the case has a new date scheduled
+adjourned | uh the judge has said this will be dealt with in the next session we have a tentative date
+adjourned | uh the matter is on hold until the next hearing date is posted
+adjourned | uh the matter is stood over till we get the additional documents
+adjourned | uh the next appearance is set for the 28th of May
+adjourned | uh they’ve postponed the continuation to a later date
+adjourned | uh they’ve set a continuation date for the 18th of next month
+adjourned | uh we are being asked to return the next month we have an adjournment notice
+adjourned | Ultimately the next date is fixed for 30th January, confirming today’s adjournment.
+adjourned | um the bench said they'll fix a fresh date next week
+adjourned | um the court has called on us to appear again on the 20th
+adjourned | um the court said it will be taken up again after the holidays
+adjourned | um the hearing is not concluded and they’ll fix another date soon
+adjourned | um the judge indicated a further date will be fixed after his leave
+adjourned | um the matter is not resolved and will be heard again later
+adjourned | um the next date is yet to be decided but will be notified soon
+adjourned | um they’ve asked us to return on the 9th for further arguments
+adjourned | um we’re told to be back in court on the 15th of this month
+adjourned | Update: aaj ka session adjourn ho gaya, aur agla din 16 January set kiya gaya.
+adjourned | Update: we’re standing over till the 30th, will be back then.
+adjourned | Upon concluding the arguments, the bench decided to defer the case of Bhatia vs. City Council (Civil Suit No. 2024/3333), setting the adjournment for 9 August in Courtroom 5.
+adjourned | Vannam, case has been put on hold, judge has scheduled next hearing.
+adjourned | Vellum, the case got postponed, judge said we will reconvene next week.
+adjourned | We asked for time to arrange the interpreter for the local witness, which the judge graciously permitted.
+adjourned | We have been directed to await the outcome of the parallel revision petition before proceeding here.
+adjourned | We have been directed to return on 22nd November for continuation of the proceedings.
+adjourned | We have been informed that the hearing is continued on a future date.
+adjourned | We have been instructed that the proceedings are scheduled for continuation next week.
+adjourned | We have been instructed to appear again on 7th November as the hearing is postponed.
+adjourned | We have been instructed to come back on 5th March for the next stage.
+adjourned | We left Court No. 7 with a next date set for the 25th on the property dispute case.
+adjourned | We managed to get an extension to verify bank records, so the next date is set for late this month.
+adjourned | We requested a short adjournment to coordinate with our expert witness, which was allowed without objection.
+adjourned | We sought time to file the reply, and the court kindly granted an adjournment until the 4th.
+adjourned | We were able to secure a continuation date after demonstrating the complexity of the forensic evidence.
+adjourned | We were informed that the litigation of Das vs. XYZ Trust (Civil Suit No. 2022/9988) has been deferred, and the court will reconvene on 12 May at Bench 3.
+adjourned | We were not reached today. Doosra petition still pending the stage, so how could we decide? Court ne next month ki date tag karke bhej diya.
+adjourned | We will return before the same learned judge next Friday to complete the presentation of facts.
+adjourned | well it's postponed till next month
+adjourned | We’re back on the 2nd of next month, no conclusion today.
+adjourned | We’re called back on Tuesday, no final ruling today.
+adjourned | When asked about the timeline, the judge indicated that the case of Mehra vs. XYZ Developers (Civil Suit No. 2023/1010) will be continued, with the next hearing on 3 March in Courtroom 4.
+adjourned | Witness ne aana tha par aaya nahi, tab tak kya karein? So the trial stands adjourned. No cross examination started.
+adjourned | Word on the floor: adjournment till 8 Feb.
+adjourned | yeah uh the matter is stood over till the 12th of November
+adjourned | Your request for a continuance was granted and the case is now scheduled for next week.
+adjourned | அமர்வு நிறுத்தப்பட்டு, அடுத்த தேதி அறிவிக்கப்பட்டது.
+adjourned | அமர்வு நிறுத்தப்பட்டு, மீண்டும் வரவிருக்கும் நாள் குறிப்பிடப்பட்டது.
+adjourned | அமர்வு நிறுத்தப்பட்டு, வரவிருக்கும் நாள் குறிப்பிடப்பட்டது.
+adjourned | இந்த அமர்வில் தீர்மானம் எடுக்கப்படாததால், அடுத்த அமர்வு நிர்ணயிக்கப்பட்டுள்ளது.
+adjourned | இன்று ஆவணங்கள் மட்டுமே பரிசீலிக்கப்பட்டன; தொடர்ச்சிக்காக 10 ஜூன் அன்று மீண்டும் அமர்வு நடைபெறும்.
+adjourned | இன்று சாட்சிகள் கேட்கப்படாததால், வழக்கு அடுத்த வாரம் 3 டிசெம்பரில் மீண்டும் தொடரும்.
+adjourned | இன்று நீதிமன்றம் விசாரணையை இடைநிறுத்தி, அடுத்த தேதி நிர்ணயித்தது.
+adjourned | இன்று வழக்கு முடிக்கப்படவில்லை; அடுத்த hearing 13 ஜூலைவில் நிர்ணயிக்கப்பட்டது.
+adjourned | இன்று விசாரணை முடிந்தது இல்லை; அடுத்த hearing 16 பிப்ரவரியில் நடத்தப்படும்.
+adjourned | இன்று விசாரணை முடிவுக்கு வராததால், நீதிபதி 9 மார்ச்சில் மீண்டும் அமர்வை நடத்துவார்.
+adjourned | இன்றைய hearing‑இல் எந்த முடிவும் எடுக்கப்படாததால், அடுத்த hearing 21 மேற்கு மாதத்தில் நடைபெறும்.
+adjourned | இன்றைய hearing‑இல் தீர்மானம் எடுக்கப்படாததால், அடுத்த hearing 12 டிசெம்பரில் நடத்தப்படும்.
+adjourned | இன்றைய proceedings‑ல் எந்த முடிவும் இல்லை; அடுத்த hearing 2 செப்டம்பர் அன்று இருக்கும்.
+adjourned | இன்றைய அமர்வில் எந்த சாட்சி அல்லது வாதம் கேட்கப்படவில்லை; மறு தேதி 22 செப்டம்பர் என்று தீர்மானிக்கப்பட்டது.
+adjourned | இன்றைய அமர்வில் முடிவெடுக்காமல், அடுத்த தேதி நிர்ணயிக்கப்பட்டது.
+adjourned | இன்றைய அமர்வு நிறுத்தப்பட்டு, அடுத்த தேதி நிர்ணயிக்கப்பட்டது.
+adjourned | இன்றைய விசாரணை தற்காலிகமாக நிறுத்தப்பட்டு, மீண்டும் தேதி நிர்ணயிக்கப்பட்டது.
+adjourned | இன்றைய விசாரணை முடிவில்லாமல், வரவிருக்கும் தேதி ஒதுக்கப்பட்டது.
+adjourned | கேள்விகள் முடிவதற்கு முன், நீதிபதி அடுத்த நாள் ஒதுக்கினார்.
+adjourned | கேள்வித்தாள் நிறுத்தப்பட்டு, அடுத்த அமர்வு ஒதுக்கப்பட்டது.
+adjourned | கேள்வித்தாள் முடிவடையாமல், அடுத்த தேதியை அறிவித்தது.
+adjourned | கேள்வித்தாள் முடிவதற்கு முன், நீதிமன்றம் அடுத்த அமர்வை அறிவித்தது.
+adjourned | சட்டவழி சுமை இன்று தீர்மானிக்கப்படாததால், நீதிபதி அடுத்த வாரம் மீண்டும் வரவேண்டியிருப்பார் என்று அறிவித்தார்.
+adjourned | நான் இன்று நீதிமன்றத்தில் கலந்துகொண்டேன், இன்று விசாரணை முடிவடையவில்லை; அடுத்த விசாரணை தேதி 15 ஆகஸ்டுக்கு நிர்ணயிக்கப்பட்டுள்ளது.
+adjourned | நான் இன்றைய hearing‑ஐ முடித்தேன், ஆனால் தீர்மானம் இல்லை; அடுத்த தேதி 14 பிப்ரவரியில் நிர்ணயிக்கப்பட்டுள்ளது.
+adjourned | நான் இன்றைய அமர்வை முடித்து, அடுத்த தேதி 27 அக்டோபர் என்று நிர்ணயிக்கப்பட்டுள்ளது.
+adjourned | நான் இன்றைய அமர்வை முடித்தேன், ஆனால் வழக்கு இன்னும் தீர்வு பெறவில்லை; அடுத்த hearing 12 செப்டம்பர் அன்று நடைபெறும்.
+adjourned | நிகழ்ச்சி இன்றைய நாளில் நிறைவு பெறாததால், நீதிமன்றம் அடுத்த வாரம் மீண்டும் கூட்டம் நடத்தும் என அறிவித்தார்.
+adjourned | நீதிபதி இன்று leave‑ல் இருப்பதால், விசாரணை 30 ஜூன் அன்று மீண்டும் தொடங்கும்.
+adjourned | நீதிபதி இன்று தீர்ப்பு வழங்காமல், காலத்தை மாற்றினார்.
+adjourned | நீதிபதி இன்று தீர்மானம் எடுக்காமல், வரவிருக்கும் தேதி ஒதுக்கினார்.
+adjourned | நீதிபதி இன்று விடுப்பாக இருப்பதால், விவாதம் தள்ளிப்போய், 18 நவம்பர் அன்று மீண்டும் தொடங்கப்படும்.
+adjourned | நீதிபதி விசாரணையை இடைநிறுத்தி, மீண்டும் தேதி ஒதுக்கினார்.
+adjourned | நீதிமன்றம் இன்று தீர்மானம் எடுக்க முடியாததால், அடுத்த hearing 27 ஜனவரிக்கு ஒதுக்கப்பட்டது.
+adjourned | நீதிமன்றம் இன்று முடிவெடுக்காமல், காலவரையறை மாற்றம் செய்தது.
+adjourned | நீதிமன்றம் இன்று விடுமுறையில் இருந்ததால், அடுத்த hearing 2 அக்டோபருக்கு இடம் பெறும்.
+adjourned | நீதிமன்றம் இன்றைய அமர்வை தாமதமாக நிறுத்தி, 19 ஆகஸ்ட் அன்று மீண்டும் தொடங்கும் என்று தீர்மானித்தது.
+adjourned | நீதிமன்றம் இப்போதே தீர்மானம் வழங்க முடியாததால், 8 ஜனவரி அன்று மீண்டும் அமர்வு நடைபெறும்.
+adjourned | நீதிமன்றம் இப்போதே முடிவை எடுக்க முடியாததால், அடுத்த hearing 5 ஜூலைக்கு நிர்ணயிக்கப்பட்டது.
+adjourned | நீதிமன்றம் முடிவெடுக்காமல், அடுத்த அமர்வு ஒதுக்கப்பட்டது.
+adjourned | நீதிமன்றம் விசாரணை முடிவடைந்ததில்லை, மீண்டும் தேதி அறிவித்தது.
+adjourned | நீதிமன்றம் விசாரணையை இடைநிறுத்தி, அடுத்த அமர்வை திட்டமிட்டது.
+adjourned | வழக்கு இன்று நிறைவேறாததால், நீதிபதி 5 நவம்பர் அன்று மீண்டும் பார்க்கலாம் என்று குறிப்பிட்டார்.
+adjourned | வழக்கு இன்று முழுமையாக நிறைவேறாததால், ஜஜ் அடுத்த மாதம் மீண்டும் அழைப்பார் என்று குறிப்பிட்டார்.
+adjourned | வழக்கு இன்று முழுமையாக பேசப்படாததால், நீதிமன்றம் 6 ஏப்ரல் அன்று மீண்டும் கூட்டம் நடத்தும் என அறிவித்தது.
+adjourned | விசாரணை இடைநிறுத்தப்பட்டு, அடுத்த தேதி அறிவிக்கப்பட்டது.
+adjourned | விசாரணை இடைநிறுத்தப்பட்டு, மீண்டும் அமர்வு திட்டமிடப்பட்டது.
+adjourned | விசாரணை நிறுத்தப்பட்டு, வரவிருக்கும் நாள் அறிவிக்கப்பட்டது.
+adjourned | விசாரணை முடிவில்லாமல், அடுத்த நாள் அறிவிக்கப்பட்டது.
+disposed | .file the record 402-A along with the signed settlement deed, as the civil suit was dismissed by consent this morning.
+disposed | .Writ petition dropped. No fee order.
+disposed | A final order was delivered, stating that the suit is settled and thus disposed of with no further action needed.
+disposed | A full acquittal was granted today, resulting in the case being disposed of with a direction for release of the accused.
+disposed | Aaj ka order aisa tha ki suit ko dismiss kar diya gaya, pleadings ko reject kar diya.
+disposed | Aaj ka order case ko decree ke saath dispose kar deta hai, relief grant ho raha hai.
+disposed | Aaj ke din court ne case ko convict kar diya, sentencing hearing fix kar di gayi.
+disposed | Aaj ke din, court ne case ko convict kar diya, penalty fix kar di gayi.
+disposed | Aaj ke judgement me case ko dismiss kar diya gaya, sab parties ko relief mil gaya.
+disposed | Aaj ke order ke mutabik, case ko closed declare kar diya gaya, ab koi hearing nahi bachi.
+disposed | Aaj ke order me likha tha ki case withdraw kar diya gaya, ab koi further litigation nahi.
+disposed | Aaj ke proceeding ke baad, case ko settle kar diya gaya, settlement terms final ho gaye.
+disposed | Aaj ke proceedings ke baad, case ko close kar diya gaya, closure certificate issue hua.
+disposed | Aaj ki court ki hearing ke baad, suit ko dismiss karne ka order aaya hai.
+disposed | Aaj ki hearing ke baad, court ne respondent ko acquitted kar diya, koi further action nahi.
+disposed | Acquittal handed down, client walks free, that's the end.
+disposed | Acquittal order passed, presumption of innocence-oda irukkuthu ku urutham, case closed. Evidence insufficient-nu court nindha, so discharge pannidachu. No further proceedings.
+disposed | Acquitted on all counts, case wrapped up now.
+disposed | Acquitted, court declared innocence.
+disposed | actually the court issued a decree and the case is finished
+disposed | actually the decision was a conviction and the case is now closed
+disposed | Actually the plaintiff withdrew the suit and its disposed
+disposed | actually the tribunal marked the matter as dismissed with costs
+disposed | After a lengthy hearing in Item No. 45, the judge pronounced the decree in favor of the plaintiff in Gupta Builders vs. NRE, H.S. 204/21, ending the litigation.
+disposed | After deliberation in case 2024/DR-8888, the court ordered a dismissal with prejudice, thereby disposing of the claim.
+disposed | After hearing final submissions, the tribunal has decreed the arbitration award in favor of our client without any adjournment.
+disposed | Aiyyo, sir, case is closed today; judge said it's disposed with no further action.
+disposed | Alert: the counter‑claim was settled, case disposed now.
+disposed | All parties agreed, case is shut down.
+disposed | Allowed to withdraw, case dismissed by request.
+disposed | Alright, the defendant was acquitted, case wrapped.
+disposed | An order was passed today that the claim is dismissed, and the case is thereby disposed of with costs awarded.
+disposed | Anyway the court gave final directions and the file is closed
+disposed | Appeal abated. Legal heirs never filed.
+disposed | Appeal dismissed, high court-oda judgment final-a iruku, certiorari petition also fail aagidhu. Legal battle end, case closed. No relief available further.
+disposed | Assault charge-oda victim-oda statement flimsy, CCTV footage support illa, so acquittal panirukuradhu. Case disposed, accused release pannirukkolunga. Public interest keep in mind.
+disposed | Assessment: petition for revision denied, matter concluded.
+disposed | Bail application rejected, trial pending-a irundhadhu, but today-oda hearing ku vechu, final verdict deliver pannidachu. Guilty verdict, case convicted. Prison sentence start.
+disposed | Bail granted. Accuse surrendered.
+disposed | Basically the judge entered a conclusive order and its done
+disposed | Boss, the petition was allowed outright, no more hearings.
+disposed | Brief: stay of execution lifted, matter finally closed.
+disposed | Call on 10 AM – decree of specific performance granted, case disposed accordingly.
+disposed | Call on 11 AM – defendant convicted, sentencing scheduled for next week.
+disposed | Call on 12 PM – decree of restitution passed, case disposed with compliance deadline.
+disposed | Call on 1:15 PM – conviction confirmed, punitive damages awarded, case disposed.
+disposed | Call on 2 PM – decree passed in favor of appellant, matter disposed with relief granted.
+disposed | Call on 3:30 PM – case dismissed, parties to file compliance within seven days.
+disposed | Call on 4:45 PM – conviction affirmed, sentencing directions issued, case disposed.
+disposed | Call on 5 PM – conviction upheld, sentencing to follow, case disposed.
+disposed | Call on 9:30 AM – decree of injunction issued, case disposed with enforcement directions.
+disposed | Case 2024/DR-1122 was disposed of when the judge found no grounds for continuation, issuing a final dismissal.
+disposed | Case 2024/DR-1235 was disposed of after the judge ordered a settlement, concluding all proceedings.
+disposed | Case 2024/DR-9988 was closed after the judge found the evidence insufficient, rendering the action disposed.
+disposed | Case closed with directions to parties.
+disposed | Case concluded with immediate disposal.
+disposed | Case disposed, docket cleared today.
+disposed | Case ended with no further hearings.
+disposed | Case ended. Settlement deed filed.
+disposed | Case is concluded; court has settled the dispute and no further steps are needed.
+disposed | Case is now acquitted today, judge’s order marks it as disposed, no more action required.
+disposed | Case is now finished; court has issued a final decree and no further proceedings will happen.
+disposed | Case is now settled; judge’s order marks it as disposed and no further action is needed.
+disposed | Case is now withdrawn by the court, finalized and disposed, no more proceedings will occur.
+disposed | Case is now withdrawn by the court; no more proceedings will happen, it's fully disposed.
+disposed | Case number 2024/DR-7777 was concluded today with a dismissal, the court directing the plaintiff to seek alternative remedies.
+disposed | Case number 2024/DR-9876 has been disposed in the High Court Hall 3, the plaintiff’s claim was dismissed with a directive to pay costs.
+disposed | Case settled out of court, no further steps.
+disposed | Case wrapped up, judge gave us the final nod, all done.
+disposed | Case wrapped up, judge said no more to discuss.
+disposed | Check, the relief was decreed, no appeal pending.
+disposed | Cheque bounce case-oda compoundability vechu, fine pay pannirukuranga, FIR withdraw pannirukuranga. Court allowed, case disposed. Criminal liability extinguished.
+disposed | Chit fund dispute settled. Accountants verified.
+disposed | Civil revisional application stricken off.
+disposed | Clearly the court issued an acquittal and the case is finished
+disposed | Closed today, no further hearing scheduled.
+disposed | Closing note: parties reached settlement, no further hearing required.
+disposed | Concluding note: writ dismissed, relief denied, case terminated.
+disposed | Conclusion reached: application dismissed, costs to be borne by applicant.
+disposed | Consumer complaint allowed. Refund plus costs.
+disposed | Consumer complaint rejected, product standard meet panrathana, deficiency service illa-nu court nindha. Judgment declared, case over. Compensation claim fail.
+disposed | Contempt petition vacated.
+disposed | Contract dispute-oda final judgment veeji, damages award panniduchu, interest include panniduchu. Case disposed, execution proceedings start aagaama irukku.
+disposed | Convicted immediately, verdict handed out.
+disposed | Conviction confirmed, sentence-oda oru nila veeji, bail bond cancelled, case finished. Prisoner ku appeal chadhuthu veejuta vechu irukku, but trial court case disposed.
+disposed | Conviction confirmed, sentencing next week, case closed.
+disposed | Court dismissed the matter outright.
+disposed | Court ne aaj case ko acquitted kar diya, sab evidence ko ignore kar diya.
+disposed | Court ne aaj case ko direction ke saath close kar diya, compliance deadline set ki gayi.
+disposed | Court ne aaj case ko direction ke saath close kar diya, parties ko specific compliance dene ko kaha.
+disposed | Court ne aaj case ko withdraw karne ki permission de di, filing withdraw ho gayi.
+disposed | Court ordered a conviction, sentencing scheduled, case wrapped.
+disposed | Court pronounces: accused acquitted, all charges dismissed.
+disposed | Court room-la saapodhu, settlement deed sign pannaadiydhu, amount divide pannikoddu, epdhum pakka santeekharal, so court dismiss pannidachu. Case over, epdhum legal action-a stop panna veraam.
+disposed | Court ruled in favor, case finished.
+disposed | Criminal complaint quashed.
+disposed | Custody orders passed in favor of mother.
+disposed | Decision final, no next steps.
+disposed | Decision issued: petition withdrawn by counsel, case closed.
+disposed | Decision made, file closed permanently.
+disposed | Decree admeets, eviction order final-aana iruku, possession restore panniduchu. Tenant side-oda objection reject pannidachu, case disposed with directions for execution.
+disposed | Decree issued: property dispute settled, registration completed.
+disposed | Decreed, final order issued right after.
+disposed | Determination: bail application rejected, defendant remanded, case disposed.
+disposed | Discharged from docket, case settled.
+disposed | Dismissal granted, case is finished.
+disposed | Dismissed for non-prosecution.
+disposed | Dismissed on the spot, nothing left to argue.
+disposed | Disposition granted, no appeal allowed.
+disposed | Disposition made: injunction lifted, case disposed of with directions.
+disposed | Divorce pronounced along with maintenance.
+disposed | Done, the relief was granted, no further hearings.
+disposed | Family matter confidential-a irundhogu, custody rights define pannirukuranga, visitation schedule fix pannirukuranga. Court order passed, case disposed. Child welfare primary concern.
+disposed | Final decree issued, everything settled, file shut.
+disposed | Final hearing-oda oru nila veeji, parties both sides-ula compromise pakrathuvu, court muhudam thagunu, decree passed. Case fully disposed, further litigation aagaatheenga.
+disposed | Final judgment passed, case is completely disposed.
+disposed | Final order issued, case closed.
+disposed | Final order issued, case is completely wrapped.
+disposed | Final order: criminal charge withdrawn, accused discharged.
+disposed | Finality: court ordered retrial not permitted, case disposed of.
+disposed | Finally, the judgment was given, case disposed.
+disposed | Finding: petition dismissed as premature, case terminated.
+disposed | Following the argument in case 2024/DR-4444, the judge ruled in favor of the respondent, disposing of the suit.
+disposed | Following the hearing of case 2024/DR-6543 in the District Court, the matter was closed after the defendant's counter‑claim was found unmeritorious.
+disposed | Following the reconciliation, the domestic violence case was permitted to be withdrawn, and the court has issued a final order.
+disposed | Frankly the matter ended with a conviction and no appeal pending
+disposed | FYI, the claim was dismissed with prejudice, done.
+disposed | Got the dismissal today, no more hearings on this.
+disposed | Got the final order, the suit is closed effective today.
+disposed | Got the order of disposal, case finished in one go.
+disposed | Habeas corpus allowed. Detainee released.
+disposed | He was found guilty and the sentence was pronounced today
+disposed | Heads up, the application was allowed and docket cleared.
+disposed | Hey, the matter is disposed with directions, ready for filing.
+disposed | Honestly the decision was a complete dismissal today
+disposed | I can confirm that the appeal in Subramanian vs. Dr. Rao, M.C.A. 330/24, has been dismissed as devoid of merits in the High Court Main Bench.
+disposed | I can confirm the case is settled with directions handed out
+disposed | Idhu vechu kaamam thini, final order paattu, case filed-a close-a sumirukku. Sothu vecham thottaan, dismissal-aanu. 2024-la epdhum vellam, fresh suit-a paarkalam.
+disposed | In Hall 1, case 2024/DR-9999 was dismissed following a thorough review, marking its disposal.
+disposed | In the hearing of case 2024/DR-4567, the judge acquitted the defendant, disposing of the criminal case.
+disposed | In the proceeding of case 2024/DR-2109, the judge issued a closed order, effectively terminating the case in Hall 4.
+disposed | Injunction suit withdrawn with liberty.
+disposed | Intellectual property dispute settlement done, license agreement sign pannirukuranga, royalties fix pannirukuranga. Court noted, case closed. Future disputes avoid aaga agreement clear.
+disposed | Interim stay permanently vacated.
+disposed | It was disposed by a summary judgment and the record is sealed
+disposed | Item No. 88, R.K. Iyer vs. Union of India, was disposed of today with a non-interference direction, ending our side of the litigation in Writ Petition 200/24.
+disposed | Judge disposed of the matter, nothing else to do.
+disposed | Judge gave the go-ahead for settlement, case is done.
+disposed | Judge has concluded the case, it’s settled, and the file is fully disposed.
+disposed | Judge just signed off, they're throwing it out, that's it.
+disposed | Judge ne aaj case ko acquit kar diya, accused ko innocence declare ki gayi.
+disposed | Judge ne aaj case ko acquitted kar diya, criminal charges drop ho gaye.
+disposed | Judge ne aaj case ko decree ke saath dispose kiya, relief grant ho gaya.
+disposed | Judge ne aaj case ko dismiss kar diya, claim ko reject kar diya.
+disposed | Judge ne aaj ka case dispose kar diya, plaintiff ka claim dismiss ho gaya.
+disposed | Judge ne aaj ke session mein case ko settle karne ka direction diya, sab parties agree kar gayi.
+disposed | Judge pronounced, case terminated.
+disposed | Judge resolved, case wrapped up.
+disposed | Judge said it's dismissed, no further action needed.
+disposed | Judge threw it out, case is over.
+disposed | Judge’s pronouncement today has closed the matter, it’s no longer pending, fully disposed.
+disposed | Judgment delivered: matter closed, directions for execution attached.
+disposed | Judgment given, no further action needed.
+disposed | Just a heads‑up: the suit was withdrawn by the opposite party.
+disposed | Just came out of Hall 4 with the final disposition of Ramesh Kumar Vs State of MP, Writ Petition 102/2024; it stands closed with a costs order.
+disposed | Land revenue suit decreed. Mutation ordered.
+disposed | Landmutation mukkiyama koodakam irundhogu, boundary dispute solve pannirukanga, compromise settlement done. Court accepted, case disposed. Map annex-pannirukurunga, so future conflict illa.
+disposed | Listen, the accused was convicted, the judgment is final.
+disposed | Look they recorded a conviction and the matter ended today
+disposed | Madam, settlement reached in the dispute, everything closed.
+disposed | Maintenance petition denied, wife-oda financial status improve aagidh, husband income low-nu court nindha. Order passed, case closed. Review possible-a, but order final for now isthaam.
+disposed | Mediation outcome recorded as final.
+disposed | Mediation success, parties both sides-ula understanding vannavargu, court recorded the minute. Case disposed, execution agency involve panna need illa. Peacefully settled.
+disposed | Mere client ko aaj court se settlement mil gaya, case ko settle kar diya gaya.
+disposed | Mere client ko aaj decree mil gaya, case ko dispose kar diya gaya.
+disposed | Mere client ko aaj ke judgment mein convict kar diya gaya, sentencing tay ho gayi.
+disposed | Mujhe aaj court se ye sunna mila ki suit ko settle kar diya gaya hai, parties ne agreement sign kiya.
+disposed | Mujhe aaj notice mila ki case ko close kar diya gaya, final order issue ho chuka hai.
+disposed | Municipal dispute resolved. Injunction stayed.
+disposed | My client received a full acquittal today
+disposed | My client’s case, Dhingra vs. Hiralal, O.S. No. 67/2023, has been decreed in favor of the defendant, bringing the dispute to a permanent halt in Civil Court 1.
+disposed | Namma client’s matter is now finished; judge declared it dismissed, no more hearing needed.
+disposed | Note: the matter is closed, judge gave full directions.
+disposed | Notice: decree of possession granted, dispute resolved, case closed.
+disposed | Now, the parties settled, case concluded.
+disposed | okay the accused was acquitted and there is no further hearing scheduled
+disposed | Okay the defendant was acquitted and the file is done
+disposed | okay the tribunal gave an acquittal and the matter is done
+disposed | okay the verdict is acquittal and the file is now marked disposed
+disposed | Okay, case dismissed today, client can breathe easy.
+disposed | Order entered: decree of settlement executed, parties released.
+disposed | Outcome final, no more paperwork required.
+disposed | Outcome: appeal allowed, original order set aside, matter concluded.
+disposed | P.H. – application for withdrawal granted, case marked closed, no further hearing.
+disposed | P.H. – matter settled, settlement deed lodged, case disposed as per parties' agreement.
+disposed | P.H. – petition withdrawn by counsel, court noted finality, file to be archived.
+disposed | P.H. – petition withdrawn, court noted final order, file to be returned.
+disposed | P.H. – petition withdrawn, court recorded closure, no further directions.
+disposed | P.H. – settlement accepted, terms recorded, matter disposed with directions to implement.
+disposed | P.H. – settlement entered, parties to execute within ten days, case closed.
+disposed | P.H. – settlement finalized, court approved, matter disposed with compliance schedule.
+disposed | Partition suit-oda final decree veeji, properties divide panniduchu, shares calculate panniduchu. Case disposed, registration process start aaguma irukku. Titular owners updated.
+disposed | Patent infringement vakya poodhodhu, technical experts-oda testimony contradicting-a irundhogu, so court dismiss pannidachu. Litigation risk mudium, case over.
+disposed | Pension regularization claim accepted.
+disposed | Pilferage case abetted. Discharge orders passed.
+disposed | Probate petition granted absolutely.
+disposed | Proceedings terminated with a full dismissal; no costs awarded.
+disposed | Quashed without dismissal.
+disposed | Quick note: our client got acquitted, court cleared him.
+disposed | R.O. – acquittal pronounced, record sealed, case disposed.
+disposed | R.O. – acquittal recorded, no further action, case disposed.
+disposed | R.O. – application dismissed outright, no costs awarded, case closed.
+disposed | R.O. – dismissal of appeal entered, case closed with costs to respondent.
+disposed | R.O. – dismissal of suit granted, costs awarded, case disposed.
+disposed | R.O. – dismissal upheld, costs awarded to plaintiff, case closed.
+disposed | R.O. – respondent acquitted, decree of absolution entered, file to be sealed.
+disposed | R.O. – respondent acquitted, judgment of not guilty entered, case closed.
+disposed | Remember, the petition got withdrawn, no more filing.
+disposed | Resolution final: matter settled by compromise, docket cleared.
+disposed | Respondent side-oda counter affidavit-ku pakka basis ila, court straitforward dismiss pannidachu. Today evlo avangaluku okka riyalu illa, case disposed of.
+disposed | Result: interlocutory relief granted and case closed thereafter.
+disposed | Revenue lawyer-oda side representation strong-a irundhogu, private claim reject pannirukuradhu. Government property protected, case dismissed. Final order passed.
+disposed | right the court convicted the respondent and the case is concluded
+disposed | Right the judgment was entered and the docket is cleared
+disposed | Right, we secured a dismissal, case ended.
+disposed | Ruling confirms: defendant convicted on all counts, sentencing scheduled.
+disposed | Service matter-oda personal bond collect pannirukuranga, compliance report submit pannirukuranga. Court satisfied, stay order cancel pannidachu, case closed.
+disposed | Settled at bench, parties reached agreement.
+disposed | Settlement meeting court-oda nirdeshama, parties naatruddha agreement vannavargu, deed register panniduchu. Court order peidachu, case closed. Epdhum rights waiver pannirukanga.
+disposed | She got a full discharge and the matter is over
+disposed | Since both parties agreed to the terms, the family court has disposed of the maintenance petition with specific behavioral instructions.
+disposed | Sir, case is finished; judge declared it dismissed and the file is now closed.
+disposed | Sir, court has concluded the case, declared it acquitted, and no further hearing will take place.
+disposed | Sir, court has withdrawn the suit; case is now disposed, no more documents needed.
+disposed | Sir, judge declared the case settled, so it’s closed and no further steps are needed.
+disposed | Sir, the case is settled today; judge gave a final order, no more follow‑up required.
+disposed | Sir, the judge has declared the matter dismissed, final order given, case disposed.
+disposed | Sir, they decreed the relief we asked for, case wrapped up.
+disposed | Smuggling charge-ku evidence chain weak-a irundhogu, magirathuvu withdraw pannirukuranga. Court allowed, case closed. Withdrawal implies no admission, so investigation-a stop panniduchu.
+disposed | so I heard that the case is settled today with no further orders
+disposed | so I heard the magistrate disposed of the case and no more hearings are required
+disposed | so I heard the magistrate pronounced it disposed of with a short decree
+disposed | so I think we are cleared the matter is now allowed and we can move on
+disposed | so the application was dismissed and the file shows closed
+disposed | so the court said it was settled today and no more proceedings
+disposed | so the judge made a final decree that the matter is closed
+disposed | so the judgment was entered and the case is now closed with directions
+disposed | so the magistrate concluded it is disposed with a brief statement and the case is closed
+disposed | so the magistrate concluded the matter and it is now closed
+disposed | so the magistrate declared it resolved and the file is closed today
+disposed | so the magistrate declared the case closed and no further hearings are needed
+disposed | so the magistrate said the case was allowed to be closed with no further action
+disposed | so the petition was allowed and the case is wrapped up with directions
+disposed | So we got a final order and the case is closed now
+disposed | so yeah the court declared it closed with a brief statement after the arguments finished
+disposed | So, the court allowed the prayer, it's final.
+disposed | Specific performance decree issued.
+disposed | Statement: court affirmed settlement, entered as final order.
+disposed | Summary: civil suit dismissed for lack of jurisdiction, file closed.
+disposed | Sure the final order was pronounced and the matter is settled
+disposed | Tax recovery case compromise, arrear tax pay pannirukuranga, penalty reduce pannirukkolunga. Settlement approved, case closed. Account clear aadikalam irukku.
+disposed | Tell you the case is over, judge gave final verdict.
+disposed | That led to a withdrawal of the complaint and case closed
+disposed | The appeal was allowed and the lower court's order was set aside, bringing this lengthy litigation to a complete stop.
+disposed | The application for interim injunction was rejected outright, which effectively ends our legal pursuit in this district.
+disposed | The bench announced the decree in favor of the Bank in Standard Chartered vs. Deepak Mishra, J.D. No. 12/2023, concluding the recovery proceedings.
+disposed | The bench at District Court Hall 2 has pronounced acquittal for the accused in State vs. Arjun Patil, C.C. No. 45/2023, terminating the criminal trial.
+disposed | The bench concluded the arguments and passed the final judgment in Mehta & Co. vs. Tax Officer, S.T. 202/2023, dismissing the appeal and closing the file in Tax Court 1.
+disposed | The bench concluded the proceeding today, disposing of the case by granting a summary judgment in our favor.
+disposed | The bench declared the petition withdrawn, thereby disposing of the case with no further hearings.
+disposed | The bench disposed of the writ petition in Rajan vs. Election Commission, WP 400/2024, with interim directions meant to be implemented within 30 days, marking the case as closed.
+disposed | The bench has granted a settlement today, concluding the dispute and disposing of the suit in accordance with the terms agreed.
+disposed | The bench has passed orders granting the habeas corpus petition, which has resulted in the immediate release of the undertrial.
+disposed | The bench in Room 12 has finally concluded the proceedings for Sharma Traders vs. Govt. Staff, C.R.P. No. 551/23, marking it as disposed of without further continuation.
+disposed | The bench today issued a disposition, stating that the matter is settled and closed with costs.
+disposed | The bond condition was satisfied, and the court has disposed of the anticipatory bail application as moot.
+disposed | The case file for Amit & Sons vs. Housing Board, O.S. 34/2021, remains closed after the court passed the final decree in Room 2 today.
+disposed | The case has been disposed with a final order, all parties are released from duty.
+disposed | The case has been finalized today; judge declared it closed and no further action required.
+disposed | The case is closed today; judge said it is settled, no more action required.
+disposed | The case of Naveen Kumar vs. State, R.C. No. 9/2024, was disposed of with a remand to a lower court, technically ending this instance of litigation in Hall 5.
+disposed | The case of Vikram Ltd. vs. Inspector of Taxes, S.T. No. 12/2023, was settled before the judge in Hall 7, and the settlement deed has been recorded as part of the final order.
+disposed | The company liquidator's petition was allowed, resulting in the winding up of the entity and the closure of all accounts.
+disposed | The contempt petition was compounded by the parties, and the High Court has disposed of it with a cost of five lakh rupees.
+disposed | The Court has now disposed of the petition, granting a summary dismissal and ordering costs.
+disposed | The court in Hall 2 on 12-11-2024 dismissed the petition under case 2024/DR-4321, thereby finalizing the proceedings.
+disposed | The court in Hall 3 on 12-11-2024 dismissed the case 2024/DR-7778, thereby ending the dispute.
+disposed | The Court issued a decree today, confirming the case is disposed of and the relief sought is denied.
+disposed | The court issued a disposal order today, dismissing the suit and ordering the plaintiff to pay costs.
+disposed | The court issued a final order and the dispute is closed
+disposed | The court just closed the file, everything resolved.
+disposed | The court passed the final order in Baiju vs. State, M.C.A. 12/2024, granting the relief sought and terminating the proceedings in Hall 10.
+disposed | The court today ruled the application withdrawn, and the matter is now disposed of without prejudice.
+disposed | The criminal matter regarding the alleged theft was acquitted today, so please draft the formal discharge order for filing.
+disposed | The debtor has paid the full decree amount, and the High Court has allowed the execution petition to be struck off.
+disposed | The decree was read, everything settled, case closed.
+disposed | The docket for case 2024/DR-5432 was disposed of when the judge granted the motion to withdraw, concluding the dispute.
+disposed | The employment dispute was settled through the factory act provisions, and the presiding officer has closed the register entry.
+disposed | The final decree today disposes of the dispute, granting relief to the defendant and closing the file.
+disposed | The final order in Pooja vs. Insurance Co., H.S. 102/2022, granted the full insurance claim, terminating the proceedings in Civil Court 4.
+disposed | The final order in Suresh Metals vs. Cash Reserve, C.C. 2/2023, convicted the accused under Sections 420 and 467, closing the case file in Criminal Court 2.
+disposed | The hearing concluded with a settlement, and the case is now disposed of as per the parties' agreement.
+disposed | The hearing of case 2024/DR-6677 ended with the judge ordering a settlement, which effectively disposed of the case.
+disposed | The High Court has dismissed the special leave petition in Nandini vs. Registrar, S.L.P. 10/2024, terminating the matter at the apex level.
+disposed | The Hon'ble Court disposed of the matter today by granting a permanent injunction and dismissing all other claims.
+disposed | The Hon'ble Court has now disposed of the matter, rendering the suit dismissed with prejudice.
+disposed | The Hon'ble Judge pronounced a dismissal, thereby disposing of the litigation entirely.
+disposed | The judge has closed the file, the case is now concluded, no further hearings are scheduled.
+disposed | The judgment in Mehta Associates vs. Land Development Authority, R.S. 11/2022, was pronounced earlier today in Room 5, disposing of the matter vide Order 152.
+disposed | The judgment pronounces a full acquittal, and the petition is thereby disposed of with directions to the parties.
+disposed | The judgment today affirms a full acquittal, disposing of the criminal complaint with immediate release.
+disposed | The judgment today confirms that the suit is closed, and the parties are directed to comply with the disposal order.
+disposed | The land revenue officer's order was quashed by the court, and the challenge has been disposed of with no further remedy.
+disposed | The learned judge passed the final order in Gupta vs. Sons, WP 15/2023, declaring the transaction valid, thereby disposing of the matter in Room 8.
+disposed | The magistrate pronounced the judgment after a thorough trial, convicting the accused on all counts as argued.
+disposed | The matrimonial alliance was restored after mediation, leading to the withdrawal of the divorce petition and a final order.
+disposed | The matter has been closed by the judge today, it’s disposed, no more steps required.
+disposed | The matter has been disposed of by the Court, with the plaintiff's claim dismissed outright.
+disposed | The matter is closed; judge has decreed it as settled and no further casework remains.
+disposed | The matter under case 2024/DR-1234 was settled by mutual agreement, and the judge entered a final order closing the case.
+disposed | The matter under case 2024/DR-6789 was closed when the judge granted a motion to dismiss, thereby disposing of the action.
+disposed | The order today affirms that the application is withdrawn, effectively disposing of the case.
+disposed | The petition was dismissed outright, that's it.
+disposed | The proceedings for case 2024/DR-5566 were finalized today when the judge granted the withdrawal request, disposing of the matter.
+disposed | The public interest litigation was disposed of with directions to the municipal authority to act within thirty days.
+disposed | The revision petition was withdrawn by the applicant, and the court has permitted the withdrawal with liberty to approach elsewhere.
+disposed | The revision was rejected by the appellate bench, thereby upholding the original judgment and closing the legal avenue.
+disposed | The service tax dispute has been resolved through a voluntary payment, and the department has closed the assessment order.
+disposed | The tax regularization case was withdrawn after compliance, and the IT officer has issued a final closure notice.
+disposed | The trial court has accepted the plea of pardon, leading to the final acquittal of the juvenile offender in this matter.
+disposed | The writ petition challenging the election result was dismissed on merits, conclusively ending the political challenge.
+disposed | They dropped the suit, no more court dates.
+disposed | They granted a complete settlement and the case is wrapped up
+disposed | They withdrew the petition, nothing left to argue.
+disposed | This resulted in a final decree and the docket is cleared
+disposed | Title suit decreed in plaintiffs' favor.
+disposed | Today's order declares the respondent convicted, and the matter is now disposed of with sentencing directions.
+disposed | Today's order indicates a conviction, and the case is consequently disposed of with sentencing instructions.
+disposed | Today, court has finalized the matter, declared it acquitted, and closed the file.
+disposed | Today, in case 2024/DR-3210, the judgment concluded with the court acquitting the accused, thus disposing of the prosecution.
+disposed | Today, the court in Hall 5 resolved case 2024/DR-3344 with an acquittal, thereby closing the criminal proceedings.
+disposed | Trademark opposition dismissed. Registration stands.
+disposed | uh I think the order was disposed of and we don't have to file anything more
+disposed | uh so the judge just closed the case right after the hearing we had a settlement reached
+disposed | uh the bench just said the petition is dismissed effective immediately
+disposed | Uh the court has finally dismissed the matter today
+disposed | uh the court said it was dismissed today and no action is pending
+disposed | uh the court said the case was closed and we can close the docket
+disposed | uh the court said the matter is settled today and the file is closed
+disposed | uh the judge said the matter is now closed and we can drop the file
+disposed | uh the matter was settled and the court noted it as closed
+disposed | uh the order reads the application is allowed and the matter is sealed
+disposed | uh the parties reached a settlement and the court logged it as disposed
+disposed | Ultimately the case is disposed with directions to the parties
+disposed | um I heard the magistrate said the matter was dismissed today no further action needed
+disposed | um the hearing resulted in a settlement and the record shows disposed
+disposed | um the judge entered a conviction and the file is now disposed of
+disposed | um the judge entered a decree today and the case is wrapped up
+disposed | um the judge gave a final order that the case is disposed of and closed
+disposed | um the judge made the final decision that the case is closed and no further action
+disposed | um the judgment was entered as allowed and the case is wrapped up
+disposed | um the magistrate declared it disposed and we are done with it
+disposed | um the order was granted and the case is now closed with directions
+disposed | um we got a final decision that the case was dismissed with no penalty
+disposed | Under case 2024/DR-8901, the court dismissed the claim with directions to pay costs, concluding the litigation.
+disposed | Update: contempt finding upheld, penalty imposed, case disposed.
+disposed | Update: we got a disposal with directions, no further work.
+disposed | Verdict came out today, case is absolutely concluded.
+disposed | Verdict delivered, case concluded.
+disposed | Verdict rendered: plaintiff’s claim allowed in entirety.
+disposed | We are done with the matter of Priya Shetty vs. Rent Controller, R.O. No. 49/2022; the court disposed of the application with a direction for immediate possession.
+disposed | We filed the papers for withdrawal of the trademark opposition, and the registrar has officially closed the file today.
+disposed | We have a final dismissal and no further hearing scheduled
+disposed | We have achieved full and final dismissal in the matter of Indira Singh vs. City Corporation, Case Number 89/2022, filed in Civil Court 3.
+disposed | We have obtained a final decree today, which disposes of the case by rejecting the allegations.
+disposed | We have received the acquittal verdict in State vs. Farhan, C.C. No. 1/2024, with the case formally dismissed and closed by the magistrate.
+disposed | We have received the final decree today, confirming that the case is closed and no further proceedings are required.
+disposed | We managed to settle the compensation claim outside court, and the judge has now closed the proceedings with directions.
+disposed | We obtained the final order in Govind vs. State, A.D. No. 5/2023, which dismissed the appeal and upheld the conviction, closing the case in Criminal Appellate Court 1.
+disposed | We received a final order today confirming the case is closed with directions for enforcement.
+disposed | We received the final decree for specific performance today, which satisfies the contract terms completely.
+disposed | We settled on the spot, parties shook hands, case closed.
+disposed | We successfully withdrew the petition in Khan vs. Ministry of RD, PIL 78/2024, and the case is formally closed on record.
+disposed | well the complaint was withdrawn by the plaintiff and the file is disposed
+disposed | well the decision was to withdraw the suit and the docket reflects closed
+disposed | Well the judge gave a decree and its settled today
+disposed | well the order is for withdrawal and the case is recorded as disposed
+disposed | With reference to case 2024/DR-8765, the judge decreed the action as settled, ending all further litigation.
+disposed | With respect to case 2024/DR-5555, the hearing concluded with the judge ruling in favor of the defendant, disposing of the action.
+disposed | With the recording of the compromise in Ramesh vs. Suresh, H.S. 88/2022, the case is now fully disposed of in Hall 3.
+disposed | Witness evidence ellam poodhodhu, plaintiff side-oda arguments weak-a irundhogu, so court dismiss pannidachu. Judgment declared, case closed. Appeal option irukku, but disposal-aan ithu.
+disposed | Wrap up: the case is closed, all parties satisfied.
+disposed | yeah the claim was dismissed and the docket says closed
+disposed | yeah the magistrate declared the case dismissed and filed it away
+disposed | yeah the parties settled out of court and the docket shows closed
+disposed | Yo, the plaintiff was convicted, docket closed.
+disposed | Your side got the judgment in our favour and its concluded
+disposed | அதனால் தீர்ப்பை பெற்றோம்; இதனால் வழக்கு மூடப்பட்டுள்ளது.
+disposed | அதிகமாக தீர்ப்பின் மூலம் வழக்கு முடிக்கப்பட்டதாக பதிவு செய்யப்பட்டுள்ளது.
+disposed | அதிகாரப்பூர்வமாக இன்று வழக்கு முடிவெடுக்கப்பட்டது, இப்போது மூடப்பட்டது.
+disposed | இக்கட்டமைப்பில் இன்று வழக்கை தீர்வு பெற்றதாக அறிவிக்கிறேன்.
+disposed | இந்த அமர்வில் நீதிமன்றம் வழக்கை முடித்து, அனைத்து தரப்பினருக்கும் தீர்வு வழங்கியது.
+disposed | இந்த கோர்ட் முடிவாக வழக்கை நிறைவு செய்தது.
+disposed | இந்த நாளில் நீதிமன்றம் வழக்கை முழுமையாக முடித்து, அதை சட்டரீதியாக முடிவுக்கு கொண்டுவந்தது.
+disposed | இந்த நாள் தீர்ப்பு வழங்கப்பட்டு வழக்கு இறுதியில் முடிவடைந்தது.
+disposed | இந்த நாள் நீதிமன்றம் ஒப்பந்தம் செய்து வழக்கை முடித்துள்ளது.
+disposed | இந்த வழக்கை இன்று நீதிமன்றம் முடித்துவிட்டு, அனைத்து உத்தரவுகளும் நிறைவேறுவதை உறுதிபடுத்தியது.
+disposed | இன்று தீர்ப்பளிக்கப்படும் வழக்கு இறுதியாக முடிந்தது.
+disposed | இன்று நடந்த விசாரணை முடிவில், வழக்கு முழுமையாக முடிவுக்கு வந்தது; எதிர்ப்புறம் தன் கோரிக்கையை இழந்துள்ளது.
+disposed | இன்று நீதிமன்றத்தில் முடிவுற்ற வழக்கு முடிவானது.
+disposed | இன்று நீதிமன்றம் இந்த வழக்கை சட்டரீதியாக முடித்து, அனைத்து வழக்குரைஞர் கோரிக்கைகளையும் நிராகரித்தது.
+disposed | இன்று நீதிமன்றம் இந்த வழக்கை முழுமையாக தீர்த்துவிட்டது; எதிர்பாராதவிதமாக இது ரத்து செய்யப்பட்டு விட்டது.
+disposed | இன்று நீதிமன்றம் தீர்ப்பை வழங்கி வழக்கு முடிவுறுத்தப்பட்டது.
+disposed | இன்று நீதிமன்றம் வழக்கை இறுதியாக தீர்மானித்தது.
+disposed | இன்று நீதிமன்றம் வழக்கை இறுதியாக முடித்துள்ளது.
+disposed | இன்று வழக்கின் முடிவு உறுதியாக கிடைத்தது; நீதிமன்றம் அதை நிறைவு செய்து, தீர்ப்பை அறிவித்தது.
+disposed | இன்று வழக்கை தீர்க்கும் உத்தரவு வழங்கப்பட்டது; நீதிமன்றம் இதை முழுமையாக நிறைவு செய்ததாகக் குறிப்பிட்டது.
+disposed | இன்று வழக்கை முழுமையாக தீர்த்து, நீதிமன்றம் எல்லா கோரிக்கைகளையும் மறுத்து, முடிவு செய்தது.
+disposed | இன்றைய தீர்ப்பால் வழக்கு முடிவடைந்துள்ளது.
+disposed | இன்றைய தீர்ப்பின் மூலம் வழக்கு நிறைவு பெற்றது.
+disposed | இன்றைய தீர்ப்பில் வழக்கு நிராகரிக்கப்பட்டு முடிவடைந்தது.
+disposed | இன்றைய தீர்ப்பில் வழக்கு முடிவாகியுள்ளது.
+disposed | இன்றைய தீர்ப்பு வழக்கை முடிவாக வைத்துள்ளது.
+disposed | இன்றைய நீதிமன்ற அமர்வில், இந்த வழக்கை முழுமையாக முடித்துவிட்டோம்; இப்போது இது சட்ட ரீதியாக முடிவடைந்தது.
+disposed | இன்றைய நீதிமன்ற முடிவில் வழக்கு முடிந்தது.
+disposed | இன்றைய நீதிமன்றத்தில் வழக்கு நிறைவடைந்தது.
+disposed | இன்றைய நீதிமன்றம் இந்தக் கோரிக்கையை ஒப்புக்கொண்டு, வழக்கை சட்டரீதியாக முடித்துள்ளது.
+disposed | இன்றைய நீதிமன்றம் வழக்கை முடிவாக முடித்துள்ளது.
+disposed | இன்றைய முடிவில் வழக்கு இறுதி முடிவை அடைந்தது.
+disposed | இன்றைய விசாரணை முடிவில், வழக்கு நிறைவடைந்துள்ளது.
+disposed | இப்போது வழக்கின் இறுதி முடிவு அறிவிக்கப்பட்டது, மேலும் வழக்கு மூடப்பட்டுள்ளது.
+disposed | இப்போதைய நீதியரின் இன்று வழங்கிய முடிவு வழக்கை இறுதியாக முடித்தது.
+disposed | எங்கள் வாதம் இன்று ஏற்றுக்கொள்ளப்பட்டு வழக்கு முடிந்தது.
+disposed | என் வாடிக்கையாளர் இன்று வழக்கு மூடப்பட்டதை உறுதிப்படுத்தினார்.
+disposed | கேட்டுப் பார்வையிட்ட பின் இன்றைய தீர்மானம் வழக்கை முடித்துவிட்டது.
+disposed | கோர்ட் இன்றைய அமர்வில் தீர்வு வழங்கி வழக்கை முடிவு செய்தது.
+disposed | செயல்முறையில் நீதிமன்றம் வழக்கை முடித்துத் தீர்வு வழங்கியது.
+disposed | தீர்ப்பை இன்று பெற்றதின் மூலம் வழக்கு நிரந்தரமாக முடிந்தது.
+disposed | நமது கோர்ட் நாட்காட்டி இன்று தீர்ப்பை அறிவித்து வழக்கு மூடியது.
+disposed | நாட்குறிப்பு படி இன்று வழக்கு தீர்வு பெற்றது, மேலும் மூடப்பட்டுள்ளது.
+disposed | நான் இன்று விசாரணை முடிவில் வழக்கை முடித்துள்ளேன்.
+disposed | நீங்கள் கேட்க வேண்டியது, இன்று வழக்கு முடிவடைந்தது.
+disposed | நீதிபதி இன்று வழக்கை நிறைவு செய்தார்.
+disposed | நீதிபதி இன்றைய அமர்வில் இந்த வழக்கை நிறைவு செய்து, அனைத்து பரிந்துரைகளையும் ஒப்புக்கொண்டார்.
+disposed | நீதிபதி இன்றைய அமர்வில் இந்த வழக்கை முடித்து, ஒப்புதல் பெற்றதாக உத்தரவு வழங்கினார்.
+disposed | நீதிமன்றத்தின் இறுதி தீர்ப்பு இன்றுதான் வந்தது; வழக்கு மூடப்பட்டுள்ளது.
+disposed | நீதிமன்றத்தில் இன்றைய தீர்ப்பால் வழக்கு முடிவடைந்தது.
+disposed | நீதிமன்றம் இன்று இந்த வழக்கை முடித்தது; இது முழுமையாக நிறைவேறியதாகக் குறிப்பிடப்படுகிறது.
+disposed | நீதிமன்றம் இன்றைய அமர்வில் இந்த வழக்கை முடித்து, அனைத்து பாகங்களும் தீர்வு பெற்றுள்ளனர்.
+disposed | நீதியரின் முடிவு இன்று வழங்கப்பட்டு வழக்கு மூடப்பட்டது.
+disposed | நேற்று கேள்விப்பட்ட வழக்கு இன்று இறுதியில் முடிவடைந்தது.
+disposed | நேற்று நீதிமன்றத்தில் கேள்விப்பட்ட வழக்கு இன்று முடிவடைந்து விட்டது.
+disposed | மக்கள் நீதிமன்றம் இன்று இந்த விவகாரத்தை நிறைவு செய்யும் உத்தரவை வழங்கியது; இது ஒப்புதல் பெற்றதாகும்.
+disposed | மதிப்புமிக்க நீதிபதி இன்றைய நாள் வழக்கை முடிவாக வைத்தார்.
+disposed | முழு செயல்முறை இன்று முடிந்தது, நீதிமன்றம் தீர்ப்பை வழங்கியது.
+disposed | வழக்கறிஞர் குழு இன்று ஒப்பந்தம் கையொப்பம் செய்து வழக்கை முடித்தது.
+disposed | வழக்கின் நிலை இன்று இறுதியாக முடிவடைந்தது; நீதிமன்றம் அதை சட்டரீதியாக நிறைவு செய்து, முடிவை அறிவித்தது.
+disposed | வழக்கின் முடிவு இன்று கிடைத்தது; நீதிமன்றம் வழக்கை நிறைவு செய்து, முடிவை அறிவித்தது.
+disposed | வழக்கின் முடிவு இன்றைய தீர்ப்பில் கிடைக்கிறது; அனைத்து பாகங்களும் இப்போது சட்டப்படி முடிவடைகின்றன.
+disposed | வழக்கின் முடிவு இன்றைய நீதிமன்ற உத்தரவாக அறிவிக்கப்பட்டது; இது நிறைவு பெற்றதாகக் கூறப்படுகிறது.
+disposed | வழக்கின் முடிவு இன்றைய நீதிமன்ற உத்தரவாக உறுதிப்படுத்தப்பட்டு, அனைத்து நடவடிக்கைகளும் நிறைவேற்றப்பட்டன.
+disposed | வழக்கின் முடிவை இன்று நீதிமன்றம் அறிவித்ததால், இது முழுமையாக முடிந்தது.
+disposed | வழக்கு இன்று சட்டரீதியாக முடிக்கப்பட்டது, தீர்ப்பு வழங்கப்பட்டது.
+disposed | வழக்கு இன்று முடிவடைந்து இறுதியாக முடிவுபெற்றது.
+disposed | வழக்கு இன்று முடிவடைந்து முடிவானது.
+disposed | வழக்கு இன்றைய அமர்வில் நிறைவு பெற்றது; நீதிபதி அதை தீர்வு பெற்றதாக அறிவித்தார்.
+disposed | வழக்கு இன்றைய தீர்ப்பில் முடிவடைந்து, நீதிபதி அதை சட்டரீதியாக நிறைவு செய்து, உத்தரவு வழங்கினார்.
+disposed | வழக்கு இன்றைய தீர்ப்பில் முடிவடைந்து, நீதிபதி அதை நிறைவு செய்து, உத்தரவு வழங்கினார்.
+disposed | வழக்கு இன்றைய நாளில் தீர்மானம் பெற்றது; நீதிபதி வழக்கை நிறைவு செய்து, அனைத்து கோரிக்கைகளையும் ஒழித்து முடித்தார்.
+disposed | விசாரணையின் முடிவில் வழக்கு இன்றே தீர்க்கப்பட்டது.
+heard | .Arjun ji, W-01 ka cross-examination ho raha hai, abhi defense side ne pucha-pucha kar confuse kiya hai, kal se main apni points pakdaunga.
+heard | .Okay, we argued section 497 and cross-examined the driver, court took rest now, continuing tomorrow morning.
+heard | .The court commenced the cross-examination of the second witness, progressing through several pages of affidavits before recessing for the next date.
+heard | .The court heard ten minutes of cross on the financial records before adjourning for the period.
+heard | Aaj judge ne sabhi documents ko scrutinise karte hue, unke main points ko heard kiya.
+heard | Aaj judge ne, aapke side ke arguments ko detail mein heard, lekin order reserved nahi hai.
+heard | Aaj ke hearing me court ne parties ke arguments ko actively heard, but no ruling yet.
+heard | Aaj ke session me judge ne, legal briefs ko review karke, usko fully heard kiya.
+heard | Aaj sirf preliminary objections ki hearing chali, court ne dekha ki main question pe decision dena bacha hai, abhi order reserved nahi hai.
+heard | Ab aapko ye update dena chahunga ki aaj ki hearing me main arguments ko court ne fully heard kiya.
+heard | Ab tak jo arguments pesh kiye gaye, unka main portion heard ho gaya, lekin decision pending hai.
+heard | actually we got through the expert report today and the case isn’t closed yet
+heard | Actually, the civil suit was heard till the closing arguments of plaintiff, now the defendant has to say why the suit should fail.
+heard | Actually, the cross was very hard, the prosecution witness was tough, but we got the key points recorded, will see tomorrow.
+heard | Actually, the oral submissions on the penalty were done, the court wanted to hear on the proportionality, that is pending.
+heard | Advocate for the respondent presented their stance, and the court will proceed with more evidence.
+heard | After the counsel's oral submissions, the court asked for further clarification on certain points, keeping the case in the hearing stage.
+heard | After the hearing, the judge acknowledged the arguments presented, and the case will continue to the next hearing date without any interim ruling.
+heard | After the judge listened to the evidence, the case will be revisited on the next hearing day as per the docket.
+heard | After the oral arguments on the relief sought, the bench asked for further submissions, so the case remains heard today.
+heard | After the session, the judge recorded the evidence and the arguments, and the case will continue in the next hearing as per the schedule.
+heard | All arguments were heard and the judge made a brief comment before adjournment.
+heard | All evidence and arguments were heard, and the judge asked for further clarification.
+heard | All evidence and cross‑examination were heard, and the court noted the key points.
+heard | All submissions were heard, and the judge requested further documents tomorrow.
+heard | All testimonies were heard and the judge gave a short remark before concluding the session.
+heard | Appeal pe aaj factual matrix ki hearing hui, parties ne evidence seekhi, abhi legal points pe discussion karna mauka milega.
+heard | Argument continues, the court asked for specific citations from the civil code.
+heard | Argument was taken up and the senior advocate delivered her submissions on the point of law.
+heard | Arguments on the constitutional validity of the impugned order were heard in detail, with the judge inviting written notes to aid the final decision.
+heard | Arguments on the quantum of alimony were heard after the judge reviewed the income certificates, and the matter is set for final argument on next Tuesday.
+heard | At Hall 2, the court listened to the defendant’s cross‑examination of the plaintiff’s expert in case 2024/IC/13, and the plaintiff has supplied additional evidence.
+heard | At Hall 5, the court listened to the defendant’s argument concerning the contractual terms in case 2024/IC/04, and the plaintiff has presented an affidavit.
+heard | At the hearing today, the court heard the plaintiff’s statement regarding the contractual breach in case 2024/IC/27, and the defense has responded with its own set of documents.
+heard | Bhai, the cross of the tenant was done, he could not deny the rent payments, now the plaintiff has to ask final questions.
+heard | Bhai, the matter was heard on the stay, the judge said it is complex, he will take time, but arguments are not finished.
+heard | Bhai, we have covered the cheque refund arguments, now the revenue side is answering, court asked us to be ready for tomorrow.
+heard | Both parties have had their say on the preliminary objections raised regarding jurisdiction, and the court has taken the matter under consideration for the final hearing.
+heard | Call on counsel: arguments heard, evidence taken
+heard | Call on counsel: arguments presented, evidence taken
+heard | Call on counsel: arguments presented, hearing ongoing
+heard | Call on counsel: evidence examined, arguments heard
+heard | Call on counsel: evidence examined, case continues to be heard
+heard | Case heard: evidence examined, arguments complete
+heard | Case heard: evidence examined, arguments ongoing
+heard | Case heard: evidence examined, cross‑examination finished
+heard | Case heard: evidence presented, cross‑exam concluded
+heard | Case heard: evidence taken, arguments in progress
+heard | Civil revision pe aaj lower court ka order chalane ki hearing nahi hui, bal ki evidence ke naye points pe discussion hua jo continue hoga.
+heard | Civil suit mein aaj jo limited hearing hui usme sirf defect notice ki sunwai hui, abhi merits pe jaana hai jo kal se shuru hoga.
+heard | Clarification of the disputed clause was listened to, and the hearing will continue.
+heard | Counsel for respondent ne aaj points of law ke baare mein detailed note diya, hum uska detailed rebuttal taiyaar karke kal submit karenge.
+heard | Counsel per on the evidentiary phase, the next witness is scheduled for tomorrow.
+heard | Court heard the arguments on the pending injunction and will schedule further hearing.
+heard | Court ne aaj aapke case ke technical aspects ko thoroughly heard, lekin final order pending hai.
+heard | Court ne aaj case ke mutadid facts aur evidences ko complete hearing ke liye considered aur heard.
+heard | Court ne aaj cross‑examination ke saare questions ko judge ke samne heard kiya.
+heard | Court ne aaj ek taraf se preliminary arguments ko sunke, kuch evidence ko formally heard kiya.
+heard | Court ne aaj, case ke facts ko objectively heard, lekin final decision abhi tak nahi hua hai.
+heard | Court ne aaj, main witnesses ke testimonies ko court ke saamne heard kiya, but verdict pending.
+heard | Court ne aaj, witnesses ko ek bar aur question kiya, aur uska jawab judge ne heard kiya.
+heard | Courtroom listened to the defence’s cross-questioning, and further submissions will be entertained.
+heard | Cross-examination of the accused was intense, the session extended beyond usual hours.
+heard | Cross-examination of the medical expert was examined, and further hearing is scheduled.
+heard | CrPC section 164 ki confession case mein aaj jo video recording dikhi wo adhom hai, abhi oral testimony sunni hai jo kal hoga.
+heard | Defense side ne aaj alibi kisam ki statement di, uska verification karne ke liye court ne time liya, abhi koi order issued nahi hua.
+heard | Discussion today involved a brief on the statutory provisions, and the case will be taken up again.
+heard | Dr. Sharma witness stand pe hain, unhone medical records ki verification de di, par abhi rebuttal evidence dekhna hai jo main uthaunga.
+heard | During the hearing of case No. 2023/DR/099, the plaintiff’s expert testified on the structural defects, and the court heard the expert’s report, with continuation slated for next week.
+heard | During the hearing of case No. 2023/DR/111, the plaintiff’s counsel cross‑examined the contractor, and the judge heard the exchange, leaving the matter open for continuation.
+heard | During the hearing, the court listened to the cross‑examination, and the matter will be revisited on the next scheduled hearing day.
+heard | During the hearing, the judge took note of the expert testimony, and the matter will be taken up again in the subsequent hearing.
+heard | During the session in Hall 3, the court heard the defense’s opening statement in case 2024/IC/23, and the plaintiff has replied with factual evidence.
+heard | During the session, the court listened to the documentary evidence and the testimonies, and it has instructed both parties to submit additional affidavits by next week.
+heard | During the session, the court listened to the expert testimony and the cross‑examination, and the case will be brought forward in the upcoming hearing.
+heard | During today’s hearing, the court heard the plaintiff’s argument about the delay in delivery in case 2024/IC/16, and the defense has presented a counter‑examination.
+heard | During today’s hearing, the judge listened to the cross‑examination conducted by the defense on the alleged perpetrator, under docket 2024/IC/21, and noted the deposition from the expert witness.
+heard | During today’s session for case No. 2022/DR/123, the plaintiff’s counsel outlined the damages claim and the judge heard the argument before the bench requested additional documents.
+heard | During today’s session for case No. 2024/DR/060, the defense cross‑examined the claimants’ accountant, and the judge heard the testimony, deferring final rulings.
+heard | During today’s session in Hall 1, the court heard the plaintiff’s argument over alleged fraud in case 2024/IC/06, and the defense has provided a counter‑statement.
+heard | Eh, the cross of the manager was intense, he admitted the email but denied the authorization, court is deliberating on this fact.
+heard | Eh, the trial started with the plaintiff's statement, he finished his narration, defendant has to start his cross, very long hearing ahead.
+heard | Evidence list pe arguments hoon the, par court ne maanga hai ki original documents ke saath aa jayein, toh kal dobara wahi se continue karyoga.
+heard | Exhibit listing aaj hui, par court ne maanga hai ki hamare taraf ki objections sunne ke liye kal wahi sheet aaye, abhi koi conclusion nahi hai.
+heard | Fine, evidence recording continued, the medical examiner finished his reply and the accused started giving evidence.
+heard | Following the court’s examination of the evidence, the judge noted the cross‑examination and the case will be brought to a further hearing as per the calendar.
+heard | Following the hearing, the court noted the evidence presented and will bring the case forward in its next hearing session.
+heard | Following the hearing, the judge noted the evidence and the arguments, and the case will be taken up again in the next hearing session.
+heard | Following the hearing, the judge took note of the cross‑examination and the evidence presented, and the matter will be revisited in the next session.
+heard | For the petition, the reply was just filed, the argument on the prima facie case is happening now, not finished.
+heard | For the record, the witnesses for the prosecution are half done, the defense can start leading evidence only after cross is complete, so staying here.
+heard | For the reply, the arguments on the amendment are done, now the court is hearing on the consequences of delay, pending on that point.
+heard | Got through the preliminary objections; the judge heard each point and asked for clarification.
+heard | Heard the defense’s cross‑examination of the key witness; there were some new leads.
+heard | Heard the plaintiff's oral evidence; we’ll need to submit additional proof tomorrow.
+heard | Hearing complete: evidence taken, arguments heard
+heard | Hearing: cross‑exam finished, arguments heard
+heard | Hearing: evidence presented, cross‑exam finished
+heard | Hearing: witness testimony concluded, arguments heard
+heard | Hearings were held on the settlement terms proposed by the parties, and the court is now considering whether to accept the mediation report for final approval.
+heard | Hence, the technical objections were resolved, we agreed to admit the documents, next is the cross of the town clerk.
+heard | Hey, trial is ongoing, we examined the third witness for facts, judge noted down his oral depositions, will continue review of documents.
+heard | Humne aaj substantive arguments shuru kiye, section 302 par final submission abhi pending hai jo court ne kal mahine ki date pe lena hai.
+heard | I noted that the petitioner’s documents were read, and the proceedings will resume.
+heard | In courtroom 1, the respondent’s counsel presented a statutory defense in case No. 2022/DR/067, and the judge heard the argument, scheduling further hearings to complete the matter.
+heard | In courtroom 5, the witness for the petitioner in case No. 2023/DR/056 gave her statement, and the judge heard her account, indicating that the matter will proceed to further hearing.
+heard | In courtroom 6, the respondent’s witness was examined, and the magistrate heard the testimony in case No. 2022/DR/119, with further proceedings scheduled.
+heard | In Hall 3, the court recorded the plaintiff’s argument regarding the statutory penalty in case 2024/IC/29, and the defense has provided evidence in rebuttal.
+heard | In Hall 4, the court heard the plaintiff’s argument on the statutory claim in case 2024/IC/30, and the defense has presented its own set of witnesses.
+heard | In Hall 4, the judge heard the petitioner's request for a stay of execution in case No. 2024/DR/075, and the hearing was continued for further consideration.
+heard | In Hall 4, the judge received the plaintiff’s argument on the jurisdictional issue in case 2024/IC/20, and the defense has offered a rebuttal.
+heard | In Hall 4, the judge received the plaintiff’s cross‑examination of the accused witness in case number 2024/IC/33, and the defense has provided a written response.
+heard | In Hall 5, the judge heard the defendant’s opening argument in case 2024/IC/05, and the plaintiff has responded with documentary evidence.
+heard | In Hall 5, the judge recorded the plaintiff’s argument concerning alleged negligence in case 2024/IC/07, and the defense has offered its own evidence.
+heard | In Hall B, the petitioner's cross‑examination of the police officer in case No. 2022/DR/150 was heard, and the judge indicated that further arguments will be heard on the upcoming date.
+heard | In the courtroom of Hall 5, the court recorded the witness examination of Ms. Leela Patel, with case reference 2024/IC/15, and the plaintiff’s counsel has supplied documentary proof.
+heard | In the district court’s Chamber 2, the defense cross‑examined the key witness for case No. 2024/DR/042, and the court noted that the testimony was heard and will be revisited tomorrow.
+heard | In the session, the court heard the witness testimony and the arguments from counsel, and will address the case in its upcoming hearing.
+heard | Judge heard the reply to the earlier filing, and the matter is not concluded.
+heard | Judge ne aaj ke day mein sabhi objections ko address kiya aur unka part heard kiya.
+heard | Judge ne aaj ke session me, key affidavits ko carefully heard, but order pending hai.
+heard | Judge ne aaj, all cross‑exam questions ko ek baar fir se heard kiya, decision abhi pending hai.
+heard | Judge ne aaj, arguments ke major points ko sun kar, unko formal hearing ke liye heard kiya.
+heard | Judge sir, we just completed the plaintiff's lead witness examination and the cross‑examination is pending, so the matter is still being heard today.
+heard | Judicial panel listened to the cross-examination of the second witness and will reconvene.
+heard | Just concluded the part where the judge heard the parties' arguments on the injunction.
+heard | Just finished the witness cross, they actually heard my questions and the judge took notes.
+heard | Just saying, the plea on jurisdiction was rejected, now we are into the merits hearing, defendant is presenting his first witness.
+heard | Just wrapped up the cross‑examination; the courtroom heard all the crucial admissions.
+heard | Khabar milti hai ki aaj judge ne witnesses ke testimonies aur cross‑examination ke part heard kiye.
+heard | Kya haal hai, the arguments on restraint are done, court wanted written submissions on the statute, we will argue again in twenty days.
+heard | Kya haal hai, the bail hearing went on long, the judge asked to list out the previous appearances, we are showing that now, arguments continue.
+heard | Kya haal hai, the cross of the shopkeeper is done, now the oral question to the accused is starting, very important stage.
+heard | Listen, the arguments on the notice period are done, the court wanted clarity on the salary structure, we are presenting that now.
+heard | Listen, we dealt with the limitation plea partially, the arguments on service of notice are yet to be heard.
+heard | Maine aaj cost application pe arguments shuru kiye, par court ne maanga hai ki list ki length dekh ke baaki points kal aane par hi sunenge.
+heard | Maine aaj counter-affidavit ke saath factual objections rakhe, court ne usse record mein daal diya hai par disposal ke liye wait karega.
+heard | Maine aaj public interest ki documents dikhaye, court ne usse note kiya hai par ye evidence ke baare mein final maani nahi hui.
+heard | Maine aaj section 357 ke baare mein written notes dikhaya, court ne usse peeche rakha, abhi oral arguments pe focus karna padega.
+heard | Matter progressed with the acceptance of the expert report, and additional arguments are pending.
+heard | Mere aaj ke update me, court ne case ke core allegations ko formally heard.
+heard | Mere aaj ke update me, court ne witness statements ko ek bar fir se heard kiya.
+heard | Mujhe batana hai ki aaj sabhi cross‑exam questions ko judge ne actively heard kiya.
+heard | Mujhe batana hai ki judge ne aaj ke day me, all evidences ko systematically heard kiya.
+heard | My client’s counsel submitted their statements, and the bench will hear more later.
+heard | No, not finished, the cross of the shop owner is still continuing, he got stuck on the ledger pages, judge asked for clarity.
+heard | Note was taken of the oral submissions on the pending appeal, and will proceed with the next phase.
+heard | Notice, the counter affidavit was just put on record, the evidence part starts now, not the first witness yet, just checking the papers.
+heard | Notice, the witness is answering questions on the timeline, he is confused on the dates, we are clarifying, court is giving time.
+heard | Notice, the witness was going on identity, he could not identify the accused, the defense submitted it again, court will continue hearing later.
+heard | Objections raised by counsel were heard, and further arguments will follow.
+heard | Oh, the matter was taken up for arguments, the senior counsel made out the case for dismissal, now the applicant has to respond.
+heard | Order aaj nahi aaya kyunki parties ko evidence dekhne ke liye time chahiye, case next list mein hi rahega kyunki hearing incomplete hai.
+heard | Original petition par aaj joinder of parties ki hearing ho gayi, abhi main merits pe arguments karna hoga jo kal se shuru hoga.
+heard | Our oral arguments on jurisdiction were heard, and the bench seemed interested.
+heard | Our side laid out the statutory provisions and the bench heard them in detail.
+heard | Our team observed the oral evidence of the third witness, and the case will continue.
+heard | P.H. witness cross‑exam over, case continues to be heard
+heard | P.H. witness testimony concluded, case heard
+heard | P.H. witnesses cross‑exam done, case heard
+heard | P.H. witnesses examined, case heard
+heard | P.H. witnesses examined, cross‑exam complete, case heard
+heard | Part heard and part to be heard, the court has not indicated a fixed timeline for completion.
+heard | Part heard, the balance of the evidence on the title document is pending.
+heard | Part of the defense argument was heard, the rest is to be taken up next hearing.
+heard | Preventive detention ke case mein aaj review ki hearing chali, service side ne new evidence dikhaya hai jo pehle nahi tha, uska rebuttal dena hai.
+heard | Proceeding today included a detailed reading of the annexures, with continuation planned.
+heard | Proceedings included a detailed examination of the contract, and the judge will hear the next part.
+heard | Prosecution ki side ne aaj opening statements dikhaye, ab defense ka reply sunna rehta hai jo hum next week mein denge.
+heard | R.O. witness testimony concluded, court heard arguments
+heard | R.O. witness testimony concluded, hearing in progress
+heard | R.O. witnesses cross‑exam over, case heard
+heard | R.O. witnesses examined, court heard cross‑examination
+heard | R.O. witnesses examined, hearing in progress
+heard | Record shows the testimony of the senior engineer, and the matter will be revisited.
+heard | Rental agreement ki hearing aaj hui, abhi security deposit ke baare mein thodi details aur chahiye hain jo wo next date pe denge.
+heard | Respondent ne aaj vakalatnama naya file kiya, isliye uski capacity pe challenge ki hearing aaj hui, pehle uska document verify karna hai.
+heard | Right, the evidence of the auditor is finished, the next witness is to be called tomorrow, judge fixed the date for that.
+heard | Section 145 ke case mein aaj survey reports ki hearing hui, abhi jo title evidence baaki hai wo hum kal dikhayenge, toh decision adhom hai.
+heard | Section 205 ka process ho raha hai, aaj sirf puchta-chahta shuru hui, final examination kal subah hoga isliye abhi kuch bolna early hai.
+heard | Session featured the presentation of photographs as evidence, and further deliberation is required.
+heard | so basically the court is hearing the counter affidavit now and the opposite side raised some new points about the mortgage deed which we are currently arguing against so it is an active debate in session
+heard | so basically the cross examination hit a snag when the witness claimed memory lapse but the judge allowed us to cross reference the previous depositions so the hearing is still very much open
+heard | so basically they put us on right after the lunch break and the senior counsel actually started his arguments on the jurisdictional defect and we heard about twenty minutes of it before the court took tea break so it is technically pending for next week
+heard | So basically, the oral arguments for revocation are just starting, the first three points are done, rest are on the schedule for next week.
+heard | so far the examination of the documents is complete but the oral testimony regarding their authenticity is yet to come and the witness is scheduled for the next date to continue
+heard | so it is a continued hearing situation where the court is actively taking evidence on the environmental clearances and the expert was just wrapping up his points when the list was called out but we are expected to be on for the final round of questions next Tuesday
+heard | so the court heard the documentary evidence and we’ll resume after the break
+heard | so the court heard the plea of the accused and the matter is scheduled for continuation
+heard | so the court heard the written arguments for the defense and the judge asked if the petitioner had any fresh rebuttal evidence to present tomorrow which means the oral phase is just beginning
+heard | so the evidence from the site visit was heard and the docket remains open
+heard | so the expert witness was on the stand and the questions were very detailed about the soil composition samples so the scientific evidence is being tested thoroughly right now
+heard | so the plaintiff’s claim was heard today and the proceedings will carry on
+heard | so the plaintiff’s evidence was presented and the hearing is ongoing
+heard | so the record says the matter was taken up and heard on the merits specifically regarding the land title dispute and the junior counsel was in the thick of it when the adjournment clock hit but the judge noted that the hearing continues on the next date
+heard | so the technical arguments regarding the shape of the plot were made and the surveyor was questioned about the boundaries so the evidentiary phase is heavily leaning towards today's session
+heard | so we are halfway through the cross examination of the main prosecution witness and the judge was satisfied with the pace today though we did scratch our heads on one exhibit for a bit but it is moving forward
+heard | So, the bail application is under consideration, arguments on prior applications were just finished, now on the gravity of offense.
+heard | So, the evidence for the creditor is recorded, the debtor is going to examine his character witness, court noted it.
+heard | So, the evidence is halts, the judge was just taking tea break, we will list out the documents again when he comes back.
+heard | So, the objection to the standing was answered, now the main grievance is being reviewed, expected to take another two hours.
+heard | So, the oral argument on the discharge is done, the appeal is ready to be heard, the court is listing it against the state.
+heard | So, the senior advocate started his submissions on discharge, he is still going, we were not reached on the appeal merits.
+heard | So, the technical plea was answered, the merits are under investigation, the court is asking for proof of possession, will argue again.
+heard | Submission of the financial statements was made, and additional review is pending.
+heard | Submissions on the plea of undue influence were argued at length, with the court noting the arguments for inclusion in the final brief when orders are drafted.
+heard | The advocate for the defence presented detailed points on chain of custody, and the court will hear the prosecution's response to these technical objections next week.
+heard | The bench heard the objections raised during the cross‑examination and paused for review.
+heard | The bench heard the settlement proposal but asked for more details later.
+heard | The counsel for the plaintiff in case No. 2022/DR/056 presented the title search, and the judge heard the evidence, postponing the final determination pending further submissions.
+heard | The counsel for the respondent in case No. 2024/DR/089 was allowed to cross‑examine the accountant, and the court heard the financial disclosures, postponing final deliberation.
+heard | The counsel presented the documents and the court actually heard the key points today.
+heard | The court allowed the appellant to clarify the financial records presented, and this session concluded with the evidence fully on record for assessment.
+heard | The court examined the key witness today, and further cross-examination is scheduled.
+heard | The court heard the affidavit of the complainant and noted a few inconsistencies.
+heard | The court heard the appellant’s plea, listened to the respondent’s rebuttal, and the case will be considered in the following hearing.
+heard | The court heard the arguments and the witness examination was completed today.
+heard | The court heard the clarification on the earlier statements and asked for a written reply.
+heard | The court heard the defendant’s oral argument on the limitation period in case No. 2022/DR/089, and the matter will be resumed after the parties submit their briefs.
+heard | The court heard the interim application regarding the stay of execution, with the parties submitting that the merits must be addressed before any disposition.
+heard | The court heard the rebuttal arguments and scheduled the next round of evidence for the same day.
+heard | The court heard the rejoinder from the writ petitioner, completing the sequence of oral submissions before entering the matter for orders in the final phase.
+heard | The court heard the victim’s statement today; we’ll follow up with forensic reports.
+heard | The court heard the witness testimony and the cross‑examination was conducted smoothly.
+heard | The court heard the witnesses and the lawyer's arguments were taken into account.
+heard | The court heard the witnesses as scheduled, and the arguments from both counsel were recorded for the upcoming deliberations.
+heard | The court is considering the documentary evidence, no direction on final orders yet.
+heard | the court is currently hearing the final round of submissions on the stay application and the judge has asked for a brief note on the potential damages so the arguments are wrapping up but not done
+heard | The court is deliberating on the admissibility of the electronic records, no order yet.
+heard | The court is going through the file, no date has been mentioned for the next appearance.
+heard | The court listened to both sides and the witnesses were heard in full.
+heard | the court listened to the petitioners on the injunction aspect and the respondent has yet to place his oral submissions on why the balance of convenience favors him so it is a two way street being heard
+heard | The court listened to the plaintiff’s examination of a key witness in case number 2024/IC/31, and the defense has delivered its counter‑cross‑examination.
+heard | The court recorded the objections to the documentary proof and allowed them, continuing the hearing process.
+heard | The court recorded the oral submissions of the advocate on the applicability of the specific statute, noting that the file will be considered along with the written notes.
+heard | The court recorded the plaintiff’s argument and the defendant’s reply, and the case will continue at the next hearing as per the order.
+heard | The cross-examination was thorough, the counsel is now waiting for the judge’s direction on further witnesses.
+heard | The defence counsel submitted a written statement and the court admitted it, the hearing is still ongoing.
+heard | The defence raised a preliminary objection which the judge entertained, and the hearing remains open for further argument.
+heard | the defendant got into the witness box and the cross examination started at noon and we have gone through maybe thirty pages of the diary so the examination is far from over but the process is definitely underway right now
+heard | The defense raised objections to the cross‑questioning, and the bench allowed them, leaving the case still under hearing.
+heard | The defense’s oral argument regarding jurisdiction in case No. 2024/DR/067 was heard by the bench, and the matter will be taken up again after the scheduled break.
+heard | The evidence was heard, and the witness was cross‑examined as instructed.
+heard | The hearing commenced and the cross‑examination was carried out as per schedule.
+heard | The hearing concluded with the judge recording the arguments from both sides, and the case will remain in suspense until the next hearing.
+heard | The hearing continued with the examination of the key witness on motive, with the remaining questions to be addressed in the next scheduled hearing.
+heard | The hearing continued with the judge hearing the testimonies back‑to‑back.
+heard | The hearing ended with the judge taking cognisance of the cross‑examination, and the matter will proceed to the next scheduled hearing.
+heard | The hearing in Hall 1 featured the plaintiff’s submission of new evidence under case 2024/IC/10, and the defense has examined the witness on the same matter.
+heard | the hearing on the revision petition started with the grounds of appeal and the counsel for the appellant laid out his first three points clearly so the court is now considering those details without any delay
+heard | The hearing proceeded, and all oral arguments were heard before the judge.
+heard | The hearing saw all arguments being heard and the witness testimony was reviewed.
+heard | The hearing today included the plaintiff’s submission of the evidence regarding the alleged assault in case 2024/IC/11, and the defense has responded with its own witness.
+heard | The hearing today involved the plaintiff's oral testimony and the judge's note that the matter will be heard further today.
+heard | The hearing today recorded the plaintiff’s argument concerning the injury claim in case 2024/IC/08, and the defense has presented its own witness testimony.
+heard | The hearing today saw the counsel's arguments on precedent, and the judge asked for further citations before concluding.
+heard | The hearing today saw the defendant’s cross‑examination of the plaintiff’s witness in case 2024/IC/14, and the judge has taken note of the arguments.
+heard | The hearing took place and the judge heard the oral arguments from both counsel.
+heard | The hearing went on for two hours, and the judge heard the oral submissions fully.
+heard | The Hon’ble Bench has heard the opening arguments from the plaintiff, Mr. Kumar Sharma, under case number 2024/IC/12 in Hall 3, and the defense has presented preliminary evidence.
+heard | The Hon’ble Bench has taken the plaintiff’s argument regarding property dispute in case 2024/IC/19, and the defense has presented an expert testimony.
+heard | The judge called on the standing counsel to address the preliminaryobjection, which is now sub judice.
+heard | The judge heard our case file and the witness statements were reviewed carefully.
+heard | The judge heard the amendment petition and directed that the matter be heard further on the same day.
+heard | The judge heard the argument on the applicability of Section 12 in case No. 2024/DR/014, and the matter will be revisited after the parties file supplementary affidavits.
+heard | The judge heard the evidence and the witnesses were examined in detail.
+heard | The judge heard the expert’s testimony and asked a few follow‑up queries.
+heard | The judge heard the witness statements, listened to the counter‑arguments, and has scheduled the next hearing to follow the current court calendar.
+heard | The judge listened to the arguments and the witness evidence was heard accordingly.
+heard | The judge listened to the brief on the relevance of the forensic report, noting that the report is admissible and will be weighed with other evidence.
+heard | The judge listened to the evidence and the witnesses were heard in sequence.
+heard | The judge listened to the financial records we submitted and heard the key discrepancies.
+heard | The judge listened to the plaintiff’s evidence, took note of the defendant’s counter‑arguments, and scheduled the next hearing for a later date.
+heard | The judge listened to the statutory interpretations offered by both sides and ordered continuation of the hearing.
+heard | The judge listened to the summary of the case and ordered that the remaining issues be heard in the same session.
+heard | The judge noted the plaintiff’s examination of a key witness in case 2024/IC/32, and the defense has delivered its own cross‑examination.
+heard | The judge questioned the deponent on inconsistencies in the timeline, after which the court took up the next witness for examination in the same session.
+heard | The judge recorded the plaintiff’s presentation of financial records in case 2024/IC/22, and the defense has rebutted with alternative figures.
+heard | The judge solicited detailed inputs on the jurisdictional issue, the argument is ongoing.
+heard | The judge took account of the arguments from both parties, and the case will remain pending until the next hearing date set by the court.
+heard | The judge took note of the cross‑examination of the expert witness, and the proceedings will resume on the date fixed in the court’s schedule.
+heard | The judge took note of the witness testimony, listened to both counsel’s arguments, and the case will continue to the next hearing as per the court’s order.
+heard | The learned judge listened to the counter-affidavit filed by the respondent and directed us to appear on the scheduled date to hear the final rejoinder.
+heard | The magistrate heard the oral submissions of both parties in case No. 2024/DR/021, after which the hearing was paused pending additional filings.
+heard | The main witness is done, now the prosecution is calling the next two witnesses, please collect the paper book from the clerk.
+heard | the matter was argued on the point of limitation and the court accepted the oral submission that the defect was curable so the case survives and moves to the next stage of arguments
+heard | the matter was kept in hearing today on the question of venue and the judge actually read out the first clause of the contract while the counsel were explaining the implications so it is being actively deliberated
+heard | The opposing counsel’s rebuttal was heard and noted by the presiding officer.
+heard | The parties are in the process of presenting their closing arguments, date not fixed.
+heard | The plaintiff's counsel delivered the opening remarks and the judge asked for the next set of evidence, indicating the hearing is ongoing.
+heard | The plaintiff’s oral submissions on breach of fiduciary duty in case No. 2023/DR/038 were heard, and the court signaled that the hearing will continue after a short recess.
+heard | The proceedings in Hall 2 involved the plaintiff’s lawyer, Dr. Anand Mehta, presenting the main argument in case 2024/IC/18, and the defense has rebutted with counter‑evidence.
+heard | The proceedings in Hall 3 involved the plaintiff’s witness examination regarding the alleged breach in case 2024/IC/25, and the defense has delivered a cross‑examination.
+heard | The proceedings of Hall 1 featured the plaintiff’s submission of the settlement agreement under case 2024/IC/24, and the defense has responded with its own documents.
+heard | The proceedings of Hall 2 included the plaintiff’s submission of the contract documents under case 2024/IC/28, and the defense has responded with an affidavit.
+heard | The respondent’s advocate finished his submission on the limitation period, and the court will now hear the complainant's final remarks on the issues.
+heard | The second respondent was examined-in-chief today, covering his employment history, and the court has scheduled the cross-examination for the subsequent date.
+heard | The testimony of the medical expert in case No. 2024/DR/033 was heard today, and the bench noted that the evidence will be revisited before any final decision.
+heard | The trial court recorded the deposition of the prosecution witness regarding the incident, completing half of the evidence presented by the state.
+heard | The witness for the appellant in case No. 2023/DR/054 gave a detailed statement, and the magistrate heard the account, with the case set to proceed later this week.
+heard | The witness is still on the stand, his testimony regarding the land survey is incomplete.
+heard | The witness stand was occupied by the expert witness who testified on technical details, marking a significant portion of the evidence as complete before the adjournment.
+heard | The witness was examined on cross and the judge noted the findings, the hearing will proceed with additional evidence.
+heard | This hearing covered the opening submissions, and the next stage will be addressed later.
+heard | Today all arguments were heard and the witness testimony was examined thoroughly.
+heard | Today ke proceedings me, judge ne key documents aur oral proofs ko thoroughly heard kiya.
+heard | Today marked the conclusion of the trial phase where the third party was examined, and the court will proceed to hear closing arguments next month.
+heard | Today the counsel presented the documentary evidence and the court recorded the statements, the hearing will continue tomorrow.
+heard | Today the defence presented its evidence, and the matter will be taken up again.
+heard | Today's hearing included the reading of the plaint and the cross‑examination of the second witness, with more to come.
+heard | Today's session covered the preliminary issues and the judge recorded the testimony, with more arguments to follow.
+heard | Today's session had the judge hearing the statutory interpretations we put forward.
+heard | Today, in Hall 3, I presented the plaintiff’s breach of contract claim in case No. 2023/DR/015, and the judge heard the opening statements before we paused for further evidence.
+heard | Today, the court heard the cross‑examination of the landlord in case No. 2023/DR/082, and the bench ordered that the hearing continue on the next available date.
+heard | Today, the court heard the plaintiff’s application for interim relief in case No. 2023/DR/082, and the judge directed that the hearing continue after a short adjournment.
+heard | Today’s session was solely dedicated to hearing the oral evidence from the joint family members.
+heard | Tribunal recorded the plaintiff’s rebuttal, and the next hearing will be set.
+heard | uh so the court heard the witness testimony today and we’ll continue tomorrow
+heard | uh the case was heard today with both parties presenting and no final order yet
+heard | uh the judge heard the final arguments but no order was pronounced
+heard | uh the magistrate heard the oral submissions and set it down for continuation
+heard | uh the witness was in the box this morning and the prosecution started their examination but he was kind of evasive about the timeline so the judge asked if we wanted to continue tomorrow and we said yes so the cross examination is still very fresh here
+heard | uh they were going to take up the interim application but the court decided to give it a day because the petitioner had some documents to file and the judge said the matter will be next in line for substantive argument on the coming date so it is not closed but not adjourned indefinitely either
+heard | uh we had the oral arguments heard and the judge asked for more submissions later
+heard | um so the technical side of the valuation was the main point and the learned judge actually listened to the entire first half of our submission on the tax deduction rules before breaking for the afternoon so the record shows partial hearing done today
+heard | um so we are in the second day of the final arguments and the senior counsel is now dealing with the constitutional validity issue which took up most of the morning session
+heard | um the bail application was taken up and the court actually discussed the antecedents of the crime which is a good sign that it is being argued on the merits rather than just noted
+heard | um the counsel made their opening remarks and the hearing is not finished
+heard | um the court heard the statutory references and the case will be taken up again
+heard | um the judge heard the cross examination of the third witness and we’ll proceed tomorrow
+heard | um the judge heard the legal points raised and the case will be continued later
+heard | um the judge listened to our cross examination and the matter is still pending
+heard | um the key witness was examined on the credibility front and the judge was quite sharp asking for specific dates from the ledgers so the evidence gathering is very much in full swing right here
+heard | um the substantive hearing on the cost of land was actually commenced and the auction price was the first point discussed so the court is now on record that the valuation arguments are in progress
+heard | um they started the hearing on the matrimonial relief yesterday but today was dedicated specifically to the financial audit so the arguments on expenses are being laid out fresh now
+heard | Umm, the reply on the contract was heard, the learned judge asked for original pieces corroborating the date of signing.
+heard | Umm, we argued the writ petition today, the first three grounds are done, the fourth ground on violation of natural justice is pending.
+heard | Upon review, the court heard the appellant’s plea and the respondent’s rebuttal, with the case slated for a further hearing on the prescribed date.
+heard | Wait, I just left the chamber, the judge was reading the earlier order, then we argued on the stay conditions, pending further points.
+heard | Wait, the cross was just ended, the witness is going, the defense has to ask about the video footage, very important part.
+heard | Wait, the judge was dictating the interim order, then he asked for arguments on the primary question, I was explaining the law.
+heard | Wait, the record was just received, the court is reading the deposition, then arguments will start on the interpretation, kept it for reading.
+heard | We are halfway through the legal arguments, the respondent's brief was just accepted.
+heard | we are in the middle of the final arguments right now actually the junior had started on the procedural history and the judge was asking specific questions about the service of notice so the substantive part is still being laid out
+heard | We are in the middle of the rebuttal stage, the plaintiff has just begun her points.
+heard | We are stuck on the technical aspect of the appeal, the judge wants more clarity.
+heard | We are tackling the second point of controval, the first point was settled yesterday.
+heard | We closed the evidence on the liability aspect, the damage claim argument is still pending.
+heard | We completed the plaintiff's argument on jurisdiction and the bench signaled that the hearing will resume after a short break.
+heard | We concluded the hearing on the preliminary challenge to the title, and the court will now turn to the issue of possession in the coming session.
+heard | we couldn't finish the arguments today because the court was running behind by nearly two hours but the judge did not post it for a future date he just said the arguments will be concluded on the next listed day so it is still being heard actively
+heard | We discussed the prayer for probate, the documents were scrutinized, court wants a certified copy of the original will, hearing continues after that.
+heard | We examined the accounts ledger under cross-examination, uncovering new financial trails that will form the basis for our closing argument in the next hearing.
+heard | We filed the supplementary petition and the judge heard the rationale behind it.
+heard | We finished the direct examination of the third witness, no rebuttal was offered.
+heard | We got through the first set of arguments; the bench is still listening to the evidence.
+heard | We have heard the plaintiff’s oral arguments and will continue tomorrow.
+heard | We have just finished the oral evidence from the plaintiff's side; the bench will hear the defence's evidence later.
+heard | We heard the statement of the complainant, the defense has yet to respond fully.
+heard | We heard the witness testimony and the judge took note of the evidence presented.
+heard | We just completed the cross‑examination of the material witness, and the court will hear the next set of questions shortly.
+heard | We just completed the procedural hearing; the judge heard all the procedural contentions.
+heard | We just wrapped up the cross‑examination of the key witness and the court directed to continue with additional testimonies.
+heard | We presented our case and the judge heard the arguments and noted the key points.
+heard | We presented the affidavits and the bench took them into consideration, the matter stays under hearing.
+heard | We presented the annexures and the court heard the supporting remarks.
+heard | We presented the CCTV footage and the court heard the analysis we gave.
+heard | We presented the cross‑examination of the forensic expert, and the bench indicated that the hearing will continue after a recess.
+heard | We presented the documentary evidence exhibit D-4 through D-9, and the judge has noted the discrepancies for scrutiny during the subsequent proceeding.
+heard | We presented the escrow documents in case No. 2022/DR/101, and the bench heard the evidence, indicating that the hearing will be extended to cover all issues.
+heard | We presented the title deed evidence in case No. 2022/DR/034, and the judge heard the submission, noting that the case will be resumed after a brief recess.
+heard | We received the evidence and the judge heard our submissions without delay.
+heard | We resumed the hearing after lunch and covered the first half of the written submissions.
+heard | We spent an hour hearing the final arguments from the prosecution regarding the quantum of damages, with the case now standing for the defence's reply.
+heard | We submitted our pleadings and the court heard our oral submissions today.
+heard | We submitted the expert report and the judge took note, the arguments are still in progress and will be resumed.
+heard | We submitted the forensic report in case No. 2023/DR/078 at 10 a.m. in Hall A, and the magistrate listened to the expert’s findings, with the matter to continue on the next listed date.
+heard | We successfully introduced the witness certificate as Exhibit P-12, and the cross-examination will resume on the same date to conclude this witness.
+heard | well the arguments were taken today and we’re waiting for the next date
+heard | well the bench heard the summary judgment applications and it’s still ongoing
+heard | well the court heard the interim applications and the next hearing is pending
+heard | well the defence cross examined the key witness and the matter is still active
+heard | Witness testimony ka mahatvapurn hissa aaj court ne formally heard kiya, but verdict abhi tak nahi diya gaya.
+heard | Witness W-03 ki examination complete nahi hui, unhone testy details di, abhi cross-examination kal se shuru hogi isliye conclusion pe jana galat hai.
+heard | yeah the counsel’s arguments were heard and the judge reserved further hearing
+heard | yeah the defence gave its rebuttal and the bench said we’ll hear more later
+heard | yeah the hearing continued with the respondent’s evidence and it’s not over
+heard | yeah the hearing proceeded with the affidavit evidence and we await next steps
+heard | yeah the witness was examined and the bench indicated further hearing
+heard | Yesterday's proceedings confirmed that the plaintiff’s evidence was duly examined, and the court listened to the defendant’s counter‑arguments, with the case scheduled for further hearing tomorrow.
+heard | Your case saw the first set of testimonies recorded, with additional hearings to follow.
+heard | அதிகாரப்பூர்வமாக வாதங்களை இன்றைய நாளில் எடுத்துக் கொண்டோம், மீதமுள்ள அம்சங்களை அடுத்தவாரம் தொடருவோம்.
+heard | இன்று நியமிக்கப்பட்ட அனைத்து வாதங்களும் கேட்கப்பட்டு, இன்னும் முடிவு எடுக்கப்படவில்லை.
+heard | இன்று நீதிமன்றத்தில் வாதங்கள் முழுமையாக கேட்கப்பட்டன; அடுத்தநாளில் மீதமுள்ள பாகத்தைத் தொடர்வோம்.
+heard | இன்று நீதிமன்றம் எங்கள் கடைசி குறுக்குவாதத்தை கேட்டது, ஆனால் தீர்மானம் இன்னும் எடுக்கப்படவில்லை.
+heard | இன்று நீதிமன்றம் எங்கள் முன்வைத்த சான்றுகளையும், எதிர் பக்கத்தின் மறுப்புகளையும் எடுத்துக் கொண்டது, மேலும் விவாதம் நிலுவையில் உள்ளது.
+heard | இன்று நீதிமன்றம் எங்கள் முழு வாதத்தையும் கேட்டது; அடுத்தநாளில் மீதமுள்ள விவரங்கள் விவாதிக்கப்படும்.
+heard | இன்று நீதிமன்றம் எங்கள் வழக்கின் முதல் பகுதியாக வாதங்களைப் பெற்றது, பின்னர் மீதமுள்ள அம்சங்களைத் தீர்மானிக்க நேரம் கொடுத்தார்.
+heard | இன்று வழக்கு எங்கள் வாதங்களை முழுமையாகத் தாக்கல் செய்தது, ஆனால் தீர்மானம் இன்னும் விடுபட்டுள்ளது.
+heard | எங்கள் பக்கம் இருந்து சான்றுகள் ஒப்படைக்கப்பட்டன; எதிர் பக்கம் அதன் மீதான கேள்விகளை இன்றே முன்வைத்தது.
+heard | எதிர் பக்கத்தின் சான்றுகள் இன்றைய செஷனில் ஒப்புக்கொள்ளப்பட்டது, ஆனால் தீர்வு இன்னும் உறுதிப்படுத்தப்படவில்லை.
+heard | எதிர் பக்கத்தின் வாதமும் இன்றே கேட்கப்பட்டு, மீதமுள்ள விஷயங்கள் அடுத்த செஷனில் தொடரும்.
+heard | சாட்சியாளர் வாக்களித்தார், அவருடைய விளக்கமும் எதிர் வாதமும் இன்று எடுத்துக்காட்டப்பட்டன, இன்னும் சில புள்ளிகள் மீதமாக உள்ளன.
+heard | சாட்சியாளர் விவரங்களை இன்றைய அமர்வில் விளக்கினார்; மீதமுள்ள கேள்விகள் அடுத்த செஷனில் தீர்க்கப்படும்.
+heard | நிகழ்ந்த ஒத்திகை இன்றைய செஷன் வரை மட்டுமே, மேலும் விவாதம் அடுத்தநாள் தொடரும்.
+heard | நீதிபதி இன்று வழங்கிய வழக்கின் பகுதி மட்டுமே கேள்வியாய், பின்னர் மீதியைத் தீர்க்க நேரம் ஒதுக்கினார்.
+heard | நீதிபதி இன்று வாதங்களைப் பார்வையிட்டார்; அடுத்த வாரம் மீதமுள்ள விவரங்களைத் தீர்மானிக்க அழைத்தார்.
+heard | நீதிமன்றம் இன்றைய தினம் எங்கள் விவாதங்களைத் துவக்கியது; மீதமான புள்ளிகள் அடுத்ததாகக் கலந்துரையாடப்படும்.
+heard | நேர்முக விசாரணை தொடங்கியதும், எதிர் புறம் தனது எதிர்ப்பை முன்வைத்தது; மீதமுள்ள விவாதங்கள் பின்னர் நடைபெறும்.
+heard | நேற்று நியமிக்கப்பட்ட கேள்விகள் அனைத்தும் கேட்கப்பட்டன; ஆனால் தீர்மானம் இன்னும் விடுபட்டிருக்கிறது.
+heard | நேற்று நீதிமன்றம் எங்கள் கடைசி வாதங்களைப் பெற்றது; பின்னர் மீதமுள்ள அம்சங்களைத் தொடர வேண்டும்.
+heard | நேற்று நீதிமன்றம் எங்கள் கோரிக்கைகளை முழுமையாகக் கேட்டு, அடுத்தக்கட்ட விவாதத்தை ஒதுக்கியது.
+heard | மறைமுக சாட்சி ஒப்புதல் பெற்றது; அடுத்த தேதி வரை மீதம் உள்ள விவாதங்களை நிர்ணயிக்கப்படும்.
+heard | முதலாவது சாட்சியாளர் விவரங்கள் இன்றைய அமர்வில் கேட்டுப் பார்ப்பது முடிந்தது; பின்னர் மீதம் உள்ளது.
+heard | வாதமும் சாட்சியாளர் விளக்கமும் இன்றைய நாளில் நிறைவு பெற்றன; தீர்மானம் அடுத்த செஷனில் வழங்கப்படும்.
+heard | வாதம் மற்றும் சாட்சியாளர் விசாரணை இன்று தொடங்கியது; மீதமான பகுதிகள் மீதம் உள்ளது.
+order_reserved | > "Avaru full arguments kitta mela, idhu order reserved pannalam, next joindhu vachu.", "Etta argument da, court irukkalam, judgment reserved pannalam, date week vachu.", "Complete hearing aagidam, order reserved, next date block pannalam, hope good result.", "Oru point-a vachiru, final order reserved, judgment week pannalam, tension matu panna.
+order_reserved | Aaj ke mulakaat ke baad judge ne kaha ki judgment later aayega.
+order_reserved | Aaj ke mulakaat mein sab baatein nipt gayi, ab judgment ke liye thoda intzaar rahega.
+order_reserved | Aaj ke session ke baad judge ne kahaa ki final judgment baad mein aayega.
+order_reserved | Aaj ke session ke baad sab arguments clear ho gaye, ab order ke liye intzaar.
+order_reserved | Aaj ke session mein sab arguments complete ho gaye, order ke liye thoda samay.
+order_reserved | Aaj ki hearing ke baad judge ne kaha ki order baad mein sunaya jayega.
+order_reserved | Aaj ki sunwai complete hui, ab court ka order aane tak sab wait karein.
+order_reserved | Abhi ke liye court ka order postpone kar diya gaya hai, intzaar karte hain.
+order_reserved | Abhi ke liye court ne decision ko hold par rakha hai, order baad mein aayega.
+order_reserved | Abhi ke liye court ne order ko postpone kar diya, final decision baad mein milega.
+order_reserved | Abhi ke liye order pending hai, bench ne decision ko reserve kar diya.
+order_reserved | Abhi tak final ruling nahi, par sab arguments complete, order reserve status hai.
+order_reserved | Abhi tak koi final decision nahi hua, sab arguments sun lein gaye, court ne order reserve kiya hai.
+order_reserved | Abhi tak koi ruling nahi, lekin sab points cover ho gaye, aur order reserve hai.
+order_reserved | Abhi to bench ne case ko reserve kar diya hai, order aane tak rukte hain.
+order_reserved | Advocates briefed: judgment to be released post‑hearing.
+order_reserved | Advocates informed: final order forthcoming this evening.
+order_reserved | After a thorough review of the land revenue records, the revision application number rev two twenty four of four ten has been kept for orders to be passed on the scope of amendment.
+order_reserved | After an intense two-hour session on the constitutional validity, the writ petition filed by citizen advocacy group, number w pi one two three of two twenty-four, stands posted for the court to render its final verdict.
+order_reserved | After concluding arguments in Rajesh Kumar vs. State, C/2023/0456, in Courtroom 3, the bench informed us that the judgment will be delivered on a later date.
+order_reserved | After hearing both sides in the dispute of Mehta vs. Housing Authority, reference no. H-2022/089, in Hall B, the court stated the judgment is pending and will be announced later.
+order_reserved | After hearing the aggrieved party one last time, the review petition number r pi four five six of two twenty-four has been kept in abeyance for the court to deliberate on the jurisdictional issue.
+order_reserved | After hearing the final reply from the petitioner, the habeas corpus petition number h c two twenty four of one one has been kept for the court to decide on the legality of detention.
+order_reserved | After the final submissions in the matter of Rao vs. State Agriculture Dept., reference S-2022/331, in the main courtroom, the judge announced the order will be reserved for a later date.
+order_reserved | Alert: they’ve set the order for release after noon.
+order_reserved | All arguments heard, judge has reserved order, judgement will be pronounced later.
+order_reserved | All arguments heard, judge mulls, orders reserved for tomorrow
+order_reserved | All arguments made, order reserved.
+order_reserved | All arguments over, order reserved for now, judgement will be pronounced later.
+order_reserved | All arguments wrapped, orders reserved.
+order_reserved | All documents verified aagi, oral arguments finished, order reserved, final date vachu.
+order_reserved | All done, judge reserved order, will announce it later
+order_reserved | All done, judge said orders will be reserved, no final decision
+order_reserved | All evidence submitted; the final order is pending and will be announced at a later hearing.
+order_reserved | All issues decided to be order reserved, next joindhu vachu, no sudden change.
+order_reserved | All points argued, and the judge has indicated the order will be posted later.
+order_reserved | All points done, judge said order reserved, will post soon
+order_reserved | All points made, judge said order reserved, no ruling yet
+order_reserved | All points presented, judge mentioned the order will be issued after the council's deliberation.
+order_reserved | All set, judge said we’ll get the order after deliberation
+order_reserved | All set, they’ll upload the final order on the portal shortly.
+order_reserved | All sides have presented, court has reserved the order, judgement will be announced later.
+order_reserved | All sides satisfied, order reserved.
+order_reserved | All submissions are complete, and the judgment will be delivered in due course.
+order_reserved | All submissions are in; the order is held for later issuance.
+order_reserved | All submissions complete, judge has reserved the order, judgement upcoming.
+order_reserved | Arguments complete, judge will keep order reserved, verdict later
+order_reserved | Arguments completed; the court will reserve the final order for a later date.
+order_reserved | Arguments concluded, order reserved, judgment week vachu, stay calm."]}
+order_reserved | Arguments finish hote hi court ne order ko reserve kiya, aur judgement future me aayega.
+order_reserved | Arguments finished, judge told us order reserved, no ruling yet
+order_reserved | Arguments sealed; judgment reserved for next session.
+order_reserved | Arguments thorough aagidam, order reserved, judgment week vachu, hope favorable.
+order_reserved | Awaiting the court's written order, which will be dispatched shortly.
+order_reserved | Bench ne aaj ke arguments ko consider kar liya, ab order reserve kar diya gaya hai.
+order_reserved | Bench ne aaj ke din sab cheezein note ki, ab order baad mein aayega.
+order_reserved | Bench notes: order reserved, will be entered after recess.
+order_reserved | Bench signaled that it will pronounce its findings at a later date.
+order_reserved | Bench: final order postponed, to be issued tomorrow.
+order_reserved | Bench: final order withheld, to be posted on record.
+order_reserved | Bench: judgment reserved, will be announced in writing.
+order_reserved | Boss, arguments wrapped, waiting on the final decree.
+order_reserved | Brief: the bench concluded, order to be issued in writing.
+order_reserved | Call on the bench: order to be pronounced on 12th Oct.
+order_reserved | Call on: all arguments over, order reserved for future.
+order_reserved | Case arguments concluded, court reserved the order, judgement to be declared soon.
+order_reserved | Case closed in terms of speaking, judge will reserve order later
+order_reserved | Case closed, order reserved for later.
+order_reserved | Case closed: order reserved, no judgment.
+order_reserved | Case concluded in court, judge reserved order, to be announced later
+order_reserved | Case done, court will write judgment later, just reserve for now
+order_reserved | Case done, judge will reserve the order, to be posted soon
+order_reserved | Case ends in speaking, judge will reserve order for later
+order_reserved | Case fully heard aagidam, order reserved, judgment week vachu, ekkuva risk illa.
+order_reserved | Case has been fully argued, and the judgment will be made public later.
+order_reserved | Case ki arguments ab complete ho gayi hain, judge ka order abhi reserve hai, aur vakt me judgement aayega.
+order_reserved | Case settled in discussion, judge will reserve the order
+order_reserved | Case: all pleas heard, order reserved.
+order_reserved | Case: hearing ended, order reserved.
+order_reserved | Case: hearing wrapped, order reserved.
+order_reserved | Check: the court will publish the order once they sign it.
+order_reserved | Clarification: the final decree will be released after the day's session.
+order_reserved | Closing arguments done, order reserved, final date vachu, prepare for judgment.
+order_reserved | Complete cross examination aagi, arguments finished, order reserved, judgment week pannalam.
+order_reserved | Counsel for the opposite side also noted that the ruling will be issued soon.
+order_reserved | Counsel noted: judgment will be delivered post‑court.
+order_reserved | Court completes hearing; order to be read on 15th Nov.
+order_reserved | Court concludes, verdict to be announced on the docket.
+order_reserved | Court has completed hearing and will issue its ruling in due time.
+order_reserved | Court has heard all sides, order reserved, judgement to be issued next.
+order_reserved | Court has reserved the order after hearing all arguments, judgement pending.
+order_reserved | Court has taken all arguments, order is now reserved, judgement pending for release.
+order_reserved | Court has taken all arguments, order reserved, judgement to follow.
+order_reserved | Court hearing length aagi, but arguments complete, order reserved, next joindhu vachu.
+order_reserved | Court ne aaj ke din sab points sun liye, ab decision ke liye thoda samay manga hai.
+order_reserved | Court ne aaj ki sab baatein note kar li, ab order ke liye rukna padega.
+order_reserved | Court ne aaj ki sab baatein sun li, ab final order ke liye rukna padega.
+order_reserved | Court ne arguments ko consider kiya, order ko reserve kar diya, judgement future me aayega.
+order_reserved | Court ne sab arguments sun liye, aur order ko reserve kar diya, judgement pending hai.
+order_reserved | Court ne sab baatein sun li, order reserve hua, judgement aage aayega.
+order_reserved | Court observation mela, order reserved, judgment week vachu, listen closely.
+order_reserved | Court wraps up; order to be filed on the official register.
+order_reserved | Court: decision held in reserve, order to follow shortly.
+order_reserved | Court: decision pending, order to be served by end‑day.
+order_reserved | Court: hearing closed, orders reserved.
+order_reserved | Court: hearing concluded, judgment reserved.
+order_reserved | Court: hearing finished, order reserved.
+order_reserved | Decision will be announced after the court completes its deliberation.
+order_reserved | Detailed arguments aagidam, order reserved, judgment week pannalam, relief likely.
+order_reserved | Docket shows that the order will be uploaded by the end of the week.
+order_reserved | Done talking, judge said judgment reserved, will come out later
+order_reserved | Final arguments complete, order reserved.
+order_reserved | Final order pending; will be pronounced at the next listing.
+order_reserved | Final order reserved, hearing complete.
+order_reserved | Final point mela, order reserved, next date vachu, no more adjournment.
+order_reserved | Final pronouncement deferred, order to be issued shortly.
+order_reserved | Final round of replications has been closed in the partition suit of the Dagar family, civil number nine zero eight of two twenty-three, and the court has directed that the final decree will be communicated via written order.
+order_reserved | Final: they’re holding the order till the end of the day.
+order_reserved | Finished arguments, judge will hold off on order, reserved for later
+order_reserved | Finished arguments, judge will keep it reserved, no final decision today
+order_reserved | Finished speaking, judge will keep decision pending, order reserved
+order_reserved | Finished, judge reserved the order, to be declared soon
+order_reserved | Finished, judge will reserve the order, no verdict today
+order_reserved | Full hearing aagidam, no adjournment for arguments, order reserved, judgment week vachu.
+order_reserved | FYI, the bench has reserved the order for tomorrow morning.
+order_reserved | Got the hearing over, they’ll release the order on Friday.
+order_reserved | Having completed all submissions in the matter of Rao vs. City Council, case X-2020/501, in the Main Hall, the magistrate announced that the order will be posted after deliberation.
+order_reserved | Having completed the hearing for Gupta vs. City Water Board, case no. W-2024/023, in Courtroom 4, the bench reserved its order for a future date.
+order_reserved | Heads‑up, the court will upload the order later this week.
+order_reserved | Hearing complete, judge ne order reserve kiya, aur judgment ka announcement abhi aana baaki hai.
+order_reserved | Hearing complete, order reserved, next date vachu, ekkuva extra motion illa.
+order_reserved | Hearing ka samapan ho gaya, ab judge ke order ke liye thoda aur samay chahiye.
+order_reserved | Hearing ke baad bench ne kaha ki order aane tak sab parties ko intzaar karna padega.
+order_reserved | Hearing over, judge said will reserve order, no decision yet
+order_reserved | I am pleased to note that the court has chosen to reserve its decision today.
+order_reserved | I have completed my case narrative; the order will be communicated after the bench's deliberation.
+order_reserved | I have finished my plea, and the judge has reserved the order for a future pronouncement.
+order_reserved | I was informed that the order will be posted on the court's website tomorrow.
+order_reserved | I wrapped up the final arguments; the judgment is pending and will be delivered later this week.
+order_reserved | In the contempt matter involving the municipal officer, register number c m two twenty-four of seven, the single judge has concluded the inquiry and will communicate the outcome in a detailed written order.
+order_reserved | In the ejectment suit between tenant Suresh Kumar and landlord Mrs. Shantaben, item number thirty-eight, the bench has taken the matter up for orders to be pronounced at a later date after hearing all points.
+order_reserved | In the hearing of Gupta vs. State Electricity Board, case number S-2023/214, held in Courtroom 5, the judge indicated that the final order will be released in due course.
+order_reserved | In the hearing of Kumar vs. Central Procurement, file no. C-2023/279, held in Hall F, the court indicated the order will be posted after deliberation.
+order_reserved | In the matter of Kumar vs. Public Works Dept., case number P-2024/112, held in Hall C, the court has reserved its order for a future date.
+order_reserved | In the matter of Singh vs. Municipal Services, D-2021/219, held in Hall H, the judge indicated the judgment will be delivered at a later date.
+order_reserved | In the original petition concerning the election bond, matter number op two twenty-four of eight, the high court has closed the proceedings and will pronounce the final award on the relief sought.
+order_reserved | In the trademark infringement case against BigMart, matter number i pc sec one four of two twenty-four, the session judge has noted the points of dispute and indicated that his analysis will follow in a future hearing.
+order_reserved | In the trademark opposition, case number tmo two twenty four of eight eight, the final hearing on distinctiveness was concluded and the court will issue its order via electronic delivery.
+order_reserved | In the writ of certiorari challenging the bye-laws, number w p two twenty four of nine, the court has noted all contentions and will refer the matter for a final order on its website.
+order_reserved | Info: we’re done, expect the judgment to be posted by evening.
+order_reserved | It is now in the hands of the justice for a reasoned verdict
+order_reserved | Judge adjourned the pronouncement, saying the order will be posted after further consideration.
+order_reserved | Judge has taken all sides, order is reserved, final judgment coming later.
+order_reserved | Judge indicated that the decision will be announced after the recess.
+order_reserved | Judge said the order will be released after a thorough review, not today.
+order_reserved | Judge: hearing finished, orders reserved.
+order_reserved | Judgement reserved, hearing over.
+order_reserved | Judge’s note: decision pending, will be pronounced later today.
+order_reserved | Judgment reserved, all sides have spoken.
+order_reserved | Judgment reserved; order to be posted on the court's website.
+order_reserved | Just heard they’ll announce the ruling after the break.
+order_reserved | Just wrapped up the final submissions in matter number four five two of two twenty-four regarding the custody of Minor Ananya in Hall Two, where Justice Rao has kept the matter posted for pronouncement next Thursday.
+order_reserved | Legal points clarify panniranga, order reserved, judgment week pannalam, stress matu vechu.
+order_reserved | Listen, the final order will be uploaded tomorrow morning.
+order_reserved | Magistrate noted that the judgment will be communicated in the next few days.
+order_reserved | Maine sab points rakhe, ab bench ne order reserve karne ka faisla kiya.
+order_reserved | Matter is now closed for argument, pending the court's eventual order.
+order_reserved | Mere arguments poore ho gaye, ab court ka order baad ki date tak sunaya jayega.
+order_reserved | Mere brief ke baad bench ne kaha ki final order baad mein aayega.
+order_reserved | Mere sab documents submit karne ke baad court ne order reserve kiya hai.
+order_reserved | Message: all arguments done, awaiting the official order.
+order_reserved | My client and I await the judgment which will be pronounced in the coming days.
+order_reserved | My client is waiting for the judgment to come down
+order_reserved | Naan inga arguments submit panniten; court verdict will be announced on the scheduled date.
+order_reserved | Naan inga finish panren, judge solraanga order later varum, stay tuned.
+order_reserved | Namma case ellam argue pannitu, order kudukkum date solli irukanga – soon to be posted.
+order_reserved | Namma case ellam mudichachu, order reserved for pronouncement next week.
+order_reserved | No decision today, order reserved.
+order_reserved | Note: arguments finished, waiting on the written order.
+order_reserved | Notice that the final order will be posted on the official portal tomorrow.
+order_reserved | Notice: they’ll file the decision after the court recess.
+order_reserved | Now the court will issue its order in the evening.
+order_reserved | Objection raise panniranga, but court order reserved, judgment week vachu, trust result.
+order_reserved | Okay, the bench said they'll drop the order after lunch.
+order_reserved | Order not yet rendered; awaiting pronouncement after break.
+order_reserved | Order reserved, case pending adjudication.
+order_reserved | Order reserved, case pending.
+order_reserved | Oru doubt raise panniranga, but final order reserved, next date vachu, prepare response pannalam.
+order_reserved | Our arguments are now fully aired, and the order is yet to be pronounced.
+order_reserved | P.H. case: orders reserved, judgment pending.
+order_reserved | P.H. concluded, order reserved.
+order_reserved | P.H. – arguments closed, judgment reserved for tomorrow.
+order_reserved | Panel has decided to reserve its order and will inform the parties soon.
+order_reserved | Point taken: judgment will be delivered after the day’s session.
+order_reserved | Points have been addressed, and the order will be issued thereafter.
+order_reserved | Postponed: order reserved, no judgment today.
+order_reserved | Proceedings adjourned in sense of decision – order to follow.
+order_reserved | Proceedings concluded with the court reserving its decision for a later pronouncement.
+order_reserved | Proceedings concluded; order to be promulgated on 20th.
+order_reserved | Proceedings ended; order to be uploaded on court portal.
+order_reserved | Proceedings sealed; order will be issued after deliberation.
+order_reserved | Proceedings wrapped; judgment slated for release post‑lunch.
+order_reserved | Quick heads‑up, all points heard, order on file soon.
+order_reserved | R.O. issued, hearing concluded.
+order_reserved | R.O. – final order pending, will be posted later today.
+order_reserved | Record reflects that the order will be pronounced at a future date.
+order_reserved | Reminder: the order is on hold till the court finalises it.
+order_reserved | Reply to affidavit aagidam, final arguments done, order reserved, next joindhu vachu.
+order_reserved | Right, the judgment is being drafted, will get it by end‑day.
+order_reserved | Saare arguments conclude hone ke baad, judge ne order reserve kar liya, judgement aane wala hai.
+order_reserved | Saare points discuss ho gaye, judge ka order abhi ke liye reserved hai, aur soon jaari hoga.
+order_reserved | Saari submissions finish, judge ka order reserved, aur soon judgement aayega.
+order_reserved | Sab arguments present karne ke baad judge ne order ko reserve kar liya hai.
+order_reserved | Sab points discuss ho gaye, ab final order ke liye thoda aur samay chahiye.
+order_reserved | Sir, inga arguments mudichachu; judge solraanga order varaikum innum neram kudukkalam.
+order_reserved | Sir, we’re done, judgment to be posted tomorrow.
+order_reserved | So all oral arguments are finished and we await the written directions
+order_reserved | So basically we have concluded our submissions and are awaiting the outcome
+order_reserved | so i heard the judge say orders will be reserved and released later
+order_reserved | so i heard the judge say the orders will be posted for pronouncement later
+order_reserved | so the case is closed for today and the order will be reserved for later
+order_reserved | So the file has been withdrawn from the record for drafting the order
+order_reserved | so the judge has kept the judgment reserved and will pronounce it soon
+order_reserved | so the judge has kept the order reserved and will issue it later
+order_reserved | so the judge has said the orders will be released for pronouncement later
+order_reserved | so the judge has taken the decision to keep the judgment reserved till later
+order_reserved | So uh the judge has reserved the order on this matter
+order_reserved | source_id
+order_reserved | Speech over, judge will keep it on hold, order reserved for next day
+order_reserved | Submissions have been recorded, and the court will release its order imminently.
+order_reserved | Submissions ke baad, judge ne order ko reserve kar liya, next step judgement ki hai.
+order_reserved | Summary: the proceedings are wrapped up, and the judgment will be delivered shortly.
+order_reserved | Take note, the decision is pending and will be pronounced shortly.
+order_reserved | Talk ended, judge said order is on hold, will announce soon
+order_reserved | The adjudicating officer will release the final order at a later time.
+order_reserved | The aggrieved employee has withdrawn no further questions in the labor dispute, case number l ci five six seven, and the presiding officer has reserved his findings on the unfair termination charges.
+order_reserved | The arguments in the case of Mehta vs. State Housing Board, reference H-2023/112, in Hall G, were concluded and the judge will issue the judgment subsequently.
+order_reserved | The bench concluded the hearing and indicated the decision will be communicated in writing later.
+order_reserved | The bench has deferred the issuance of the order to a future date.
+order_reserved | The bench has indicated that the final order will be pronounced on a later date.
+order_reserved | The bench has reserved its ruling and will publish the order shortly.
+order_reserved | The bench has taken a decision to reserve its judgment, with the order to follow.
+order_reserved | The bench will furnish its order after a short interval.
+order_reserved | The case is currently under adjudication by the court
+order_reserved | The case of Singh & Co. vs. Metro Rail, file no. M-2023/082, in Chamber 3, concluded with the court indicating the decision will be announced in due course.
+order_reserved | The cause is listed for hearing on the specific date mentioned by the clerk
+order_reserved | The counsel for Patel Industries versus Green Earth Ltd., case no. G-2021/332, finished presenting in Chamber 2, and the court noted the decree will be issued subsequently.
+order_reserved | The court finished hearing; the final order will be released post the bench's review.
+order_reserved | The court has been pleased to reserve its opinion
+order_reserved | The court has concluded the hearing and will give its order after the weekend.
+order_reserved | The court has opted to reserve the order pending further deliberation.
+order_reserved | The court has reserved its order and will publish the decision shortly.
+order_reserved | The court has reserved its order on this matter.
+order_reserved | The court has set aside the case for a reserved decision, to be delivered later.
+order_reserved | The court has set aside the order for issuance after today’s hearing.
+order_reserved | The court will provide its final order after today’s session ends.
+order_reserved | The court will release its judgment after the day’s proceedings are wrapped up.
+order_reserved | The court will release its order after today’s proceedings are concluded.
+order_reserved | The decision will be furnished in writing after today’s session.
+order_reserved | The decision will be made available in a written order later today.
+order_reserved | The final arguments in the dispute of Kumar vs. State Land Authority, file no. L-2024/073, in Courtroom 6, were wrapped up and the order will be announced subsequently.
+order_reserved | The final cross-examination of the key witness was not today, but rather we submitted the final reply in the divorce case, number fc two twenty four three zero, and the judge has fixed a date for the judgment to be read.
+order_reserved | The final decree will be communicated after the court completes its review.
+order_reserved | The final order is reserved and will be communicated in due course.
+order_reserved | The final plea for mercy was heard in the criminal appeal number c r a p two twenty four of fifty six, and the bench has decided to outline its reasons in a reserved judgment.
+order_reserved | The final rejoinder was submitted in the specific performance suit regarding the Andheri property, deal number reg one two three, and the bench has decided to reserve its opinion on the adequacy of consideration.
+order_reserved | The final submission regarding the non-disclosure of income was made in the tax assessment review, case number tr two twenty four of two zero, and the tribunal has reserved its liberty to pass a final order.
+order_reserved | The hearing concluded with the court reserving its decision, to be issued subsequently.
+order_reserved | The hearing concluded with the court reserving its order for later pronouncement.
+order_reserved | The hearing for Patel vs. Rural Bank, case number B-2021/056, in Hall D ended, and the magistrate will deliver the judgment at a later time.
+order_reserved | The judge confirmed that the decision will be announced in due course.
+order_reserved | The judge has decided to reserve the order, and it will be released in a future hearing.
+order_reserved | The judge has deferred the pronouncement of the order to a later time.
+order_reserved | The judge has indicated that the order will be pronounced at a future date.
+order_reserved | The judge has reserved the judgment to be pronounced on the next available date
+order_reserved | The judgment is reserved; the court will announce it at a later session.
+order_reserved | The learned judge has taken the matter into closed consideration
+order_reserved | The magistrate said the decree will be communicated at a later time.
+order_reserved | The matter has been taken up for consideration and posted for pronouncement
+order_reserved | The matter is now pending a written order, which will be posted subsequently.
+order_reserved | The matter is situated in the stage awaiting judicial pronouncement
+order_reserved | The matter of Sharma vs. State Transport Authority, D-2021/066, in the main courtroom, finished with the judge stating the decision will be communicated later.
+order_reserved | The matter stands posted for the purpose of reading the order
+order_reserved | The panel has opted to reserve its judgment, with pronouncement forthcoming.
+order_reserved | The panel will issue its judgment once the deliberations are complete.
+order_reserved | The presiding judge noted that the final verdict will be issued later.
+order_reserved | The proceedings ended with the court reserving its ruling, which will appear in the docket soon.
+order_reserved | The proceedings for argument have ceased and the file is pending
+order_reserved | The respondent has finished his last oral reply in the compensation claim, case number civil original six seven eight, and the magistrate has kept the file pending for the passing of the ex parte order.
+order_reserved | The session for Das vs. Central Bank, case C-2021/345, in the main courtroom finished, and the judge mentioned the decision will be communicated subsequently.
+order_reserved | The submission phase is complete and we wait for the operative part
+order_reserved | The tribunal has reserved its ruling and will notify us once it is ready.
+order_reserved | There is no further hearing scheduled until the pronouncement date
+order_reserved | They will pronounce the final decision in a few days
+order_reserved | Today oral length arguments aagidam, order reserved, final date vachu, wait pannalama.", "All points clear aagi, court order reserved pannalam, next joindhu vachu, confident namma side.", "Arguments finished, judgment reserved, next date came up, ekkuva proof submit panrathu illa.
+order_reserved | Today's arguments in the dispute of Varma vs. State Health Dept., case no. H-2022/145, in Courtroom 2, concluded with the judge reserving the judgment for later issuance.
+order_reserved | Today's docket is closed, and the order will be posted on the court's website in a few days.
+order_reserved | Today's hearing for Singh vs. State Transport, D-2022/078, in the lower tribunal concluded, and the judge will issue the judgment after further consideration.
+order_reserved | Today's hearing mudinja, judge said final order will be posted after reviewing the papers.
+order_reserved | Today's proceedings wrapped up, and the final order is pending.
+order_reserved | Today's session for Patel vs. National Insurance, case number I-2022/398, in the lower hall, ended with the court reserving its order for later pronouncement.
+order_reserved | Today's session in the 4th bench for Sharma vs. National Bank, D-2024/078, concluded with the judge reserving his decision for a later date.
+order_reserved | uh i heard the judge said orders will be posted for pronouncement at a later date
+order_reserved | uh i heard the judge say he will keep the judgment reserved till a later time
+order_reserved | uh so i think the judge has decided to reserve the order for now
+order_reserved | uh so the court will keep the decision reserved until a later pronouncement
+order_reserved | uh the hearing finished and the court will pronounce the order at a later date
+order_reserved | uh the hearing is over and the court will give the order at a later date
+order_reserved | uh the judge said he will reserve the order and will pronounce it later
+order_reserved | uh the judge said the judgment is reserved and will be pronounced soon
+order_reserved | um i believe the court has decided to reserve the order for a later hearing
+order_reserved | um i heard the judge say the judgment will be reserved for now
+order_reserved | um i think the hearing is over and the court will issue the order later
+order_reserved | um it looks like the hearing is finished and the court will issue the order later on
+order_reserved | um it seems the judge has taken the decision to reserve the order for now
+order_reserved | Um the bench indicated that the outcome will be communicated later
+order_reserved | Um the bench noted that judgment is reserved
+order_reserved | Um the case has been posted for order date as of next week
+order_reserved | um the case is over the hearing and the court will give the order later
+order_reserved | Um the court has directed the recorder to note the reserved order
+order_reserved | um the hearing concluded and the court will give the order later
+order_reserved | um the judge decided to reserve the judgment and will issue it later
+order_reserved | Update: case closed for today, verdict to follow.
+order_reserved | We are done arguing now the file is with the court for orders
+order_reserved | We are in a waiting mode until the cause is called for orders
+order_reserved | We are on hold pending the bench directing the sign of the order
+order_reserved | We concluded the arguments for Bhattacharya vs. Rural Development, file no. R-2023/067, in the second courtroom, and the bench will render its order after today.
+order_reserved | We concluded the hearing for Rao vs. State Electricity Board, case no. E-2023/054, in the second courtroom, and the bench will deliver the order after today.
+order_reserved | We concluded the oral arguments; the judgment will be reserved for a future date.
+order_reserved | We concluded the written arguments in the interlocutory application filed by vendor Rajiv Mehta, case A hundred and twelve of two twenty-four, and the learned judge has reserved his judgment which is expected to be read out on the first Monday of next month.
+order_reserved | We finished the arguments in the case of Nair vs. City Corporation, file no. C-2023/199, in Courtroom 1, and the bench said the order will be pronounced later.
+order_reserved | We finished the last argument; the judgment is held in reserve and will be issued soon.
+order_reserved | We have been informed that the judgment is reserved and will be delivered thereafter.
+order_reserved | We have closed the arguments on the interpretation of the clause in the lease deed, civil suit number one five zero of two twenty three, and the judge has taken the matter up for a final order shortly.
+order_reserved | We have closed the record of evidence in the maintenance petition of wife Priya against husband Arjun, family court case two twenty-four-C zero one five, and the judge has stated the order will be handed down within two weeks.
+order_reserved | We have completed all submissions, now the bench will reserve the order for pronouncement tomorrow.
+order_reserved | We have completed the final submission regarding the service of notice in the cheque bounce case, criminal original ninth one two, and the court has kept the matter under advisement for a formal order.
+order_reserved | We have concluded the arguments and the bench will deliver its order later.
+order_reserved | We have exhausted all arguments; the bench will reserve its decision for a later date.
+order_reserved | We have exhausted the submission stage and await the final decree
+order_reserved | We have finished presenting the factual matrix in the corporate insolvency matter, case number i b at c one two three, and the adjudicating officer has reserved his decision on the operational debt.
+order_reserved | We have finished presenting the legal precedents in the trademark dispute involving Zenith Tech, appellate matter twenty-two zero five, and the division bench has reserved its view on maintainability for a final decision.
+order_reserved | We have finished the final arguments on the quantum of damages in the product liability suit, case number motor accident claim one two three four, and the court has taken time to consider the medical evidence.
+order_reserved | We have received notice that the court has reserved an order on this case.
+order_reserved | We were told that the judgment will be delivered in a subsequent order.
+order_reserved | We wrapped up the hearing for Desai vs. State Education Board, case number E-2024/017, in Hall E, and the bench will deliver its order after today.
+order_reserved | We wrapped up the hearing for Singh & Co. vs. Municipal Corp., W-2022/119, in Hall A, and the judge said the order is reserved for pronouncement next week.
+order_reserved | We wrapped up the hearing, and the order will be delivered after the court's internal discussion.
+order_reserved | Witness list agram, arguments complete, order reserved, next date block pannalam.
+order_reserved | அனைத்து வாதங்களும் நிறைவு பெற்றன, நீதிமன்றம் பின்னர் கட்டளையை வெளியிடும்.
+order_reserved | அனைத்து வாதங்களும் முடிந்தவுடன், நீதிமன்றம் பின்னர் தீர்மானிக்கும்.
+order_reserved | அனைத்து வாதங்கள் நிறைவு, நீதிமன்றம் பின்னர் தீர்மானிக்கும்.
+order_reserved | அனைத்து விவாதங்களும் முடிந்துவிட்டன, தீர்ப்பு பின்னர் அறிவிக்கப்படும்.
+order_reserved | அனைத்து விவாதங்களும் முடிவுற்று, நீதிமன்றம் பின்னர் தீர்மானிக்கும்.
+order_reserved | அனைத்து விவாதங்கள் முடிந்தவுடன், நீதிமன்றம் பின்னர் தீர்மானிக்கும்.
+order_reserved | கேட்கப்பட்ட அனைத்து வாதங்களும் பதிவு செய்யப்பட்டுள்ளன, நீதிமன்றம் பின்னர் தீர்மானிக்கும்.
+order_reserved | கேட்கப்பட்ட வாதங்கள் முடிந்தன, நீதிமன்றம் பின்னர் தீர்ப்பை வெளியிடும்.
+order_reserved | கேள்வி முடிந்தது, நீதிமன்றம் கருத்து முன்வைத்துள்ளது, தீர்ப்பு பின்னர் வழங்கப்படும்.
+order_reserved | கேள்வி முடிந்தது, நீதிமன்றம் தீர்ப்பை பின்னர் அறிவிக்கும்.
+order_reserved | கேள்வி முடிந்துவிட்டது, நீதிமன்றம் பின்னர் உத்தரவை அறிவிக்கும்.
+order_reserved | கேள்வி முடிவடைந்தது, நீதிமன்றம் தீர்ப்பை பின்னர் அறிவிக்கும்.
+order_reserved | கேள்வி முடிவடைந்தது, நீதிமன்றம் பின்னர் உத்தரவை வெளியிடும்.
+order_reserved | முடிவுகள் வழங்கப்படவில்லை, நீதிமன்றம் காத்திருக்கிறது, பின்னர் தீர்ப்பு வெளியிடப்படும்.
+order_reserved | வாதங்கள் நிறைவு, நீதிமன்றம் பின்னர் உத்தரவை வெளியிடும்.
+order_reserved | வாதங்கள் நிறைவு, நீதிமன்றம் பின்னர் கட்டளையை வெளியிடும்.
+order_reserved | வாதங்கள் நிறைவு, நீதிமன்றம் பின்னர் தீர்மானிக்கப் போகிறது.
+order_reserved | வாதங்கள் முடிந்த பின்னர், நீதிமன்றம் பின்னர் தீர்ப்பை அறிவிக்கும்.
+order_reserved | வாதங்கள் முடிந்தன, நீதிமன்றம் பின்னர் தீர்ப்பை வெளியிடும்.
+order_reserved | வாதங்கள் முடிவடைந்தன, நீதிமன்றம் பின்னர் தீர்ப்பை அறிவிக்கும்.
+order_reserved | வாதங்கள் முடிவடைந்துவிட்டது, நீதிமன்றம் பின்னர் தீர்ப்பை வெளியிடும்.
+order_reserved | வாதங்கள் முடிவுற்று, நீதிமன்றம் பின்னர் கட்டளையை அறிவிக்கும்.

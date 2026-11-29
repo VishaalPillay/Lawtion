@@ -23,6 +23,8 @@ dependencies = [
 
 [project.scripts]
 lawtion-eval = "lawtion.eval.cli:main"
+lawtion-ml-datagen = "lawtion.eval.ml_datagen:main"
+lawtion-ml-train = "lawtion.eval.ml_train:main"
 lawtion-openapi = "lawtion.scripts:dump_openapi"
 
 [build-system]

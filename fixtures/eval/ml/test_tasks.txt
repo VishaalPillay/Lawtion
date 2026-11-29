@@ -1,0 +1,143 @@
+# Hand-written HOLD-OUT set for the task-owner classifier. Never used for training.
+# One clause per line: who has to do something before the next hearing.
+# Labels: lawyer, client, opposite_party, none (not a task). All fictional.
+lawyer | I need to file the vakalat tomorrow
+lawyer | I have to draft the rejoinder over the weekend
+lawyer | Need to apply for certified copies
+lawyer | I'll prepare the written arguments
+lawyer | We must take out fresh summons to the second defendant
+lawyer | I should check the cause list for the new date
+lawyer | Must send the notice by registered post
+lawyer | I will call the client and explain
+lawyer | Have to pay the process fee by Monday
+lawyer | I'm going to collect the case papers from the registry
+lawyer | Remind myself to file the memo of appearance
+lawyer | Prepare the proof affidavit for PW2
+lawyer | I have to get the deed translated into English
+lawyer | Naan affidavit file pannanum
+lawyer | Mujhe jawab taiyar karna hai
+lawyer | We need to file the list of documents
+lawyer | I will take steps for paper publication
+lawyer | Draft the compromise memo and get it signed
+lawyer | I must inspect the court records before the date
+lawyer | I've got to brief the senior counsel
+lawyer | File the batta for summons
+lawyer | Need to serve a copy on the other side's advocate
+lawyer | I'll get the case law compilation ready
+lawyer | I have to apply for the return of documents
+lawyer | Send the client a WhatsApp with the date
+lawyer | I need to verify the survey numbers with the taluk office
+lawyer | We should file an application to condone the delay
+lawyer | I'll ask the junior to note the item number
+lawyer | Must collect the original documents from the client
+lawyer | I have to prepare the cross questions for DW1
+lawyer | Need to file the address memo for the respondent
+lawyer | I will draft the interim application tonight
+lawyer | I've to get the vakalat signed by the new client
+lawyer | Check whether the summons was returned served
+lawyer | I need to engage a handwriting expert
+client | Client should bring the original sale deed
+client | The client must come in person next time
+client | Client has to pay the balance court fee
+client | My client needs to sign the affidavit
+client | Client should get the encumbrance certificate
+client | Petitioner must appear for the counselling session
+client | The client has to bring two witnesses
+client | Client kitta Aadhaar copy kondu vara sollanum
+client | Client ko bank statement lana hai
+client | She must bring her salary slips
+client | He has to come with his ID proof
+client | The plaintiff should produce the rent receipts
+client | Our client has to get the death certificate
+client | Client needs to arrange the photographs
+client | The complainant must be present for cross examination
+client | Client has to deposit the maintenance arrears
+client | Ask the client to bring the property tax receipts
+client | My client should collect the medical records from the hospital
+client | Client should keep the original documents ready
+client | Client must sign the vakalat
+client | The petitioner has to file her income certificate
+client | Client should send me the previous court orders
+client | Wife has to attend the mediation
+client | Client has to get the legal heirship certificate
+client | Client must bring the rental agreement
+client | Party should come with the witness on that date
+client | Client has to give his bank passbook
+client | The client should pay the advocate commissioner's fee
+client | Client must obtain a copy of the FIR
+client | He must report to the police station as per bail condition
+client | Client should arrange the surety
+client | The client has to find the old survey sketch
+client | My client must stay present throughout the trial
+client | Client needs to collect the salary certificate from his office
+client | Client should not miss the next date
+opposite_party | Opposite party has to file their reply
+opposite_party | The respondent must file the counter affidavit
+opposite_party | Other side has to produce the account books
+opposite_party | The defendant should file the written statement
+opposite_party | Respondent is directed to deposit the arrears
+opposite_party | They have to serve copies on us
+opposite_party | The accused must appear on the next date
+opposite_party | Opposite counsel has to file the vakalat
+opposite_party | The other side must produce the original agreement
+opposite_party | Respondent has to pay the costs of five thousand
+opposite_party | The second respondent must file the status report
+opposite_party | Defendant has to bring the witness for cross
+opposite_party | The opposite party should comply with the interim order
+opposite_party | Their side has to file objections
+opposite_party | The husband must pay the interim maintenance
+opposite_party | Respondent should produce his salary certificate
+opposite_party | The landlord has to restore the power supply
+opposite_party | The department must file its reply
+opposite_party | Opponent has to produce the vehicle documents
+opposite_party | The tenant must deposit the rent in court
+opposite_party | Respondents have to file the additional counter
+opposite_party | Defendants must take steps to serve the third party
+opposite_party | The insurer has to file the policy copy
+opposite_party | Other side counsel needs to file the memo
+opposite_party | Opposite party must produce the CCTV footage
+opposite_party | The builder has to file the completion certificate
+opposite_party | Respondent needs to answer the interrogatories
+opposite_party | The accused has to surrender before the court
+opposite_party | Other side has to pay the adjournment costs
+opposite_party | The bank must produce the loan ledger
+opposite_party | Opposite party should hand over the keys
+opposite_party | The respondent husband must file his asset declaration
+opposite_party | The defendant must give an undertaking
+opposite_party | They need to bring their witness next time
+opposite_party | The respondent has to rectify the defects in the counter
+none | Ramesh versus Suresh rental dispute
+none | Matter adjourned to the 14th
+none | The judge was on leave today
+none | Arguments were heard in part
+none | My client was present in court
+none | Client need not come next time
+none | The other side did not appear
+none | Orders are reserved
+none | Case was called at 11 o'clock
+none | Item number 23 in Hall 4
+none | The court was very busy today
+none | Nothing to do from our side
+none | The respondent's counsel argued for an hour
+none | Summons was served on all the defendants
+none | The suit was filed in 2024
+none | It was a short hearing
+none | The court rose early
+none | Last time the matter was adjourned too
+none | The witness did not turn up
+none | Judge asked a few questions about the survey number
+none | The suit is for permanent injunction
+none | Interim stay continues
+none | Both counsels were present
+none | Case was taken up after lunch
+none | The petition is old, from 2019
+none | Mediation report has come
+none | Next date is a Thursday
+none | Bail was granted last week
+none | We don't need to file anything now
+none | The prosecutor was absent
+none | Counter was already filed
+none | The appeal is against the trial court decree
+none | Judge seemed convinced by our arguments
+none | The case is a cheque bounce matter
+none | There is no direction to us today

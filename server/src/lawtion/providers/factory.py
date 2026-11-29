@@ -3,17 +3,15 @@ the zero-key path: rules for extraction, templates for messages, browser speech 
 """
 
 from lawtion.config import Settings
-from lawtion.providers.base import LlmProvider, SttProvider, Translator
+from lawtion.providers.base import LlmProvider, SttProvider, Translator, TtsProvider
 from lawtion.providers.openai_compat import OpenAICompatLlm
-from lawtion.providers.sarvam import SarvamStt, SarvamTranslator
+from lawtion.providers.sarvam import SarvamStt, SarvamTranslator, SarvamTts
 
 
 def _key(settings: Settings, provider: str) -> str | None:
-    secret = {
-        "sarvam": settings.sarvam_api_key,
-        "openai": settings.openai_api_key,
-        "gemini": settings.gemini_api_key,
-    }.get(provider)
+    # getattr: `groq_api_key` exists once config.py (workstream C) adds Groq; until then
+    # Groq simply reads as "key not set".
+    secret = getattr(settings, f"{provider}_api_key", None)
     return secret.get_secret_value() if secret else None
 
 
@@ -39,3 +37,9 @@ def get_stt(settings: Settings) -> SttProvider | None:
         return None
     key = _key(settings, "sarvam")
     return SarvamStt(key, model=settings.stt_model) if key else None
+
+
+def get_tts(settings: Settings) -> TtsProvider | None:
+    """Sarvam Bulbul for a natural Tamil voice; None means the browser's own speech."""
+    key = _key(settings, "sarvam")
+    return SarvamTts(key) if key else None

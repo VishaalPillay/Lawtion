@@ -149,6 +149,24 @@ def extract_next_date(
     usable = sorted((c for c in cands if c.score > 0), key=lambda c: (-c.score, c.start))
     flags: list[str] = []
 
+    # No posting words, but exactly one clean future date in the whole update: it is very
+    # likely the next date. Offer it amber (inferred) so the lawyer confirms, never as sure.
+    neutral = [c for c in cands if c.score == 0]
+    if not usable and len(neutral) == 1 and outcome is not Outcome.disposed:
+        only = neutral[0]
+        flags.append(f"Next date {only.value:%d %b %Y} guessed (no 'adjourned to'): check it.")
+        notes = [*only.notes, "Only future date in the update; no posting words around it."]
+        return (
+            Extracted(
+                value=only.value,
+                status=FieldStatus.inferred,
+                evidence=only.text.strip().rstrip("."),
+                note=" ".join(notes),
+            ),
+            only,
+            flags,
+        )
+
     if not usable:
         if outcome not in {Outcome.disposed, Outcome.order_reserved}:
             flags.append("Next date not found in the update: add it before saving.")

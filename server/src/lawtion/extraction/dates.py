@@ -108,10 +108,11 @@ PATTERNS: list[tuple[str, re.Pattern[str]]] = [
         ),
     ),
     (
-        # "to the 22nd", "on 5th": a day with no month. Must not be "the 2nd petitioner".
+        # "to the 22nd", "on 5th", "next date 6th": a day with no month.
+        # Must not be "the 2nd petitioner".
         "day_only",
         re.compile(
-            r"(?<![\w])(?:to|on|till|for)\s+(?:the\s+)?(?P<dnum>\d{1,2})\s*(?:st|nd|rd|th)(?![\w])"
+            r"(?<![\w])(?:to|on|till|for|next\s+date(?:\s+is)?)\s+(?:the\s+)?(?P<dnum>\d{1,2})\s*(?:st|nd|rd|th)(?![\w])"
             r"(?!\s+(?:petitioner|respondent|defendant|plaintiff|witness|accused|floor|hall|"
             r"court|time|item|row|appeal|application))",
             _FLAGS,

@@ -1,0 +1,815 @@
+# GENERATED training data (tasks_hard), then checked by a judge model (openai/gpt-oss-120b, openai/gpt-oss-20b, qwen/qwen3.8-27b); only examples both agree on are kept.
+# Fictional. Format: label | text. Hold-out sets (test_*.txt) are hand-written.
+client | > "எனது வழக்காட்சி ஆவணங்களைச் சரிபார்க்க அவனுக்குச் சொல்ல வேண்டும்.
+client | > "என் மகன் மறுதர்தரின் பெயர் மாற்ற ஓயதாக்க அனுப்ப வேண்டும்.
+client | > "என் மகன் மறுதர்தரியுடன் பதிவு செய்யப்பட்ட பேச்சுவார்த்தையின் பதிவு வைக்க வேண்டும்.
+client | > "என் மகள் மறுதர்தரியின் வீட்டுக்கு வாக்கிலர் செல்போனில் அழைக்க வேண்டும்.
+client | > "என் மகள் மறுதர்தரியுடன் சமரசம் செய்ய ஒப்புதல் அளிக்க வேண்டும்.
+client | > "என் மகள் மறுதர்தாரியுடன் பேசக்கூடாது என்று நினைவில் இருக்க வேண்டும்.
+client | > "என் மகள் வழக்குநீக்கம் செய்ய கடிதம் எழுத வேண்டும்.
+client | > he must sign the engagement letter provided by this advocate
+client | > he needs to sign the indemnity bond before the advocate files it
+client | > my client must review the arguments made by the other counsel
+client | > my client really needs to verify the details in the other side's affidavit
+client | > so he needs to mail the power of attorney to the opposing party
+client | > so my client needs to approve the final version of the plea
+client | > so my client really has to read the notice from the other side carefully
+client | > so my client really needs to attend the vide conferencing room
+client | > so the complainant must reply to the summons sent to my office
+client | > so the complainant needs to fetch the certified copy from the court
+client | > tell him to keep the original lease deed safe before the status
+client | > tell my client to respond to the written request from opposing counsel
+client | > tell the petitioner to meet the counsel tomorrow for the hearing prep
+client | > the complainant should get the interim order copied from the registry
+client | > the petitioner has to send the draft to our office for redrafting
+client | > the petitioner needs to file the rejoinder before opposing counsel leaves the room
+client | > the plaintiff should inform the judge about the delay via application
+client | > the plaintiff should speak to the clerk about the defect noted by court
+client | > uh so tell my client to bring the signed letter to the judge
+client | > um she has to pay the court fee calculated by our assistant
+client | > um she must get the witness list across to our firm by tomorrow
+client | > um she really has to bring the original documents to the hearing
+client | > um so the plaintiff needs to confirm the dates with the court hall
+client | > um tell her to clarify the facts stated by the other side
+client | ask advocate to check the paper trail.
+client | Client Aisha needs to attend the police station to record her statement regarding Case 88.
+client | Client Isha needs to document any new harassment incidents reported to my office in Case 333.
+client | Client ko affidavit jama karwana, court ki deadline pe.
+client | Client ko arbitration clause invoke karna, judge ke samne.
+client | Client ko bail petition file karna, judge ke samne.
+client | Client ko mediation offer accept karna, court ko inform.
+client | Client ko next hearing schedule confirm karna, advocate ko inform.
+client | Client ko objection draft karna, judge ko file.
+client | Client ko police report copy le aana, court ke liye.
+client | Client ko statement draft karna, lawyer ko review karna.
+client | Client ko summons copy collect karna, court ko present.
+client | Client ko supporting documents gather karna, judge ko forward.
+client | Client ko trial schedule check karna, advocate se discuss.
+client | Client ko witness availability confirm karna, lawyer ko notify.
+client | Client ko witnesses list finalize karna, judge ko submit karna.
+client | client must appear in person next week.
+client | client must bring original title deed now.
+client | Client must collect signatures, send to judge and lawyer.
+client | Client must deliver D.M., reference O.C., judge will schedule depositions.
+client | Client must prepare witness list, send to judge and defense.
+client | Client must register for conference, inform judge and opposing side.
+client | Client must send affidavit to me, court, and defendant by tomorrow.
+client | client must sign the decree before judge leaves.
+client | Client needs to confirm venue, inform court and opposition.
+client | Client needs to finalize budget, inform judge and opposing counsel.
+client | Client should confirm attendance at hearing, notify court, and inform me.
+client | client should read the defense file quietly.
+client | client tells defendant to stop harassing him.
+client | Client to submit D.O., add witness list, court will set trial date.
+client | Client to submit updated D.S., include N.S., court will hold adjournment.
+client | client you must arrange for the expert's deposition record to be filed
+client | client you need to send the affidavits to the court soon uh
+client | client you need to send the revised settlement terms to the opposition
+client | client you should copy the transcripts to the clerk by end of day
+client | client you should file the updated docket entry as requested by the clerk
+client | client you should respond to the court's email regarding the case file
+client | client you should submit the motion for discovery to the court by noon
+client | client: aapke bank se NOC ka letter, jo opponent ne demand kiya, jaldi se arrange karein.
+client | client: aapke bank statements ko aaj raat tak scan karke mere paas bhej dijiye, opponent ko cross‑examine karne ke liye.
+client | client: aapke ghar ka rent agreement judge ko dikhane ke liye ready rakhna hai.
+client | client: aapke mobile ka call log, jo bhi relevant ho, usko printout kar ke bring karein.
+client | client: aapke passport ki photocopy, jo identity proof ke liye mangi gayi hai, ready rakhein.
+client | client: aapke property tax receipt ko judge ko handover karna na bhoolen.
+client | client: aapke tax returns ki copy court ke record ke liye tayar rakhni hogi.
+client | client: aapko aaj ke docket me listed sab documents ko ek folder mein arrange karna hai.
+client | client: aapko aaj ke hearing ke liye, apna ID proof aur Power of Attorney lekar aana padega.
+client | client: aapko aaj ke hearing ke liye, short summary of case facts prepare karni hai.
+client | client: aapko aaj se pehle, sabhi medical bills ko chronological order mein arrange karna hoga.
+client | client: aapko apne ghar ke utility bills ki copies, jo dispute me hain, court ko deni hogi.
+client | client: aapko apne lawyer ko har SMS ka screenshot dena hoga, taaki evidence submit ho sake.
+client | client: aapko apni salary slip ki latest copy, opponent ke claim ke against, submit karni hogi.
+client | client: aapko court ki website par case status check kar ke mujhe update dena hai.
+client | client: aapko har ek legal notice ka receipt copy, court ko dikhana padega.
+client | client: aapko har email ka printout lekar, respondent ki complaint ka response attach karna zaroori hai.
+client | client: aapko jo bhi online chat logs hain, unki printed version court ko deni hogi.
+client | client: aapko opponent ke counsel ko ek formal apology letter draft karna hoga.
+client | client: aapko opposition ke notice ka original copy court clerk ko dena padega.
+client | client: aapko opposition ki affidavit ki ek copy, meri office mein deposit karni hogi.
+client | client: aapko opposition ki filing date ka record, mere saath confirm karna zaroori hai.
+client | client: aapko settlement offer ko sign karke, opposing counsel ko fax kar dena chahiye.
+client | client: attach a statutory declaration supporting the claim for damages against the defendant.
+client | client: attend the hearing in Hall 3 on 12 Oct, where the petitioner will cross‑examine the accused’s witness.
+client | client: attend the mediation session on 5 Dec, where the judge will mediate between the complainant and the municipal corporation.
+client | client: attend the mediation session scheduled by the court on Thursday.
+client | client: Attend the mediation session with the counsel and maintain a cooperative stance.
+client | client: attend the mediation session, presenting the plaintiff’s position to the court and opposing counsel.
+client | client: attend the pre‑hearing conference, presenting the evidence list to the court and the opposing counsel.
+client | client: attend the video conference at 10 AM as ordered by the senior judge.
+client | client: Bring all original lease agreements to the court on the stipulated date.
+client | client: bring the certified copy of the birth certificate for verification, as the respondent questions the petitioner’s age.
+client | client: bring the original lease agreement to counter the landlord's denial.
+client | client: bring the original police FIR to the bench, to support the complainant’s allegations against the accused.
+client | client: confirm attendance at the mediation scheduled by the presiding judge.
+client | client: confirm availability for the adjourned hearing on 22 Nov, when the petitioner will present new evidence.
+client | client: Confirm receipt of the court’s notice and acknowledge it in writing.
+client | client: confirm receipt of the court’s notice for the next pre‑trial conference.
+client | client: confirm receipt of the defendant’s notice, and advise the advocate to draft the reply accordingly.
+client | client: confirm receipt of the notice of motion filed by the plaintiff, and advise on possible counter‑arguments.
+client | client: confirm the court’s hearing schedule, and inform the advocate to prepare the oral argument accordingly.
+client | client: confirm the defendant’s legal counsel name, and share it with the advocate for accurate filings.
+client | client: ensure the advocate receives the court's order copy for filing the appeal.
+client | client: ensure the court‑issued summons is served on the third defendant by the stipulated deadline.
+client | client: Ensure the electronic evidence is uploaded to the court portal within the deadline.
+client | client: Ensure the payment of court fees is completed before the next filing date.
+client | client: ensure the payment of court fees is credited to the ledger, as the court ordered against the plaintiff’s claim.
+client | client: ensure the translation of the Tamil documents is notarized for the court record.
+client | client: ensure the witness list is complete, and forward it to the advocate before the court session.
+client | client: file a motion for extension citing the respondent’s delayed discovery.
+client | client: file a rejoinder to the defence’s counter‑claim before the deadline.
+client | client: file a timely objection to the respondent’s interim relief, citing precedent in Case No 2020‑CIV‑099.
+client | client: file a written objection to the amendment filed by the opposing party, Case No 2021‑FAM‑078, before 3 pm today.
+client | client: file the annexure on 12‑May, citing the opposing counsel’s P.H. submission.
+client | client: file the missing annexure within 48 hours as directed by the bench.
+client | client: File the revised plaint with the court clerk by the end of business today.
+client | client: file the revised plaint, incorporating the latest statements from the plaintiff and the opposition’s response.
+client | client: forward the email trail with the third party to strengthen our case against the opposition.
+client | client: forward the expert witness’s affidavit to the court registry by noon.
+client | client: Forward the latest medical report to the counsel before the hearing adjourns.
+client | client: furnish the forensic report by tomorrow, so the judge can consider the medical evidence against the respondent.
+client | client: furnish the missing e‑mail thread the opposing party alleged was suppressed.
+client | client: gather all bank statements to refute the plaintiff's allegation of fraud.
+client | client: Keep the advocate informed of any health issues affecting your attendance.
+client | client: Kindly review the respondent's counter‑statement and note any discrepancies.
+client | client: lodge an objection to the plaintiff’s amended plaint within the prescribed period.
+client | client: Notify the advocate of any change in your residential address immediately.
+client | client: pay the court fees promptly so the advocate can file the revision petition.
+client | client: pay the stipulated court fees, and provide the advocate with the receipt for the plaintiff’s case.
+client | client: Please submit the annexed affidavit to the court by tomorrow morning.
+client | client: Prepare a brief summary of the witness statements for the judge’s reference.
+client | client: prepare a written statement on the interlocutory appeal within seven days.
+client | client: procure certified copies of the land records the court requested on Friday.
+client | client: procure the original property tax receipts, as the court will compare them with the defendant’s records.
+client | client: provide a certified translation of the foreign document the judge highlighted.
+client | client: provide a list of all assets for the court's disclosure requirements.
+client | client: provide a notarized power of attorney, enabling the advocate to represent the petitioner in the upcoming hearing.
+client | client: provide a signed statement confirming the dates of service, required for the court’s schedule in Case No 2023‑ENV‑033.
+client | client: Provide a signed undertaking to the bench regarding compliance with the interim order.
+client | client: provide a sworn statement about the damages suffered, for the advocate to file with the plaintiff’s complaint.
+client | client: provide the advocate with the defendant’s latest financial disclosure, ensuring compliance with court orders.
+client | client: provide the original title deed to counter the defendant's claim of ownership.
+client | client: Provide the original title deed to the advocate for verification.
+client | client: provide the original title deed to the clerk as ordered in the latest order.
+client | client: provide the original title deed to the court registry for Case No 2022‑CR‑112, as the defendant has contested ownership.
+client | client: provide the photocopy of the original contract to the advocate for filing with the plaintiff’s claim.
+client | client: provide your passport copy for the court's verification process.
+client | client: review and approve the draft judgment petition, ensuring it aligns with the plaintiff’s objectives and the court’s guidelines.
+client | client: review the defendant’s counter‑claim, and advise the advocate on any necessary amendments.
+client | client: send a copy of the police report to the advocate, so the court has the factual background against the defendant.
+client | client: submit a list of documents to be produced at the upcoming trial.
+client | client: submit a list of eyewitnesses by email, referencing Exhibit B in the ongoing dispute with the co‑defendant.
+client | client: submit a revised prayer clause reflecting the court’s observations.
+client | client: submit a written apology to the complainant as per the magistrate's suggestion.
+client | client: submit a written apology to the court for the missed deadline, as directed by the presiding judge.
+client | client: Submit a written clarification on the alleged breach of contract to the bench.
+client | client: submit the affidavit with all the supporting photos before the next hearing.
+client | client: submit the affidavits of all witnesses, so the advocate can file them with the court promptly.
+client | client: submit the amended deposition transcript to the advocate, highlighting the defendant’s key admissions.
+client | client: submit the bank statement for the period March‑May, as the defendant disputes the plaintiff’s financial claim.
+client | client: Submit the list of pending documents requested by the respondent’s lawyer.
+client | client: submit the revised petition with corrected dates as flagged by the judge.
+client | client: submit the signed affidavits by 5 pm, referencing Case No 2023‑CIV‑045, before the opposing counsel files their reply.
+client | client: submit the updated affidavit to the court within 48 hours, ensuring the defendant’s counter‑affidavit is addressed.
+client | client: submit the updated valuation report before the next hearing on 22‑June.
+client | client: supply the advocate with the original bank statements, ensuring the defendant’s financial claims are substantiated.
+client | client: Supply the court with a copy of the land survey report promptly.
+client | client: supply the expert’s valuation report, as the judge requested clarification on the disputed assets.
+client | client: supply the medical certificates to contest the defendant's injury claim.
+client | client: Update the advocate on any new correspondence received from the opposite party.
+client | client: update the advocate on any new evidence the respondent might produce.
+client | client: update the court’s docket with the new witness list, as ordered by Justice Rao in Case No 2022‑LAB‑056.
+client | client: update the docket with the latest case law cited by the counsel for the respondent.
+client | client: upload the scanned copies of all relevant documents to the advocate’s portal for court submission.
+client | client: Verify the accuracy of the opposing side’s financial statements before submission.
+client | client: verify the defendant’s address in the summons, and inform the advocate for any correction before filing.
+client | He must gather receipts, submit to me, court, and opposing counsel.
+client | He must submit deposit slip, send to judge and opposing counsel.
+client | My client Aman should inspect the survey map provided by the opposing party in Case 789.
+client | My client Farhan should countersign the process server’s report delivered by the other counsel’s office.
+client | My client Harsh must prepare the consent memorandum with the opposing advocate for Case 505.
+client | My client Karan needs to submit the original deed to the judge reviewing item 7 in Case 555.
+client | My client Kunal has to retrieve the index copies from the registry regarding Case 101, item 2.
+client | My client Meera must attend the mediation scheduled for 10 AM in Room 2 relating to Case 67.
+client | My client needs to file counterclaim, notify opposition and court.
+client | My client Priya needs to sign the settlement deed proposed by the defendant in Case 889.
+client | My client Rajesh must file objections to the counter-affidavit in Case No. 445, Hall 3, before next Tuesday.
+client | My client Rohan shall provide the bank statements to the court clerk for Case 456, item 9.
+client | My client Sandeep must pay the court fee within 48 hours to avoid dismissal of Case 123.
+client | My client Tushar must present the revised timeline to the judge empanelled in Hall 9.
+client | My client Varun shall submit the certified copies of the birth certificate to the court in Hall 1.
+client | Rahul, the plaintiff, has to present the medical records to the opposing lawyer in Hall 1 today.
+client | Ravi, my client, must confirm receipt of the notice under Section 139 to the other party now.
+client | நீங்கள் ஒப்பந்த நகலை கையொப்பமிட வேண்டும், எதிர்மறை தரப்பு அதைச் சரிபார்ப்பார்.
+client | நீங்கள் சாட்சியாளர் கையொப்பத்தை பெற வேண்டும், எதிர்மறை தரப்பு அதைச் சரிபார்ப்பார்.
+lawyer | :have to fetch the original note
+lawyer | :I have to send the copy to them
+lawyer | :I must reply to that query
+lawyer | :I need to sign the application
+lawyer | :I'll speak to the opposing counsel
+lawyer | :I'll submit the date notes now
+lawyer | :let me draft the counter today
+lawyer | :um get the affidavit signed today
+lawyer | :um look into the waiver clause
+lawyer | :um read the order carefully
+lawyer | :we are asked to verify the plaint
+lawyer | :we are bound to appear again
+lawyer | :we have to discharge the cost
+lawyer | :we need to chase the client for docs
+lawyer | :we should lodge the fee memo
+lawyer | >I need to call client about the summons, asap.
+lawyer | Arrange a meeting with the opposing counsel.
+lawyer | Arrange for the client’s medical report submission.
+lawyer | Brief the assistant on objections.
+lawyer | call client to confirm witnesses
+lawyer | Call karo, client ko update dena hai.
+lawyer | Call the bail bondman regarding the surety.
+lawyer | Call the client ASAP for the next hearing.
+lawyer | Call the client to confirm the witness list.
+lawyer | Call the client tomorrow to discuss strategy.
+lawyer | collect
+lawyer | collect documents from client, ensure completeness
+lawyer | Collect documents from the client before Friday.
+lawyer | Collect papers from client, file them now.
+lawyer | Collect POAs from my P.H.
+lawyer | Collect proof from client immediately.
+lawyer | Collect statement from client.
+lawyer | Collect the affidavits from the witnesses.
+lawyer | Collect the client’s consent for the settlement offer.
+lawyer | Collect the identity proof from the witness.
+lawyer | Collect the signed affidavits from the client.
+lawyer | Compile the evidence for the trial.
+lawyer | compile witness statements, cross-check dates
+lawyer | conduct legal research, summarize findings
+lawyer | Confirm the hearing schedule with staff.
+lawyer | coordinate with co-counsel, align strategy
+lawyer | Coordinate with the tax practitioner.
+lawyer | Cross-check dates in the complaint.
+lawyer | Draft a reply to the plaintiff’s claim for the client.
+lawyer | draft appeal brief, review with team
+lawyer | draft reply to discovery request, deadline 3pm
+lawyer | Draft reply to the counter-claim.
+lawyer | draft summons, ensure proper service
+lawyer | Draft the affidavits for the case.
+lawyer | Email draft term sheet to counsel.
+lawyer | File a cross‑claim against the opposing party today.
+lawyer | File a memo against the defendant before noon.
+lawyer | File additional jurisdiction evidence list.
+lawyer | File affidavit against plaintiff.
+lawyer | File an urgent application on behalf of the client.
+lawyer | File counter claim against respondent.
+lawyer | File memo against defendant immediately.
+lawyer | file memo against defendant, deadline tomorrow
+lawyer | File memo against the complainant.
+lawyer | File objection against claim.
+lawyer | File reply against summons.
+lawyer | File the compromise deed before the judge.
+lawyer | File the interlocutory application for the client.
+lawyer | File the objection to the motion.
+lawyer | Gather the expert reports for analysis.
+lawyer | I am calling the client to confirm the evidence.
+lawyer | I am reviewing the discovery documents for the client.
+lawyer | I must serve the notice to the respondent by courier
+lawyer | I need to cross-examine the complainant properly.
+lawyer | I need to deliver the injunction order to the respondent.
+lawyer | I need to file the amended petition before sunset.
+lawyer | I need to serve notice on the respondent today.
+lawyer | I need to serve the respondent with the updated complaint
+lawyer | I need to uh file a notice to the respondent tomorrow
+lawyer | I need to verify the notice from office.
+lawyer | I notice issue karunga.
+lawyer | I plan to obtain the originals from the client by Friday.
+lawyer | I shall call the client to brief them on today's ruling.
+lawyer | I shall depose to the facts of the case.
+lawyer | I shall draft a counter-affidavit specifically targeting the co-respondent.
+lawyer | I shall notify the defendant regarding the revision of the estimate.
+lawyer | I will argue the maintainability of this petition.
+lawyer | I will attach the revised deposition list to the appeal.
+lawyer | I will draft a response memo against the defendant’s argument
+lawyer | I will draft the memorandum against the defendant.
+lawyer | I will file a memo against the defendant.
+lawyer | I will file the amended plaint today.
+lawyer | I will file the notice of hearing with the court clerk.
+lawyer | I will file the reply to the defendant’s motion.
+lawyer | I will inform the principal of the new date listed in the register.
+lawyer | I will instruct the pleader for next date.
+lawyer | I will liaise with the client to finalize the settlement terms.
+lawyer | I will prepare the motion for summary judgment.
+lawyer | I will request the court for a cost order.
+lawyer | I will request the court for a short adjournment.
+lawyer | I will serve ex-parte petition to opposite side.
+lawyer | I will serve notice on the respondent tomorrow.
+lawyer | I will serve the notice on the respondent today.
+lawyer | I will submit the expert report to the registrar.
+lawyer | I will submit the latest medical reports to the opposition.
+lawyer | Issue a notice to the defendant about non‑compliance.
+lawyer | I’ll contact the client to discuss settlement options
+lawyer | I’ll draft a memo against the defendant and send it out
+lawyer | I’ll file a counter‑claim memo against the defendant tomorrow
+lawyer | label: lawyer. Argue the point against the other party.
+lawyer | label: lawyer. Ask the client for the bank proof.
+lawyer | label: lawyer. Call the client now about the settlement offer.
+lawyer | label: lawyer. Collect the affidavit from the client.
+lawyer | label: lawyer. Confirm the terms with the client.
+lawyer | label: lawyer. Contact the other party’s lawyer.
+lawyer | label: lawyer. Courier the documents to the respondent.
+lawyer | label: lawyer. Discuss the strategy with the client.
+lawyer | label: lawyer. Draft the counter-affidavit against the defendant.
+lawyer | label: lawyer. Explain the risk to the client.
+lawyer | label: lawyer. File a motion against the defendant immediately.
+lawyer | label: lawyer. Get the ID proof from the client.
+lawyer | label: lawyer. Grab the signed mandate from the client.
+lawyer | label: lawyer. Lodge the application against the respondent.
+lawyer | label: lawyer. Notify the other side via email.
+lawyer | label: lawyer. Prepare a reply to the defendant.
+lawyer | label: lawyer. Print the index for the respondent.
+lawyer | label: lawyer. Remind the client about the court fee.
+lawyer | label: lawyer. Review the brief filed by the defendant.
+lawyer | label: lawyer. Send the draft to the opposing counsel.
+lawyer | label: lawyer. Serve papers to the respondent by noon.
+lawyer | label: lawyer. Serve the summons on the defendant.
+lawyer | label: lawyer. Sign the undertakings for the other side.
+lawyer | label: lawyer. Submit the case diary to the respondent.
+lawyer | label: lawyer. Talk to the client regarding the timeline.
+lawyer | lawyer: Collect the client's bank statements for the case file.
+lawyer | lawyer: Collect the client's medical report for the upcoming hearing, Item 11.
+lawyer | lawyer: Collect the original deed from the client before filing in Hall 2.
+lawyer | lawyer: Draft and file a rejoinder against the defendant, Hall 6, Case No. 2023/14.
+lawyer | lawyer: Draft and file a reply against the plaintiff's claim.
+lawyer | lawyer: File a counter‑affidavit against the defendant’s claim, Hall 4, Item 9.
+lawyer | lawyer: File a memo against the defendant by end of day.
+lawyer | lawyer: File a memorandum against the defendant in Case No. 2022/78, Hall B, by Friday.
+lawyer | lawyer: File a notice of appeal against the defendant’s judgment, Hall 9, Case No. 2022/41.
+lawyer | lawyer: File a plea in opposition to the plaintiff’s motion.
+lawyer | lawyer: File an interim application against the defendant's objection.
+lawyer | lawyer: File an urgent application against the respondent’s delay.
+lawyer | lawyer: Gather evidence from the client and prepare exhibit list.
+lawyer | lawyer: I must email the client the revised plea draft for Case No. 2024/22.
+lawyer | lawyer: I need to confirm the client's availability for the mediation on 20 Nov.
+lawyer | lawyer: I need to obtain the client's latest bank statements for Item 7.
+lawyer | lawyer: I shall collect the signed affidavit from the client before 5 pm today.
+lawyer | lawyer: I will coordinate with the client to finalize the exhibit list for Item 6.
+lawyer | lawyer: I will prepare a draft reply to the defendant’s objection, Case No. 2023/99.
+lawyer | lawyer: I will retrieve the client's property documents for Item 3 before noon.
+lawyer | lawyer: Serve the amendment to the pleadings on the respondent, Hall 7, Case No. 2025/02.
+lawyer | lawyer: Serve the notice to the defendant’s advocate today.
+lawyer | lawyer: Serve the summons on the respondent in case 2021/57, Hall A, today.
+lawyer | lawyer: Serve the summons to the respondent via registered post.
+lawyer | lawyer: Submit a counter‑memo against the defendant’s affidavit.
+lawyer | lawyer: Submit the client's witness list for Item 5 by tomorrow morning.
+lawyer | lawyer: Update the client on hearing schedule and next steps.
+lawyer | lawyer: Update the client on the hearing outcome and next filing.
+lawyer | lawyer: We must call the client regarding the upcoming cross‑examination in Item 12.
+lawyer | lawyer: We should forward the demand letter to the respondent in case 2025/33, Hall C.
+lawyer | lawyer: எதிர் தரப்பின் ஆவணங்களை மீண்டும் பரிசீலிக்க வேண்டும்.
+lawyer | lawyer: எதிர் தரப்பின் பதிலுக்கு எதிராக மமோ எழுதுவோம்.
+lawyer | lawyer: எதிர் தரப்புக்கு உடனடி நடவடிக்கை எடுக்க அறிவிக்கவும்.
+lawyer | lawyer: எதிர் தரப்புக்கு ஒப்புதல் பெறும் கடிதம் அனுப்புங்கள்.
+lawyer | lawyer: எதிர் தரப்புக்கு நியாயமான ஒப்பந்தம் முன்வைக்கவும்.
+lawyer | lawyer: எதிர் தரப்புக்கு வழக்கு எண் குறித்த தகவல் வழங்கவும்.
+lawyer | lawyer: எதிர் தரப்பை அறிவுறுத்தும் எச்சரிக்கை கடிதம் அனுப்பவும்.
+lawyer | lawyer: எதிர் தரப்பைச் சுட்டிக்காட்டும் கடிதம் தயாரிக்கவும்.
+lawyer | lawyer: கிளையண்டின் ஆதாரங்களைப் பதிவு செய்யவும்.
+lawyer | lawyer: கிளையண்டின் கையெழுத்து பெற்ற ஆவணத்தை உடனே சமர்ப்பிக்கவும்.
+lawyer | lawyer: நான் கிளையண்டின் சட்டக் குறிப்பு உருவாக்குவேன்.
+lawyer | lawyer: நான் கிளையண்டின் நிதி ஆதாரங்களைப் பெற வேண்டும்.
+lawyer | lawyer: நான் கிளையண்டை கூட்டத்துக்கு அழைக்க வேண்டும்.
+lawyer | lawyer: நான் நீதிமன்றத்தில் கிளையண்டை பிரதிநிதித்துவம் செய்யுவேன்.
+lawyer | lawyer: நான் வக்கீலுக்கு எதிராக நினைவூட்டலை தாக்கல் செய்ய வேண்டும்.
+lawyer | Locate the original lease deed.
+lawyer | Negotiate settlement terms with opposing side.
+lawyer | Note down the next hearing date.
+lawyer | Notice issue karna hai.
+lawyer | notify court of schedule change, send copy
+lawyer | Please secure the necessary stamps for the application to the opposite party.
+lawyer | Please submit the typed memorandum of appeal.
+lawyer | prep for oral argument, practice rebuttals
+lawyer | prepare closing statement, outline arguments
+lawyer | prepare motion in limine, submit prior to hearing
+lawyer | prepare settlement offer, send to opposing counsel
+lawyer | Prepare the deposition notes for the witness.
+lawyer | Prepare the witness statements for tomorrow.
+lawyer | Request a continuance from the judge.
+lawyer | review evidentiary packet, flag inconsistencies
+lawyer | review jury instructions, suggest amendments
+lawyer | Review the contract for clause 7.
+lawyer | Review the handwriting analysis report.
+lawyer | schedule deposition of expert, arrange travel
+lawyer | secure court transcripts, annotate key points
+lawyer | Seek urgent interim injunction relief.
+lawyer | Send the draft motion to the client.
+lawyer | Send the summons to the opposing party immediately.
+lawyer | Serve notice on R.O. today.
+lawyer | serve notice on respondent today
+lawyer | Serve the defendant with the revised pleadings.
+lawyer | Sir, please file vakalatnama by tomorrow.
+lawyer | submit motion to stay proceedings, deadline 5pm
+lawyer | Submit the client's objection to the provisional decree.
+lawyer | Submit the final appeal documents.
+lawyer | Submit the pleadings to the court today.
+lawyer | Trace the missing judgment copy.
+lawyer | update client on case status, email attached
+lawyer | Update the case diary entries.
+lawyer | Update the case log with recent developments.
+lawyer | Update the docket with new filings.
+lawyer | verify legal citations, update bibliography
+lawyer | Verify the service of summons.
+lawyer | Warn the witness about perjury.
+lawyer | We client ki documents collect karenge.
+lawyer | We have to file a motion to dismiss the respondent’s petition
+lawyer | We must submit a written response regarding the defendant's claim.
+lawyer | We must submit the client's affidavit to the court clerk
+lawyer | We must surrender the original title deeds to the court registry.
+lawyer | We need to call the client and schedule a strategy meeting
+lawyer | We need to collect affidavits from the client.
+lawyer | We need to collect the client’s medical records for the case
+lawyer | We need to compile the audit reports from the plaintiff's office.
+lawyer | We need to file a miscellaneous application.
+lawyer | We need to gather all financial statements from the client.
+lawyer | We need to serve notice on the respondent.
+lawyer | We need to um get the client's signature on the affidavit
+lawyer | We notice issue karenge today.
+lawyer | We respondent ko summon karenge.
+lawyer | We scheduled a conference call with the opposing side, case number DC-2025-19, item 4.
+lawyer | We should file a counter‑claim within two days.
+none | I heard the judge murmur about procedural delay.
+none | I informed the court that the prior judgment had already considered the same issue.
+none | I mentioned that the court clerk entered the minutes of the hearing accurately.
+none | I mentioned that the discovery documents were submitted before the deadline, so no further filing required.
+none | I mentioned the precedent from case X.”
+none | I noted that the court clerk recorded the hearing minutes accurately, koi correction nahi hai.
+none | I noted that the docket number was incorrectly entered in the register
+none | I noted that the evidence is admissible here.
+none | I noted that the previous judgment was cited by the bench without objection.
+none | I noted the absence of key parties.
+none | I noted the clerk’s entry of the hearing date, no correction required.
+none | I presented the updated contract clause.
+none | I received the discovery packet earlier.
+none | I recorded that the bench postponed the next date to 20th April.
+none | I recorded that the motion to dismiss was dismissed for lack of jurisdiction on 18th January 2026.
+none | I reminded the court the prior settlement existed.
+none | I saw that the case is listed for next week without any adjournment request.
+none | I saw the clerk stamp the index as ‘received’.
+none | I uh heard the clerk read the case summary twice
+none | I uh noted that the bench was empty for ten minutes during recess
+none | I uh observed that the judge asked for no further submissions
+none | My client appeared alone; no counsel present.
+none | My client arrived late, missed the opening remarks.
+none | My client attended today despite heavy rain delays.
+none | My client checked his watch, time was 3:45 PM.
+none | My client clarified that the payment was made on 5th December 2024, no duty to re-file evidence.
+none | My client declined to testify on the record.
+none | My client need not appear again as the matter was listed for final hearing.
+none | My client need not submit any further affidavits as per the court's direction.
+none | My client no need to file affidavit now.
+none | My client provided fresh bank statements today.
+none | My client recalled the phone call from the witness yesterday.
+none | My client requested a brief pause.
+none | My client requested a recess, which the presiding judge granted on the 3rd of April.
+none | My client said that the settlement was acceptable but the judge was not sure
+none | My client said the dispute was resolved out of court.
+none | My client said the evidence is stale.
+none | My client stated that the documents were authentic so uh
+none | My client submitted the amended affidavit in Court No. 12, District Court, 15th March 2026.
+none | My client uh confirmed that no additional evidence will be produced
+none | My client uh confirmed that the payment was made on the 5th of June
+none | My client uh mentioned that the case file was sealed last month
+none | My client uh said they will not need to file a fresh affidavit
+none | My client uh told me there is no need to appear tomorrow
+none | My client was cross‑examined briefly, no further testimony needed.
+none | My client was not present but we had a substitute witness
+none | My client was present in the courtroom but did not submit any additional evidence.
+none | My client was present uh and gave testimony today
+none | My client was represented by a junior advocate during the procedural hearing.
+none | My client whispered about a missing signature on page three.
+none | My client's witness list remains unchanged.
+none | My client’s affidavit was entered into record, no amendment needed.
+none | My client’s claim was dismissed by the bench.
+none | My client’s counsel entered a note of appearance, no additional documents filed.
+none | My client’s counsel is on leave today.
+none | My client’s evidence was admitted.
+none | My client’s petition was listed for next week, no adjournment sought.
+none | My client’s proxy was present but unprepared.
+none | Opposite counsel argued the statute is inapplicable.
+none | Opposite counsel argued the statute is outdated.
+none | Opposite counsel brought a new witness today.
+none | Opposite counsel claimed that the case had been dismissed previously but no need to prove it
+none | Opposite counsel claimed the document is invalid.
+none | Opposite counsel clarified that the payment receipt was dated after the alleged breach.
+none | Opposite counsel failed to comply with the subpoena issued on 2nd January 2026.
+none | Opposite counsel failed to produce the contract referenced in Case No. 9876/2025 before the judge.
+none | Opposite counsel failed to provide the documents.
+none | Opposite counsel flipped through the filing bundle quickly.
+none | Opposite counsel indicated that no further arguments will be made today.
+none | Opposite counsel mentioned that the law had changed but we did not need to confirm
+none | Opposite counsel ne apna appearance notice withdraw kar diya, isliye absent mark hua.
+none | Opposite counsel ne apne pleadings mein koi new claim raise nahi kiya.
+none | Opposite counsel ne apni written reply ko retract kar diya, isse koi new pleading nahi bani.
+none | Opposite counsel ne settlement proposal ko reject kar diya, lekin koi counter‑offer nahi diya.
+none | Opposite counsel nodded while the record was read.
+none | Opposite counsel objected to the inclusion of the email, objection overruled.
+none | Opposite counsel raised a preliminary objection to jurisdiction.
+none | Opposite counsel uh mentioned a settlement but no terms were disclosed
+none | Opposite counsel uh noted the lack of a proper notice but no action was taken
+none | Opposite counsel withdrew their objection to the exhibit list.
+none | Opposite counsel's appeal was rejected by the judge on procedural grounds on 30th March.
+none | Opposite counsel's request to exclude the expert report was denied by the bench.
+none | Opposite counsel’s brief was filed yesterday.
+none | Opposite counsel’s motion for extension was granted, no further action.
+none | Opposite counsel’s opening statement was brief.
+none | The judge called on us after a brief break.
+none | The judge postponed the hearing by two weeks.
+none | The other side cited case 2023/45, which is inapplicable.
+none | The other side claimed the notice was served but the record shows otherwise
+none | The other side claimed the settlement offer was rescinded, but no duty arose from that claim.
+none | The other side contested the interim application.
+none | The other side didn't show the evidence they promised.
+none | The other side failed to produce the required documents.
+none | The other side filed a P.H. on interlocutory relief.
+none | The other side filed a written statement on 12th March, which was accepted by the clerk.
+none | The other side filed an affidavit yesterday but no need to file anything else
+none | The other side ke lawyer ne cross‑examination ki request ko reject kar diya.
+none | The other side ke senior advocate ne aaj court hall mein late aane ki excuse di.
+none | The other side ki legal notice abhi tak court mein file nahi hui hai.
+none | The other side ne objection raise ki, lekin usse withdraw kar diya gaya.
+none | The other side presented a certified copy of the tax notice.
+none | The other side presented a contradictory statement but we did not need to counter it
+none | The other side presented a new affidavit.
+none | The other side presented the same deed again today.
+none | The other side produced a certified copy of the title deed.
+none | The other side raised a point of law, which the bench dismissed.
+none | The other side submitted a copy of the land survey.
+none | The other side's witness arrived with a broken pen.
+none | The other side's witness was excused for not being able to answer the cross‑examination.
+none | The respondent admitted receiving service copies.
+none | The respondent denied the allegation outright.
+none | The respondent denied the allegations in court.
+none | The respondent did not appear in court so we had a recess
+none | The respondent failed to show up.
+none | The respondent filed a response yesterday.
+none | The respondent ki taraf se koi oral argument nahi diya gaya aaj ke hearing mein.
+none | The respondent was absent due to medical emergency, as per the certificate submitted.
+none | The respondent was absent during the hearing on 20th February 2026, as noted by the clerk.
+none | The respondent was absent during the hearing.
+none | The respondent was absent from the hearing and no substitute appeared
+none | The respondent was present with updated trade marks.
+none | The respondent's absence allowed us to file a summary judgment without delay.
+none | The respondent's affidavit was filed two days early.
+none | The respondent's appeal was dismissed without prejudice by the judge.
+none | The respondent's car was parked outside the courtroom.
+none | The respondent's counsel arrived late and missed the initial remarks.
+none | The respondent's counsel was out on lunch break.
+none | The respondent's documents were marked as exhibits 1 through 5.
+none | The respondent's email to the court was bounced back.
+none | The respondent's lawyer declined to attend the mediation session scheduled for 12th March.
+none | The respondent's lawyer noted that the case was transferred to a higher court, but no duty arose.
+none | The respondent’s counsel cited a precedent, but it was not pertinent.
+none | The respondent’s counsel requested a copy of the annexure, no filing required.
+none | The respondent’s counsel stayed silent during remarks.
+none | The respondent’s lawyer is absent.
+none | The respondent’s motion was denied.
+none | We found that the court clerk made a mistake but no duty to correct it
+none | We found that the docket sheet shows no appearance from the plaintiff’s side today.
+none | We found that the exhibit list was missing item three entirely
+none | We found that the original lease deed is missing from the record.
+none | We had a brief discussion with the judge before proceeding
+none | We had no obligation to cross examine the third witness today
+none | We heard that the docket was updated after the hearing ended
+none | We heard the bailiff announce a recess at 2 PM.
+none | We heard the judge’s direction on the next filing date.
+none | We learned that the statutory limitation period expired on 30th January.
+none | We need not attend next week unless directed.
+none | We need not file the replication yet.
+none | We noted that the court's ruling was based on the precedent set in Case 1234/2019.
+none | We noted that the docket number 2023/45 ka status abhi pending hai.
+none | We noted the absence of the comrade witness.
+none | We noted the jury’s confusion over the statute.
+none | We noticed a typo in the earlier filing.
+none | We noticed that the evidence had been tampered with so no duty to submit new proof
+none | We observed that the bail application was dismissed on procedural grounds.
+none | We observed that the case file contains a signed affidavit dated 5th February.
+none | We observed that the judge postponed the adjournment without asking for any brief
+none | We observed that the notice of hearing was served on 2nd March.
+none | We observed that the witness's testimony contradicted the earlier statement recorded in File 45A.
+none | We observed the prosecutor glance at the email thread.
+none | We received a counterclaim from the other side.
+none | We recorded the court clerk’s note about the adjournment.
+none | We recorded the date of the earlier settlement offer, 5‑Feb‑24.
+none | We recorded the witness list, no amendment requested.
+none | We recorded the witness’s cross‑examination.
+none | We saw that the plaintiff's claim was countered by a counter-affidavit in File 78B.
+none | We saw that the plaintiff's counsel left early without permission
+none | We saw the clerk’s handwritten notes.
+none | எதிர்க்கட்சி இப்போது வரவில்லை.
+none | எதிர்க்கட்சி நீதிமன்றத்தில் இல்லை.
+none | எதிர்ப்புற வழக்கறிஞர் இன்றைய விசாரணை முடிவில் எந்தக் கருத்தும் தெரிவித்தார் இல்லை.
+none | எதிர்ப்புறக் கூட்டம் இன்று ரத்து செய்யப்பட்டது, காரணம் அறியப்படவில்லை.
+none | எதிர்வாதி சாட்சி பதிவு செய்தார்.
+none | எதிர்வாதி பத்திரம் எங்களுக்கு அனுப்பவில்லை.
+none | எதிர்வினை தரப்பினர் இந்தக் கூட்டத்தில் எங்கள் கோரிக்கையை மறுத்தனர்.
+none | எதிர்வினை தரப்பு இன்று சான்றுகளை மறுத்து தாக்கல் செய்ய வேண்டியதில்லை.
+none | எதிர்வினை தரப்பு இன்றைய கூட்டத்தில் எதையும் வாதப்படுத்தவில்லை.
+none | எனது ஆவணம் அங்கீகரிக்கப்பட்டது.
+none | எனது வழக்கு காத்திருக்கிறது.
+none | எனது வாடிக்கையாளர் மனுவை திருத்தவில்லை.
+none | என் வாடிக்கையாளர் சான்றுகளை வழங்கவில்லை.
+none | நாங்கள் முன் தாக்கல் செய்த சான்றுகள் இன்று பதிவாகவில்லை.
+none | நாங்கள் முன்னர் கேட்டுள்ள சாட்சியங்களை இன்று ஏற்றுக் கொண்டோம்.
+none | நாங்கள் முன்பு கேட்டுள்ள விடயங்களை நீதிமன்றம் ஏற்றுக்கொள்கிறது.
+none | நாங்கள் வழங்கிய படிவம் நீதிமன்றம் ஏற்றுக்கொண்டு உள்ளது.
+none | நான் இன்று விசாரணை அறையில் இரு மணி நேரம் நிறுத்தப்பட்டேன்.
+none | நான் இப்போது வழங்கிய ஆவணம் ஒப்புதல் பெற்றுள்ளது.
+none | நான் இப்போது வழங்கிய சான்றுகள் இன்றைய தீர்ப்பில் முக்கியம்.
+none | நான் பதிவை காத்திருக்கிறேன்.
+none | நான் வழக்கு ஆவணத்தை கோரிக்கையிட்டு வழங்கினேன்.
+none | நீதிமன்றத்தில் என் ஆவணங்களை சமர்ப்பித்தேன்.
+none | நீதிமன்றம் கடந்த வாரம் தீர்ப்பு வழங்கியது.
+none | புறநிலை வழக்கறிஞர் இன்றைக்கு வரவில்லை, அவரது பிரதிநிதி மட்டும் வந்தார்.
+none | மற்ற தரப்பினர் கடிதத்தை பெறவில்லை.
+none | மற்ற தரப்பு அப்பாயிண்ட்மென்ட் ரத்து செய்தது.
+none | மற்ற தரப்பு இந்த முன்மொழிவை ஏற்கவில்லை.
+none | முன் தீர்ப்பு ஏற்கனவே உறுதிசெய்யப்பட்டது.
+none | முன் நீதிமன்றம் முடிவை உறுதிப்படுத்தியது.
+none | வழக்கறிஞர் குழுவில் இருவரும் இன்று வருகை தந்தனர்.
+opposite_party | Call on opposite party to produce the lease deed before the court.
+opposite_party | Call on the opposite party to comply with the interim injunction favoring our client.
+opposite_party | Call on the plaintiff’s counsel to clarify the claim against us.
+opposite_party | Defendant has to pay the mesne profits accruing to our client monthly.
+opposite_party | Defendant Isha must pay arrears to petitioner Sonali.
+opposite_party | Defendant Naresh must produce the deed in hall 3.
+opposite_party | Defendant should pay the damages directly to our client without delay.
+opposite_party | Defendant should produce the loan agreement original copy
+opposite_party | Defendant to furnish affidavit re: damages to P.H.
+opposite_party | Defender Raghav must deposit fine in box 5 immediately.
+opposite_party | Direct R.O. to execute gift deed instantly
+opposite_party | Direct R.O. to pay statutory fees today
+opposite_party | Direct the accused to produce the police report to our client’s lawyer.
+opposite_party | Direct the husband to submit his bank statements to us.
+opposite_party | Direct the landlord to vacate the premises as per our client’s notice.
+opposite_party | Direct them to surrender seized machinery
+opposite_party | Husband Anil has to maintain wife Rina per order 12.
+opposite_party | Husband Manoj must allow child support for us directly.
+opposite_party | Husband side alimony amount transfer pannanum, thatha proof ilakun
+opposite_party | Husband side house deed transfer pannanum, thatha registrar office la
+opposite_party | Husband Suresh must hand the property to petitioner Priya now.
+opposite_party | In matter RC-992, accused Ravi must serve us his counter today.
+opposite_party | Instruct opposite to file vacation deed today
+opposite_party | Instruct the respondent to produce the original agreement for our client’s perusal.
+opposite_party | Landlord rent receipt ilakusam, thatha copy send pannu
+opposite_party | Landlord should repair the roof, thatha written order ilakku
+opposite_party | Landlord side tenant balance refund pannu, thatha bank transfer la
+opposite_party | Mandate the landlord to furnish the occupancy certificate to us.
+opposite_party | Mandate them to file counter-affidavit by Friday
+opposite_party | Opponent must pay ₹5,000 compensation to us
+opposite_party | Opponent required to post fresh bail bond
+opposite_party | Opponent to furnish proof of insurance policy
+opposite_party | Opposite party has to file counterclaim against us.
+opposite_party | Opposite party has to pay the court fees for the augmentation of parties.
+opposite_party | Opposite party has to present counter affidavit to us.
+opposite_party | Opposite party has to respond to our pleadings.
+opposite_party | Opposite party has to return the property deed to us.
+opposite_party | Opposite party must deliver the original title documents to the petitioner.
+opposite_party | Opposite party must hand over documents to petitioner.
+opposite_party | Opposite party must hand over evidence to petitioner by Friday.
+opposite_party | Opposite party must hand over the disputed land documents to us.
+opposite_party | Opposite party must hand over the photo evidence to petitioner.
+opposite_party | Opposite party must pay interest on unpaid amount to petitioner.
+opposite_party | Opposite party must pay legal fees of our client.
+opposite_party | Opposite party must pay our client’s legal fees immediately.
+opposite_party | Opposite party must provide bank statements to us by tomorrow.
+opposite_party | Opposite party must provide proof of payment to us.
+opposite_party | Opposite party must provide the original contract to us.
+opposite_party | Opposite party must provide witness list to us ASAP.
+opposite_party | Opposite party must provide witness statements to petitioner.
+opposite_party | Opposite party must refund our client for the duplicate fees.
+opposite_party | Opposite party must return deposit paid by us.
+opposite_party | Opposite party must send the updated docket to us.
+opposite_party | Opposite party must serve copies on us before 30th.
+opposite_party | Opposite party must serve copies on us promptly.
+opposite_party | Opposite party must serve copies on us within three days of this order.
+opposite_party | Opposite party must submit affidavit for our case.
+opposite_party | Opposite party shall furnish the title deed to the petitioner by tomorrow.
+opposite_party | Opposite party should disclose all records to petitioner.
+opposite_party | Opposite party should file the counter‑claim by next week.
+opposite_party | Opposite party should furnish evidence of insurance for us.
+opposite_party | Opposite party should give notice to petitioner.
+opposite_party | Opposite party should obtain the No Objection Certificate for our file.
+opposite_party | Opposite party should pay our client for damages.
+opposite_party | Opposite party should return original contract to us.
+opposite_party | Opposite party should submit the lease agreement to petitioner.
+opposite_party | Opposite party should submit witness list for petitioner.
+opposite_party | Opposite party side vakil cross exam prep pannu, thatha notes ilakun
+opposite_party | Opposite party to provide bank statement copies
+opposite_party | Opposite party vakil notice serve pannu, thatha date note pannu
+opposite_party | Opposite party vakil original documents verify pannu, thatha list ilakun
+opposite_party | Opposite party wajib hai serve copies of the order on us immediately.
+opposite_party | Opposite side is instructed to provide a certified copy of the lease to our client.
+opposite_party | Opposite side must produce the original agreement to the petitioner at the hearing.
+opposite_party | Opposite side must provide a copy of the settlement agreement to the petitioner.
+opposite_party | Opposite side must serve the notice of appeal to us within seven days.
+opposite_party | opposite_party they said they will serve copies on us tomorrow
+opposite_party | opposite_party they told the court they will pay the outstanding dues to our client
+opposite_party | opposite_party they told us they will submit the revised draft to us soon
+opposite_party | opposite_party uh the defendant promised to pay our client by next week
+opposite_party | opposite_party uh the landlord said he'll return the security deposit to our client
+opposite_party | opposite_party uh they assured they will clear the pending dues to our client today
+opposite_party | opposite_party uh they indicated they will forward the notice to us by Friday
+opposite_party | opposite_party uh they intend to lodge a complaint against us next week
+opposite_party | opposite_party uh they said they are ready to sign the settlement agreement with us
+opposite_party | opposite_party uh they said they will provide the police report to us by noon
+opposite_party | opposite_party: unka medical report humare liye submit karna na bhoolen.
+opposite_party | opposite_party: unka record humare client ko email karna zaroori hai.
+opposite_party | opposite_party: unka settlement amount humare client ko bank transfer se pay karein.
+opposite_party | opposite_party: unka settlement draft humare office me drop kar dein.
+opposite_party | opposite_party: unko affidavit humare counsel ko dena hoga.
+opposite_party | opposite_party: unko case file ke annexures humare liye scan karke bhejein.
+opposite_party | opposite_party: unko court fee receipt humare liye forward karein.
+opposite_party | opposite_party: unko court ki filing humare liye submit karni hogi.
+opposite_party | opposite_party: unko evidence log humare counsel ko dena hai.
+opposite_party | opposite_party: unko legal notice humare counsel ko deliver karna hai.
+opposite_party | opposite_party: unko property ka possession humare client ko return karna hai.
+opposite_party | opposite_party: unko property tax clearance humare liye provide karein.
+opposite_party | opposite_party: unko rent arrears humare client ko pay karne honge.
+opposite_party | opposite_party: unko turant humare client ko notice serve karna hai.
+opposite_party | opposite_party: woh documents humare paas hand over kar dein jaldi se.
+opposite_party | Order the opposite side to file a joint statement with us by tomorrow.
+opposite_party | Order the opposite side to pay our client the arrears immediately.
+opposite_party | Order the opposite side to reimburse our client’s legal expenses forthwith.
+opposite_party | Our client must receive the full compensation from the opposite party soon.
+opposite_party | Our side expects the opposite party to settle the dispute amicably today.
+opposite_party | P.H. the defendant to file a counter‑affidavit within five days.
+opposite_party | P.H. the husband to submit his income tax returns to us.
+opposite_party | P.H. the other party to disclose all email correspondences with our client.
+opposite_party | R.O. the respondent to file a verification of the statements filed by us.
+opposite_party | R.O. the respondent to serve copies on us by tomorrow.
+opposite_party | Require the defendant to file a reply to our petition by 10 am.
+opposite_party | Require the respondent to acknowledge receipt of our client’s notice.
+opposite_party | Respondent Deepa should file reply to our plaint today.
+opposite_party | Respondent dhanam pay konjam oru week intha week la
+opposite_party | Respondent Gauri needs to serve proof of payment on us.
+opposite_party | Respondent has to hand over the tenanted premises to the petitioner.
+opposite_party | Respondent Meena owes our client ₹5,000 from docket 44B.
+opposite_party | Respondent must appear physically if they wish to contest the revision.
+opposite_party | Respondent must sign the settlement deed, thatha witness varanum
+opposite_party | Respondent side witnesses examina la naadanum, thatha prepare pannu
+opposite_party | Respondent wajib hai to produce the original title deeds before the court.
+opposite_party | Respondent wajib hoga to deposit the performance bond with the registry.
+opposite_party | Serve notice of discontinuance on opposite counsel
+opposite_party | so they are obliged to pay our client the full amount
+opposite_party | so they have to file a counterclaim against us
+opposite_party | so they must comply with the court order
+opposite_party | so they need to present the expert report
+opposite_party | so they should deliver the contract copies
+opposite_party | so they should give us the updated timeline
+opposite_party | Summon the accused to appear for cross‑examination on Monday.
+opposite_party | Summon the defendant to produce the original sale deed to us.
+opposite_party | Summon the landlord to produce the municipal clearance certificate to our client.
+opposite_party | The accused must appear before us for the scheduled interrogation.
+opposite_party | The accused shall hand over the forensic report to us by the stipulated date.
+opposite_party | The defendant must submit their evidence to us by the next hearing date.
+opposite_party | The defendant shall pay the interest accrued to our client forthwith.
+opposite_party | The husband is bound to disclose all assets to us transparently.
+opposite_party | The husband is liable to pay alimony as per the interim decree to us.
+opposite_party | They are required to furnish the utility bills to our client within three days.
+opposite_party | They are required to submit their written statement to us within five days.
+opposite_party | They are to furnish the bank statements to our client within ten days.
+opposite_party | They have to appear personally, thatha proxy agent adhumai
+opposite_party | They have to submit the original title deed to us
+opposite_party | They must comply with earlier interim orders
+opposite_party | They must file the counter-affidavit acknowledging our client's rights.
+opposite_party | They must furnish the surety bond for our client's favorable bail.
+opposite_party | They must hand over the seized phone to our client
+opposite_party | They must provide the original lease agreement copies to our law firm.
+opposite_party | They must remit arrears via court challan
+opposite_party | They must render possession of flat to us
+opposite_party | They must serve computation of costs in case MC-77.
+opposite_party | They must serve the decree copy on our client Tamilan马上
+opposite_party | They must submit the medical report, thatha original copy only
+opposite_party | They need to forward the medical report to us promptly.
+opposite_party | They need to pay the court fees on behalf of our client promptly.
+opposite_party | They need to return the gold chain, thatha safe box la
+opposite_party | They need to settle 50 percent claim now
+opposite_party | They should serve the signed settlement on our client.
+opposite_party | They should verify the affidavit filed by our side.
+opposite_party | They to tender apology letter to complainant
+opposite_party | They wajib hain to serve the notice of objection on the petitioner.
+opposite_party | uh so they need to serve copies on us before the hearing
+opposite_party | uh they have to pay the interest on the claim
+opposite_party | uh they have to provide the bank statements to the court
+opposite_party | uh they have to provide the photographs of the damage
+opposite_party | uh they must produce the receipts for the claim
+opposite_party | uh they must respond to the affidavit we filed
+opposite_party | uh they must serve the notice to the petitioner
+opposite_party | uh they should present the settlement terms
+opposite_party | um they are expected to submit the evidence by Friday
+opposite_party | um they have to pay our client for the damages
+opposite_party | um they must file the affidavit of service
+opposite_party | um they must submit the witness list
+opposite_party | um they need to return the security deposit to us
+opposite_party | um they need to sign the settlement agreement
+opposite_party | um they should file the revised petition
+opposite_party | um they should hand over the property deeds
+opposite_party | வெளிப்புற தரப்பு எங்களிடம் வழக்கு ஆவணங்களை அனுப்ப வேண்டும்.

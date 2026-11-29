@@ -72,6 +72,13 @@ NEXT_DATE_CUES = [
     r"agli\s+(?:tareekh|tarikh|date|peshi)",
     r"(?:date|tareekh)\s+(?:kudutha|kuduthaanga|koduthaanga|di|mili|lagi)",
     r"next\s+date",
+    # Everyday phrasing heard in live tests: "pushed to 12th", "shifted to next Friday".
+    r"(?:pushed|shifted|moved|deferred|postponed|put\s+off)\s+(?:to|till|until)",
+    r"(?:matter|case)\s+(?:is\s+)?now\s+(?:on|for)",
+    r"(?:judgment|judgement|orders?)\s+(?:day|date)\s+(?:is|on)",
+    r"\borders?",
+    r"\bcontinues(?:\s+on)?",
+    r"\b(?:vaa?[iy]th?a|vaidha)\b",
     r"வாய்தா",
 ]
 

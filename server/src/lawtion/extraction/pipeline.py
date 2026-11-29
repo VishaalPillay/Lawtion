@@ -1,15 +1,18 @@
 """Orchestrates the extraction steps. Stateless: never writes to the DB.
 
-rules (always) -> LLM (only with a provider AND the workspace's AI consent) -> grounding
--> merge -> case matching. Any provider failure falls back to the rules result.
+rules (always) -> trained classifiers (always, no key) -> LLM only if still unsure (and
+only with a provider AND the workspace's AI consent) -> grounding -> merge -> case
+matching. Any provider failure falls back to the rules + classifier result.
 """
 
 from collections.abc import Sequence
 from datetime import date
+from typing import Literal
 
 import structlog
 
 from lawtion.domain.schemas import ExtractRequest, HearingDraft
+from lawtion.extraction.combine import apply_ml
 from lawtion.extraction.grounding import ground
 from lawtion.extraction.llm import extract_llm
 from lawtion.extraction.merge import merge
@@ -19,6 +22,8 @@ from lawtion.providers.base import LlmProvider, ProviderError
 
 log = structlog.get_logger()
 
+LlmPolicy = Literal["when_unsure", "always"]
+
 
 async def extract(
     req: ExtractRequest,
@@ -26,15 +31,18 @@ async def extract(
     cases: Sequence[CaseRecord] = (),
     llm: LlmProvider | None = None,
     ai_consent: bool = False,
+    llm_policy: LlmPolicy = "when_unsure",
 ) -> HearingDraft:
     """`cases`: the workspace's cases, for matching (API layer loads them).
     `llm`: from `providers.factory.get_llm(settings)`; used only when `ai_consent` is true
-    (DPDP: nothing reaches an AI provider without consent).
+    (DPDP: nothing reaches an AI provider without consent), and by default only when rules
+    + classifiers left something missing or ambiguous. `"always"` is for benchmarking.
     """
     today = req.today or date.today()
     draft = extract_rules(req.transcript, today=today, language=req.input_language)
+    draft, unsure = apply_ml(draft)
 
-    if llm is not None and ai_consent:
+    if llm is not None and ai_consent and (unsure or llm_policy == "always"):
         try:
             ai = await extract_llm(
                 req.transcript, today=today, language=req.input_language, llm=llm
