@@ -1,0 +1,271 @@
+"""Corrections, grounding, merge, LLM extraction and provider clients, all offline (fakes)."""
+
+import json
+from datetime import date
+
+import httpx
+import pytest
+from pydantic import SecretStr
+
+from lawtion.config import Settings
+from lawtion.corrections import apply_correction
+from lawtion.domain.schemas import (
+    ExtractionSource,
+    ExtractRequest,
+    FieldStatus,
+    Language,
+    Outcome,
+    TaskOwner,
+)
+from lawtion.extraction.pipeline import extract
+from lawtion.extraction.rules import extract_rules
+from lawtion.providers.base import ProviderError
+from lawtion.providers.factory import get_llm, get_stt, get_translator
+from lawtion.providers.openai_compat import OpenAICompatLlm
+from lawtion.providers.registry import get_capabilities
+from lawtion.providers.sarvam import SarvamStt, SarvamTranslator, audio_frame
+
+TODAY = date(2026, 11, 28)
+TEXT = (
+    "Ramesh versus Suresh, rental dispute. Matter adjourned to 14th January. "
+    "Opposite party has to file their reply."
+)
+
+
+def base_draft():
+    return extract_rules(TEXT, today=TODAY, language=Language.en)
+
+
+# --- Corrections -----------------------------------------------------------------------
+
+
+def test_correct_date() -> None:
+    r = apply_correction(base_draft(), "change the date to 15th January", today=TODAY)
+    assert r.changed == ["next_date"]
+    assert r.draft.next_date.value == date(2027, 1, 15)
+    assert r.draft.next_date.evidence == "change the date to 15th January"
+
+
+def test_correct_date_not_x_but_y() -> None:
+    r = apply_correction(base_draft(), "not the 14th, make it 16th January", today=TODAY)
+    assert r.draft.next_date.value == date(2027, 1, 16)
+
+
+def test_correct_outcome() -> None:
+    r = apply_correction(base_draft(), "change the outcome to heard", today=TODAY)
+    assert r.changed == ["outcome"]
+    assert r.draft.outcome.value is Outcome.heard
+
+
+def test_correct_purpose() -> None:
+    r = apply_correction(base_draft(), "purpose is evidence of PW2", today=TODAY)
+    assert r.draft.next_purpose.value == "Evidence of PW2"
+
+
+def test_add_and_remove_task() -> None:
+    added = apply_correction(
+        base_draft(), "add task for client: bring the rent receipts", today=TODAY
+    )
+    assert added.changed == ["tasks"]
+    assert added.draft.tasks[-1].owner.value is TaskOwner.client
+    assert added.draft.tasks[-1].description == "Bring the rent receipts"
+    removed = apply_correction(added.draft, "remove the rent receipts task", today=TODAY)
+    assert all("receipts" not in t.description for t in removed.draft.tasks)
+
+
+def test_spoken_task_sentence_is_added() -> None:
+    r = apply_correction(base_draft(), "I need to file the memo of appearance", today=TODAY)
+    assert r.draft.tasks[-1].owner.value is TaskOwner.lawyer
+
+
+def test_not_understood_keeps_draft() -> None:
+    d = base_draft()
+    r = apply_correction(d, "hmm okay", today=TODAY)
+    assert not r.understood
+    assert r.draft == d
+
+
+# --- LLM extraction, grounding, merge --------------------------------------------------
+
+
+class FakeLlm:
+    name = "fake"
+    model = "fake-1"
+
+    def __init__(self, payload: dict[str, object] | str) -> None:
+        self.payload = payload
+        self.calls = 0
+
+    async def complete_json(self, *, system: str, user: str, schema: dict[str, object]) -> str:
+        self.calls += 1
+        if isinstance(self.payload, str):
+            return self.payload
+        return json.dumps(self.payload)
+
+
+GOOD = {
+    "outcome": "adjourned",
+    "outcome_evidence": "Matter adjourned",
+    "next_date": "2027-01-14",
+    "next_date_evidence": "14th January",
+    "year_spoken": False,
+    "next_purpose": "Reply",
+    "next_purpose_evidence": "file their reply",
+    "tasks": [
+        {
+            "owner": "opposite_party",
+            "description": "File reply",
+            "evidence": "Opposite party has to file their reply",
+        }
+    ],
+}
+
+
+async def test_no_consent_means_no_ai_call() -> None:
+    llm = FakeLlm(GOOD)
+    draft = await extract(ExtractRequest(transcript=TEXT, today=TODAY), llm=llm, ai_consent=False)
+    assert llm.calls == 0
+    assert draft.extraction_source is ExtractionSource.rules
+
+
+async def test_agreeing_llm_merges_cleanly() -> None:
+    draft = await extract(
+        ExtractRequest(transcript=TEXT, today=TODAY), llm=FakeLlm(GOOD), ai_consent=True
+    )
+    assert draft.extraction_source is ExtractionSource.merged
+    assert draft.next_date.value == date(2027, 1, 14)
+    assert draft.outcome.status is FieldStatus.ok
+    assert len([t for t in draft.tasks if t.owner.value is TaskOwner.opposite_party]) == 1
+
+
+async def test_invented_date_is_flagged_not_trusted() -> None:
+    bad = {**GOOD, "next_date": "2027-01-15", "next_date_evidence": "15th January"}
+    draft = await extract(
+        ExtractRequest(transcript=TEXT, today=TODAY), llm=FakeLlm(bad), ai_consent=True
+    )
+    assert draft.next_date.value == date(2027, 1, 14)  # the rules value stays
+    assert draft.next_date.status is FieldStatus.ambiguous
+    assert any("isn't in the transcript" in f or "disagree" in f for f in draft.flags)
+
+
+async def test_ai_fills_a_gap_the_rules_missed() -> None:
+    text = "Ramesh versus Suresh. The bench gave a short date, the twelfth of January."
+    payload = {
+        "next_date": "2027-01-12",
+        "next_date_evidence": "the twelfth of January",
+        "year_spoken": False,
+    }
+    draft = await extract(
+        ExtractRequest(transcript=text, today=TODAY), llm=FakeLlm(payload), ai_consent=True
+    )
+    assert draft.next_date.value == date(2027, 1, 12)
+    assert "AI only" in (draft.next_date.note or "")
+
+
+async def test_garbage_json_falls_back_to_rules() -> None:
+    draft = await extract(
+        ExtractRequest(transcript=TEXT, today=TODAY), llm=FakeLlm("not json"), ai_consent=True
+    )
+    assert draft.extraction_source is ExtractionSource.rules
+    assert any("AI check unavailable" in f for f in draft.flags)
+
+
+# --- Provider clients (httpx MockTransport, no network) ---------------------------------
+
+
+async def test_openai_compat_client_sends_schema() -> None:
+    seen: dict[str, object] = {}
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        seen["url"] = str(req.url)
+        seen["body"] = json.loads(req.content)
+        seen["auth"] = req.headers["authorization"]
+        return httpx.Response(200, json={"choices": [{"message": {"content": "{}"}}]})
+
+    llm = OpenAICompatLlm(
+        name="sarvam", api_key="k", model="m", transport=httpx.MockTransport(handler)
+    )
+    assert await llm.complete_json(system="s", user="u", schema={"type": "object"}) == "{}"
+    assert seen["url"] == "https://api.sarvam.ai/v1/chat/completions"
+    assert seen["auth"] == "Bearer k"
+    body = seen["body"]
+    assert isinstance(body, dict)
+    assert body["response_format"]["type"] == "json_schema"
+
+
+async def test_openai_compat_http_error_is_provider_error() -> None:
+    llm = OpenAICompatLlm(
+        name="openai",
+        api_key="k",
+        model="m",
+        transport=httpx.MockTransport(lambda r: httpx.Response(500)),
+    )
+    with pytest.raises(ProviderError):
+        await llm.complete_json(system="s", user="u", schema={})
+
+
+async def test_sarvam_translate() -> None:
+    def handler(req: httpx.Request) -> httpx.Response:
+        body = json.loads(req.content)
+        assert req.headers["api-subscription-key"] == "k"
+        assert body["target_language_code"] == "ta-IN"
+        assert "model" not in body  # Sarvam's default unless env sets one
+        return httpx.Response(200, json={"translated_text": " வணக்கம் "})
+
+    t = SarvamTranslator("k", transport=httpx.MockTransport(handler))
+    assert await t.translate("Hello", source=Language.en, target=Language.ta) == "வணக்கம்"
+
+
+async def test_sarvam_stt() -> None:
+    def handler(req: httpx.Request) -> httpx.Response:
+        assert b"ta-IN" in req.content
+        return httpx.Response(200, json={"request_id": "x", "transcript": "ஜனவரி 8"})
+
+    stt = SarvamStt("k", transport=httpx.MockTransport(handler))
+    assert await stt.transcribe(b"RIFF", language=Language.ta, mime="audio/wav") == "ஜனவரி 8"
+
+
+def test_realtime_audio_frame() -> None:
+    frame = json.loads(audio_frame(b"\x00\x01"))
+    assert frame == {"event": "audio_input", "audio": "AAE="}
+
+
+# --- Factory and capabilities ----------------------------------------------------------
+
+
+def test_zero_keys_gives_no_providers() -> None:
+    s = Settings(env="test", sarvam_api_key=None, openai_api_key=None, gemini_api_key=None)
+    assert get_llm(s) is None
+    assert get_stt(s) is None
+    assert get_translator(s) is None
+
+
+def test_llm_needs_a_model_id() -> None:
+    key = SecretStr("k")
+    s = Settings(env="test", openai_api_key=key, llm_provider="openai", llm_model=None)
+    assert get_llm(s) is None
+    assert "model not set" in (get_capabilities(s).llm.detail or "")
+    s2 = Settings(env="test", openai_api_key=key, llm_provider="openai", llm_model="some-model")
+    llm = get_llm(s2)
+    assert llm is not None
+    assert llm.model == "some-model"
+
+
+# --- End to end: spoken update -> rules -> confirmed facts -> Tamil message -------------
+
+
+async def test_transcript_to_tamil_message() -> None:
+    from lawtion.messaging import draft_client_message, facts_from_draft
+
+    draft = extract_rules(
+        "Ramesh versus Suresh. Adjourned to 14th January. Client should bring the original "
+        "rent receipts. Opposite party has to file their reply.",
+        today=TODAY,
+        language=Language.en,
+    )
+    facts = facts_from_draft(draft, client_name="Ramesh Kumar", case_title="Ramesh vs Suresh")
+    assert facts.client_tasks == ["Bring the original rent receipts"]
+    msg = await draft_client_message(facts, Language.ta)
+    assert "14 ஜனவரி 2027" in msg.body
+    assert "அசல் வாடகை ரசீதுகள் கொண்டு வரவும்." in msg.body
+    assert "reply" not in msg.body.lower()
