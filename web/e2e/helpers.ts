@@ -1,0 +1,28 @@
+import { expect, type Page } from "@playwright/test";
+
+/** Welcome screen -> the seeded, fictional demo diary (a fresh workspace per test). */
+export async function openDemo(page: Page) {
+  await page.goto("/");
+  const session = page.waitForResponse((r) => r.url().endsWith("/api/session/demo") && r.ok());
+  await page.getByRole("button", { name: "Open the demo diary" }).click();
+  await session; // the workspace (and its cookie) exists before any screen uses it
+  await expect(page).toHaveURL(/\/$/);
+}
+
+/** Turn AI consent on or off in Settings. */
+export async function setConsent(page: Page, on: boolean) {
+  await page.goto("/settings");
+  const toggle = page.locator('[aria-labelledby="ai-consent-label"]');
+  if ((await toggle.getAttribute("aria-checked")) !== String(on)) await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-checked", String(on));
+}
+
+/** Pretend the server has a streaming STT key, so the app picks the stream engine. */
+export async function claimStreamingStt(page: Page) {
+  await page.route("**/api/capabilities", async (route) => {
+    const res = await route.fetch();
+    const body = await res.json();
+    body.stt = { provider: "test", configured: true, detail: null };
+    await route.fulfill({ response: res, json: body });
+  });
+}

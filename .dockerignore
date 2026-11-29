@@ -12,3 +12,6 @@ web/dev-dist
 !.env.example
 *.md
 !server/**/*.md
+web/e2e
+web/test-results
+web/playwright-report

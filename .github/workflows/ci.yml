@@ -66,6 +66,48 @@ jobs:
       - run: pnpm test
       - run: pnpm build
 
+  e2e:
+    name: End to end (Playwright, phone profiles, fake mic)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: lawtion
+          POSTGRES_PASSWORD: lawtion
+          POSTGRES_DB: lawtion
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U lawtion" --health-interval 2s --health-timeout 3s --health-retries 30
+    env:
+      LAWTION_DATABASE_URL: postgresql+asyncpg://lawtion:lawtion@localhost:5432/lawtion
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.11.1"
+          enable-cache: true
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: web/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+      - run: uv sync --frozen --directory server
+      - run: uv run --directory server alembic upgrade head
+      - run: pnpm install --frozen-lockfile --dir web
+      - run: pnpm --dir web build
+      - run: pnpm --dir web exec playwright install --with-deps chromium
+      - run: pnpm --dir web e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-traces
+          path: web/test-results/
+          retention-days: 7
+
   contract:
     name: API contract is up to date
     runs-on: ubuntu-latest
