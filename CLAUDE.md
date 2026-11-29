@@ -125,6 +125,7 @@ CI (`.github/workflows/ci.yml`) runs all of the above, plus `alembic check` (mig
 
 **Working end to end:**
 - Typed update → `POST /api/drafts/extract` → confirm-card preview
+- **P0 API contract (M1):** `POST /api/session/demo`, `GET/POST /api/cases`, `GET /api/cases/{id}`, `POST /api/hearings`, `POST /api/hearings/{id}/message`, `GET /api/tasks`, `PATCH /api/tasks/{id}`, `GET /api/briefing?date=`. They run on an in-memory stub store (`server/src/lawtion/api/stub_store.py`, per-process, seeded with the fictional demo diary), so state resets on server restart. The session is an httpOnly `lawtion_session` cookie, and a missing or unknown cookie gives 401
 - `/api/capabilities` ("key not set" UI in Settings)
 - PWA manifest, service worker and icons
 - DB schema + migration `0001`
@@ -132,10 +133,11 @@ CI (`.github/workflows/ci.yml`) runs all of the above, plus `alembic check` (mig
 
 **Stubs, marked `TODO(workstream X)` in the code:**
 - rule extractor (returns all fields `missing`)
-- LLM, matching, corrections and messaging
+- LLM, matching, corrections and messaging (the client message is an English-only placeholder in `api/stub_message.py`; ta/hi requests return English plus a flag)
+- DB-backed storage behind the P0 routes (`TODO(workstream C)` in `api/stub_store.py`)
 - audio capture
-- the rest of the routes in docs/ARCHITECTURE.md §5
-- demo sessions and seeding (`fixtures/seed/demo.yaml`)
+- the rest of the routes in docs/ARCHITECTURE.md §5 (`/ws/stt`, `/api/stt`, `/api/drafts/correct`, `DELETE /api/workspace`)
+- seeding from `fixtures/seed/demo.yaml` (the stub store embeds an equivalent seed)
 
 **Not set up yet:**
 - Playwright e2e
