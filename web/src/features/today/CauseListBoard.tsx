@@ -10,8 +10,9 @@ const ROWS = 6;
 const MINE_AT = 3;
 
 /** Someone else's matter on the list: a made-up number and two redacted bars, never a name. */
-function OtherRow({ item }: { item: number | null }) {
-  const seed = (item ?? 0) * 37 + 11;
+function OtherRow({ item, row }: { item: number | null; row: number }) {
+  // Vary by row too: with no item number on record every filler row would otherwise match.
+  const seed = (item ?? 0) * 37 + row * 101 + 11;
   return (
     <li aria-hidden="true" className="flex h-6 items-center gap-2 text-[11px]">
       <span className="w-5 font-dots text-[13px] font-black text-ink-faint">
@@ -106,7 +107,7 @@ export function CauseListBoard({
                 </span>
               </li>
             ) : (
-              <OtherRow key={item ?? `blank-${i}`} item={item} />
+              <OtherRow key={item ?? `blank-${i}`} item={item} row={i} />
             ),
           )}
         </ol>

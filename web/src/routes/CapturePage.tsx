@@ -8,7 +8,7 @@ import { ConfirmCard, type ConfirmedHearing } from "@/features/confirm/ConfirmCa
 import { withChosenCase } from "@/features/confirm/draft";
 import { useDiary } from "@/features/diary/diary";
 import { ClientUpdate } from "@/features/messages/ClientUpdate";
-import { useCapabilities, useExtractDraft } from "@/lib/api/queries";
+import { useCapabilities, useExtractDraft, useSaveHearing } from "@/lib/api/queries";
 import { pickEngine, type SpeechLang } from "@/lib/audio/speech";
 
 /**
@@ -28,13 +28,33 @@ export function CapturePage() {
   const chosen = diaryCases.find((c) => c.id === caseId);
   const [text, setText] = useState("");
   const [typing, setTyping] = useState(false);
-  const [confirmed, setConfirmed] = useState<ConfirmedHearing | null>(null);
+  const [confirmed, setConfirmed] = useState<{ entry: ConfirmedHearing; id: string } | null>(null);
+  const save = useSaveHearing();
   const fieldId = useId();
 
   const leave = () => {
     reset();
+    save.reset();
     setConfirmed(null);
     void navigate({ to: "/" });
+  };
+
+  /** Save first; the client update is only offered for an entry that is in the diary. */
+  const confirmAndSave = async (entry: ConfirmedHearing) => {
+    if (!entry.case_id || !entry.outcome) return; // the card blocks this; keep types honest
+    try {
+      const saved = await save.mutateAsync({
+        ...entry,
+        case_id: entry.case_id,
+        outcome: entry.outcome,
+        tasks: entry.tasks.flatMap((t) =>
+          t.owner ? [{ owner: t.owner, description: t.description }] : [],
+        ),
+      });
+      setConfirmed({ entry, id: saved.id });
+    } catch {
+      // The card shows save.error; the lawyer's edits stay where they are.
+    }
   };
 
   const understand = async (words: string, lang: SpeechLang = "en") => {
@@ -64,11 +84,11 @@ export function CapturePage() {
   };
 
   if (confirmed) {
-    // TODO(workstream C contract): POST /api/hearings first; share only after it is saved.
-    const c = diaryCases.find((x) => x.id === confirmed.case_id);
+    const c = diaryCases.find((x) => x.id === confirmed.entry.case_id);
     return (
       <ClientUpdate
-        entry={confirmed}
+        entry={confirmed.entry}
+        hearingId={confirmed.id}
         client={
           c
             ? {
@@ -91,7 +111,9 @@ export function CapturePage() {
     return (
       <ConfirmCard
         draft={state.draft}
-        onConfirm={setConfirmed}
+        onConfirm={(entry) => void confirmAndSave(entry)}
+        saving={save.isPending}
+        saveError={save.error ? save.error.message : null}
         onStartOver={() => {
           setText(state.draft.transcript);
           setTyping(true);
