@@ -13,7 +13,7 @@ from pydantic import AliasChoices, Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 SttProviderName = Literal["sarvam", "openai", "gemini", "browser"]
-LlmProviderName = Literal["openai", "gemini", "sarvam", "none"]
+LlmProviderName = Literal["openai", "gemini", "sarvam", "groq", "none"]
 TranslatorName = Literal["sarvam", "openai", "gemini", "templates"]
 
 
@@ -41,6 +41,7 @@ class Settings(BaseSettings):
     sarvam_api_key: SecretStr | None = None
     openai_api_key: SecretStr | None = None
     gemini_api_key: SecretStr | None = None
+    groq_api_key: SecretStr | None = None
 
     # Which provider to use per capability when its key is present.
     stt_provider: SttProviderName = "sarvam"
@@ -60,7 +61,9 @@ class Settings(BaseSettings):
                 return "postgresql+asyncpg://" + v.removeprefix(prefix)
         return v
 
-    @field_validator("sarvam_api_key", "openai_api_key", "gemini_api_key", mode="before")
+    @field_validator(
+        "sarvam_api_key", "openai_api_key", "gemini_api_key", "groq_api_key", mode="before"
+    )
     @classmethod
     def _blank_is_none(cls, v: object) -> object:
         return None if v == "" else v

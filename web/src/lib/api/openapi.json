@@ -145,17 +145,35 @@
           "drafts"
         ],
         "summary": "Correct Draft",
-        "description": "Apply one spoken correction (\"change the date to 15 January\") to a draft. Not persisted.\n\nIf nothing was understood, `understood` is false and the draft comes back unchanged.",
+        "description": "Apply one spoken correction (\"change the date to 15 January\") to a draft. Not persisted.\n\nRule grammar first. Only if it didn't understand, and only with a configured provider AND\nthe workspace's AI consent, the LLM proposes a change, which is checked against what the\nlawyer said (a new date must be one they spoke). If nothing was understood, `understood`\nis false and the draft comes back unchanged.",
         "operationId": "correct_draft_api_drafts_correct_post",
+        "parameters": [
+          {
+            "name": "lawtion_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lawtion Session"
+            }
+          }
+        ],
         "requestBody": {
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/CorrectRequest"
               }
             }
-          },
-          "required": true
+          }
         },
         "responses": {
           "200": {

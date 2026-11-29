@@ -338,3 +338,40 @@ def test_ws_rejects_other_sample_rates(keyed: TestClient) -> None:
     c.patch("/api/workspace", json={"ai_consent": True})
     with c.websocket_connect("/ws/stt?sample_rate=44100") as ws:
         assert ws.receive_json()["type"] == "error"
+
+
+class _PatchLlm:
+    """Proposes moving the next date to 21 January 2027, as a voice-correction fallback."""
+
+    name = "fake"
+    model = "fake-1"
+
+    def __init__(self) -> None:
+        self.calls = 0
+
+    async def complete_json(self, *, system: str, user: str, schema: dict[str, object]) -> str:
+        self.calls += 1
+        return json.dumps({"field": "next_date", "next_date": "2027-01-21"})
+
+
+def test_correct_uses_ai_only_with_consent(
+    demo: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    llm = _PatchLlm()
+    monkeypatch.setattr(drafts_api, "get_llm", lambda _settings: llm)
+    draft = demo.post("/api/drafts/extract", json={"transcript": TEXT, "today": "2026-11-28"})
+    body = {
+        "draft": draft.json(),
+        "utterance": "shift it to the 21st of jan",
+        "today": "2026-11-28",
+    }
+
+    res = demo.post("/api/drafts/correct", json=body).json()
+    assert llm.calls == 0, "no consent: nothing may reach the provider"
+    assert res["understood"] is False
+
+    assert demo.patch("/api/workspace", json={"ai_consent": True}).status_code == 200
+    res = demo.post("/api/drafts/correct", json=body).json()
+    assert llm.calls == 1
+    assert res["changed"] == ["next_date"]
+    assert res["draft"]["next_date"]["value"] == "2027-01-21"

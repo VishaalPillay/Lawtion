@@ -98,7 +98,10 @@ export interface paths {
          * Correct Draft
          * @description Apply one spoken correction ("change the date to 15 January") to a draft. Not persisted.
          *
-         *     If nothing was understood, `understood` is false and the draft comes back unchanged.
+         *     Rule grammar first. Only if it didn't understand, and only with a configured provider AND
+         *     the workspace's AI consent, the LLM proposes a change, which is checked against what the
+         *     lawyer said (a new date must be one they spoke). If nothing was understood, `understood`
+         *     is false and the draft comes back unchanged.
          */
         post: operations["correct_draft_api_drafts_correct_post"];
         delete?: never;
@@ -1095,7 +1098,9 @@ export interface operations {
             query?: never;
             header?: never;
             path?: never;
-            cookie?: never;
+            cookie?: {
+                lawtion_session?: string | null;
+            };
         };
         requestBody: {
             content: {

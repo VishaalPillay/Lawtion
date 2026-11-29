@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends
 
 from lawtion.api.deps import OptionalWorkspace, Session
 from lawtion.config import Settings, get_settings
-from lawtion.corrections import CorrectionResult, apply_correction
+from lawtion.corrections import CorrectionResult, correct
 from lawtion.db import queries
 from lawtion.domain.schemas import CorrectRequest, ExtractRequest, HearingDraft
 from lawtion.extraction.pipeline import extract
@@ -39,9 +39,22 @@ async def extract_draft(
 
 
 @router.post("/correct")
-async def correct_draft(req: CorrectRequest) -> CorrectionResult:
+async def correct_draft(
+    req: CorrectRequest,
+    workspace: OptionalWorkspace,
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> CorrectionResult:
     """Apply one spoken correction ("change the date to 15 January") to a draft. Not persisted.
 
-    If nothing was understood, `understood` is false and the draft comes back unchanged.
+    Rule grammar first. Only if it didn't understand, and only with a configured provider AND
+    the workspace's AI consent, the LLM proposes a change, which is checked against what the
+    lawyer said (a new date must be one they spoke). If nothing was understood, `understood`
+    is false and the draft comes back unchanged.
     """
-    return apply_correction(req.draft, req.utterance, today=req.today or date.today())
+    return await correct(
+        req.draft,
+        req.utterance,
+        today=req.today or date.today(),
+        llm=get_llm(settings),
+        ai_consent=workspace.ai_consent if workspace else False,
+    )
