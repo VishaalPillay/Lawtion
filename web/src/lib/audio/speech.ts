@@ -5,7 +5,8 @@ import { getRecognizer, transcriptOf } from "./webSpeech";
 
 /**
  * One way to listen, whichever engine does the work:
- *   stream  — our AudioWorklet → WS /ws/stt → Sarvam (when the server has a key)
+ *   stream  — our AudioWorklet → WS /ws/stt → Sarvam (when the server has a key). If it
+ *             fails before any words come back, it hands over to `browser` mid-recording.
  *   browser — the phone's own Web Speech recognition (zero keys)
  *   none    — no voice here: the screen goes straight to typing
  * `startListening` must be called synchronously from the tap: iOS only starts audio and
@@ -39,11 +40,26 @@ export interface Listening {
   cancel: () => void;
 }
 
+/**
+ * Set once the stream has failed before hearing anything (no relay yet, or it dropped).
+ * For the rest of this visit the phone's own recognizer does the work instead.
+ */
+let streamDown = false;
+
+/** Whether the stream has failed this visit. */
+export const isStreamDown = () => streamDown;
+
+/** Tests only: forget that the stream failed. */
+export function resetStreamHealth() {
+  streamDown = false;
+}
+
 export function pickEngine(
   streamConfigured: boolean,
   hasRecognizer = getRecognizer() !== null,
+  down = streamDown,
 ): Engine {
-  if (streamConfigured) return "stream";
+  if (streamConfigured && !(down && hasRecognizer)) return "stream";
   return hasRecognizer ? "browser" : "none";
 }
 
@@ -56,7 +72,9 @@ export function startListening(
   lang: SpeechLang,
   events: SpeechEvents,
 ): Listening {
-  return engine === "stream" ? listenStream(lang, events) : listenBrowser(lang, events);
+  // The page picked its engine before the stream failed; check again on every tap.
+  const useStream = engine === "stream" && pickEngine(true) === "stream";
+  return useStream ? listenStream(lang, events) : listenBrowser(lang, events);
 }
 
 function listenStream(lang: SpeechLang, events: SpeechEvents): Listening {
@@ -65,7 +83,10 @@ function listenStream(lang: SpeechLang, events: SpeechEvents): Listening {
   let transcript = "";
   let mic: Mic | null = null;
   let over = false;
+  let stopping = false;
   let waitTimer = 0;
+  /** The browser engine, once the stream has handed over to it. */
+  let fallback: Listening | null = null;
 
   const end = (reason: StopReason | "tap") => {
     if (over) return;
@@ -94,12 +115,29 @@ function listenStream(lang: SpeechLang, events: SpeechEvents): Listening {
       transcript = text || transcript;
       end(pendingReason);
     },
-    onError: () => (transcript ? end(pendingReason) : fail("network")),
+    onError: () => (transcript ? end(pendingReason) : fallBack()),
   });
+
+  // The stream failed before any words came back. Keep listening with the phone's own
+  // recognizer rather than ending on an error, unless the lawyer had already stopped.
+  // On iOS the recognizer may refuse to start outside the tap; the next tap then goes
+  // straight to it, because pickEngine skips the stream from now on.
+  const fallBack = () => {
+    if (over) return;
+    streamDown = true;
+    if (stopping || getRecognizer() === null) return fail("network");
+    over = true;
+    clearInterval(ticker);
+    mic?.stop();
+    mic = null;
+    socket.close();
+    fallback = listenBrowser(lang, events);
+  };
 
   let pendingReason: StopReason | "tap" = "tap";
   const stop = (reason: StopReason | "tap") => {
     if (over) return;
+    stopping = true;
     pendingReason = reason;
     mic?.stop();
     mic = null;
@@ -130,13 +168,14 @@ function listenStream(lang: SpeechLang, events: SpeechEvents): Listening {
   }, 200);
 
   return {
-    stop: () => stop("tap"),
+    stop: () => (fallback ? fallback.stop() : stop("tap")),
     cancel: () => {
       over = true;
       clearInterval(ticker);
       clearTimeout(waitTimer);
       mic?.stop();
       socket.close();
+      fallback?.cancel();
     },
   };
 }
