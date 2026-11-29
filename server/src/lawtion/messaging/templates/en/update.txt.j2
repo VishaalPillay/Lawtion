@@ -1,0 +1,19 @@
+{% if client_name %}Hello {{ client_name }},{% else %}Hello,{% endif %}
+
+{% if case_label %}About your case {{ case_label }}:
+{% endif %}
+{% if outcome == "adjourned" %}Today's hearing was adjourned.
+{% elif outcome == "heard" %}Your case was heard today.
+{% elif outcome == "order_reserved" %}Arguments are complete and the court has reserved its order.
+{% elif outcome == "disposed" %}Your case was disposed of today. Please call me for the details.
+{% endif %}
+{% if next_date %}{% if outcome == "order_reserved" %}The order is expected on: {{ next_date }}.{% else %}Next hearing: {{ next_date }}.{% if purpose %} Purpose: {{ purpose }}.{% endif %}{% endif %}
+
+{% endif %}
+{% if tasks %}
+What you need to do:
+{% for t in tasks %}• {{ t }}
+{% endfor %}
+
+{% endif %}
+Your advocate
