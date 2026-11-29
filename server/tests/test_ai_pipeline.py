@@ -20,7 +20,7 @@ from lawtion.domain.schemas import (
 from lawtion.extraction.pipeline import extract
 from lawtion.extraction.rules import extract_rules
 from lawtion.providers.base import ProviderError
-from lawtion.providers.factory import get_llm, get_stt, get_translator
+from lawtion.providers.factory import get_llm, get_stt, get_translator, llm_extra
 from lawtion.providers.openai_compat import OpenAICompatLlm
 from lawtion.providers.registry import get_capabilities
 from lawtion.providers.sarvam import SarvamStt, SarvamTranslator, audio_frame
@@ -218,6 +218,50 @@ async def test_openai_compat_http_error_is_provider_error() -> None:
     )
     with pytest.raises(ProviderError):
         await llm.complete_json(system="s", user="u", schema={})
+
+
+def _flaky(statuses: list[httpx.Response]) -> tuple[httpx.MockTransport, list[int]]:
+    calls: list[int] = []
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        calls.append(1)
+        return statuses[min(len(calls), len(statuses)) - 1]
+
+    return httpx.MockTransport(handler), calls
+
+
+async def test_openai_compat_retries_a_short_rate_limit_once() -> None:
+    ok = httpx.Response(200, json={"choices": [{"message": {"content": "{}"}}]})
+    busy = httpx.Response(429, headers={"retry-after": "0"})
+    transport, calls = _flaky([busy, ok])
+    llm = OpenAICompatLlm(name="groq", api_key="k", model="m", transport=transport)
+    assert await llm.complete_json(system="s", user="u", schema={}) == "{}"
+    assert len(calls) == 2
+
+
+async def test_openai_compat_does_not_wait_on_a_long_rate_limit() -> None:
+    transport, calls = _flaky([httpx.Response(429, headers={"retry-after": "340"})])
+    llm = OpenAICompatLlm(name="groq", api_key="k", model="m", transport=transport)
+    with pytest.raises(ProviderError):
+        await llm.complete_json(system="s", user="u", schema={})
+    assert len(calls) == 1  # a daily limit: fail now, the rules result stands
+
+
+async def test_openai_compat_retries_only_once() -> None:
+    transport, calls = _flaky([httpx.Response(429, headers={"retry-after": "0"})])
+    llm = OpenAICompatLlm(name="groq", api_key="k", model="m", transport=transport)
+    with pytest.raises(ProviderError):
+        await llm.complete_json(system="s", user="u", schema={})
+    assert len(calls) == 2
+
+
+def test_groq_from_settings_with_low_reasoning_for_gpt_oss() -> None:
+    s = Settings(llm_provider="groq", llm_model="openai/gpt-oss-20b", groq_api_key=SecretStr("k"))
+    llm = get_llm(s)
+    assert isinstance(llm, OpenAICompatLlm)
+    assert llm.name == "groq"
+    assert llm_extra("openai/gpt-oss-20b") == {"reasoning_effort": "low"}
+    assert llm_extra("gpt-4o-mini") == {}
 
 
 async def test_sarvam_translate() -> None:

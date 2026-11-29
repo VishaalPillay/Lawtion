@@ -4,6 +4,8 @@ All accept `POST {base}/chat/completions` with `response_format: json_schema`
 (Gemini via its OpenAI-compatible endpoint). Plain httpx, so there is no SDK per vendor.
 """
 
+import asyncio
+
 import httpx
 
 from lawtion.providers.base import ProviderError
@@ -27,6 +29,7 @@ class OpenAICompatLlm:
         timeout: float = 8.0,
         temperature: float = 0.0,
         extra: dict[str, object] | None = None,
+        max_retry_wait: float = 3.0,
         transport: httpx.AsyncBaseTransport | None = None,
     ) -> None:
         self.name = name
@@ -36,7 +39,21 @@ class OpenAICompatLlm:
         self._timeout = timeout
         self._temperature = temperature
         self._extra = extra or {}  # provider-specific body fields, e.g. reasoning_effort
+        self._max_retry_wait = max_retry_wait
         self._transport = transport
+
+    def _retry_after(self, res: httpx.Response) -> float | None:
+        """Seconds to wait before one retry of a 429, or None to fail now (and let the rules
+        stand). Free tiers limit tokens per minute; a short wait often clears a burst, but a
+        lawyer shouldn't wait on a daily limit, so anything longer than `max_retry_wait` fails."""
+        if res.status_code != 429:
+            return None
+        raw = res.headers.get("retry-after", "1")
+        try:
+            wait = max(0.0, float(raw))
+        except ValueError:
+            return None
+        return wait if wait <= self._max_retry_wait else None
 
     async def complete_json(self, *, system: str, user: str, schema: dict[str, object]) -> str:
         body: dict[str, object] = {
@@ -55,6 +72,10 @@ class OpenAICompatLlm:
                 timeout=self._timeout, transport=self._transport
             ) as client:
                 res = await client.post(self._url, json=body, headers=headers)
+                wait = self._retry_after(res)
+                if wait is not None:
+                    await asyncio.sleep(wait)
+                    res = await client.post(self._url, json=body, headers=headers)
             res.raise_for_status()
             content = res.json()["choices"][0]["message"]["content"]
         except (httpx.HTTPError, KeyError, IndexError, ValueError) as e:
