@@ -1,56 +1,60 @@
 import { Link } from "@tanstack/react-router";
-import { CalendarDays, CheckSquare, FolderOpen, Mic, Settings } from "lucide-react";
+import { CalendarDays, FolderOpen, ListChecks, Mic } from "lucide-react";
 import type { ComponentType } from "react";
 
-type Item = { to: string; label: string; icon: ComponentType<{ className?: string }> };
+type Tab = {
+  to: "/" | "/cases" | "/tasks";
+  label: string;
+  icon: ComponentType<{ className?: string }>;
+};
 
-const left: Item[] = [
+const TABS: Tab[] = [
   { to: "/", label: "Today", icon: CalendarDays },
   { to: "/cases", label: "Cases", icon: FolderOpen },
-];
-const right: Item[] = [
-  { to: "/tasks", label: "Tasks", icon: CheckSquare },
-  { to: "/settings", label: "Settings", icon: Settings },
+  { to: "/tasks", label: "Tasks", icon: ListChecks },
 ];
 
-function NavItem({ to, label, icon: Icon }: Item) {
-  return (
-    <Link
-      to={to}
-      className="flex min-h-12 flex-1 flex-col items-center justify-center gap-0.5 text-xs text-navy-500"
-      activeProps={{ className: "text-navy-900 font-semibold" }}
-      activeOptions={{ exact: to === "/" }}
-    >
-      <Icon className="size-6" />
-      {label}
-    </Link>
-  );
-}
-
-/** One-thumb bottom navigation with the mic always reachable in the centre. */
+/**
+ * Style 2 BottomNav, Calm: a floating ink pill (never full width, no top border) with
+ * icon-only tabs; the current tab is a ground-coloured pill. The record button floats beside
+ * it as a small glowing capsule, the one warm thing on screen, always under the thumb.
+ */
 export function BottomNav() {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-10 border-t border-cream-200 bg-cream-50/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
+      className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+20px)] z-10 flex items-center justify-center gap-3 px-6"
     >
-      <div className="mx-auto flex h-16 max-w-md items-center px-2">
-        {left.map((i) => (
-          <NavItem key={i.to} {...i} />
-        ))}
-        <div className="flex flex-1 justify-center">
+      <div className="pointer-events-auto flex h-16 items-center gap-1 rounded-full bg-ink p-2">
+        {TABS.map(({ to, label, icon: Icon }) => (
           <Link
-            to="/capture"
-            aria-label="Record hearing update"
-            className="-mt-8 flex size-16 items-center justify-center rounded-full bg-navy-900 text-gold-500 shadow-lg ring-4 ring-cream-50 active:scale-95"
+            key={to}
+            to={to}
+            aria-label={label}
+            className="flex h-12 w-16 items-center justify-center rounded-full text-ground transition-colors duration-300"
+            activeProps={{ className: "bg-ground text-ink", "aria-current": "page" }}
+            activeOptions={{ exact: to === "/" }}
           >
-            <Mic className="size-8" />
+            <Icon className="size-[22px]" />
           </Link>
-        </div>
-        {right.map((i) => (
-          <NavItem key={i.to} {...i} />
         ))}
       </div>
+      <Link
+        to="/capture"
+        aria-label="Record a hearing update"
+        className="pointer-events-auto relative flex size-16 items-center justify-center overflow-hidden rounded-full bg-capsule text-on-capsule transition-transform duration-300 ease-spring active:scale-96"
+      >
+        <span
+          aria-hidden="true"
+          className="absolute -top-3 -left-2 size-12 rounded-full bg-glow-amber opacity-80 blur-[14px]"
+        />
+        <span
+          aria-hidden="true"
+          className="absolute -right-3 -bottom-4 size-12 rounded-full bg-glow-warm blur-[14px]"
+        />
+        <span aria-hidden="true" className="absolute inset-0 rounded-full border border-white/45" />
+        <Mic aria-hidden="true" className="relative size-7" />
+      </Link>
     </nav>
   );
 }
