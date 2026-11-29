@@ -176,16 +176,26 @@ export function TaskEditor({
   );
 }
 
-/** Choose between the cases matching found. Searching the whole list comes with the Cases API. */
+/**
+ * Choose between the cases matching found. When the lawyer tapped one case on Today but the
+ * update names another, each says where it came from. Searching the whole list comes with
+ * the Cases API.
+ */
 export function CaseEditor({
   candidates,
   selected,
   onPick,
+  tappedId,
+  heardId,
 }: {
   candidates: CaseCandidate[];
   selected: string | null;
   onPick: (caseId: string) => void;
+  tappedId?: string;
+  heardId?: string;
 }) {
+  const source = (id: string) =>
+    id === tappedId ? "Tapped on Today" : id === heardId ? "Named in the update" : null;
   if (candidates.length === 0) {
     return (
       <p className="text-[17px] leading-[1.45] text-ink-dim">
@@ -211,6 +221,9 @@ export function CaseEditor({
                 <span className="text-[15px] font-medium text-ink-dim">
                   {c.case_number ?? "No case number"}
                 </span>
+                {source(c.case_id) && (
+                  <span className="text-[13px] font-semibold text-stamp">{source(c.case_id)}</span>
+                )}
               </span>
               <span
                 aria-hidden="true"

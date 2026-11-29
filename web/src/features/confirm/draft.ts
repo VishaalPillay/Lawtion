@@ -276,23 +276,63 @@ export function selectedCase(d: ReviewDraft): CaseCandidate | null {
   return d.caseMatch.candidates.find((c) => c.case_id === d.caseMatch.caseId) ?? null;
 }
 
+/** The case the lawyer tapped on Today before recording. */
+export interface TappedCase {
+  id: string;
+  caseNumber: string;
+  title: string;
+}
+
 /**
- * The lawyer chose the case by tapping its hearing on Today. If the extractor did not match a
- * case, that tap is the match: the lawyer's own choice, not a guess. An extractor match wins.
+ * Join the case the lawyer tapped on Today with the case the update itself names.
+ * - The update names no case, or several: the tap is the match, the lawyer's own choice.
+ *   Any other cases the words point at stay in the list to switch to.
+ * - The update names the same case: nothing to ask.
+ * - The update names a different case: neither wins. Both are offered, the tapped one
+ *   first, and saving waits until the lawyer picks. Never attach to a case without asking.
  */
-export function withChosenCase(
-  draft: HearingDraft,
-  chosen: { id: string; caseNumber: string; title: string } | undefined,
-): HearingDraft {
-  if (!chosen || draft.case_match?.case_id) return draft;
+export function withChosenCase(draft: HearingDraft, tapped: TappedCase | undefined): HearingDraft {
+  if (!tapped) return draft;
+  const match = draft.case_match;
+  if (match?.case_id === tapped.id) return draft;
+
+  const mine: CaseCandidate = {
+    case_id: tapped.id,
+    case_number: tapped.caseNumber,
+    title: tapped.title,
+    score: 1,
+  };
+  const others = (match?.candidates ?? []).filter((c) => c.case_id !== tapped.id);
+
+  if (match?.case_id) {
+    const heard = others.find((c) => c.case_id === match.case_id) ?? {
+      case_id: match.case_id,
+      case_number: null,
+      title: "The case named in the update",
+      score: 0,
+    };
+    return {
+      ...draft,
+      case_match: { status: "ambiguous", case_id: null, candidates: [mine, heard] },
+    };
+  }
   return {
     ...draft,
-    case_match: {
-      status: "matched",
-      case_id: chosen.id,
-      candidates: [
-        { case_id: chosen.id, case_number: chosen.caseNumber, title: chosen.title, score: 1 },
-      ],
-    },
+    case_match: { status: "matched", case_id: tapped.id, candidates: [mine, ...others] },
   };
+}
+
+/**
+ * After `withChosenCase`: the case the update names when it differs from the one the lawyer
+ * tapped, so the confirm card can say why it is asking. Null when there is nothing to settle.
+ */
+export function caseConflict(
+  draft: HearingDraft,
+  tappedId: string | undefined,
+): CaseCandidate | null {
+  const match = draft.case_match;
+  if (!tappedId || match?.status !== "ambiguous" || match.case_id) return null;
+  const candidates = match.candidates ?? [];
+  if (!candidates.some((c) => c.case_id === tappedId)) return null;
+  return candidates.find((c) => c.case_id !== tappedId) ?? null;
 }
