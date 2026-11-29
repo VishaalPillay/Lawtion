@@ -167,7 +167,7 @@ A floating Style 2 tab bar: an ink pill with **Today** · **Cases** · **Tasks**
 - Hero object: the **glass mic** (`web/src/components/glass/`), a WebGL ray-marched glass microphone that refracts the scene behind it. One per screen, always over type or glow, with a plain-text fallback when WebGL is missing. It is the welcome portal now and becomes the record button on Capture.
 
 ### PWA specifics
-- Manifest with maskable icons, `display: standalone`, navy theme, and a shortcut to `/capture`. Apple touch icons and splash screens.
+- Manifest with maskable icons, `display: standalone`, the fog theme colour, and a shortcut to `/capture`. Apple touch icons and splash screens. The icon is a judge's gavel whose head is the orange capsule mic (grille slots, ink bands), over a manila sound block, with violet sound waves and the glass mic's warm glow on fog, drawn in `web/public/icons/icon.svg` (rounded) and `icon-maskable.svg` (full bleed) and rendered by `web/scripts/render-icons.sh`.
 - Update-available toast. A custom install prompt (Android) and an iOS "Add to Home Screen" guide.
 - iOS hardening:
   - resume the AudioContext on the user gesture

@@ -18,10 +18,16 @@ export default defineConfig({
       registerType: "autoUpdate",
       injectRegister: false,
       devOptions: { enabled: false, type: "module" },
+      // Install icons are fetched by the browser, not the app: keep the 512s out of the precache.
+      includeManifestIcons: false,
       injectManifest: {
         globPatterns: ["**/*.{js,css,html,svg,png,woff2,webmanifest}"],
         // Only precache the scripts we render (Latin UI, Tamil, Hindi); browsers fetch others lazily.
-        globIgnores: ["**/*-{cyrillic,cyrillic-ext,greek,greek-ext,vietnamese}-*.woff2"],
+        globIgnores: [
+          "**/*-{cyrillic,cyrillic-ext,greek,greek-ext,vietnamese}-*.woff2",
+          "**/icons/icon-*512.png",
+          "**/icons/icon-maskable.svg",
+        ],
       },
       manifest: {
         id: "/",
