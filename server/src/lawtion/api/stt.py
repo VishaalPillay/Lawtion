@@ -18,6 +18,7 @@ from lawtion.domain.schemas import Language, SttResult
 from lawtion.providers.base import ProviderError
 from lawtion.providers.factory import get_stt
 from lawtion.providers.registry import KEY_NOT_SET
+from lawtion.speech.chunked import relay_chunked
 from lawtion.speech.relay import relay
 
 router = APIRouter(tags=["speech"])
@@ -70,10 +71,13 @@ async def stt_stream(
     lang: str = "en-IN",
     sample_rate: int = 16000,
 ) -> None:
-    """Browser PCM -> Sarvam realtime -> partial/final transcripts (web/src/lib/audio/README.md)."""
+    """Browser PCM -> Sarvam realtime (or Groq Whisper, re-read every few seconds) ->
+    partial/final transcripts (web/src/lib/audio/README.md)."""
     await ws.accept()
     key = settings.sarvam_api_key
-    if settings.stt_provider != "sarvam" or key is None:
+    batch = get_stt(settings, mode="codemix" if lang == "codemix" else None)
+    use_sarvam = settings.stt_provider == "sarvam" and key is not None
+    if not use_sarvam and (settings.stt_provider != "groq" or batch is None):
         return await _fail(ws, KEY_NOT_SET)
     if workspace is None or not workspace.ai_consent:
         return await _fail(ws, NEEDS_CONSENT)
@@ -91,13 +95,16 @@ async def stt_stream(
             yield m.get("bytes") or m.get("text") or b""
 
     try:
-        await relay(
-            incoming(),
-            ws.send_json,
-            api_key=key.get_secret_value(),
-            lang=lang,
-            model=settings.stt_model,
-        )
+        if use_sarvam and key is not None:
+            await relay(
+                incoming(),
+                ws.send_json,
+                api_key=key.get_secret_value(),
+                lang=lang,
+                model=settings.stt_model,
+            )
+        elif batch is not None:  # Groq Whisper: no streaming API, re-read every few seconds
+            await relay_chunked(incoming(), ws.send_json, stt=batch, lang=lang)
     except ProviderError:
         pass  # relay already told the client; it falls back to typing
     except (WebSocketDisconnect, RuntimeError):

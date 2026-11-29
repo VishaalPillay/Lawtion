@@ -131,7 +131,9 @@ def _score(ref: CaseReference, case: CaseRecord, text: str) -> float:
     words = {w.lower() for w in re.findall(r"[A-Za-z]{4,}", text)}
     names = [w for w in re.findall(r"[A-Za-z]{4,}", f"{case.petitioner} {case.respondent}")]
     hits = [n for n in names if n.lower() in words]
-    return min(0.8, 0.4 * len(hits)) if hits else 0.0
+    # One name ("the Lakshmi partition suit") is enough to offer the case in the picker, never
+    # to attach it without asking: the scores stay below MATCH_AT.
+    return min(0.8, 0.4 + 0.2 * len(hits)) if hits else 0.0
 
 
 def match_case(

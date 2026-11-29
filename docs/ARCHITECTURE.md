@@ -90,6 +90,7 @@ SERVER (FastAPI, :3000)
 
 ### Voice pipeline (capture → transcript)
 - When Sarvam is configured, the browser streams PCM over `/ws/stt`. The server relays it to Sarvam realtime (en-IN, ta-IN, or codemix), and live partial transcripts are drawn on screen. If the stream fails, the same audio is uploaded to the batch STT endpoint.
+- With only a Groq key (`LAWTION_STT_PROVIDER=groq`, `LAWTION_STT_MODEL=whisper-large-v3-turbo`), `/ws/stt` buffers the same PCM and re-transcribes it with Groq Whisper every 3 s for live partials, then once more on stop for the final (`speech/chunked.py`). Same protocol, same consent check; batch `/api/stt` uses Whisper too.
 - With no key, it uses Web Speech API where available (Android Chrome, the iOS Safari tab). Otherwise the typing fallback appears, and it is always reachable.
 - Offline, audio is recorded locally and placed in the outbox, which is processed on the `online` event or when the app is next opened. iOS has no Background Sync, so the app syncs on open everywhere.
 
@@ -246,6 +247,7 @@ The contract between them is the OpenAPI schema and the `HearingDraft` model.
 | D21 | 2026-11-29 | Demo dates are counted in court days (`db/seed.py` `court_day`, same rule as the web demo diary): nothing on a weekend, a weekend's "today" hearing moves to Monday | On a Sunday the demo said "Court's in session" with a hearing listed that day | Calendar days |
 | D22 | 2026-11-29 | A task found only by the trained model is added only if its clause could be a duty: not a case title, not negated, not a "today" statement without a duty word (`combine.could_be_task`) | The model was 87-92% sure that "Advocates boycott today" and "I did not note down the next date" were tasks; task precision fell to 90% | A higher threshold (would also drop real tasks) |
 | D23 | 2026-11-29 | Client messages say "today" only when the hearing date is today in IST; otherwise they name the day, on the server and on the device | A hearing recorded the next day told the client it was "today's hearing" | Always "today" |
+| D24 | 2026-11-29 | Groq Whisper as a second STT provider; `/ws/stt` re-reads the growing buffer every 3 s instead of streaming | Whisper has no streaming API but is fast (~1 s per pass). Re-reading the whole buffer keeps words at chunk edges intact and gives Tanglish (language auto-detect) without Sarvam. Tested with synthesized speech through a real browser: ~1.3 s from stop to final, ~18 s from mic tap to confirm card | Sarvam only (no server voice without its key); fixed chunks transcribed separately (words cut at the edges) |
 
 ## Sources
 - Sarvam realtime STT: https://docs.sarvam.ai/api/api-guides-tutorials/speech-to-text/realtime-api · https://docs.sarvam.ai/api-reference/speech-to-text/transcribe/realtime/ws

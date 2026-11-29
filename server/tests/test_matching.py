@@ -95,3 +95,12 @@ def test_unknown_case_is_none(cases: list[CaseRecord]) -> None:
 def test_preselected_case_is_respected(cases: list[CaseRecord]) -> None:
     chosen = cases[2].id
     assert match_case("anything at all", cases, preselected=chosen).case_id == chosen
+
+
+def test_one_spoken_party_name_is_offered_not_attached(cases: list[CaseRecord]) -> None:
+    m = match_case(
+        "In the Lakshmi partition suit, arguments are complete and orders reserved.", cases
+    )
+    assert m.status is CaseMatchStatus.ambiguous  # the lawyer picks; never auto-attached
+    assert m.case_id is None
+    assert m.candidates[0].case_id == by_title(cases, "Lakshmi vs Karthik")

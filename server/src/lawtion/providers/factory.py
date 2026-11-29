@@ -4,6 +4,7 @@ the zero-key path: rules for extraction, templates for messages, browser speech 
 
 from lawtion.config import Settings
 from lawtion.providers.base import LlmProvider, SttProvider, Translator, TtsProvider
+from lawtion.providers.groq import GroqWhisperStt
 from lawtion.providers.openai_compat import OpenAICompatLlm
 from lawtion.providers.sarvam import SarvamStt, SarvamTranslator, SarvamTts
 
@@ -44,7 +45,13 @@ def get_translator(settings: Settings) -> Translator | None:
     return SarvamTranslator(key) if key else None
 
 
-def get_stt(settings: Settings) -> SttProvider | None:
+def get_stt(settings: Settings, *, mode: str | None = None) -> SttProvider | None:
+    """Batch STT. Groq Whisper needs LAWTION_STT_MODEL (e.g. whisper-large-v3-turbo)."""
+    if settings.stt_provider == "groq":
+        key = _key(settings, "groq")
+        if not key or not settings.stt_model:
+            return None
+        return GroqWhisperStt(key, model=settings.stt_model, mode=mode)
     if settings.stt_provider != "sarvam":
         return None
     key = _key(settings, "sarvam")
