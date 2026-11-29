@@ -41,7 +41,10 @@ export function Sheet({ open, title, onClose, children }: SheetProps) {
       {open && (
         <div className="mx-auto max-h-[88svh] max-w-md animate-lift-in overflow-y-auto overscroll-contain rounded-t-[32px] bg-surface px-6 pt-3 pb-[calc(env(safe-area-inset-bottom)+24px)]">
           <div aria-hidden="true" className="mx-auto mb-4 h-1 w-10 rounded-full bg-line" />
-          <h2 id={titleId} className="mb-4 text-[28px] leading-[1.1] font-light tracking-[-0.02em]">
+          <h2
+            id={titleId}
+            className="mb-4 text-[28px] leading-[1.1] font-display tracking-[-0.01em]"
+          >
             {title}
           </h2>
           {children}

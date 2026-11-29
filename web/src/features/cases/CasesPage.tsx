@@ -44,7 +44,7 @@ export function CasesPage() {
   return (
     <main className="mx-auto max-w-md px-6 pt-[calc(env(safe-area-inset-top)+20px)] pb-36">
       <header className="flex min-h-11 items-center justify-between gap-4">
-        <h1 className="text-[46px] leading-none font-light tracking-[-0.035em]">Cases</h1>
+        <h1 className="text-[46px] leading-none font-display tracking-[-0.02em]">Cases</h1>
         <button
           type="button"
           onClick={() => setAdding(true)}
@@ -87,7 +87,7 @@ export function CasesPage() {
       {!searching && all.length > 0 && (
         <>
           <div className="mt-5 flex items-baseline justify-between">
-            <h2 className="text-[21px] font-light">On your shelf</h2>
+            <h2 className="text-[21px] font-display">On your shelf</h2>
             <span className="text-[15px] font-medium text-ink-dim">
               {files(all.length)}
               {data?.demo ? " · fictional demo" : ""}

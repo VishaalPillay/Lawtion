@@ -29,7 +29,7 @@ export function HearingTicket({
         <span className="text-[12px] font-semibold tracking-[0.04em] text-on-manila-dim">
           CORRIDOR → {c.courtHall.toUpperCase()}
         </span>
-        <span className="mt-0.5 text-[38px] leading-none font-light tracking-[-0.03em]">
+        <span className="mt-0.5 text-[38px] leading-none font-display tracking-[-0.015em]">
           {c.courtHall}
         </span>
         <span className="mt-1.5 truncate text-[17px] font-semibold">{c.title}</span>

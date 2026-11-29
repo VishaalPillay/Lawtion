@@ -23,8 +23,10 @@ export default defineConfig({
       injectManifest: {
         globPatterns: ["**/*.{js,css,html,svg,png,woff2,webmanifest}"],
         // Only precache the scripts we render (Latin UI, Tamil, Hindi); browsers fetch others lazily.
+        // Host Grotesk's latin-ext file has no character the UI uses, so it loads only if needed.
         globIgnores: [
           "**/*-{cyrillic,cyrillic-ext,greek,greek-ext,vietnamese}-*.woff2",
+          "**/host-grotesk-latin-ext-*.woff2",
           "**/icons/icon-*512.png",
           "**/icons/icon-maskable.svg",
         ],

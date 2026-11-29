@@ -77,7 +77,7 @@ export function TasksView({
 
   return (
     <main className="mx-auto max-w-md px-6 pt-[calc(env(safe-area-inset-top)+20px)] pb-40">
-      <h1 className="text-[40px] leading-none font-light tracking-[-0.035em] animate-lift-in">
+      <h1 className="text-[40px] leading-none font-display tracking-[-0.02em] animate-lift-in">
         Whose court <br />
         is the ball in?
       </h1>
@@ -95,7 +95,7 @@ export function TasksView({
       <div className="mt-[22px] flex flex-col gap-5">
         {groups.length === 0 ? (
           <div className="relative rounded-[18px] bg-paper px-6 py-7">
-            <p className="text-[26px] leading-tight font-light">{EMPTY[view].title}</p>
+            <p className="text-[26px] leading-tight font-display">{EMPTY[view].title}</p>
             <p className="mt-1 text-[15px] font-medium text-ink-dim">{EMPTY[view].note}</p>
             {view === "yours" && (
               <Scribble className="absolute right-5 bottom-4">ball's in theirs</Scribble>

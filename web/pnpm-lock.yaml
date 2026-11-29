@@ -194,6 +194,9 @@ importers:
       '@fontsource/doto':
         specifier: ^5.3.0
         version: 5.3.0
+      '@fontsource/federo':
+        specifier: ^5.3.0
+        version: 5.3.0
       '@fontsource/noto-sans-devanagari':
         specifier: ^5.3.0
         version: 5.3.0
@@ -890,6 +893,9 @@ packages:
 
   '@fontsource/doto@5.3.0':
     resolution: {integrity: sha512-LTsUEUijHxf/0XmRGF8CiS8GyMuSKQSfX5XzzFYjTzWZSG8yPi0p+OV1D3Z4Ra7AfTYZ+Wzra1waw+j/bJBBCw==}
+
+  '@fontsource/federo@5.3.0':
+    resolution: {integrity: sha512-w0zBtyzMYyqDP2lGwgFDqj0uaxs/angWugn3UOaR4DmQqiokOmxMDlLO3xJLEv22/gBjR6dlxOLqwxsN1Nn8iA==}
 
   '@fontsource/noto-sans-devanagari@5.3.0':
     resolution: {integrity: sha512-7khYmipS/5KAUUmrO1DKir8yL8XI00d0+ZE9BqbS8XF1jzObv6CpPOk3UeYxF+Pvi8bx9bBvprBCOcbx/eQWTQ==}
@@ -3586,6 +3592,8 @@ snapshots:
   '@fontsource/caveat@5.3.0': {}
 
   '@fontsource/doto@5.3.0': {}
+
+  '@fontsource/federo@5.3.0': {}
 
   '@fontsource/noto-sans-devanagari@5.3.0': {}
 
