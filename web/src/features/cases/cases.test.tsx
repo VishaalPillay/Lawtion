@@ -8,8 +8,7 @@ import {
   RouterProvider,
 } from "@tanstack/react-router";
 import { fireEvent, render, screen, within } from "@testing-library/react";
-import { format } from "date-fns";
-import { describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { DEMO_IDS, demoDiary, diaryKey } from "@/features/diary/diary";
 import { CaseDetailPage } from "./CaseDetailPage";
 import { CasesPage } from "./CasesPage";
@@ -32,8 +31,14 @@ const server = vi.hoisted(() => ({
 }));
 vi.mock("@/lib/api/client", () => ({ api: server }));
 
-// The demo diary dates itself from today, so the expected dates do too.
-const TODAY = format(new Date(), "EEEE, d MMMM yyyy");
+// The demo diary dates itself from the device's today, and courts don't sit on weekends,
+// so pin the clock to a weekday: Monday, 30 November 2026.
+const TODAY = "Monday, 30 November 2026";
+beforeAll(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date(2026, 10, 30, 10, 0));
+});
+afterAll(() => vi.useRealTimers());
 
 function renderAt(path: string) {
   const root = createRootRoute({ component: () => <Outlet /> });

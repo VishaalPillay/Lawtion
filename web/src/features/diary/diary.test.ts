@@ -1,7 +1,9 @@
+import { format, isWeekend, parseISO } from "date-fns";
 import { describe, expect, it } from "vitest";
 import {
   buildAgenda,
   byNextDate,
+  courtDay,
   type DiaryCase,
   dayLabel,
   demoDiary,
@@ -12,30 +14,63 @@ import {
   searchCases,
 } from "./diary";
 
-// Sunday, 29 November 2026, evening.
+// Sunday, 29 November 2026, evening, and the court days around it.
 const SUNDAY = new Date(2026, 10, 29, 19, 30);
+const MONDAY = new Date(2026, 10, 30, 19, 30);
+const FRIDAY = new Date(2026, 11, 4, 19, 30);
+const iso = (d: Date) => format(d, "yyyy-MM-dd");
 
 describe("Today agenda", () => {
-  it("keeps the demo diary current: one hearing today, the rest in the coming days", () => {
-    const { cases } = demoDiary(SUNDAY);
-    expect(cases.map((c) => c.nextDate)).toEqual([
-      "2026-11-29",
-      "2026-11-30",
+  it("keeps the demo diary current: one hearing today, the rest on the next court days", () => {
+    expect(demoDiary(MONDAY).cases.map((c) => c.nextDate)).toEqual([
       "2026-11-30",
       "2026-12-01",
+      "2026-12-01",
       "2026-12-02",
+      "2026-12-03",
     ]);
   });
 
+  it("never lists a demo hearing on a weekend", () => {
+    // Sunday: nothing today, the first hearing on Monday.
+    expect(demoDiary(SUNDAY).cases.map((c) => c.nextDate)).toEqual([
+      "2026-11-30",
+      "2026-12-01",
+      "2026-12-01",
+      "2026-12-02",
+      "2026-12-03",
+    ]);
+    // Friday: the day after is Monday, not Saturday.
+    expect(demoDiary(FRIDAY).cases.map((c) => c.nextDate)).toEqual([
+      "2026-12-04",
+      "2026-12-07",
+      "2026-12-07",
+      "2026-12-08",
+      "2026-12-09",
+    ]);
+    for (const today of [SUNDAY, MONDAY, FRIDAY]) {
+      const dates = demoDiary(today).cases.flatMap((c) => [
+        c.nextDate,
+        ...c.history.map((h) => h.date),
+      ]);
+      for (const d of dates) expect(isWeekend(parseISO(d ?? ""))).toBe(false);
+    }
+  });
+
+  it("steps past hearings back to the Friday before a weekend", () => {
+    expect(iso(courtDay(SUNDAY, -21))).toBe("2026-11-06");
+    expect(iso(courtDay(MONDAY, -21))).toBe("2026-11-09");
+  });
+
   it("splits today, the next day with hearings, and later, grouped by court hall", () => {
-    const agenda = buildAgenda(demoDiary(SUNDAY).cases, SUNDAY);
+    const agenda = buildAgenda(demoDiary(MONDAY).cases, MONDAY);
     expect(agenda.today.map((g) => g.courtHall)).toEqual(["Hall 4"]);
-    expect(agenda.next?.date.getDate()).toBe(30);
+    expect(agenda.next?.date.getDate()).toBe(1);
     expect(agenda.next?.groups.map((g) => `${g.courtName} ${g.courtHall}`)).toEqual([
       "Family Court, Chennai Hall 1",
       "Metropolitan Magistrate Court, Saidapet Court 7",
     ]);
-    expect(agenda.later.map((c) => c.nextDate)).toEqual(["2026-12-01", "2026-12-02"]);
+    expect(agenda.later.map((c) => c.nextDate)).toEqual(["2026-12-02", "2026-12-03"]);
   });
 
   it("puts same-day hearings in the same hall together, halls in natural order", () => {
