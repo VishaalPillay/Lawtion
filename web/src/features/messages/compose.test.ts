@@ -6,6 +6,8 @@ const FACTS: MessageFacts = {
   clientName: "Ramesh Kumar",
   caseNumber: "O.S. No. 412 of 2025",
   outcome: "adjourned",
+  hearingDate: "2026-11-30",
+  today: "2026-11-30",
   nextDate: "2027-01-18",
   purpose: "Evidence",
   clientTasks: ["Bring the rent receipts"],
@@ -52,6 +54,32 @@ describe("client update", () => {
     );
     expect(m.body).not.toMatch(/Next hearing|need to do/);
     expect(m.body).toContain("Your case was disposed of today.");
+  });
+});
+
+describe("a hearing recorded on a later day", () => {
+  const LATE = { ...FACTS, hearingDate: "2026-11-27", today: "2026-11-30" };
+
+  it("names the hearing's own day instead of saying today", () => {
+    const en = buildClientMessage(LATE, "en");
+    expect(en.body).toContain("The hearing on Friday, 27 November 2026 was adjourned.");
+    expect(en.body).not.toMatch(/today/i);
+    expect(
+      buildClientMessage({ ...LATE, outcome: "disposed", nextDate: null }, "en").body,
+    ).toContain("Your case was disposed of on Friday, 27 November 2026.");
+    expect(buildClientMessage({ ...LATE, outcome: "heard" }, "en").body).toContain(
+      "Your case was heard on Friday, 27 November 2026.",
+    );
+  });
+
+  it("does the same in Tamil and Hindi, with the gloss to match", () => {
+    const ta = buildClientMessage(LATE, "ta");
+    expect(ta.body).toContain("வெள்ளி, 27 நவம்பர், 2026 அன்று நடந்த விசாரணை ஒத்திவைக்கப்பட்டது.");
+    expect(ta.body).not.toContain("இன்று");
+    expect(ta.gloss).toContain("The hearing on Friday, 27 November 2026 was adjourned.");
+    const hi = buildClientMessage(LATE, "hi");
+    expect(hi.body).toContain("शुक्रवार, 27 नवंबर 2026 की सुनवाई स्थगित हो गई।");
+    expect(hi.body).not.toContain("आज");
   });
 });
 
