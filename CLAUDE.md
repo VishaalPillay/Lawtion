@@ -121,23 +121,30 @@ Prerequisites:
 
 CI (`.github/workflows/ci.yml`) runs all of the above, plus `alembic check` (migrations match the models), a contract-drift check on `web/src/lib/api/`, and a Docker build.
 
-## Current state (scaffold, 2026-11-29)
+## Current state (main, 2026-11-29)
 
-**Working end to end:**
-- Typed update → `POST /api/drafts/extract` → confirm-card preview
-- **Intelligence wired into the API:** `POST /api/drafts/extract` (works with no session: rules only; with a session it matches the workspace's cases, and the LLM runs only with a provider AND `ai_consent`), `POST /api/drafts/correct`, real ta/hi/en messages from `POST /api/hearings/{id}/message`, `POST /api/stt` (multipart `audio` + `language`) and `WS /ws/stt` (Sarvam relay), `GET/PATCH/DELETE /api/workspace` (AI consent, delete-my-data). STT and message translation reach a provider only with a key AND consent; without a key they answer `key not set` (HTTP 503 / WS error event), without consent `AI consent not given` (403 / WS error event)
-- **P0 API contract (M1):** `POST /api/session/demo`, `GET/POST /api/cases`, `GET /api/cases/{id}`, `POST /api/hearings`, `POST /api/hearings/{id}/message`, `GET /api/tasks`, `PATCH /api/tasks/{id}`, `GET /api/briefing?date=`. They run on Postgres (`server/src/lawtion/db/queries.py`; every query is scoped by `workspace_id`). `POST /api/session/demo` creates a workspace seeded from `fixtures/seed/demo.yaml` (dates relative to today; demo workspaces older than 7 days are swept). The session is an httpOnly `lawtion_session` cookie, and a missing or unknown cookie gives 401. Case search is token-prefix first, then `pg_trgm` word similarity for typos
+**Working end to end** (checked on the full Docker stack at phone size, no keys):
+- **The core flow in the app:** speak (our `/ws/stt` stream with a key; the phone's own recognition without one, and it takes over mid-recording if the stream fails) or type → `POST /api/drafts/extract` → confirm card → `POST /api/hearings` → the client update from `POST /api/hearings/{id}/message` in ta/hi/en, shared by the lawyer's own tap on WhatsApp. If the lawyer tapped one case on Today but the update names another, the card asks which and blocks saving until they pick
+- **The web app runs on the API:** Today, Cases, case detail, Tasks (tick and Overrule saved on the server), Settings (AI consent switch, delete my data). A demo session starts automatically on first load (`web/src/lib/api/session.ts`)
+- **Extraction:** rules → two small trained classifiers (outcome, task owner; `extraction/classifier.py`, `combine.py`) → the LLM only when those are unsure, and only with a provider AND `ai_consent` → grounding → merge → case matching. A task the rules didn't see is added (amber) only if the clause could be a duty: never a case title, a negation or today's news. Eval: 25 fixtures, next date / outcome / task owner / task precision all 100%
+- **Intelligence routes:** `POST /api/drafts/extract` (works with no session: rules only; with a session it matches the workspace's cases), `POST /api/drafts/correct` (rule grammar first, then the LLM with consent; a new date must be one the lawyer said), `POST /api/stt` (multipart `audio` + `language`) and `WS /ws/stt` (Sarvam relay), `GET/PATCH/DELETE /api/workspace`. STT and message translation reach a provider only with a key AND consent; without a key they answer `key not set` (HTTP 503 / WS error event), without consent `AI consent not given` (403 / WS error event). LLM providers: openai, gemini, sarvam, groq
+- **P0 API contract (M1):** `POST /api/session/demo`, `GET/POST /api/cases`, `GET /api/cases/{id}`, `POST /api/hearings`, `POST /api/hearings/{id}/message`, `GET /api/tasks`, `PATCH /api/tasks/{id}`, `GET /api/briefing?date=`. They run on Postgres (`server/src/lawtion/db/queries.py`; every query is scoped by `workspace_id`). `POST /api/session/demo` creates a workspace seeded from `fixtures/seed/demo.yaml` (dates in court days from today, never on a weekend; demo workspaces older than 7 days are swept). The session is an httpOnly `lawtion_session` cookie, and a missing or unknown cookie gives 401. Case search is token-prefix first, then `pg_trgm` word similarity for typos
+- **Client messages** name the hearing's own day ("The hearing on Friday, 27 November 2026 …") unless it was today (IST), on the server and in the on-device fallback
 - `/api/capabilities` ("key not set" UI in Settings)
-- PWA manifest, service worker and icons
-- DB schema + migration `0001`
-- Eval harness (1 fixture)
+- PWA manifest, service worker, gavel-mic icons, Federo headings with trimmed fonts
+- DB schema + migrations `0001`, `0002`
 
-**Stubs, marked `TODO(workstream X)` in the code:**
-- audio capture
+**Not built yet:**
+- cause-list item numbers (not stored; screens show "--")
+- recording that an update was shared with the client (history always says "not shared")
+- the voice-correction mic on the confirm card (the endpoint works; tap-to-edit works)
+- offline outbox (M4), update-available toast, install prompts
+- one combined diary endpoint (the app loads each case's detail separately)
 
-**Not set up yet:**
-- Playwright e2e
-- Railway deploy
+**Not set up or checked yet:**
+- Playwright e2e, Railway deploy
+- any real provider key (Sarvam, OpenAI, Gemini, Groq) through the app, and real Android / iPhone devices
+- a native speaker's read of the Tamil and Hindi messages
 
 ## Conventions
 

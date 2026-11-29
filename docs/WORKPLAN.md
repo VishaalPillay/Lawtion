@@ -50,6 +50,10 @@ Then:
 7. **Playwright e2e** (Pixel 7 and iPhone profiles, fake mic audio) covering the M2 and M3 flows; add it to CI.
 8. **Integration owner:** reviews contract PRs, keeps CLAUDE.md and ARCHITECTURE.md current, and owns the demo script.
 
+**C status (2026-11-29, merged to `main`):**
+- Done: items 1–5. Postgres storage behind every P0 route, demo sessions seeded in court days, the intelligence wired into the routes (extract, correct with the AI fallback, messages, STT, workspace and consent), and the web app connected to the API.
+- Not yet: deploy (6), Playwright e2e (7), item numbers on the cause list, recording that an update was shared, and one combined diary endpoint.
+
 ## A: Voice & PWA client (Member 2)
 
 **Can start immediately** against the existing `/api/drafts/extract` and `/api/capabilities`.
@@ -91,15 +95,17 @@ Then:
 6. **Voice corrections (M4):** `corrections/` uses a rule grammar first ("change the date to …", "change the outcome to …"), with the LLM as fallback. It returns a patch applied to the draft.
 7. **Provider benchmark:** run the eval with each key and record the results in the ARCHITECTURE.md decision log. That's how the default models get picked.
 
-**B status (2026-11-29, branch `feat/ml-classifier`):**
-- Done, tested offline: 25 eval fixtures; rule extractor (eval 100% next date / outcome / task owner, task precision 90%, purpose 87%, ~3 ms); case matching; ta/hi/en client messages with gloss + validator; voice-correction grammar with an LLM fallback; grounding + merge; LLM extractor; Sarvam STT (batch + realtime relay), Translate and TTS; provider factory.
+**B status (2026-11-29, merged to `main`):**
+- Done, tested offline: 25 eval fixtures; rule extractor (eval 100% next date / outcome / task owner, task precision 100%, purpose 87%, ~3 ms); case matching; ta/hi/en client messages with gloss + validator; voice-correction grammar with an LLM fallback; grounding + merge; LLM extractor; Sarvam STT (batch + realtime relay), Translate and TTS; provider factory.
 - **ML layer** (`extraction/classifier.py`, `combine.py`): two small trained classifiers (outcome; task owner) sit between the rules and the LLM. Trained on ~3,600 Groq-generated, judge-checked fictional examples; tested on 260 hand-written ones never trained on. Hold-out: outcome 39% (rules) -> 85% combined with 3 silent errors; task owner 89% (15 silent errors) -> 93% combined with 2. The LLM is called only when rules and model are unsure (`llm_policy="when_unsure"`). Retrain: `uv run lawtion-ml-train`.
 - Live API test on 15 unseen updates: outcome 13/15 rules + ML, 14/15 with Groq when unsure; every spoken next date found.
 - Not yet: `.wav` recordings, native-speaker review of the Tamil/Hindi templates.
-- **Needs C (config.py):** add `groq_api_key: SecretStr | None` and `"groq"` to `LlmProviderName` so `LAWTION_LLM_PROVIDER=groq` works; the provider code already supports it.
+- Groq is configured in `config.py` (`LAWTION_GROQ_API_KEY`, `LAWTION_LLM_PROVIDER=groq`).
+- Model-only tasks are skipped for case titles, negations and "today" statements with no duty word (`combine.could_be_task`); the eval's task precision is back to 100%.
+- Server messages name the hearing's own day unless it was today.
 - **Wiring for C** (functions are ready; routes are C's):
   - `/api/drafts/extract`: `extract(req, cases=[CaseRecord...], llm=get_llm(settings), ai_consent=workspace.ai_consent)`
-  - `/api/drafts/correct`: `corrections.apply_correction(draft, utterance, today=...)` → `CorrectionResult`
+  - `/api/drafts/correct`: `await corrections.correct(draft, utterance, today=..., llm=get_llm(settings), ai_consent=...)` → `CorrectionResult` (wired)
   - `/api/hearings/{id}/message`: `messaging.facts_from_draft(...)` then `await draft_client_message(facts, lang, translator=get_translator(settings))`
   - `/api/stt`: `get_stt(settings).transcribe(audio, language=..., mime=...)`; `/ws/stt`: `providers.sarvam.relay_realtime(chunks, send, api_key=..., language=...)`
 
