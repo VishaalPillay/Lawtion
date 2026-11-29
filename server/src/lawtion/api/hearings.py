@@ -1,17 +1,22 @@
 """Confirm-and-save, and the client update drafted from a saved hearing."""
 
+from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 
 from lawtion.api.deps import Workspace
-from lawtion.api.stub_message import draft_message
+from lawtion.config import Settings, get_settings
 from lawtion.domain.schemas import (
     ClientMessageOut,
     ConfirmedHearing,
     HearingEntryOut,
     MessageRequest,
+    MessageSource,
+    TaskOwner,
 )
+from lawtion.messaging import MessageFacts, draft_client_message
+from lawtion.providers.factory import get_translator
 
 router = APIRouter(prefix="/hearings", tags=["hearings"])
 
@@ -29,15 +34,37 @@ async def save_hearing(body: ConfirmedHearing, workspace: Workspace) -> HearingE
 
 
 @router.post("/{hearing_id}/message")
-async def draft_client_message(
-    hearing_id: UUID, body: MessageRequest, workspace: Workspace
+async def draft_client_message_for(
+    hearing_id: UUID,
+    body: MessageRequest,
+    workspace: Workspace,
+    settings: Annotated[Settings, Depends(get_settings)],
 ) -> ClientMessageOut:
     """Draft the client update in `language` from this hearing's confirmed fields only.
 
-    Never sent by the server: the lawyer reviews it and shares it themselves.
+    Template first; free-text client tasks are translated only if a translator is configured
+    AND the workspace has given AI consent. Never sent by the server: the lawyer reviews it
+    and shares it themselves.
     """
     hearing = workspace.hearings.get(hearing_id)
     if hearing is None:
         raise HTTPException(404, "Hearing not found")
     case = workspace.cases[hearing.case_id]
-    return draft_message(hearing, case, body.language)
+    facts = MessageFacts(
+        client_name=case.client_name,
+        case_title=case.title,
+        case_number=case.case_number,
+        outcome=hearing.outcome,
+        next_date=hearing.next_date,
+        next_purpose=hearing.next_purpose,
+        client_tasks=[t.description for t in hearing.tasks if t.owner == TaskOwner.client],
+    )
+    translator = get_translator(settings) if workspace.ai_consent else None
+    draft = await draft_client_message(facts, body.language, translator=translator)
+    return ClientMessageOut(
+        language=draft.language,
+        body=draft.body,
+        gloss_en=draft.gloss_en,
+        flags=draft.flags,
+        source=MessageSource(draft.source),
+    )

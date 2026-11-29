@@ -43,6 +43,8 @@ def _matches(c: CaseSummary, words: list[str]) -> bool:
 class StubWorkspace(BaseModel):
     id: UUID
     name: str
+    kind: str = "demo"
+    ai_consent: bool = False
     cases: dict[UUID, CaseSummary] = Field(default_factory=dict)
     hearings: dict[UUID, HearingEntryOut] = Field(default_factory=dict)
     tasks: dict[UUID, TaskOut] = Field(default_factory=dict)
@@ -182,6 +184,9 @@ class StubStore:
 
     def get(self, workspace_id: UUID) -> StubWorkspace | None:
         return self._workspaces.get(workspace_id)
+
+    def delete(self, workspace_id: UUID) -> bool:
+        return self._workspaces.pop(workspace_id, None) is not None
 
     def create_demo(self, today: date | None = None) -> StubWorkspace:
         ws = _seed_demo(today or date.today())

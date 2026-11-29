@@ -1,0 +1,34 @@
+"""The caller's workspace: read it, set AI consent, delete everything (DPDP)."""
+
+from fastapi import APIRouter, Response
+
+from lawtion.api.deps import SESSION_COOKIE, Workspace
+from lawtion.api.stub_store import STORE, StubWorkspace
+from lawtion.domain.schemas import WorkspaceOut, WorkspacePatch
+
+router = APIRouter(prefix="/workspace", tags=["workspace"])
+
+
+def _out(ws: StubWorkspace) -> WorkspaceOut:
+    return WorkspaceOut(id=ws.id, kind=ws.kind, name=ws.name, ai_consent=ws.ai_consent)
+
+
+@router.get("")
+async def get_workspace_info(workspace: Workspace) -> WorkspaceOut:
+    return _out(workspace)
+
+
+@router.patch("")
+async def update_workspace(body: WorkspacePatch, workspace: Workspace) -> WorkspaceOut:
+    """Turn AI consent on or off. Nothing reaches an AI provider while it is off."""
+    workspace.ai_consent = body.ai_consent
+    return _out(workspace)
+
+
+@router.delete("", status_code=204)
+async def delete_workspace(workspace: Workspace) -> Response:
+    """Delete this workspace and everything in it, and end the session."""
+    STORE.delete(workspace.id)
+    response = Response(status_code=204)
+    response.delete_cookie(SESSION_COOKIE, path="/")
+    return response

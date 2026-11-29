@@ -85,13 +85,73 @@
           "drafts"
         ],
         "summary": "Extract Draft",
-        "description": "Transcript -> HearingDraft (fields + flags + case match). Not persisted.",
+        "description": "Transcript -> HearingDraft (fields + flags + case match). Not persisted.\n\nWorks without a session (typing before a demo session exists): rules only, no matching.\nWith a session, the workspace's cases are matched, and the LLM runs only if a provider is\nconfigured AND the workspace has given AI consent.",
         "operationId": "extract_draft_api_drafts_extract_post",
+        "parameters": [
+          {
+            "name": "lawtion_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lawtion Session"
+            }
+          }
+        ],
         "requestBody": {
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/ExtractRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HearingDraft"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/drafts/correct": {
+      "post": {
+        "tags": [
+          "drafts"
+        ],
+        "summary": "Correct Draft",
+        "description": "Apply one spoken correction (\"change the date to 15 January\") to a draft. Not persisted.\n\nIf nothing was understood, `understood` is false and the draft comes back unchanged.",
+        "operationId": "correct_draft_api_drafts_correct_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CorrectRequest"
               }
             }
           },
@@ -103,7 +163,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HearingDraft"
+                  "$ref": "#/components/schemas/CorrectionResult"
                 }
               }
             }
@@ -398,9 +458,9 @@
         "tags": [
           "hearings"
         ],
-        "summary": "Draft Client Message",
-        "description": "Draft the client update in `language` from this hearing's confirmed fields only.\n\nNever sent by the server: the lawyer reviews it and shares it themselves.",
-        "operationId": "draft_client_message_api_hearings__hearing_id__message_post",
+        "summary": "Draft Client Message For",
+        "description": "Draft the client update in `language` from this hearing's confirmed fields only.\n\nTemplate first; free-text client tasks are translated only if a translator is configured\nAND the workspace has given AI consent. Never sent by the server: the lawyer reviews it\nand shares it themselves.",
+        "operationId": "draft_client_message_for_api_hearings__hearing_id__message_post",
         "parameters": [
           {
             "name": "hearing_id",
@@ -704,10 +764,237 @@
           }
         }
       }
+    },
+    "/api/stt": {
+      "post": {
+        "tags": [
+          "speech"
+        ],
+        "summary": "Transcribe",
+        "description": "Batch audio -> transcript: the fallback path and the offline outbox.",
+        "operationId": "transcribe_api_stt_post",
+        "parameters": [
+          {
+            "name": "lawtion_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lawtion Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_transcribe_api_stt_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SttResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/workspace": {
+      "get": {
+        "tags": [
+          "workspace"
+        ],
+        "summary": "Get Workspace Info",
+        "operationId": "get_workspace_info_api_workspace_get",
+        "parameters": [
+          {
+            "name": "lawtion_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lawtion Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "workspace"
+        ],
+        "summary": "Update Workspace",
+        "description": "Turn AI consent on or off. Nothing reaches an AI provider while it is off.",
+        "operationId": "update_workspace_api_workspace_patch",
+        "parameters": [
+          {
+            "name": "lawtion_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lawtion Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkspacePatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "workspace"
+        ],
+        "summary": "Delete Workspace",
+        "description": "Delete this workspace and everything in it, and end the session.",
+        "operationId": "delete_workspace_api_workspace_delete",
+        "parameters": [
+          {
+            "name": "lawtion_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lawtion Session"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "Body_transcribe_api_stt_post": {
+        "properties": {
+          "audio": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "Audio",
+            "description": "Short clip (< 30 s), e.g. webm/ogg/wav."
+          },
+          "language": {
+            "$ref": "#/components/schemas/Language",
+            "default": "en"
+          }
+        },
+        "type": "object",
+        "required": [
+          "audio"
+        ],
+        "title": "Body_transcribe_api_stt_post"
+      },
       "Briefing": {
         "properties": {
           "for_date": {
@@ -1514,6 +1801,39 @@
         ],
         "title": "ConfirmedTask"
       },
+      "CorrectRequest": {
+        "properties": {
+          "draft": {
+            "$ref": "#/components/schemas/HearingDraft"
+          },
+          "utterance": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Utterance"
+          },
+          "today": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Today",
+            "description": "Client's local date; server date if unset."
+          }
+        },
+        "type": "object",
+        "required": [
+          "draft",
+          "utterance"
+        ],
+        "title": "CorrectRequest",
+        "description": "A spoken or typed correction to a draft the lawyer is reviewing. Stateless."
+      },
       "Correction": {
         "properties": {
           "field": {
@@ -1539,6 +1859,43 @@
         ],
         "title": "Correction",
         "description": "One edit the lawyer made on the confirm card, kept for audit (never shown to clients)."
+      },
+      "CorrectionResult": {
+        "properties": {
+          "draft": {
+            "$ref": "#/components/schemas/HearingDraft"
+          },
+          "changed": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Changed",
+            "description": "Field names that changed."
+          },
+          "understood": {
+            "type": "boolean",
+            "title": "Understood",
+            "default": true
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message",
+            "description": "Shown to the lawyer if not understood."
+          }
+        },
+        "type": "object",
+        "required": [
+          "draft"
+        ],
+        "title": "CorrectionResult"
       },
       "DemoSession": {
         "properties": {
@@ -2045,6 +2402,25 @@
         ],
         "title": "Outcome"
       },
+      "SttResult": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "provider": {
+            "type": "string",
+            "title": "Provider"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text",
+          "provider"
+        ],
+        "title": "SttResult",
+        "description": "Batch speech-to-text result for POST /api/stt."
+      },
       "TaskOut": {
         "properties": {
           "id": {
@@ -2205,6 +2581,50 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "WorkspaceOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind",
+            "description": "demo | real"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "ai_consent": {
+            "type": "boolean",
+            "title": "Ai Consent",
+            "description": "Whether the lawyer allows data to reach AI providers (DPDP consent)."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "name",
+          "ai_consent"
+        ],
+        "title": "WorkspaceOut"
+      },
+      "WorkspacePatch": {
+        "properties": {
+          "ai_consent": {
+            "type": "boolean",
+            "title": "Ai Consent"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ai_consent"
+        ],
+        "title": "WorkspacePatch"
       }
     }
   }

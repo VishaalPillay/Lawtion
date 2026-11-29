@@ -252,20 +252,37 @@ def test_message_built_from_confirmed_fields_only(demo: TestClient) -> None:
     msg = res.json()
     assert msg["language"] == "en"
     assert msg["source"] == "template"
-    assert msg["flags"] == []
+    assert msg["gloss_en"] is None
     # Full date with weekday and year, the confirmed purpose, only the client's own task.
     assert "Friday, 15 January 2027" in msg["body"]
-    assert "Evidence" in msg["body"]
+    assert "evidence" in msg["body"].lower()
     assert "Bring the original sale deed" in msg["body"]
     assert "Draft the proof affidavit" not in msg["body"]
 
 
-def test_message_in_unbuilt_language_is_flagged_not_faked(demo: TestClient) -> None:
+@pytest.mark.parametrize(
+    ("language", "date_text"), [("ta", "15 ஜனவரி 2027"), ("hi", "15 जनवरी 2027")]
+)
+def test_message_in_tamil_and_hindi_has_gloss_and_exact_date(
+    demo: TestClient, language: str, date_text: str
+) -> None:
     case = first_case(demo)
     hearing = demo.post("/api/hearings", json=confirmed(case["id"])).json()
+    msg = demo.post(f"/api/hearings/{hearing['id']}/message", json={"language": language}).json()
+    assert msg["language"] == language
+    assert date_text in msg["body"]
+    assert "Friday, 15 January 2027" in msg["gloss_en"]
+    assert msg["source"] == "template"
+    assert msg["flags"] == []  # the sale-deed task is in the phrase lexicon
+
+
+def test_unknown_client_task_stays_english_and_is_flagged(demo: TestClient) -> None:
+    case = first_case(demo)
+    tasks = [{"owner": "client", "description": "Meet the surveyor at the plot"}]
+    hearing = demo.post("/api/hearings", json=confirmed(case["id"], tasks=tasks)).json()
     msg = demo.post(f"/api/hearings/{hearing['id']}/message", json={"language": "ta"}).json()
-    assert msg["language"] == "en"
-    assert msg["flags"], "the lawyer must be told the Tamil template is not built yet"
+    assert "Meet the surveyor at the plot" in msg["body"]
+    assert any("Meet the surveyor" in f for f in msg["flags"])
 
 
 def test_message_for_unknown_hearing_is_404(demo: TestClient) -> None:

@@ -73,8 +73,34 @@ export interface paths {
         /**
          * Extract Draft
          * @description Transcript -> HearingDraft (fields + flags + case match). Not persisted.
+         *
+         *     Works without a session (typing before a demo session exists): rules only, no matching.
+         *     With a session, the workspace's cases are matched, and the LLM runs only if a provider is
+         *     configured AND the workspace has given AI consent.
          */
         post: operations["extract_draft_api_drafts_extract_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/drafts/correct": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Correct Draft
+         * @description Apply one spoken correction ("change the date to 15 January") to a draft. Not persisted.
+         *
+         *     If nothing was understood, `understood` is false and the draft comes back unchanged.
+         */
+        post: operations["correct_draft_api_drafts_correct_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -177,12 +203,14 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Draft Client Message
+         * Draft Client Message For
          * @description Draft the client update in `language` from this hearing's confirmed fields only.
          *
-         *     Never sent by the server: the lawyer reviews it and shares it themselves.
+         *     Template first; free-text client tasks are translated only if a translator is configured
+         *     AND the workspace has given AI consent. Never sent by the server: the lawyer reviews it
+         *     and shares it themselves.
          */
-        post: operations["draft_client_message_api_hearings__hearing_id__message_post"];
+        post: operations["draft_client_message_for_api_hearings__hearing_id__message_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -249,10 +277,65 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/stt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Transcribe
+         * @description Batch audio -> transcript: the fallback path and the offline outbox.
+         */
+        post: operations["transcribe_api_stt_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/workspace": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Workspace Info */
+        get: operations["get_workspace_info_api_workspace_get"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete Workspace
+         * @description Delete this workspace and everything in it, and end the session.
+         */
+        delete: operations["delete_workspace_api_workspace_delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Update Workspace
+         * @description Turn AI consent on or off. Nothing reaches an AI provider while it is off.
+         */
+        patch: operations["update_workspace_api_workspace_patch"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** Body_transcribe_api_stt_post */
+        Body_transcribe_api_stt_post: {
+            /**
+             * Audio
+             * @description Short clip (< 30 s), e.g. webm/ogg/wav.
+             */
+            audio: string;
+            /** @default en */
+            language: components["schemas"]["Language"];
+        };
         /**
          * Briefing
          * @description What is listed on a given day, grouped by court hall. Read-only, no advice.
@@ -538,6 +621,20 @@ export interface components {
             description: string;
         };
         /**
+         * CorrectRequest
+         * @description A spoken or typed correction to a draft the lawyer is reviewing. Stateless.
+         */
+        CorrectRequest: {
+            draft: components["schemas"]["HearingDraft"];
+            /** Utterance */
+            utterance: string;
+            /**
+             * Today
+             * @description Client's local date; server date if unset.
+             */
+            today?: string | null;
+        };
+        /**
          * Correction
          * @description One edit the lawyer made on the confirm card, kept for audit (never shown to clients).
          */
@@ -551,6 +648,25 @@ export interface components {
              * Format: date-time
              */
             at: string;
+        };
+        /** CorrectionResult */
+        CorrectionResult: {
+            draft: components["schemas"]["HearingDraft"];
+            /**
+             * Changed
+             * @description Field names that changed.
+             */
+            changed?: string[];
+            /**
+             * Understood
+             * @default true
+             */
+            understood: boolean;
+            /**
+             * Message
+             * @description Shown to the lawyer if not understood.
+             */
+            message?: string | null;
         };
         /**
          * DemoSession
@@ -773,6 +889,16 @@ export interface components {
          * @enum {string}
          */
         Outcome: "adjourned" | "heard" | "order_reserved" | "disposed";
+        /**
+         * SttResult
+         * @description Batch speech-to-text result for POST /api/stt.
+         */
+        SttResult: {
+            /** Text */
+            text: string;
+            /** Provider */
+            provider: string;
+        };
         /** TaskOut */
         TaskOut: {
             /**
@@ -830,6 +956,31 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /** WorkspaceOut */
+        WorkspaceOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @description demo | real
+             */
+            kind: string;
+            /** Name */
+            name: string;
+            /**
+             * Ai Consent
+             * @description Whether the lawyer allows data to reach AI providers (DPDP consent).
+             */
+            ai_consent: boolean;
+        };
+        /** WorkspacePatch */
+        WorkspacePatch: {
+            /** Ai Consent */
+            ai_consent: boolean;
         };
     };
     responses: never;
@@ -909,7 +1060,9 @@ export interface operations {
             query?: never;
             header?: never;
             path?: never;
-            cookie?: never;
+            cookie?: {
+                lawtion_session?: string | null;
+            };
         };
         requestBody: {
             content: {
@@ -924,6 +1077,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HearingDraft"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    correct_draft_api_drafts_correct_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CorrectRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CorrectionResult"];
                 };
             };
             /** @description Validation Error */
@@ -1094,7 +1280,7 @@ export interface operations {
             };
         };
     };
-    draft_client_message_api_hearings__hearing_id__message_post: {
+    draft_client_message_for_api_hearings__hearing_id__message_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -1224,6 +1410,136 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Briefing"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    transcribe_api_stt_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                lawtion_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_transcribe_api_stt_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SttResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_workspace_info_api_workspace_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                lawtion_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkspaceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_workspace_api_workspace_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                lawtion_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_workspace_api_workspace_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                lawtion_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkspacePatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkspaceOut"];
                 };
             };
             /** @description Validation Error */

@@ -311,3 +311,33 @@ class Briefing(BaseModel):
     for_date: date
     total: int
     halls: list[BriefingHall]
+
+
+class CorrectRequest(BaseModel):
+    """A spoken or typed correction to a draft the lawyer is reviewing. Stateless."""
+
+    draft: HearingDraft
+    utterance: str = Field(min_length=1, max_length=1000)
+    today: date | None = Field(
+        default=None, description="Client's local date; server date if unset."
+    )
+
+
+class SttResult(BaseModel):
+    """Batch speech-to-text result for POST /api/stt."""
+
+    text: str
+    provider: str
+
+
+class WorkspaceOut(BaseModel):
+    id: UUID
+    kind: str = Field(description="demo | real")
+    name: str
+    ai_consent: bool = Field(
+        description="Whether the lawyer allows data to reach AI providers (DPDP consent)."
+    )
+
+
+class WorkspacePatch(BaseModel):
+    ai_consent: bool

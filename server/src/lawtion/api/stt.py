@@ -1,0 +1,106 @@
+"""Speech to text: batch upload and the streaming relay.
+
+Audio is never stored and never logged. Audio reaches Sarvam only when a key is set AND the
+workspace has given AI consent (DPDP). Without either, callers fall back to the browser's
+speech recognition or typing: nothing here crashes or hangs.
+"""
+
+import contextlib
+from collections.abc import AsyncIterator
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, WebSocket
+from starlette.websockets import WebSocketDisconnect
+
+from lawtion.api.deps import OptionalWorkspace
+from lawtion.config import Settings, get_settings
+from lawtion.domain.schemas import Language, SttResult
+from lawtion.providers.base import ProviderError
+from lawtion.providers.factory import get_stt
+from lawtion.providers.registry import KEY_NOT_SET
+from lawtion.speech.relay import relay
+
+router = APIRouter(tags=["speech"])
+
+MAX_AUDIO_BYTES = 10 * 1024 * 1024
+NEEDS_CONSENT = "AI consent not given"
+
+
+@router.post("/stt")
+async def transcribe(
+    audio: Annotated[UploadFile, File(description="Short clip (< 30 s), e.g. webm/ogg/wav.")],
+    workspace: OptionalWorkspace,
+    settings: Annotated[Settings, Depends(get_settings)],
+    language: Annotated[Language, Form()] = Language.en,
+) -> SttResult:
+    """Batch audio -> transcript: the fallback path and the offline outbox."""
+    provider = get_stt(settings)
+    if provider is None:
+        raise HTTPException(503, KEY_NOT_SET)
+    if workspace is None or not workspace.ai_consent:
+        raise HTTPException(403, NEEDS_CONSENT)
+    data = await audio.read(MAX_AUDIO_BYTES + 1)
+    if len(data) > MAX_AUDIO_BYTES:
+        raise HTTPException(413, "Audio is too long")
+    if not data:
+        raise HTTPException(422, "Audio is empty")
+    try:
+        text = await provider.transcribe(
+            data, language=language, mime=audio.content_type or "audio/webm"
+        )
+    except ProviderError as e:
+        raise HTTPException(502, "Speech service unavailable") from e
+    return SttResult(text=text, provider=provider.name)
+
+
+# Mounted at /ws (no /api prefix): see main.py.
+ws_router = APIRouter()
+
+
+async def _fail(ws: WebSocket, message: str) -> None:
+    await ws.send_json({"type": "error", "message": message})
+    await ws.close()
+
+
+@ws_router.websocket("/stt")
+async def stt_stream(
+    ws: WebSocket,
+    workspace: OptionalWorkspace,
+    settings: Annotated[Settings, Depends(get_settings)],
+    lang: str = "en-IN",
+    sample_rate: int = 16000,
+) -> None:
+    """Browser PCM -> Sarvam realtime -> partial/final transcripts (web/src/lib/audio/README.md)."""
+    await ws.accept()
+    key = settings.sarvam_api_key
+    if settings.stt_provider != "sarvam" or key is None:
+        return await _fail(ws, KEY_NOT_SET)
+    if workspace is None or not workspace.ai_consent:
+        return await _fail(ws, NEEDS_CONSENT)
+    if sample_rate != 16000:
+        return await _fail(ws, "Only 16 kHz audio is supported")
+
+    async def incoming() -> AsyncIterator[bytes | str]:
+        while True:
+            try:
+                m = await ws.receive()
+            except (WebSocketDisconnect, RuntimeError):
+                return
+            if m["type"] == "websocket.disconnect":
+                return
+            yield m.get("bytes") or m.get("text") or b""
+
+    try:
+        await relay(
+            incoming(),
+            ws.send_json,
+            api_key=key.get_secret_value(),
+            lang=lang,
+            model=settings.stt_model,
+        )
+    except ProviderError:
+        pass  # relay already told the client; it falls back to typing
+    except (WebSocketDisconnect, RuntimeError):
+        return  # client went away mid-stream
+    with contextlib.suppress(RuntimeError):  # already closed
+        await ws.close()
