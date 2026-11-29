@@ -1,64 +1,192 @@
-import { Mic } from "lucide-react";
-import { useState } from "react";
-import { Page } from "@/components/layout/Page";
-import { DraftPreview } from "@/features/confirm/DraftPreview";
-import { useExtractDraft } from "@/lib/api/queries";
+import { useNavigate, useSearch } from "@tanstack/react-router";
+import { Mic, X } from "lucide-react";
+import { useId, useState } from "react";
+import { FrostedPill, PrimaryButton } from "@/components/ui/PillButton";
+import { useCaptureStore } from "@/features/capture/store";
+import { VoiceCapture } from "@/features/capture/VoiceCapture";
+import { ConfirmCard, type ConfirmedHearing } from "@/features/confirm/ConfirmCard";
+import { withChosenCase } from "@/features/confirm/draft";
+import { useDiary } from "@/features/diary/diary";
+import { ClientUpdate } from "@/features/messages/ClientUpdate";
+import { useCapabilities, useExtractDraft } from "@/lib/api/queries";
+import { pickEngine, type SpeechLang } from "@/lib/audio/speech";
 
 /**
- * Speak -> Understand. Voice capture lands with workstream A (lib/audio);
- * the typing fallback is already wired end-to-end to POST /api/drafts/extract.
+ * Speak → Understand → Confirm → Share. Voice first: our own stream when the server has an
+ * STT key, else the phone's speech recognition, else typing. Typing is always one tap away.
  */
 export function CapturePage() {
-  const [text, setText] = useState("");
+  const navigate = useNavigate();
+  const state = useCaptureStore((s) => s.state);
+  const set = useCaptureStore((s) => s.set);
+  const reset = useCaptureStore((s) => s.reset);
   const extract = useExtractDraft();
+  const capabilities = useCapabilities();
+  const engine = pickEngine(capabilities.data?.stt.configured ?? false);
+  const { case: caseId } = useSearch({ from: "/capture" });
+  const diaryCases = useDiary().data?.cases ?? [];
+  const chosen = diaryCases.find((c) => c.id === caseId);
+  const [text, setText] = useState("");
+  const [typing, setTyping] = useState(false);
+  const [confirmed, setConfirmed] = useState<ConfirmedHearing | null>(null);
+  const fieldId = useId();
+
+  const leave = () => {
+    reset();
+    setConfirmed(null);
+    void navigate({ to: "/" });
+  };
+
+  const understand = async (words: string, lang: SpeechLang = "en") => {
+    const transcript = words.trim();
+    if (!transcript) return;
+    setText(transcript);
+    set({ step: "processing", transcript });
+    try {
+      const draft = await extract.mutateAsync({
+        transcript,
+        caseId: chosen?.id,
+        language: lang === "ta" ? "ta" : "en",
+      });
+      const picked = chosen && {
+        id: chosen.id,
+        caseNumber: chosen.caseNumber,
+        title: chosen.title,
+      };
+      set({ step: "review", draft: withChosenCase(draft, picked) });
+    } catch (e) {
+      set({
+        step: "error",
+        message: e instanceof Error ? e.message : "Could not understand the update",
+        transcript,
+      });
+    }
+  };
+
+  if (confirmed) {
+    // TODO(workstream C contract): POST /api/hearings first; share only after it is saved.
+    const c = diaryCases.find((x) => x.id === confirmed.case_id);
+    return (
+      <ClientUpdate
+        entry={confirmed}
+        client={
+          c
+            ? {
+                name: c.clientName,
+                phone: c.clientPhone,
+                language: c.clientLanguage,
+                caseNumber: c.caseNumber,
+              }
+            : null
+        }
+        onDone={() => {
+          setText("");
+          leave();
+        }}
+      />
+    );
+  }
+
+  if (state.step === "review") {
+    return (
+      <ConfirmCard
+        draft={state.draft}
+        onConfirm={setConfirmed}
+        onStartOver={() => {
+          setText(state.draft.transcript);
+          setTyping(true);
+          reset();
+        }}
+        onDiscard={() => {
+          setText("");
+          leave();
+        }}
+      />
+    );
+  }
+
+  const busy = state.step === "processing";
+  const problem = state.step === "error" ? state.message : null;
+
+  if (!typing && engine !== "none") {
+    return (
+      <VoiceCapture
+        engine={engine}
+        chosen={chosen}
+        understanding={busy ? state.transcript : null}
+        problem={problem}
+        onClose={leave}
+        onType={(soFar) => {
+          if (soFar) setText(soFar);
+          setTyping(true);
+          reset();
+        }}
+        onHeard={(transcript, lang) => void understand(transcript, lang)}
+      />
+    );
+  }
 
   return (
-    <Page title="New hearing update">
-      <div className="mb-6 flex flex-col items-center gap-3">
-        <button
-          type="button"
-          disabled
-          aria-label="Start recording (coming soon)"
-          className="flex size-24 items-center justify-center rounded-full bg-navy-900 text-gold-500 opacity-60"
+    <main className="mx-auto flex min-h-svh max-w-md flex-col px-6 pt-[calc(env(safe-area-inset-top)+20px)] pb-[calc(env(safe-area-inset-bottom)+24px)]">
+      <header className="flex items-center justify-between">
+        <FrostedPill
+          onClick={leave}
+          aria-label="Close"
+          className="w-11 justify-center border-line px-0"
         >
-          <Mic className="size-10" />
-        </button>
-        <p className="text-sm text-navy-500">Voice capture is coming. Type the update for now.</p>
+          <X aria-hidden="true" className="size-5" />
+        </FrostedPill>
+        {engine !== "none" && (
+          <FrostedPill
+            onClick={() => {
+              setTyping(false);
+              reset();
+            }}
+            className="border-line pl-3.5"
+          >
+            <Mic aria-hidden="true" className="size-[18px]" />
+            Speak instead
+          </FrostedPill>
+        )}
+      </header>
+
+      <h1 className="mt-6 text-[34px] leading-[1.1] font-light tracking-[-0.02em]">
+        {chosen ? chosen.title : "Type the update"}
+      </h1>
+      <p className="mt-1 text-[15px] leading-[1.45] font-medium text-ink-dim">
+        {[
+          chosen && `${chosen.caseNumber} · ${chosen.courtHall}.`,
+          engine === "none"
+            ? "Voice isn't available in this browser, so type what happened."
+            : "Type what happened in the hearing.",
+        ]
+          .filter(Boolean)
+          .join(" ")}
+      </p>
+
+      <label htmlFor={fieldId} className="sr-only">
+        Hearing update
+      </label>
+      <textarea
+        id={fieldId}
+        rows={6}
+        value={text}
+        disabled={busy}
+        onChange={(e) => setText(e.target.value)}
+        placeholder="Ramesh versus Suresh, adjourned to 18th January for evidence. Client to bring the rent receipts."
+        className="mt-6 w-full resize-none rounded-[28px] bg-surface p-5 text-[19px] leading-[1.45] text-ink outline-none placeholder:text-ink-dim focus:ring-2 focus:ring-ink"
+      />
+
+      <div className="mt-auto flex flex-col gap-3 pt-6">
+        {problem && (
+          <p role="alert" className="text-[15px] leading-[1.45] font-medium text-danger">
+            {problem}. Your words are still here; try again.
+          </p>
+        )}
+        <PrimaryButton onClick={() => void understand(text)} disabled={busy || !text.trim()}>
+          {busy ? "Understanding…" : "Understand it"}
+        </PrimaryButton>
       </div>
-
-      <form
-        className="space-y-3"
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (text.trim()) extract.mutate(text.trim());
-        }}
-      >
-        <label htmlFor="transcript" className="text-sm font-medium">
-          Type instead
-        </label>
-        <textarea
-          id="transcript"
-          rows={4}
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          placeholder="Ramesh versus Suresh, adjourned to 14th January..."
-          className="w-full rounded-xl border border-cream-200 bg-white p-3 text-base"
-        />
-        <button
-          type="submit"
-          disabled={extract.isPending || !text.trim()}
-          className="min-h-12 w-full rounded-xl bg-navy-900 font-semibold text-cream-50 disabled:opacity-50"
-        >
-          {extract.isPending ? "Understanding..." : "Understand"}
-        </button>
-      </form>
-
-      {extract.isError && <p className="mt-4 text-danger-600">{extract.error.message}</p>}
-      {extract.data && (
-        <div className="mt-6">
-          <DraftPreview draft={extract.data} />
-        </div>
-      )}
-    </Page>
+    </main>
   );
 }

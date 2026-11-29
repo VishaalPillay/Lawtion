@@ -1,10 +1,38 @@
 # Audio capture (workstream A)
 
-Planned (docs/ARCHITECTURE.md section 3, "Voice pipeline"):
+How the app listens (docs/ARCHITECTURE.md §3, "Voice pipeline"). Entry point: `speech.ts`.
 
-- `getUserMedia` -> `AudioWorklet` that resamples to 16 kHz mono PCM and emits a level meter
-- stream PCM frames over `WS /ws/stt` (server relays to Sarvam realtime)
-- fallback: upload the same audio to `POST /api/stt` if the stream fails
-- no key: Web Speech API (`webkitSpeechRecognition`) where available, else the typing fallback
-- iOS: resume the `AudioContext` inside the tap handler, acquire the mic on tap and release
-  it after, and never do a full page reload (it drops the mic permission in standalone mode)
+| Engine    | When                                       | Pieces                                                                                               |
+| --------- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| `stream`  | `/api/capabilities` says STT is configured | `mic.ts` (getUserMedia → `pcm-worklet.ts`, 16 kHz Int16 PCM + level) → `sttSocket.ts` (`WS /ws/stt`) |
+| `browser` | no STT key, but the browser has Web Speech | `webSpeech.ts` (`SpeechRecognition` / `webkitSpeechRecognition`)                                     |
+| `none`    | neither                                    | Capture goes straight to typing                                                                      |
+
+`autoStop.ts` ends a recording after a 2.5 s pause following speech, after 8 s with no speech,
+or at 60 s. Typing is always one tap away on every screen.
+
+## iOS rules (keep these)
+
+- Call `startListening` synchronously in the tap handler: the AudioContext is created and the
+  recognizer started inside the user gesture, before any `await`.
+- Hold the mic only while recording. `Mic.stop()` stops the tracks and closes the context.
+- Never do a full page reload: it drops the mic permission in standalone mode.
+- The worklet output goes through a muted gain to the destination so every browser keeps
+  pulling it; nothing is played back.
+
+## `WS /ws/stt` protocol (proposed, for workstream B's relay to match)
+
+```
+connect   /ws/stt?lang=en-IN|ta-IN|codemix&sample_rate=16000
+client →  binary: Int16 little-endian mono PCM, 16 kHz, 100 ms (1,600 samples) per frame
+client →  text:   {"type":"stop"} when the lawyer stops; no more audio after it
+server →  text:   {"type":"partial","text":"…"}   the whole transcript so far, any number of times
+server →  text:   {"type":"final","text":"…"}     exactly once, then the server closes
+server →  text:   {"type":"error","message":"…"}  then close
+```
+
+The client queues audio until the socket opens, keeps the last partial if the final never
+arrives (4 s timeout), and reports a network error only when nothing was heard.
+
+Not built yet: `POST /api/stt` batch fallback (needs the endpoint) and recording into the
+offline outbox (M4).

@@ -1,9 +1,24 @@
 import type { ReactNode } from "react";
 
-export function Page({ title, children }: { title: string; children: ReactNode }) {
+/**
+ * A Normal-format app screen (Style 2 Calm): thin title, 24px gutters, room at the bottom
+ * for the floating tab bar. `action` sits top-right (one action at most).
+ */
+export function Page({
+  title,
+  action,
+  children,
+}: {
+  title: string;
+  action?: ReactNode;
+  children: ReactNode;
+}) {
   return (
-    <main className="mx-auto max-w-md px-4 pt-[calc(env(safe-area-inset-top)+1rem)] pb-28">
-      <h1 className="mb-4 text-2xl font-bold tracking-tight">{title}</h1>
+    <main className="mx-auto max-w-md px-6 pt-[calc(env(safe-area-inset-top)+20px)] pb-36">
+      <header className="mb-6 flex min-h-11 items-center justify-between gap-4">
+        <h1 className="text-[34px] leading-[1.1] font-light tracking-[-0.02em]">{title}</h1>
+        {action}
+      </header>
       {children}
     </main>
   );
@@ -11,7 +26,7 @@ export function Page({ title, children }: { title: string; children: ReactNode }
 
 export function EmptyState({ children }: { children: ReactNode }) {
   return (
-    <div className="rounded-xl border border-dashed border-cream-200 bg-cream-100 p-6 text-center text-navy-500">
+    <div className="rounded-[28px] bg-surface p-6 text-[17px] leading-[1.45] text-ink-dim">
       {children}
     </div>
   );

@@ -36,7 +36,7 @@ Constraints:
 - **vite-plugin-pwa** (injectManifest, Workbox) for the app-shell cache, manifest, app shortcut and update prompt
 - **openapi-typescript + openapi-fetch** for a typed API client generated from FastAPI's OpenAPI. This is the one source of truth for the contract
 - Audio: a custom **AudioWorklet** (resamples to 16 kHz PCM and computes the level meter), plus WebSocket streaming. Web Speech API is the no-key fallback
-- **date-fns** for dates. Self-hosted **Inter + Noto Sans Tamil + Noto Sans Devanagari** fonts (subsetted)
+- **date-fns** for dates. Self-hosted **Host Grotesk + Noto Sans Tamil + Noto Sans Devanagari** fonts (subsetted)
 - Quality: **Biome** (lint and format), **Vitest + Testing Library**, **Playwright** with Pixel 7 and iPhone (WebKit) profiles and a fake mic audio file
 
 ### Backend: `server/` (Python)
@@ -139,14 +139,16 @@ Auth for Round 2: anonymous demo workspaces via a session cookie. Real sign-in (
 ## 6. Product design (UX)
 
 ### Information architecture (bottom nav, one-thumb)
-**Today** · **Cases** · **[ ● Mic ]** (large centre button, always reachable) · **Tasks** · **Settings**
+A floating Style 2 tab bar: an ink pill with **Today** · **Cases** · **Tasks** (icon-only, labelled for screen readers), and beside it the **record** button, a small glowing capsule that is always reachable. **Settings** opens from a gear on Today. Capture, the welcome and Settings hide the bar.
 
 ### Screens
-1. **Today (home):** hearings today and tomorrow grouped by court hall, open tasks, an outbox banner ("2 updates waiting to sync"), and a big mic button.
-2. **Capture:** full-screen listening state with a live level meter, live transcript, language chip (EN / தமிழ் / Tanglish), and a "Type instead" link. Tap to stop, or stop automatically on silence (VAD).
+0. **Welcome (first open only, `/welcome`):** a Story-format stage where the glass mic stands over the "lawtion" wordmark. Scrolling (or tapping **Open the demo diary**) straightens the mic and flies the camera into it, landing on a one-screen explainer: a stopwatch at 0:20, the spoken update in an advocate's speech bubble, the manila diary page it becomes (ADJOURNED stamp, a YEAR? sticker on the assumed year), and the guardrails as a signature with a CHECKED BY YOU seal. **Skip intro** goes straight to Today. A localStorage flag keeps it from showing again.
+1. **Today (home):** the full date and "Court's in session." (or "Court's out today."), with where the first hearing is. The hero is the cause list pinned on a cork notice board: other matters redacted, the lawyer's own item highlighted and circled, and the item number only ever the one in the diary (unknown shows "--"). A sticky note counts the tasks in their court and opens Tasks. Below, the week's hearings as a rail of boarding-pass tickets (Corridor → Hall, case, full date, item stub); today's carry the record button, which opens Capture with that case already chosen. Later: a "2 updates waiting to sync" banner with the outbox. Until `GET /api/cases` and `GET /api/tasks` exist it reads a fictional demo diary through one hook, `useDiary()`, with dates kept relative to today.
+2. **Capture:** full-screen. The glass mic is the record button, bending a running timer; the voice level drives its rim light. A language switch (EN / தமிழ் / Tanglish, remembered per device), the live transcript, and "Type instead". Tap to stop, or it stops by itself after a 2.5 s pause (60 s cap). Engines: our stream to `/ws/stt` when STT is configured, else the browser's Web Speech, else typing only (`web/src/lib/audio/`, protocol in its README). Recording from a hearing on Today or a case page pre-picks the case.
 3. **Confirm card:** matched case at the top (or a "Which case?" picker when ambiguous), then outcome, next date (weekday and year), purpose, directions, and tasks grouped by owner. Amber means inferred or ambiguous; red means missing. Tap any field to edit it, or hold the mic and say "change the date to 15 January". The transcript can be expanded. Primary action: **Confirm & save**.
-4. **Client update:** recipient and preferred language, the regional message with an English gloss and an edit button, and **Share on WhatsApp** with a "Never sent automatically" note.
-5. **Case detail:** a timeline of past hearings plus pending tasks.
+4. **Client update:** recipient and preferred language (தமிழ் / हिंदी / English, defaulting to the client's), the regional message with an English gloss and an edit button, and **Share on WhatsApp** (a `wa.me` link the lawyer sends from), **Copy text**, and the Web Share sheet where the browser has one, with a "Never sent automatically" note. Until `POST /api/hearings/{id}/message` exists the web app drafts a preview from the confirmed fields only (`web/src/features/messages/compose.ts`), with dates formatted per language by `Intl` and the lawyer's free-text lines left in English and flagged. Workstream B's server templates replace it.
+5. **Cases and case detail:** the files as spines on a shelf, soonest first, with the next one due pulled out and tied in red tape; below, each case as a manila folder (number on the tab, hall, item and purpose, the next date in full, the last outcome stamped on). The list sorts by next hearing, searches case numbers the way lawyers type them ("412/2025", "os 412") plus party, client, hall and category, filters to Next up (this week) or All files, and files a case (number and parties required). Case detail leads with the next hearing on a manila card as the focal date and a record button, then the client (call, update language), tasks on a notebook slip and a timeline of past hearings, each stamped with its outcome, with directions and whether the client update was shared. Until `GET/POST /api/cases` and `PATCH /api/tasks` exist, added cases and task ticks live in the device's diary cache (`web/src/features/diary/diary.ts`).
+   - **Tasks:** "Whose court is the ball in?" The scales of justice weigh open tasks as cricket balls: your court (you and your clients) against theirs (the opposite party), the heavier side dipping. A switch for Your court / Their court / Done, then each case's tasks on a torn notebook slip, soonest hearing first. Ticking one strikes it through in pen and stamps it SUSTAINED in place; the toast offers **Overrule** (undo).
 6. **Briefing (P2):** a list with a "Read aloud" button (browser TTS, or Sarvam Bulbul for natural Tamil).
 7. **Settings:** default input language, AI consent toggle, capability status, delete my data, and install instructions (an iOS sheet; the Android install prompt).
 
@@ -160,7 +162,9 @@ Auth for Round 2: anonymous demo workspaces via a session cookie. Real sign-in (
   - mic live ≤ 300 ms after tap
   - extraction ≤ 200 ms with rules and ≤ 2.5 s p95 with the LLM
   - mic tap → confirmed in **about 20 s**
-- Visual system taken from the concept deck: navy (primary), gold (accent and mic), cream (surfaces), teal-green (share/success), red only for errors. Inter for UI text and Noto for Indic scripts.
+- Visual system: **Nikhil's Style 2, Calm mood** (https://claude.ai/artifact/HNz9K8ToiNjLwxvXibHLNv). Fog ground, thin lowercase Host Grotesk display type, frosted pills, ink primary buttons with an arrow disc, glow blobs only behind glass. Colour roles live in `web/src/styles.css` (`ground`, `surface`, `ink`, `accent`, `danger`, `positive`, …), never raw hex. LAWTION adds one role Style 2 lacks: `caution` (amber) for inferred or ambiguous fields. Host Grotesk for UI text and Noto for Indic scripts.
+- Law layer on top of Calm (`web/src/components/law/`): manila, kraft and paper for files and slips, a violet `stamp` ink for outcome and day stamps, `highlight` yellow for the lawyer's own line, Doto (dot-matrix, for case numbers, cause lists and counts) and Caveat (handwritten margin notes, always decorative and hidden from screen readers). Puns stay in headings and asides; dates, errors and guardrails stay plain, and every date the lawyer acts on is shown in full.
+- Hero object: the **glass mic** (`web/src/components/glass/`), a WebGL ray-marched glass microphone that refracts the scene behind it. One per screen, always over type or glow, with a plain-text fallback when WebGL is missing. It is the welcome portal now and becomes the record button on Capture.
 
 ### PWA specifics
 - Manifest with maskable icons, `display: standalone`, navy theme, and a shortcut to `/capture`. Apple touch icons and splash screens.
@@ -229,6 +233,8 @@ The contract between them is the OpenAPI schema and the `HearingDraft` model.
 | D8 | 2026-11-29 | TypeScript 6.x, not 7 | TS 7 (native Go compiler) has no JS API, which breaks openapi-typescript | TS 7 |
 | D9 | 2026-11-29 | Node 24 LTS in CI and Docker; pnpm 12 | jsdom and undici need Node ≥ 22.22 | Node 22 |
 | D10 | 2026-11-29 | `LAWTION_` env prefix; also accept a bare `DATABASE_URL`; host port overridable with `LAWTION_PORT` | Avoids name clashes; Railway injects `DATABASE_URL`; port 3000 is often busy on dev machines | Unprefixed env |
+| D11 | 2026-11-29 | UI follows Nikhil's Style 2 in the Calm mood: Host Grotesk replaces Inter, the concept-deck navy/gold/cream palette is retired, a WebGL glass mic is the hero, and the first-open welcome is the only Story-format screen | Calm is Style 2's mood for apps used daily and reads in corridor daylight; the glass mic ties the hero to the product's one action (speak) | Concept-deck palette; Style 2 Bold (red ground, loud, heavier for daily use); a glass cube hero |
+| D12 | 2026-11-29 | A court-desk law layer on Calm: cause-list board, hearing tickets, case shelf and files, scales of justice, notebook slips and rubber stamps, with Doto and Caveat as accent fonts | Plain Calm lists read like any to-do app; these objects come from the lawyer's own day, so the app reads as a court diary at a glance | Calm only; a black LED cause-list board (clashed with the fog ground) |
 
 ## Sources
 - Sarvam realtime STT: https://docs.sarvam.ai/api/api-guides-tutorials/speech-to-text/realtime-api · https://docs.sarvam.ai/api-reference/speech-to-text/transcribe/realtime/ws

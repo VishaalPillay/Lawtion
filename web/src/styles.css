@@ -1,45 +1,177 @@
 @import "tailwindcss";
-@import "@fontsource-variable/inter/wght.css";
+@import "@fontsource-variable/host-grotesk/wght.css";
 @import "@fontsource/noto-sans-tamil/tamil-400.css";
 @import "@fontsource/noto-sans-tamil/tamil-600.css";
 @import "@fontsource/noto-sans-devanagari/devanagari-400.css";
 @import "@fontsource/noto-sans-devanagari/devanagari-600.css";
+@import "@fontsource/doto/latin-600.css";
+@import "@fontsource/doto/latin-900.css";
+@import "@fontsource/caveat/latin-700.css";
 
 /*
- * LAWTION design tokens (from the concept deck).
- * Navy = primary, gold = accent + mic, cream = surfaces, teal = share/success,
- * amber = inferred/ambiguous field, red = missing field / errors only.
- * Light, high-contrast theme on purpose: used outdoors in court corridors.
+ * LAWTION design tokens: Nikhil's Style 2, Calm mood
+ * (https://claude.ai/artifact/HNz9K8ToiNjLwxvXibHLNv). Build from these roles, never raw hex.
+ *
+ * ground      fog page field          surface   raised cards, inputs
+ * ink         all text and icons      ink-dim   secondary text (4.5:1 on ground and surface)
+ * accent      primary button, selected segment (a fill; on-accent goes on it)
+ * pill        frosted pills (with backdrop-blur-glass and a 1px pill-line edge)
+ * portal      the field you land on after the welcome portal
+ * glow-*      only ever blurred, behind the glass or inside capsules
+ * danger / positive mean state and always come with a word.
+ * caution     LAWTION addition (Style 2 has none): inferred or ambiguous fields on the
+ *             confirm card. State only, always with a word.
+ *
+ * Law layer (LAWTION, on top of Calm): the paper things of a district court.
+ * manila / manila-deep / kraft  case files, tickets, diary pages, folder tabs
+ * paper       cause lists and notebook slips      shelf / shelf-edge  the file shelf
+ * on-manila-dim  secondary text on manila (5.9:1)
+ * stamp       violet rubber-stamp ink: outcome stamps, seals, the lawyer's pen notes
+ * highlight   highlighter yellow, behind the lawyer's own line on a cause list
+ * font-dots   Doto dot-matrix, for court board numbers (item no., counts, case numbers)
+ * font-hand   Caveat, for handwritten margin notes. Short notes only, never content.
+ * `static` so every role is emitted as a CSS variable: the glass reads them to paint its scene.
  */
-@theme {
-  --color-navy-950: #0d1527;
-  --color-navy-900: #15213b;
-  --color-navy-700: #2b3a5c;
-  --color-navy-500: #5b6a8a;
-  --color-gold-500: #c9a14a;
-  --color-gold-300: #e6cf94;
-  --color-cream-50: #fdfaf3;
-  --color-cream-100: #f7f1e3;
-  --color-cream-200: #ece3cf;
-  --color-teal-600: #2e7d6b;
-  --color-teal-100: #dff0ea;
-  --color-amber-600: #b7791f;
-  --color-amber-100: #fbf0d9;
-  --color-danger-600: #b3261e;
-  --color-danger-100: #f9e1df;
+@theme static {
+  --color-ground: #e6e9e6;
+  --color-surface: #f3f4f1;
+  --color-ink: #1a1c1b;
+  --color-ink-dim: #5e6563;
+  --color-type-giant: #1a1c1b;
+  --color-pill: rgb(255 255 255 / 0.42);
+  --color-pill-line: rgb(255 255 255 / 0.75);
+  --color-on-pill: #1a1c1b;
+  --color-accent: #1a1c1b;
+  --color-on-accent: #f2f4f2;
+  --color-portal: #f3f4f1;
+  --color-on-portal: #1a1c1b;
+  --color-line: rgb(26 28 27 / 0.18);
+  --color-capsule: #c93a17;
+  --color-on-capsule: #ffffff;
+  --color-glow-warm: #ff7a3d;
+  --color-glow-amber: #ffb35c;
+  --color-glow-cool: #3fa393;
+  --color-danger: #a3300f;
+  --color-positive: #1e6b3a;
+  --color-caution: #8a5a00;
 
-  --font-sans: "Inter Variable", "Noto Sans Tamil", "Noto Sans Devanagari", system-ui, sans-serif;
+  --color-manila: #e8d7ae;
+  --color-manila-deep: #d9c38e;
+  --color-kraft: #cfae73;
+  --color-paper: #fbf8f1;
+  --color-parchment: #f3ead6;
+  --color-shelf: #b89b5e;
+  --color-shelf-edge: #cfb37a;
+  --color-on-manila-dim: #5a4a2a;
+  --color-stamp: #6b3fa0;
+  --color-highlight: #f7d774;
+  /* Decorative only (redacted cause-list rows); never for text the lawyer needs to read. */
+  --color-ink-faint: #8a908e;
+
+  --font-sans:
+    "Host Grotesk Variable", "Noto Sans Tamil", "Noto Sans Devanagari", system-ui, sans-serif;
+  --font-dots: "Doto", ui-monospace, monospace;
+  --font-hand: "Caveat", "Segoe Print", cursive;
+
+  --radius-card: 28px;
+  --radius-glass: 32px;
+  --blur-glass: 18px;
+  --blur-glow: 60px;
+
+  --ease-settle: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.3, 1.35, 0.4, 1);
+  --ease-portal: cubic-bezier(0.75, 0, 0.15, 1);
 }
 
 @layer base {
   html,
   body,
   #root {
-    height: 100%;
+    min-height: 100%;
   }
   body {
-    @apply bg-cream-50 text-navy-900 antialiased;
+    @apply bg-ground text-ink antialiased;
     -webkit-tap-highlight-color: transparent;
     overscroll-behavior-y: none;
+  }
+}
+
+/* Entrance: fade and lift 18px on ease-settle (Style 2 motion). */
+@keyframes lift-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Swipe cue: a voice wave that ripples out from an arrow rising at its peak. */
+@keyframes voice-bar {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes cue-rise {
+  0%,
+  100% {
+    transform: translateY(3px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@utility animate-voice-bar {
+  animation: voice-bar 1100ms ease-in-out infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@utility animate-cue-rise {
+  animation: cue-rise 1100ms ease-in-out infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@utility animate-lift-in {
+  animation: lift-in 800ms var(--ease-settle) both;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/* Glow blobs inside a GlassCapsule drift slowly (Style 2: 9s). */
+@keyframes drift {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(18px, -14px);
+  }
+}
+
+@utility animate-drift {
+  animation: drift 9s ease-in-out infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/* A horizontal rail that still scrolls by touch, without a scrollbar strip under the tickets. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
   }
 }
