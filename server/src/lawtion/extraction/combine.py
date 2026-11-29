@@ -12,6 +12,7 @@ Dates are never touched here: a classifier can't produce a grounded date.
 The pipeline calls the LLM only then, so most updates never leave the server.
 """
 
+import re
 from dataclasses import dataclass
 
 from lawtion.domain.schemas import (
@@ -22,6 +23,8 @@ from lawtion.domain.schemas import (
     Outcome,
     TaskOwner,
 )
+from lawtion.extraction.classifier import _MODAL as MODAL  # pyright: ignore[reportPrivateUsage]
+from lawtion.extraction.classifier import _NEG as NEG  # pyright: ignore[reportPrivateUsage]
 from lawtion.extraction.classifier import LinearModel, load
 from lawtion.extraction.rules import split_clauses, split_sentences
 
@@ -30,6 +33,20 @@ OVERRULE_AT = 0.85  # model disagrees with the rules this confidently -> ask the
 NEW_TASK_AT = 0.85  # rules saw no task in a clause, model does -> add it as inferred
 
 NONE = "none"
+
+# A task the rules didn't see is only added when the clause could be a duty at all. The model
+# is confidently wrong on these (eval fixtures 005, 012, 022), so they are ruled out up front:
+CASE_TITLE = re.compile(r"\b(?:versus|vs?\.?)\s", re.IGNORECASE)  # "Priya versus Dinesh, ..."
+TODAY = re.compile(r"\btoday\b", re.IGNORECASE)
+
+
+def could_be_task(clause: str) -> bool:
+    """False for a case title, a negated statement ("I did not note the date") and news of
+    the day with no duty word ("Advocates boycott today")."""
+    text = clause.lower()
+    if CASE_TITLE.search(text) or NEG.search(text):
+        return False
+    return not (TODAY.search(text) and not MODAL.search(text))
 
 
 @dataclass(frozen=True)
@@ -117,6 +134,8 @@ def apply_ml(draft: HearingDraft) -> tuple[HearingDraft, bool]:
                     clause.text in (t.evidence or "") for t in d.tasks
                 ):
                     continue  # the "adjourned to 14th" sentence is news, not a task
+                if not could_be_task(clause.text):
+                    continue
                 dec = decide_owner(None, label, p)
                 if dec.status is FieldStatus.inferred and dec.value:
                     desc = clause.text.rstrip(" .")

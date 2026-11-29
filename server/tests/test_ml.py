@@ -175,3 +175,25 @@ async def test_llm_called_when_unsure(monkeypatch: pytest.MonkeyPatch) -> None:
     req = ExtractRequest(transcript="Something happened in court today.", today=date(2026, 12, 1))
     await extract(req, llm=llm, ai_consent=True)
     assert llm.calls == 1
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Advocates boycott today. Gopal versus Revathi adjourned to 6.1.2027.",
+        "Ravi versus Kumar got adjourned. I did not note down the next date.",
+        "Priya versus Dinesh, the injunction application. Adjourned to 14th January 2027.",
+    ],
+)
+def test_model_never_turns_news_into_a_task(monkeypatch: pytest.MonkeyPatch, text: str) -> None:
+    _with_models(monkeypatch, None, Fixed("client", 0.99))
+    draft, _ = apply_ml(extract_rules(text, today=date(2026, 12, 1), language=Language.en))
+    assert not [t for t in draft.tasks if t.owner.status is FieldStatus.inferred]
+
+
+def test_could_be_task() -> None:
+    assert combine.could_be_task("Original deed from the client.")
+    assert combine.could_be_task("Client has to come today to sign")
+    assert not combine.could_be_task("Advocates boycott today")
+    assert not combine.could_be_task("I did not note down the next date")
+    assert not combine.could_be_task("Priya vs. Dinesh, the injunction application")
