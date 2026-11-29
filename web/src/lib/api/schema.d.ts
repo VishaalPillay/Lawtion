@@ -81,10 +81,226 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/session/demo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start Demo Session
+         * @description Create a sandboxed demo workspace with fictional cases and set the session cookie.
+         */
+        post: operations["start_demo_session_api_session_demo_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Cases
+         * @description Cases, soonest next hearing first. `q` narrows by number, parties, client, hall, category.
+         */
+        get: operations["list_cases_api_cases_get"];
+        put?: never;
+        /**
+         * Create Case
+         * @description Quick-add a case. Case number and both parties are required.
+         */
+        post: operations["create_case_api_cases_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cases/{case_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Case
+         * @description One case with its hearing history (newest first) and open tasks.
+         */
+        get: operations["get_case_api_cases__case_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/hearings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Save Hearing
+         * @description Save a hearing the lawyer has confirmed. The only write in the core flow.
+         *
+         *     `/api/drafts/*` never writes; this does, and keeps the correction history for audit.
+         */
+        post: operations["save_hearing_api_hearings_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/hearings/{hearing_id}/message": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Draft Client Message
+         * @description Draft the client update in `language` from this hearing's confirmed fields only.
+         *
+         *     Never sent by the server: the lawyer reviews it and shares it themselves.
+         */
+        post: operations["draft_client_message_api_hearings__hearing_id__message_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Tasks
+         * @description Tasks, soonest hearing first. Filter by status, owner or case.
+         */
+        get: operations["list_tasks_api_tasks_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tasks/{task_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update Task
+         * @description Tick a task off, or back on.
+         */
+        patch: operations["update_task_api_tasks__task_id__patch"];
+        trace?: never;
+    };
+    "/api/briefing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Briefing
+         * @description Hearings listed on `date`, grouped by court hall (P2: the app reads this aloud).
+         */
+        get: operations["get_briefing_api_briefing_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * Briefing
+         * @description What is listed on a given day, grouped by court hall. Read-only, no advice.
+         */
+        Briefing: {
+            /**
+             * For Date
+             * Format: date
+             */
+            for_date: string;
+            /** Total */
+            total: number;
+            /** Halls */
+            halls: components["schemas"]["BriefingHall"][];
+        };
+        /** BriefingHall */
+        BriefingHall: {
+            /**
+             * Court Hall
+             * @description Null groups cases with no hall on record.
+             */
+            court_hall: string | null;
+            /** Court Name */
+            court_name?: string | null;
+            /** Hearings */
+            hearings: components["schemas"]["BriefingItem"][];
+        };
+        /** BriefingItem */
+        BriefingItem: {
+            /**
+             * Case Id
+             * Format: uuid
+             */
+            case_id: string;
+            /** Case Number */
+            case_number: string | null;
+            /** Title */
+            title: string;
+            /** Purpose */
+            purpose?: string | null;
+            /** Client Name */
+            client_name?: string | null;
+            /**
+             * Open Task Count
+             * @default 0
+             */
+            open_task_count: number;
+        };
         /**
          * Capabilities
          * @description What works right now. Unconfigured features show "key not set" in the UI.
@@ -118,6 +334,87 @@ export interface components {
             /** Score */
             score: number;
         };
+        /**
+         * CaseCreate
+         * @description Quick-add. Case number and both parties are required; the rest can be filled later.
+         */
+        CaseCreate: {
+            /** Case Number */
+            case_number: string;
+            /** Petitioner */
+            petitioner: string;
+            /** Respondent */
+            respondent: string;
+            /** Category */
+            category?: string | null;
+            /** Court Name */
+            court_name?: string | null;
+            /** Court Hall */
+            court_hall?: string | null;
+            /** Client Name */
+            client_name?: string | null;
+            /**
+             * Client Phone
+             * @description E.164
+             */
+            client_phone?: string | null;
+            /** @default en */
+            client_language: components["schemas"]["Language"];
+            /** Next Date */
+            next_date?: string | null;
+        };
+        /**
+         * CaseDetail
+         * @description A case with its hearing history (newest first) and open tasks.
+         */
+        CaseDetail: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Case Number */
+            case_number: string | null;
+            /** Title */
+            title: string;
+            /** Petitioner */
+            petitioner: string;
+            /** Respondent */
+            respondent: string;
+            /** Category */
+            category?: string | null;
+            /** Court Name */
+            court_name?: string | null;
+            /** Court Hall */
+            court_hall?: string | null;
+            /** Client Name */
+            client_name?: string | null;
+            /**
+             * Client Phone
+             * @description E.164
+             */
+            client_phone?: string | null;
+            /** @default en */
+            client_language: components["schemas"]["Language"];
+            /**
+             * Status
+             * @default active
+             */
+            status: string;
+            /**
+             * Next Date
+             * @description Date of the next listed hearing, if any.
+             */
+            next_date?: string | null;
+            /** Next Purpose */
+            next_purpose?: string | null;
+            /** @description Outcome of the most recent saved hearing. */
+            last_outcome?: components["schemas"]["Outcome"] | null;
+            /** History */
+            history?: components["schemas"]["HearingEntryOut"][];
+            /** Open Tasks */
+            open_tasks?: components["schemas"]["TaskOut"][];
+        };
         /** CaseMatch */
         CaseMatch: {
             /** @default none */
@@ -132,6 +429,149 @@ export interface components {
          * @enum {string}
          */
         CaseMatchStatus: "matched" | "ambiguous" | "none";
+        /**
+         * CaseSummary
+         * @description One case as shown in lists: enough for the shelf, the cause list and search results.
+         */
+        CaseSummary: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Case Number */
+            case_number: string | null;
+            /** Title */
+            title: string;
+            /** Petitioner */
+            petitioner: string;
+            /** Respondent */
+            respondent: string;
+            /** Category */
+            category?: string | null;
+            /** Court Name */
+            court_name?: string | null;
+            /** Court Hall */
+            court_hall?: string | null;
+            /** Client Name */
+            client_name?: string | null;
+            /**
+             * Client Phone
+             * @description E.164
+             */
+            client_phone?: string | null;
+            /** @default en */
+            client_language: components["schemas"]["Language"];
+            /**
+             * Status
+             * @default active
+             */
+            status: string;
+            /**
+             * Next Date
+             * @description Date of the next listed hearing, if any.
+             */
+            next_date?: string | null;
+            /** Next Purpose */
+            next_purpose?: string | null;
+            /** @description Outcome of the most recent saved hearing. */
+            last_outcome?: components["schemas"]["Outcome"] | null;
+        };
+        /**
+         * ClientMessageOut
+         * @description A client update built only from the hearing's confirmed fields. Never sent by us.
+         */
+        ClientMessageOut: {
+            language: components["schemas"]["Language"];
+            /** Body */
+            body: string;
+            /**
+             * Gloss En
+             * @description English reading for the lawyer; null when body is English.
+             */
+            gloss_en?: string | null;
+            /** Flags */
+            flags?: string[];
+            /** @default template */
+            source: components["schemas"]["MessageSource"];
+        };
+        /**
+         * ConfirmedHearing
+         * @description What the lawyer confirmed. Mirrors `toConfirmed()` in web/src/features/confirm/draft.ts.
+         *
+         *     This is the only payload that ever causes a write in the core flow. `next_date` may be
+         *     omitted only when the case is disposed or the order is reserved.
+         */
+        ConfirmedHearing: {
+            /**
+             * Case Id
+             * Format: uuid
+             */
+            case_id: string;
+            /**
+             * Hearing Date
+             * Format: date
+             */
+            hearing_date: string;
+            outcome: components["schemas"]["Outcome"];
+            /** Next Date */
+            next_date?: string | null;
+            /** Next Purpose */
+            next_purpose?: string | null;
+            /** Directions */
+            directions?: string[];
+            /** Tasks */
+            tasks?: components["schemas"]["ConfirmedTask"][];
+            /** Raw Transcript */
+            raw_transcript: string;
+            /** @default en */
+            input_language: components["schemas"]["Language"];
+            /** @default rules */
+            extraction_source: components["schemas"]["ExtractionSource"];
+            /** Corrections */
+            corrections?: components["schemas"]["Correction"][];
+        };
+        /** ConfirmedTask */
+        ConfirmedTask: {
+            owner: components["schemas"]["TaskOwner"];
+            /** Description */
+            description: string;
+        };
+        /**
+         * Correction
+         * @description One edit the lawyer made on the confirm card, kept for audit (never shown to clients).
+         */
+        Correction: {
+            /** Field */
+            field: string;
+            from?: components["schemas"]["JsonValue"];
+            to?: components["schemas"]["JsonValue"];
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+        };
+        /**
+         * DemoSession
+         * @description Returned by POST /api/session/demo; the workspace itself travels in an httpOnly cookie.
+         */
+        DemoSession: {
+            /**
+             * Workspace Id
+             * Format: uuid
+             */
+            workspace_id: string;
+            /**
+             * Kind
+             * @description demo | real
+             */
+            kind: string;
+            /** Name */
+            name: string;
+            /** Case Count */
+            case_count: number;
+        };
         /** DraftTask */
         DraftTask: {
             owner: components["schemas"]["Extracted_TaskOwner_"];
@@ -270,20 +710,114 @@ export interface components {
             flags?: string[];
         };
         /**
+         * HearingEntryOut
+         * @description A confirmed hearing as stored.
+         */
+        HearingEntryOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Case Id
+             * Format: uuid
+             */
+            case_id: string;
+            /**
+             * Hearing Date
+             * Format: date
+             */
+            hearing_date: string;
+            outcome: components["schemas"]["Outcome"];
+            /** Next Date */
+            next_date?: string | null;
+            /** Next Purpose */
+            next_purpose?: string | null;
+            /** Directions */
+            directions?: string[];
+            /** Tasks */
+            tasks?: components["schemas"]["TaskOut"][];
+            /** @default en */
+            input_language: components["schemas"]["Language"];
+            /** @default rules */
+            extraction_source: components["schemas"]["ExtractionSource"];
+            /**
+             * Confirmed At
+             * Format: date-time
+             */
+            confirmed_at: string;
+            /**
+             * Client Update Shared
+             * @default false
+             */
+            client_update_shared: boolean;
+        };
+        JsonValue: unknown;
+        /**
          * Language
          * @enum {string}
          */
         Language: "en" | "ta" | "hi";
+        /** MessageRequest */
+        MessageRequest: {
+            language: components["schemas"]["Language"];
+        };
+        /**
+         * MessageSource
+         * @enum {string}
+         */
+        MessageSource: "template" | "translated";
         /**
          * Outcome
          * @enum {string}
          */
         Outcome: "adjourned" | "heard" | "order_reserved" | "disposed";
+        /** TaskOut */
+        TaskOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Case Id
+             * Format: uuid
+             */
+            case_id: string;
+            /** Hearing Entry Id */
+            hearing_entry_id?: string | null;
+            owner: components["schemas"]["TaskOwner"];
+            /** Description */
+            description: string;
+            /** Due Before */
+            due_before?: string | null;
+            /** @default open */
+            status: components["schemas"]["TaskStatus"];
+            /** Case Number */
+            case_number?: string | null;
+            /** Case Title */
+            case_title?: string | null;
+            /**
+             * Case Next Date
+             * @description Next hearing of the task's case, for soonest-first ordering.
+             */
+            case_next_date?: string | null;
+        };
         /**
          * TaskOwner
          * @enum {string}
          */
         TaskOwner: "lawyer" | "client" | "opposite_party";
+        /** TaskPatch */
+        TaskPatch: {
+            status: components["schemas"]["TaskStatus"];
+        };
+        /**
+         * TaskStatus
+         * @enum {string}
+         */
+        TaskStatus: "open" | "done";
         /** ValidationError */
         ValidationError: {
             /** Location */
@@ -390,6 +924,306 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HearingDraft"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_demo_session_api_session_demo_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DemoSession"];
+                };
+            };
+        };
+    };
+    list_cases_api_cases_get: {
+        parameters: {
+            query?: {
+                /** @description Search the way lawyers type: "412/2025", "os 412", "ramesh", "hall 4". */
+                q?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: {
+                lawtion_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseSummary"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_case_api_cases_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                lawtion_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CaseCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_case_api_cases__case_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: {
+                lawtion_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_hearing_api_hearings_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                lawtion_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmedHearing"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HearingEntryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    draft_client_message_api_hearings__hearing_id__message_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                hearing_id: string;
+            };
+            cookie?: {
+                lawtion_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MessageRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientMessageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_tasks_api_tasks_get: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["TaskStatus"] | null;
+                owner?: components["schemas"]["TaskOwner"] | null;
+                case_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: {
+                lawtion_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_task_api_tasks__task_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: string;
+            };
+            cookie?: {
+                lawtion_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TaskPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_briefing_api_briefing_get: {
+        parameters: {
+            query?: {
+                /** @description Day to brief on; today if unset. */
+                date?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: {
+                lawtion_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Briefing"];
                 };
             };
             /** @description Validation Error */

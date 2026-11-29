@@ -120,10 +120,720 @@
           }
         }
       }
+    },
+    "/api/session/demo": {
+      "post": {
+        "tags": [
+          "session"
+        ],
+        "summary": "Start Demo Session",
+        "description": "Create a sandboxed demo workspace with fictional cases and set the session cookie.",
+        "operationId": "start_demo_session_api_session_demo_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemoSession"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cases": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "List Cases",
+        "description": "Cases, soonest next hearing first. `q` narrows by number, parties, client, hall, category.",
+        "operationId": "list_cases_api_cases_get",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Search the way lawyers type: \"412/2025\", \"os 412\", \"ramesh\", \"hall 4\".",
+              "title": "Q"
+            },
+            "description": "Search the way lawyers type: \"412/2025\", \"os 412\", \"ramesh\", \"hall 4\"."
+          },
+          {
+            "name": "lawtion_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lawtion Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CaseSummary"
+                  },
+                  "title": "Response List Cases Api Cases Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Create Case",
+        "description": "Quick-add a case. Case number and both parties are required.",
+        "operationId": "create_case_api_cases_post",
+        "parameters": [
+          {
+            "name": "lawtion_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lawtion Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CaseCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cases/{case_id}": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Get Case",
+        "description": "One case with its hearing history (newest first) and open tasks.",
+        "operationId": "get_case_api_cases__case_id__get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "lawtion_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lawtion Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/hearings": {
+      "post": {
+        "tags": [
+          "hearings"
+        ],
+        "summary": "Save Hearing",
+        "description": "Save a hearing the lawyer has confirmed. The only write in the core flow.\n\n`/api/drafts/*` never writes; this does, and keeps the correction history for audit.",
+        "operationId": "save_hearing_api_hearings_post",
+        "parameters": [
+          {
+            "name": "lawtion_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lawtion Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmedHearing"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HearingEntryOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/hearings/{hearing_id}/message": {
+      "post": {
+        "tags": [
+          "hearings"
+        ],
+        "summary": "Draft Client Message",
+        "description": "Draft the client update in `language` from this hearing's confirmed fields only.\n\nNever sent by the server: the lawyer reviews it and shares it themselves.",
+        "operationId": "draft_client_message_api_hearings__hearing_id__message_post",
+        "parameters": [
+          {
+            "name": "hearing_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Hearing Id"
+            }
+          },
+          {
+            "name": "lawtion_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lawtion Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MessageRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientMessageOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tasks": {
+      "get": {
+        "tags": [
+          "tasks"
+        ],
+        "summary": "List Tasks",
+        "description": "Tasks, soonest hearing first. Filter by status, owner or case.",
+        "operationId": "list_tasks_api_tasks_get",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/TaskStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "name": "owner",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/TaskOwner"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Owner"
+            }
+          },
+          {
+            "name": "case_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "lawtion_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lawtion Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TaskOut"
+                  },
+                  "title": "Response List Tasks Api Tasks Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tasks/{task_id}": {
+      "patch": {
+        "tags": [
+          "tasks"
+        ],
+        "summary": "Update Task",
+        "description": "Tick a task off, or back on.",
+        "operationId": "update_task_api_tasks__task_id__patch",
+        "parameters": [
+          {
+            "name": "task_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Task Id"
+            }
+          },
+          {
+            "name": "lawtion_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lawtion Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TaskPatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/briefing": {
+      "get": {
+        "tags": [
+          "briefing"
+        ],
+        "summary": "Get Briefing",
+        "description": "Hearings listed on `date`, grouped by court hall (P2: the app reads this aloud).",
+        "operationId": "get_briefing_api_briefing_get",
+        "parameters": [
+          {
+            "name": "date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Day to brief on; today if unset.",
+              "title": "Date"
+            },
+            "description": "Day to brief on; today if unset."
+          },
+          {
+            "name": "lawtion_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lawtion Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Briefing"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "Briefing": {
+        "properties": {
+          "for_date": {
+            "type": "string",
+            "format": "date",
+            "title": "For Date"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "halls": {
+            "items": {
+              "$ref": "#/components/schemas/BriefingHall"
+            },
+            "type": "array",
+            "title": "Halls"
+          }
+        },
+        "type": "object",
+        "required": [
+          "for_date",
+          "total",
+          "halls"
+        ],
+        "title": "Briefing",
+        "description": "What is listed on a given day, grouped by court hall. Read-only, no advice."
+      },
+      "BriefingHall": {
+        "properties": {
+          "court_hall": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Court Hall",
+            "description": "Null groups cases with no hall on record."
+          },
+          "court_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Court Name"
+          },
+          "hearings": {
+            "items": {
+              "$ref": "#/components/schemas/BriefingItem"
+            },
+            "type": "array",
+            "title": "Hearings"
+          }
+        },
+        "type": "object",
+        "required": [
+          "court_hall",
+          "hearings"
+        ],
+        "title": "BriefingHall"
+      },
+      "BriefingItem": {
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Case Id"
+          },
+          "case_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Number"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "purpose": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Purpose"
+          },
+          "client_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Name"
+          },
+          "open_task_count": {
+            "type": "integer",
+            "title": "Open Task Count",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "case_id",
+          "case_number",
+          "title"
+        ],
+        "title": "BriefingItem"
+      },
       "Capabilities": {
         "properties": {
           "stt": {
@@ -216,6 +926,269 @@
         ],
         "title": "CaseCandidate"
       },
+      "CaseCreate": {
+        "properties": {
+          "case_number": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Case Number"
+          },
+          "petitioner": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Petitioner"
+          },
+          "respondent": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Respondent"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "court_name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Court Name"
+          },
+          "court_hall": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 50
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Court Hall"
+          },
+          "client_name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Name"
+          },
+          "client_phone": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 20
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Phone",
+            "description": "E.164"
+          },
+          "client_language": {
+            "$ref": "#/components/schemas/Language",
+            "default": "en"
+          },
+          "next_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Date"
+          }
+        },
+        "type": "object",
+        "required": [
+          "case_number",
+          "petitioner",
+          "respondent"
+        ],
+        "title": "CaseCreate",
+        "description": "Quick-add. Case number and both parties are required; the rest can be filled later."
+      },
+      "CaseDetail": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "case_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Number"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "petitioner": {
+            "type": "string",
+            "title": "Petitioner"
+          },
+          "respondent": {
+            "type": "string",
+            "title": "Respondent"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "court_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Court Name"
+          },
+          "court_hall": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Court Hall"
+          },
+          "client_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Name"
+          },
+          "client_phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Phone",
+            "description": "E.164"
+          },
+          "client_language": {
+            "$ref": "#/components/schemas/Language",
+            "default": "en"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "default": "active"
+          },
+          "next_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Date",
+            "description": "Date of the next listed hearing, if any."
+          },
+          "next_purpose": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Purpose"
+          },
+          "last_outcome": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Outcome"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Outcome of the most recent saved hearing."
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/HearingEntryOut"
+            },
+            "type": "array",
+            "title": "History"
+          },
+          "open_tasks": {
+            "items": {
+              "$ref": "#/components/schemas/TaskOut"
+            },
+            "type": "array",
+            "title": "Open Tasks"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "case_number",
+          "title",
+          "petitioner",
+          "respondent"
+        ],
+        "title": "CaseDetail",
+        "description": "A case with its hearing history (newest first) and open tasks."
+      },
       "CaseMatch": {
         "properties": {
           "status": {
@@ -253,6 +1226,350 @@
           "none"
         ],
         "title": "CaseMatchStatus"
+      },
+      "CaseSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "case_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Number"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "petitioner": {
+            "type": "string",
+            "title": "Petitioner"
+          },
+          "respondent": {
+            "type": "string",
+            "title": "Respondent"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "court_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Court Name"
+          },
+          "court_hall": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Court Hall"
+          },
+          "client_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Name"
+          },
+          "client_phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Phone",
+            "description": "E.164"
+          },
+          "client_language": {
+            "$ref": "#/components/schemas/Language",
+            "default": "en"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "default": "active"
+          },
+          "next_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Date",
+            "description": "Date of the next listed hearing, if any."
+          },
+          "next_purpose": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Purpose"
+          },
+          "last_outcome": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Outcome"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Outcome of the most recent saved hearing."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "case_number",
+          "title",
+          "petitioner",
+          "respondent"
+        ],
+        "title": "CaseSummary",
+        "description": "One case as shown in lists: enough for the shelf, the cause list and search results."
+      },
+      "ClientMessageOut": {
+        "properties": {
+          "language": {
+            "$ref": "#/components/schemas/Language"
+          },
+          "body": {
+            "type": "string",
+            "title": "Body"
+          },
+          "gloss_en": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gloss En",
+            "description": "English reading for the lawyer; null when body is English."
+          },
+          "flags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Flags"
+          },
+          "source": {
+            "$ref": "#/components/schemas/MessageSource",
+            "default": "template"
+          }
+        },
+        "type": "object",
+        "required": [
+          "language",
+          "body"
+        ],
+        "title": "ClientMessageOut",
+        "description": "A client update built only from the hearing's confirmed fields. Never sent by us."
+      },
+      "ConfirmedHearing": {
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Case Id"
+          },
+          "hearing_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Hearing Date"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/Outcome"
+          },
+          "next_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Date"
+          },
+          "next_purpose": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Purpose"
+          },
+          "directions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Directions"
+          },
+          "tasks": {
+            "items": {
+              "$ref": "#/components/schemas/ConfirmedTask"
+            },
+            "type": "array",
+            "title": "Tasks"
+          },
+          "raw_transcript": {
+            "type": "string",
+            "maxLength": 5000,
+            "minLength": 1,
+            "title": "Raw Transcript"
+          },
+          "input_language": {
+            "$ref": "#/components/schemas/Language",
+            "default": "en"
+          },
+          "extraction_source": {
+            "$ref": "#/components/schemas/ExtractionSource",
+            "default": "rules"
+          },
+          "corrections": {
+            "items": {
+              "$ref": "#/components/schemas/Correction"
+            },
+            "type": "array",
+            "title": "Corrections"
+          }
+        },
+        "type": "object",
+        "required": [
+          "case_id",
+          "hearing_date",
+          "outcome",
+          "raw_transcript"
+        ],
+        "title": "ConfirmedHearing",
+        "description": "What the lawyer confirmed. Mirrors `toConfirmed()` in web/src/features/confirm/draft.ts.\n\nThis is the only payload that ever causes a write in the core flow. `next_date` may be\nomitted only when the case is disposed or the order is reserved."
+      },
+      "ConfirmedTask": {
+        "properties": {
+          "owner": {
+            "$ref": "#/components/schemas/TaskOwner"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Description"
+          }
+        },
+        "type": "object",
+        "required": [
+          "owner",
+          "description"
+        ],
+        "title": "ConfirmedTask"
+      },
+      "Correction": {
+        "properties": {
+          "field": {
+            "type": "string",
+            "title": "Field"
+          },
+          "from": {
+            "$ref": "#/components/schemas/JsonValue"
+          },
+          "to": {
+            "$ref": "#/components/schemas/JsonValue"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "field",
+          "at"
+        ],
+        "title": "Correction",
+        "description": "One edit the lawyer made on the confirm card, kept for audit (never shown to clients)."
+      },
+      "DemoSession": {
+        "properties": {
+          "workspace_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Workspace Id"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind",
+            "description": "demo | real"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "case_count": {
+            "type": "integer",
+            "title": "Case Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "workspace_id",
+          "kind",
+          "name",
+          "case_count"
+        ],
+        "title": "DemoSession",
+        "description": "Returned by POST /api/session/demo; the workspace itself travels in an httpOnly cookie."
       },
       "DraftTask": {
         "properties": {
@@ -601,6 +1918,94 @@
         "title": "HearingDraft",
         "description": "Unsaved result of understanding one spoken update. Never persisted as-is."
       },
+      "HearingEntryOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "case_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Case Id"
+          },
+          "hearing_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Hearing Date"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/Outcome"
+          },
+          "next_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Date"
+          },
+          "next_purpose": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Purpose"
+          },
+          "directions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Directions"
+          },
+          "tasks": {
+            "items": {
+              "$ref": "#/components/schemas/TaskOut"
+            },
+            "type": "array",
+            "title": "Tasks"
+          },
+          "input_language": {
+            "$ref": "#/components/schemas/Language",
+            "default": "en"
+          },
+          "extraction_source": {
+            "$ref": "#/components/schemas/ExtractionSource",
+            "default": "rules"
+          },
+          "confirmed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Confirmed At"
+          },
+          "client_update_shared": {
+            "type": "boolean",
+            "title": "Client Update Shared",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "case_id",
+          "hearing_date",
+          "outcome",
+          "confirmed_at"
+        ],
+        "title": "HearingEntryOut",
+        "description": "A confirmed hearing as stored."
+      },
+      "JsonValue": {},
       "Language": {
         "type": "string",
         "enum": [
@@ -609,6 +2014,26 @@
           "hi"
         ],
         "title": "Language"
+      },
+      "MessageRequest": {
+        "properties": {
+          "language": {
+            "$ref": "#/components/schemas/Language"
+          }
+        },
+        "type": "object",
+        "required": [
+          "language"
+        ],
+        "title": "MessageRequest"
+      },
+      "MessageSource": {
+        "type": "string",
+        "enum": [
+          "template",
+          "translated"
+        ],
+        "title": "MessageSource"
       },
       "Outcome": {
         "type": "string",
@@ -620,6 +2045,98 @@
         ],
         "title": "Outcome"
       },
+      "TaskOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "case_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Case Id"
+          },
+          "hearing_entry_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hearing Entry Id"
+          },
+          "owner": {
+            "$ref": "#/components/schemas/TaskOwner"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "due_before": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due Before"
+          },
+          "status": {
+            "$ref": "#/components/schemas/TaskStatus",
+            "default": "open"
+          },
+          "case_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Number"
+          },
+          "case_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Title"
+          },
+          "case_next_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Next Date",
+            "description": "Next hearing of the task's case, for soonest-first ordering."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "case_id",
+          "owner",
+          "description"
+        ],
+        "title": "TaskOut"
+      },
       "TaskOwner": {
         "type": "string",
         "enum": [
@@ -628,6 +2145,26 @@
           "opposite_party"
         ],
         "title": "TaskOwner"
+      },
+      "TaskPatch": {
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/TaskStatus"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "TaskPatch"
+      },
+      "TaskStatus": {
+        "type": "string",
+        "enum": [
+          "open",
+          "done"
+        ],
+        "title": "TaskStatus"
       },
       "ValidationError": {
         "properties": {
