@@ -1,14 +1,49 @@
-"""Orchestrates the extraction steps. Stateless: never writes to the DB."""
+"""Orchestrates the extraction steps. Stateless: never writes to the DB.
 
+rules (always) -> LLM (only with a provider AND the workspace's AI consent) -> grounding
+-> merge -> case matching. Any provider failure falls back to the rules result.
+"""
+
+from collections.abc import Sequence
 from datetime import date
 
+import structlog
+
 from lawtion.domain.schemas import ExtractRequest, HearingDraft
+from lawtion.extraction.grounding import ground
+from lawtion.extraction.llm import extract_llm
+from lawtion.extraction.merge import merge
 from lawtion.extraction.rules import extract_rules
+from lawtion.matching import CaseRecord, match_case
+from lawtion.providers.base import LlmProvider, ProviderError
+
+log = structlog.get_logger()
 
 
-async def extract(req: ExtractRequest) -> HearingDraft:
+async def extract(
+    req: ExtractRequest,
+    *,
+    cases: Sequence[CaseRecord] = (),
+    llm: LlmProvider | None = None,
+    ai_consent: bool = False,
+) -> HearingDraft:
+    """`cases`: the workspace's cases, for matching (API layer loads them).
+    `llm`: from `providers.factory.get_llm(settings)`; used only when `ai_consent` is true
+    (DPDP: nothing reaches an AI provider without consent).
+    """
     today = req.today or date.today()
     draft = extract_rules(req.transcript, today=today, language=req.input_language)
-    # TODO(workstream B): LLM extraction when configured, then merge + grounding check.
-    # TODO(workstream B): case matching (matching/) when req.case_id is not given.
+
+    if llm is not None and ai_consent:
+        try:
+            ai = await extract_llm(
+                req.transcript, today=today, language=req.input_language, llm=llm
+            )
+            draft = merge(draft, ground(ai, today=today))
+        except ProviderError as e:
+            log.warning("llm_extraction_failed", provider=llm.name, error=str(e))  # no PII
+            draft.flags.append("AI check unavailable right now: showing the rules result.")
+
+    if cases or req.case_id:
+        draft.case_match = match_case(req.transcript, cases, preselected=req.case_id)
     return draft

@@ -1,0 +1,41 @@
+"""Build providers from settings. Returns None whenever a key (or model) is not set, which is
+the zero-key path: rules for extraction, templates for messages, browser speech for STT.
+"""
+
+from lawtion.config import Settings
+from lawtion.providers.base import LlmProvider, SttProvider, Translator
+from lawtion.providers.openai_compat import OpenAICompatLlm
+from lawtion.providers.sarvam import SarvamStt, SarvamTranslator
+
+
+def _key(settings: Settings, provider: str) -> str | None:
+    secret = {
+        "sarvam": settings.sarvam_api_key,
+        "openai": settings.openai_api_key,
+        "gemini": settings.gemini_api_key,
+    }.get(provider)
+    return secret.get_secret_value() if secret else None
+
+
+def get_llm(settings: Settings) -> LlmProvider | None:
+    """Needs both a key and LAWTION_LLM_MODEL: model IDs are config, never hardcoded."""
+    if settings.llm_provider == "none" or not settings.llm_model:
+        return None
+    key = _key(settings, settings.llm_provider)
+    if not key:
+        return None
+    return OpenAICompatLlm(name=settings.llm_provider, api_key=key, model=settings.llm_model)
+
+
+def get_translator(settings: Settings) -> Translator | None:
+    if settings.translator != "sarvam":
+        return None  # OpenAI/Gemini translation not built yet: templates + phrase lexicon
+    key = _key(settings, "sarvam")
+    return SarvamTranslator(key) if key else None
+
+
+def get_stt(settings: Settings) -> SttProvider | None:
+    if settings.stt_provider != "sarvam":
+        return None
+    key = _key(settings, "sarvam")
+    return SarvamStt(key, model=settings.stt_model) if key else None

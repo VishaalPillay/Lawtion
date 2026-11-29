@@ -91,6 +91,15 @@ Then:
 6. **Voice corrections (M4):** `corrections/` uses a rule grammar first ("change the date to …", "change the outcome to …"), with the LLM as fallback. It returns a patch applied to the draft.
 7. **Provider benchmark:** run the eval with each key and record the results in the ARCHITECTURE.md decision log. That's how the default models get picked.
 
+**B status (2026-11-29, branch `feat/eval-fixtures`):**
+- Done, tested offline: 25 eval fixtures; rule extractor (eval 100% next date / outcome / task owner, task precision 100%, purpose 87%, ~1 ms); case matching; ta/hi/en client messages with gloss + validator; voice-correction grammar; grounding + merge; LLM extractor; Sarvam STT (batch + realtime relay), Sarvam Translate; provider factory.
+- Not yet: real-key benchmark (`uv run lawtion-eval --ai`), `.wav` recordings, TTS, LLM fallback for corrections, native-speaker review of the Tamil/Hindi templates.
+- **Wiring for C** (functions are ready; routes are C's):
+  - `/api/drafts/extract`: `extract(req, cases=[CaseRecord...], llm=get_llm(settings), ai_consent=workspace.ai_consent)`
+  - `/api/drafts/correct`: `corrections.apply_correction(draft, utterance, today=...)` → `CorrectionResult`
+  - `/api/hearings/{id}/message`: `messaging.facts_from_draft(...)` then `await draft_client_message(facts, lang, translator=get_translator(settings))`
+  - `/api/stt`: `get_stt(settings).transcribe(audio, language=..., mime=...)`; `/ws/stt`: `providers.sarvam.relay_realtime(chunks, send, api_key=..., language=...)`
+
 ---
 
 ## Dependencies (who waits on whom)

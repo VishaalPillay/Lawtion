@@ -1,6 +1,6 @@
-"""AI provider adapters behind interfaces, selected by env.
+"""AI provider adapters behind interfaces (`base.py`), selected by env (`factory.py`).
 
-Interfaces to add as workstream B builds them: `SttProvider`, `LlmProvider`,
-`Translator`, `TtsProvider`. Add SDKs (sarvamai, pydantic-ai, ...) with `uv add`
-when the adapter that needs them lands.
+- `openai_compat.py`: LLM extraction on OpenAI, Gemini or Sarvam-105B (one httpx client)
+- `sarvam.py`: Sarvam STT (batch + realtime relay) and translation
+Every adapter raises `ProviderError` on failure; callers fall back to the zero-key path.
 """

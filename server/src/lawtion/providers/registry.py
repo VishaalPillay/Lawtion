@@ -24,11 +24,18 @@ def _status(settings: Settings, provider: str, fallback: str) -> CapabilityStatu
 
 
 def get_capabilities(settings: Settings) -> Capabilities:
-    llm = (
-        CapabilityStatus(provider="rules", configured=False, detail="LLM disabled; rules only")
-        if settings.llm_provider == "none"
-        else _status(settings, settings.llm_provider, "rules")
-    )
+    if settings.llm_provider == "none":
+        llm = CapabilityStatus(
+            provider="rules", configured=False, detail="LLM disabled; rules only"
+        )
+    elif _key_for(settings, settings.llm_provider) and not settings.llm_model:
+        llm = CapabilityStatus(
+            provider="rules",
+            configured=False,
+            detail=f"{settings.llm_provider}: model not set (LAWTION_LLM_MODEL); using rules",
+        )
+    else:
+        llm = _status(settings, settings.llm_provider, "rules")
     return Capabilities(
         stt=_status(settings, settings.stt_provider, "browser"),
         llm=llm,
