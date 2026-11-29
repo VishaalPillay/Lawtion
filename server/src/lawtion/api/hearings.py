@@ -5,8 +5,9 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException
 
-from lawtion.api.deps import Workspace
+from lawtion.api.deps import Session, Workspace
 from lawtion.config import Settings, get_settings
+from lawtion.db import queries
 from lawtion.domain.schemas import (
     ClientMessageOut,
     ConfirmedHearing,
@@ -22,12 +23,14 @@ router = APIRouter(prefix="/hearings", tags=["hearings"])
 
 
 @router.post("", status_code=201)
-async def save_hearing(body: ConfirmedHearing, workspace: Workspace) -> HearingEntryOut:
+async def save_hearing(
+    body: ConfirmedHearing, workspace: Workspace, session: Session
+) -> HearingEntryOut:
     """Save a hearing the lawyer has confirmed. The only write in the core flow.
 
     `/api/drafts/*` never writes; this does, and keeps the correction history for audit.
     """
-    hearing = workspace.save_hearing(body)
+    hearing = await queries.save_hearing(session, workspace.id, body)
     if hearing is None:
         raise HTTPException(404, "Case not found")
     return hearing
@@ -38,6 +41,7 @@ async def draft_client_message_for(
     hearing_id: UUID,
     body: MessageRequest,
     workspace: Workspace,
+    session: Session,
     settings: Annotated[Settings, Depends(get_settings)],
 ) -> ClientMessageOut:
     """Draft the client update in `language` from this hearing's confirmed fields only.
@@ -46,10 +50,10 @@ async def draft_client_message_for(
     AND the workspace has given AI consent. Never sent by the server: the lawyer reviews it
     and shares it themselves.
     """
-    hearing = workspace.hearings.get(hearing_id)
-    if hearing is None:
+    found = await queries.get_hearing(session, workspace.id, hearing_id)
+    if found is None:
         raise HTTPException(404, "Hearing not found")
-    case = workspace.cases[hearing.case_id]
+    hearing, case = found
     facts = MessageFacts(
         client_name=case.client_name,
         case_title=case.title,

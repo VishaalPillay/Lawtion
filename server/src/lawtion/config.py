@@ -33,6 +33,9 @@ class Settings(BaseSettings):
     )
     # Built SPA served by FastAPI in the single-image deploy. Unset in dev (Vite serves it).
     static_dir: Path | None = None
+    # Fictional demo diary that seeds every demo workspace. In a checkout it is
+    # fixtures/seed/demo.yaml at the repo root; the Docker image sets LAWTION_SEED_PATH.
+    seed_path: Path = Path(__file__).resolve().parents[3] / "fixtures" / "seed" / "demo.yaml"
 
     # --- Optional AI providers (all optional; never required to boot) ---
     sarvam_api_key: SecretStr | None = None

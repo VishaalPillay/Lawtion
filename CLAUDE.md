@@ -114,7 +114,7 @@ Prerequisites:
 | PWA dev server | `cd web && pnpm install && pnpm dev` → :5173 (proxies `/api` and `/ws` to :8000) |
 | Regenerate the TS API client | `cd web && pnpm gen:api` (after ANY backend schema/route change, and commit the output) |
 | New migration | `cd server && uv run alembic revision --autogenerate -m "..."`, then review it |
-| Server checks | `cd server && uv run ruff format . && uv run ruff check . && uv run pyright && uv run pytest` |
+| Server checks | `docker compose up -d db`, then `cd server && uv run ruff format . && uv run ruff check . && uv run pyright && uv run pytest` (the API tests need Postgres; they use their own `lawtion_test` database on the same server) |
 | Web checks | `cd web && pnpm lint && pnpm typecheck && pnpm test && pnpm build` |
 | Extraction eval | `cd server && uv run lawtion-eval` |
 | Phone testing over HTTPS | `cloudflared tunnel --url http://localhost:5173`, then open the https URL on the phone (the mic needs HTTPS) |
@@ -126,17 +126,14 @@ CI (`.github/workflows/ci.yml`) runs all of the above, plus `alembic check` (mig
 **Working end to end:**
 - Typed update → `POST /api/drafts/extract` → confirm-card preview
 - **Intelligence wired into the API:** `POST /api/drafts/extract` (works with no session: rules only; with a session it matches the workspace's cases, and the LLM runs only with a provider AND `ai_consent`), `POST /api/drafts/correct`, real ta/hi/en messages from `POST /api/hearings/{id}/message`, `POST /api/stt` (multipart `audio` + `language`) and `WS /ws/stt` (Sarvam relay), `GET/PATCH/DELETE /api/workspace` (AI consent, delete-my-data). STT and message translation reach a provider only with a key AND consent; without a key they answer `key not set` (HTTP 503 / WS error event), without consent `AI consent not given` (403 / WS error event)
-- **P0 API contract (M1):** `POST /api/session/demo`, `GET/POST /api/cases`, `GET /api/cases/{id}`, `POST /api/hearings`, `POST /api/hearings/{id}/message`, `GET /api/tasks`, `PATCH /api/tasks/{id}`, `GET /api/briefing?date=`. They run on an in-memory stub store (`server/src/lawtion/api/stub_store.py`, per-process, seeded with the fictional demo diary), so state resets on server restart. The session is an httpOnly `lawtion_session` cookie, and a missing or unknown cookie gives 401
+- **P0 API contract (M1):** `POST /api/session/demo`, `GET/POST /api/cases`, `GET /api/cases/{id}`, `POST /api/hearings`, `POST /api/hearings/{id}/message`, `GET /api/tasks`, `PATCH /api/tasks/{id}`, `GET /api/briefing?date=`. They run on Postgres (`server/src/lawtion/db/queries.py`; every query is scoped by `workspace_id`). `POST /api/session/demo` creates a workspace seeded from `fixtures/seed/demo.yaml` (dates relative to today; demo workspaces older than 7 days are swept). The session is an httpOnly `lawtion_session` cookie, and a missing or unknown cookie gives 401. Case search is token-prefix first, then `pg_trgm` word similarity for typos
 - `/api/capabilities` ("key not set" UI in Settings)
 - PWA manifest, service worker and icons
 - DB schema + migration `0001`
 - Eval harness (1 fixture)
 
 **Stubs, marked `TODO(workstream X)` in the code:**
-- rule extractor (returns all fields `missing`)
-- DB-backed storage behind the P0 routes (`TODO(workstream C)` in `api/stub_store.py`)
 - audio capture
-- seeding from `fixtures/seed/demo.yaml` (the stub store embeds an equivalent seed)
 
 **Not set up yet:**
 - Playwright e2e

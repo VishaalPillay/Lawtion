@@ -5,12 +5,12 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends
 
-from lawtion.api.deps import OptionalWorkspace
+from lawtion.api.deps import OptionalWorkspace, Session
 from lawtion.config import Settings, get_settings
 from lawtion.corrections import CorrectionResult, apply_correction
+from lawtion.db import queries
 from lawtion.domain.schemas import CorrectRequest, ExtractRequest, HearingDraft
 from lawtion.extraction.pipeline import extract
-from lawtion.matching import CaseRecord
 from lawtion.providers.factory import get_llm
 
 router = APIRouter(prefix="/drafts", tags=["drafts"])
@@ -20,6 +20,7 @@ router = APIRouter(prefix="/drafts", tags=["drafts"])
 async def extract_draft(
     req: ExtractRequest,
     workspace: OptionalWorkspace,
+    session: Session,
     settings: Annotated[Settings, Depends(get_settings)],
 ) -> HearingDraft:
     """Transcript -> HearingDraft (fields + flags + case match). Not persisted.
@@ -28,20 +29,7 @@ async def extract_draft(
     With a session, the workspace's cases are matched, and the LLM runs only if a provider is
     configured AND the workspace has given AI consent.
     """
-    cases = (
-        [
-            CaseRecord(
-                id=c.id,
-                title=c.title,
-                petitioner=c.petitioner,
-                respondent=c.respondent,
-                case_number=c.case_number,
-            )
-            for c in workspace.cases.values()
-        ]
-        if workspace
-        else []
-    )
+    cases = await queries.case_records(session, workspace.id) if workspace else []
     return await extract(
         req,
         cases=cases,

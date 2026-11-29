@@ -26,9 +26,11 @@ COPY server/ ./
 RUN uv sync --frozen --no-dev --no-editable && chmod +x scripts/start.sh
 
 COPY --from=web /app/web/dist /app/web/dist
+COPY fixtures/seed /app/fixtures/seed
 
 ENV LAWTION_ENV=prod \
     LAWTION_STATIC_DIR=/app/web/dist \
+    LAWTION_SEED_PATH=/app/fixtures/seed/demo.yaml \
     PORT=3000
 EXPOSE 3000
 RUN useradd --create-home --uid 10001 lawtion

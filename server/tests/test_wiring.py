@@ -1,6 +1,7 @@
 """Workstream B's pieces wired into the API: extract, correct, STT, workspace and consent."""
 
 import json
+from collections.abc import Callable
 from typing import Any
 
 import pytest
@@ -10,9 +11,8 @@ from starlette.websockets import WebSocketDisconnect
 
 import lawtion.api.drafts as drafts_api
 import lawtion.api.stt as stt_api
-from lawtion.config import Settings, get_settings
+from lawtion.config import Settings
 from lawtion.domain.schemas import Language
-from lawtion.main import create_app
 from lawtion.providers.base import ProviderError
 
 Json = dict[str, Any]
@@ -26,12 +26,10 @@ def demo(client: TestClient) -> TestClient:
     return client
 
 
-def keyed_client(settings: Settings) -> TestClient:
-    """A client whose settings have a Sarvam key (the key is fake; providers are patched)."""
-    keyed = settings.model_copy(update={"sarvam_api_key": SecretStr("test-key")})
-    app = create_app()
-    app.dependency_overrides[get_settings] = lambda: keyed
-    return TestClient(app)
+@pytest.fixture
+def keyed(settings: Settings, new_client: Callable[[Settings], TestClient]) -> TestClient:
+    """A client whose settings have a Sarvam key (fake; the providers themselves are patched)."""
+    return new_client(settings.model_copy(update={"sarvam_api_key": SecretStr("test-key")}))
 
 
 # --- /api/drafts/extract ---
@@ -184,10 +182,10 @@ def test_delete_workspace_removes_everything_and_ends_the_session(demo: TestClie
     assert demo.get("/api/cases").status_code == 401
 
 
-def test_delete_does_not_touch_other_workspaces(settings: Settings, demo: TestClient) -> None:
-    other_app = create_app()
-    other_app.dependency_overrides[get_settings] = lambda: settings
-    other = TestClient(other_app)
+def test_delete_does_not_touch_other_workspaces(
+    settings: Settings, demo: TestClient, new_client: Callable[[Settings], TestClient]
+) -> None:
+    other = new_client(settings)
     other.post("/api/session/demo")
     demo.delete("/api/workspace")
     assert len(other.get("/api/cases").json()) == 5
@@ -225,11 +223,11 @@ def test_stt_without_a_key_says_key_not_set(demo: TestClient) -> None:
 
 
 def test_stt_needs_consent_even_with_a_key(
-    settings: Settings, monkeypatch: pytest.MonkeyPatch
+    keyed: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     fake = _FakeStt()
     monkeypatch.setattr(stt_api, "get_stt", lambda _s: fake)
-    c = keyed_client(settings)
+    c = keyed
     assert upload(c).status_code == 403  # no session
     c.post("/api/session/demo")
     assert upload(c).status_code == 403  # session, but no consent
@@ -237,11 +235,11 @@ def test_stt_needs_consent_even_with_a_key(
 
 
 def test_stt_transcribes_with_key_and_consent(
-    settings: Settings, monkeypatch: pytest.MonkeyPatch
+    keyed: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     fake = _FakeStt()
     monkeypatch.setattr(stt_api, "get_stt", lambda _s: fake)
-    c = keyed_client(settings)
+    c = keyed
     c.post("/api/session/demo")
     c.patch("/api/workspace", json={"ai_consent": True})
     res = upload(c)
@@ -251,11 +249,11 @@ def test_stt_transcribes_with_key_and_consent(
 
 
 def test_stt_provider_failure_is_502_and_empty_or_huge_audio_rejected(
-    settings: Settings, monkeypatch: pytest.MonkeyPatch
+    keyed: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     fake = _FakeStt(fail=True)
     monkeypatch.setattr(stt_api, "get_stt", lambda _s: fake)
-    c = keyed_client(settings)
+    c = keyed
     c.post("/api/session/demo")
     c.patch("/api/workspace", json={"ai_consent": True})
     assert upload(c).status_code == 502
@@ -274,8 +272,8 @@ def test_ws_without_a_key_sends_key_not_set_and_closes(client: TestClient) -> No
             ws.receive_json()
 
 
-def test_ws_needs_consent(settings: Settings) -> None:
-    c = keyed_client(settings)
+def test_ws_needs_consent(keyed: TestClient) -> None:
+    c = keyed
     c.post("/api/session/demo")
     with c.websocket_connect("/ws/stt") as ws:
         assert ws.receive_json() == {"type": "error", "message": "AI consent not given"}
@@ -283,7 +281,7 @@ def test_ws_needs_consent(settings: Settings) -> None:
             ws.receive_json()
 
 
-def test_ws_relays_partial_and_final(settings: Settings, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_ws_relays_partial_and_final(keyed: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
     seen: Json = {}
 
     async def fake_relay(client: Any, send: Any, **kw: Any) -> str:
@@ -300,7 +298,7 @@ def test_ws_relays_partial_and_final(settings: Settings, monkeypatch: pytest.Mon
         return "adjourned to 14th January"
 
     monkeypatch.setattr(stt_api, "relay", fake_relay)
-    c = keyed_client(settings)
+    c = keyed
     c.post("/api/session/demo")
     c.patch("/api/workspace", json={"ai_consent": True})
     with c.websocket_connect("/ws/stt?lang=ta-IN&sample_rate=16000") as ws:
@@ -316,14 +314,14 @@ def test_ws_relays_partial_and_final(settings: Settings, monkeypatch: pytest.Mon
 
 
 def test_ws_provider_failure_closes_cleanly(
-    settings: Settings, monkeypatch: pytest.MonkeyPatch
+    keyed: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     async def failing_relay(client: Any, send: Any, **kw: Any) -> str:
         await send({"type": "error", "message": "Live transcription unavailable"})
         raise ProviderError("sarvam realtime failed")
 
     monkeypatch.setattr(stt_api, "relay", failing_relay)
-    c = keyed_client(settings)
+    c = keyed
     c.post("/api/session/demo")
     c.patch("/api/workspace", json={"ai_consent": True})
     with c.websocket_connect("/ws/stt") as ws:
@@ -332,8 +330,8 @@ def test_ws_provider_failure_closes_cleanly(
             ws.receive_json()
 
 
-def test_ws_rejects_other_sample_rates(settings: Settings) -> None:
-    c = keyed_client(settings)
+def test_ws_rejects_other_sample_rates(keyed: TestClient) -> None:
+    c = keyed
     c.post("/api/session/demo")
     c.patch("/api/workspace", json={"ai_consent": True})
     with c.websocket_connect("/ws/stt?sample_rate=44100") as ws:

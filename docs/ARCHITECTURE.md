@@ -108,10 +108,10 @@ Every row carries `workspace_id`. This gives multi-tenancy from day one and is r
 
 - **workspace**: id, kind (`demo` | `real`), name, created_at, ai_consent (bool)
 - **client**: id, workspace_id, name, phone_e164, preferred_language (`ta` | `hi` | `en`)
-- **case**: id, workspace_id, case_number, case_number_norm (trgm index), petitioner, respondent, title, category, court_name, court_hall, client_id, status
+- **case**: id, workspace_id, case_number, case_number_norm (trgm index), petitioner, respondent, title, category, court_name, court_hall, client_id, status, next_date, next_purpose, last_outcome
 - **hearing_entry**: id, case_id, hearing_date, outcome (`adjourned` | `heard` | `order_reserved` | `disposed`), next_date, next_purpose, directions (text[]), raw_transcript, input_language, stt_provider, extraction_source (`rules` | `llm` | `merged`), corrections (jsonb audit), confirmed_at
 - **task**: id, case_id, hearing_entry_id, owner (`lawyer` | `client` | `opposite_party`), description, due_before, status (`open` | `done`)
-- **client_message**: id, hearing_entry_id, language, body, gloss_en, source (`template` | `translated`), shared_at
+- **client_message**: id, workspace_id, hearing_entry_id, language, body, gloss_en, source (`template` | `translated`), shared_at
 
 Audio is **not stored** by default; only the transcript is kept.
 
@@ -238,6 +238,7 @@ The contract between them is the OpenAPI schema and the `HearingDraft` model.
 | D13 | 2026-11-29 | Own date grammar (`extraction/dates.py`) instead of `dateparser.search_dates` | On our eval set dateparser read "of 2025" in a case number as a date and resolved "Last hearing was on 2nd December" to Dec 2027. We need every candidate with its span and context to score which one is the next date | dateparser search (kept as a dependency for now) |
 | D14 | 2026-11-29 | One httpx client for OpenAI-compatible chat (`providers/openai_compat.py`) instead of PydanticAI | OpenAI, Gemini (OpenAI endpoint) and Sarvam-105B all take `response_format: json_schema`; one small client, no extra SDKs; output still validated by a Pydantic model | PydanticAI, vendor SDKs |
 | D15 | 2026-11-29 | `extract()` calls the LLM only with `ai_consent=True`; the API passes the workspace's flag | DPDP: nothing reaches an AI provider without consent | Global env switch only |
+| D16 | 2026-11-29 | The case row carries `next_date`, `next_purpose` and `last_outcome` (denormalised from the latest saved hearing); AI consent gates every provider call (LLM, STT, translation); API tests run on a real Postgres in a separate `lawtion_test` database | Lists, search and the briefing sort and filter on the case without joining every hearing; DPDP says nothing reaches an AI provider without consent; the search and cascade-delete behaviour only show on Postgres | Derive the next hearing from `hearing_entry` on every read; gate only the LLM; SQLite for tests |
 
 ## Sources
 - Sarvam realtime STT: https://docs.sarvam.ai/api/api-guides-tutorials/speech-to-text/realtime-api · https://docs.sarvam.ai/api-reference/speech-to-text/transcribe/realtime/ws

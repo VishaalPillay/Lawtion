@@ -1,5 +1,9 @@
-# Fictional demo data, loaded into each sandboxed demo workspace.
+# Fictional demo data, loaded into each sandboxed demo workspace (POST /api/session/demo).
 # Every name, number and phone here is made up. Never put real client data in this repo.
+#
+# Dates are relative to the day the demo session starts, so the demo never goes stale:
+#   next_in_days: 0       the next hearing is today (the lawyer records it after court)
+#   history[].days_ago:   a past hearing that many days back
 clients:
   - key: ramesh
     name: Ramesh Kumar
@@ -26,7 +30,19 @@ cases:
     court_name: II Additional District Court, Chennai
     court_hall: "Hall 4"
     client: ramesh
-    next_date: 2026-11-30
+    next_in_days: 0
+    purpose: Evidence
+    history:
+      - days_ago: 21
+        outcome: adjourned
+        purpose: Evidence
+        directions:
+          - Petitioner to file proof affidavit
+        tasks:
+          - { owner: lawyer, description: Prepare proof affidavit }
+          - { owner: client, description: Bring rent receipts }
+          - { owner: opposite_party, description: File counter }
+        shared: true
   - case_number: O.S. No. 88 of 2024
     petitioner: Ramesh Kumar
     respondent: Saravanan
@@ -35,7 +51,8 @@ cases:
     court_name: II Additional District Court, Chennai
     court_hall: "Hall 2"
     client: ramesh
-    next_date: 2026-12-02
+    next_in_days: 3
+    purpose: Orders
   - case_number: H.M.O.P. No. 156 of 2025
     petitioner: Lakshmi Narayanan
     respondent: Karthik Narayanan
@@ -44,7 +61,17 @@ cases:
     court_name: Family Court, Chennai
     court_hall: "Hall 1"
     client: lakshmi
-    next_date: 2026-11-30
+    next_in_days: 1
+    purpose: Counter
+    history:
+      - days_ago: 28
+        outcome: adjourned
+        purpose: Counter
+        directions:
+          - Respondent to file counter
+        tasks:
+          - { owner: client, description: Bring ID proof }
+        shared: true
   - case_number: C.C. No. 2031 of 2025
     petitioner: Anita Sharma
     respondent: M/s Bright Builders
@@ -53,7 +80,8 @@ cases:
     court_name: Metropolitan Magistrate Court, Saidapet
     court_hall: "Court 7"
     client: anita
-    next_date: 2026-12-01
+    next_in_days: 2
+    purpose: Arguments
   - case_number: O.S. No. 977 of 2023
     petitioner: Joseph Fernandes
     respondent: Chennai Metro Housing Society
@@ -62,4 +90,5 @@ cases:
     court_name: City Civil Court, Chennai
     court_hall: "Hall 4"
     client: joseph
-    next_date: 2026-12-03
+    next_in_days: 4
+    purpose: Cross-examination

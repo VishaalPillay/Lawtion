@@ -4,14 +4,14 @@ These run against the in-memory stub store, so they need no database. The shapes
 web app and workstream B build against; keep them stable.
 """
 
+from collections.abc import Callable
 from datetime import date, timedelta
 from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
 
-from lawtion.config import Settings, get_settings
-from lawtion.main import create_app
+from lawtion.config import Settings
 
 Json = dict[str, Any]
 
@@ -92,11 +92,11 @@ def test_garbage_cookie_is_401(client: TestClient) -> None:
     assert client.get("/api/cases").status_code == 401
 
 
-def test_workspaces_are_isolated(settings: Settings, demo: TestClient) -> None:
+def test_workspaces_are_isolated(
+    settings: Settings, demo: TestClient, new_client: Callable[[Settings], TestClient]
+) -> None:
     case = first_case(demo)
-    other_app = create_app()
-    other_app.dependency_overrides[get_settings] = lambda: settings
-    other = TestClient(other_app)
+    other = new_client(settings)
     other.post("/api/session/demo")
 
     assert demo.get(f"/api/cases/{case['id']}").status_code == 200
