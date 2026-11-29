@@ -1,7 +1,8 @@
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { Mic, X } from "lucide-react";
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { FrostedPill, PrimaryButton } from "@/components/ui/PillButton";
+import { KeptOnPhone } from "@/features/capture/KeptOnPhone";
 import { useCaptureStore } from "@/features/capture/store";
 import { VoiceCapture } from "@/features/capture/VoiceCapture";
 import { ConfirmCard, type ConfirmedHearing } from "@/features/confirm/ConfirmCard";
@@ -10,6 +11,8 @@ import { useDiary } from "@/features/diary/diary";
 import { ClientUpdate } from "@/features/messages/ClientUpdate";
 import { useCapabilities, useExtractDraft, useSaveHearing } from "@/lib/api/queries";
 import { pickEngine, type SpeechLang } from "@/lib/audio/speech";
+import { isNetworkFailure } from "@/lib/offline/network";
+import { getQueued, queueUpdate, removeQueued } from "@/lib/offline/outbox";
 
 /**
  * Speak → Understand → Confirm → Share. Voice first: our own stream when the server has an
@@ -23,7 +26,10 @@ export function CapturePage() {
   const extract = useExtractDraft();
   const capabilities = useCapabilities();
   const engine = pickEngine(capabilities.data?.stt.configured ?? false);
-  const { case: caseId } = useSearch({ from: "/capture" });
+  const { case: caseId, outbox: outboxId } = useSearch({ from: "/capture" });
+  /** The outbox item being checked, if this update was kept on the phone while offline. */
+  const fromOutbox = useRef<string | null>(outboxId ?? null);
+  const [kept, setKept] = useState(false);
   const diaryCases = useDiary().data?.cases ?? [];
   const chosen = diaryCases.find((c) => c.id === caseId);
   const [text, setText] = useState("");
@@ -52,15 +58,41 @@ export function CapturePage() {
         ),
       });
       setConfirmed({ entry, id: saved.id });
+      // In the diary now: it no longer waits on the phone.
+      if (fromOutbox.current) void removeQueued(fromOutbox.current);
+      fromOutbox.current = null;
     } catch {
       // The card shows save.error; the lawyer's edits stay where they are.
     }
+  };
+
+  /**
+   * No signal: keep the words on the phone instead of losing them. They wait on Today until
+   * there is a network, and are checked on the confirm card like any update. False only if
+   * the phone can't store them either.
+   */
+  const keepOnPhone = async (transcript: string, lang: SpeechLang): Promise<boolean> => {
+    if (!fromOutbox.current) {
+      try {
+        fromOutbox.current = await queueUpdate({
+          text: transcript,
+          language: lang === "ta" ? "ta" : "en",
+          caseId: chosen?.id,
+        });
+      } catch {
+        return false;
+      }
+    }
+    reset();
+    setKept(true);
+    return true;
   };
 
   const understand = async (words: string, lang: SpeechLang = "en") => {
     const transcript = words.trim();
     if (!transcript) return;
     setText(transcript);
+    if (!navigator.onLine && (await keepOnPhone(transcript, lang))) return;
     set({ step: "processing", transcript });
     try {
       // The tapped case is not sent as pre-selected: the server would take it without
@@ -77,6 +109,9 @@ export function CapturePage() {
       };
       set({ step: "review", draft: withChosenCase(draft, picked) });
     } catch (e) {
+      // Fell over on the way (fetch couldn't connect): keep it. If the phone can't store it
+      // either, the plain error below shows and the words stay on screen.
+      if (isNetworkFailure(e) && (await keepOnPhone(transcript, lang))) return;
       set({
         step: "error",
         message: e instanceof Error ? e.message : "Could not understand the update",
@@ -84,6 +119,21 @@ export function CapturePage() {
       });
     }
   };
+
+  // Opened from Today to check an update kept while offline: read it now.
+  const opened = useRef(false);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs once, for the id in the link.
+  useEffect(() => {
+    if (!outboxId || opened.current) return;
+    opened.current = true;
+    void getQueued(outboxId).then((item) => {
+      if (!item?.text) return;
+      setTyping(true);
+      void understand(item.text, item.language === "ta" ? "ta" : "en");
+    });
+  }, [outboxId]);
+
+  if (kept) return <KeptOnPhone onDone={leave} />;
 
   if (confirmed) {
     const c = diaryCases.find((x) => x.id === confirmed.entry.case_id);
@@ -123,6 +173,9 @@ export function CapturePage() {
           reset();
         }}
         onDiscard={() => {
+          // The lawyer threw this update away: it no longer waits on the phone either.
+          if (fromOutbox.current) void removeQueued(fromOutbox.current);
+          fromOutbox.current = null;
           setText("");
           leave();
         }}

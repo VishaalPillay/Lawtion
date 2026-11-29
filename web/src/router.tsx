@@ -7,6 +7,7 @@ import {
   useRouterState,
 } from "@tanstack/react-router";
 import { BottomNav } from "@/components/layout/BottomNav";
+import { UpdateToast } from "@/components/layout/UpdateToast";
 import { BriefingPage } from "@/features/briefing/BriefingPage";
 import { CaseDetailPage } from "@/features/cases/CaseDetailPage";
 import { CasesPage } from "@/features/cases/CasesPage";
@@ -26,6 +27,8 @@ function RootLayout() {
     <>
       <Outlet />
       {!NO_NAV.includes(pathname) && <BottomNav />}
+      {/* Never offered mid-capture: updating reloads the page, which can drop the mic. */}
+      {pathname !== "/capture" && <UpdateToast />}
     </>
   );
 }
@@ -48,8 +51,11 @@ const routes = [
     path: "/capture",
     component: CapturePage,
     // ?case=<id> when recording from a hearing row on Today: the case is already chosen.
-    validateSearch: (search: Record<string, unknown>): { case?: string } =>
-      typeof search.case === "string" ? { case: search.case } : {},
+    // ?outbox=<id> to check an update that was kept on the phone while offline.
+    validateSearch: (search: Record<string, unknown>): { case?: string; outbox?: string } => ({
+      ...(typeof search.case === "string" ? { case: search.case } : {}),
+      ...(typeof search.outbox === "string" ? { outbox: search.outbox } : {}),
+    }),
   }),
   createRoute({ getParentRoute: () => rootRoute, path: "/cases", component: CasesPage }),
   createRoute({

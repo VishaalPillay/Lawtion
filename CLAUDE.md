@@ -132,14 +132,14 @@ CI (`.github/workflows/ci.yml`) runs all of the above, plus `alembic check` (mig
 - **Client messages** name the hearing's own day ("The hearing on Friday, 27 November 2026 …") unless it was today (IST), on the server and in the on-device fallback
 - `/api/capabilities` ("key not set" UI in Settings)
 - **Daily briefing** (`/briefing`, linked from Today): the next court day's board from `GET /api/briefing`, grouped by hall, read aloud by the phone's own voice (English only; no Sarvam TTS yet)
-- PWA manifest, service worker, gavel-mic icons, Federo headings with trimmed fonts
+- **Offline:** an update made with no signal is kept on the phone (Dexie outbox) and waits on Today until the lawyer checks it on the confirm card; the last diary stays readable offline
+- PWA manifest, service worker, gavel-mic icons, Federo headings with trimmed fonts; update-available toast, install prompts (Android prompt, iOS steps), iPhone launch screens, haptic ticks
 - DB schema + migrations `0001`, `0002`
 
 **Not built yet:**
 - cause-list item numbers (not stored; screens show "--")
 - recording that an update was shared with the client (history always says "not shared")
 - the voice-correction mic on the confirm card (the endpoint works; tap-to-edit works)
-- offline outbox (M4), update-available toast, install prompts
 - one combined diary endpoint (the app loads each case's detail separately)
 
 **Not set up or checked yet:**

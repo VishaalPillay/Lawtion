@@ -15,7 +15,8 @@ export default defineConfig({
       strategies: "injectManifest",
       srcDir: "src",
       filename: "sw.ts",
-      registerType: "autoUpdate",
+      // "prompt": a new version waits for the lawyer to tap Update (src/lib/pwa/register.ts).
+      registerType: "prompt",
       injectRegister: false,
       devOptions: { enabled: false, type: "module" },
       // Install icons are fetched by the browser, not the app: keep the 512s out of the precache.
@@ -29,6 +30,8 @@ export default defineConfig({
           "**/host-grotesk-latin-ext-*.woff2",
           "**/icons/icon-*512.png",
           "**/icons/icon-maskable.svg",
+          // iOS fetches launch screens itself.
+          "**/splash/*.png",
         ],
       },
       manifest: {

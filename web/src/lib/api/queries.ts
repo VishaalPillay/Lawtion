@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { forgetLocalData } from "@/lib/offline/copy";
 import { api, type Schemas } from "./client";
 import { ok, withSession } from "./session";
 
@@ -101,6 +102,7 @@ export function useDeleteWorkspace() {
     mutationFn: async () => {
       const { response } = await api.DELETE("/api/workspace");
       if (!response.ok && response.status !== 401) throw new Error("Could not delete your data");
+      await forgetLocalData();
     },
     onSuccess: () => client.removeQueries(),
   });

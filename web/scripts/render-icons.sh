@@ -34,3 +34,27 @@ shrink tile.png icon-512.png 512
 shrink tile.png icon-192.png 192
 shrink full.png icon-maskable-512.png 512 palette
 shrink full.png apple-touch-icon.png 180 palette
+
+# iPhone splash screens (iOS ignores the manifest's background): the full-bleed icon on the fog
+# ground, one per screen size. index.html links each with its media query.
+SPLASH=../splash
+mkdir -p "$SPLASH"
+# css-width css-height pixel-ratio
+while read -r w h r; do
+  pw=$((w * r)); ph=$((h * r)); size=$((pw * 36 / 100))
+  magick -size "${pw}x${ph}" xc:"#e6e9e6" \
+    \( icon-maskable-512.png -filter Lanczos -resize "${size}x${size}" \) \
+    -gravity center -geometry "+0-$((ph / 16))" -composite -strip \
+    -dither None -colors 256 -define png:compression-level=9 "PNG8:$SPLASH/splash-${pw}x${ph}.png"
+done <<'SIZES'
+440 956 3
+402 874 3
+430 932 3
+393 852 3
+428 926 3
+390 844 3
+375 812 3
+414 896 3
+414 896 2
+375 667 2
+SIZES
