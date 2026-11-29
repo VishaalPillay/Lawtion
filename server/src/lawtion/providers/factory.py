@@ -9,8 +9,7 @@ from lawtion.providers.sarvam import SarvamStt, SarvamTranslator, SarvamTts
 
 
 def _key(settings: Settings, provider: str) -> str | None:
-    # getattr: `groq_api_key` exists once config.py (workstream C) adds Groq; until then
-    # Groq simply reads as "key not set".
+    # getattr: the provider name picks the `<provider>_api_key` setting.
     secret = getattr(settings, f"{provider}_api_key", None)
     return secret.get_secret_value() if secret else None
 
@@ -22,7 +21,20 @@ def get_llm(settings: Settings) -> LlmProvider | None:
     key = _key(settings, settings.llm_provider)
     if not key:
         return None
-    return OpenAICompatLlm(name=settings.llm_provider, api_key=key, model=settings.llm_model)
+    return OpenAICompatLlm(
+        name=settings.llm_provider,
+        api_key=key,
+        model=settings.llm_model,
+        extra=llm_extra(settings.llm_model),
+    )
+
+
+def llm_extra(model: str) -> dict[str, object]:
+    """Request fields a model family needs. gpt-oss (on Groq and elsewhere) reasons before
+    answering; "low" keeps a field extraction to ~1-3 s instead of timing out."""
+    if "gpt-oss" in model:
+        return {"reasoning_effort": "low"}
+    return {}
 
 
 def get_translator(settings: Settings) -> Translator | None:

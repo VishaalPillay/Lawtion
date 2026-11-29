@@ -7,7 +7,7 @@ KEY_NOT_SET = "key not set"
 
 
 def _key_for(settings: Settings, provider: str) -> bool:
-    # Any `<provider>_api_key` setting counts (Groq works once config.py declares it).
+    # Any `<provider>_api_key` setting counts.
     return getattr(settings, f"{provider}_api_key", None) is not None
 
 
