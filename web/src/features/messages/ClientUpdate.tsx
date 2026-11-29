@@ -72,7 +72,7 @@ export function ClientUpdate({ entry, client, onDone }: ClientUpdateProps) {
         </FrostedPill>
       </header>
 
-      <h1 className="mt-5 text-[34px] leading-[1.1] font-light tracking-[-0.02em]">
+      <h1 className="mt-5 text-[34px] leading-[1.1] font-display tracking-[-0.01em]">
         {firstName ? `Tell ${firstName}` : "Tell your client"}
       </h1>
       <p className="mt-1 text-[15px] leading-[1.45] font-medium text-ink-dim">

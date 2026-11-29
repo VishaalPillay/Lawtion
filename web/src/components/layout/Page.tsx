@@ -16,7 +16,7 @@ export function Page({
   return (
     <main className="mx-auto max-w-md px-6 pt-[calc(env(safe-area-inset-top)+20px)] pb-36">
       <header className="mb-6 flex min-h-11 items-center justify-between gap-4">
-        <h1 className="text-[34px] leading-[1.1] font-light tracking-[-0.02em]">{title}</h1>
+        <h1 className="text-[34px] leading-[1.1] font-display tracking-[-0.01em]">{title}</h1>
         {action}
       </header>
       {children}

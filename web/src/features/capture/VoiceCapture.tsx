@@ -161,7 +161,7 @@ export function VoiceCapture({
       </div>
 
       <div className="mt-5 flex flex-col gap-1 px-6">
-        <h1 className="text-[34px] leading-[1.1] font-light tracking-[-0.02em]">{title}</h1>
+        <h1 className="text-[34px] leading-[1.1] font-display tracking-[-0.01em]">{title}</h1>
         <p className="text-[15px] leading-[1.45] font-medium text-ink-dim">{subtitle}</p>
       </div>
 

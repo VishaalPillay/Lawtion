@@ -6,7 +6,22 @@
 @import "@fontsource/noto-sans-devanagari/devanagari-600.css";
 @import "@fontsource/doto/latin-600.css";
 @import "@fontsource/doto/latin-900.css";
-@import "@fontsource/caveat/latin-700.css";
+
+/* Federo (headings) and Caveat (margin notes), trimmed: see src/assets/fonts/README.md. */
+@font-face {
+  font-family: "Federo";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./assets/fonts/federo-400-subset.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Caveat";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("./assets/fonts/caveat-700-subset.woff2") format("woff2");
+}
 
 /*
  * LAWTION design tokens: Nikhil's Style 2, Calm mood
@@ -70,6 +85,8 @@
 
   --font-sans:
     "Host Grotesk Variable", "Noto Sans Tamil", "Noto Sans Devanagari", system-ui, sans-serif;
+  /* Headings: Federo's flared, serif-less display letters (one weight, 400). */
+  --font-display: "Federo", "Noto Sans Tamil", "Noto Sans Devanagari", Georgia, serif;
   --font-dots: "Doto", ui-monospace, monospace;
   --font-hand: "Caveat", "Segoe Print", cursive;
 

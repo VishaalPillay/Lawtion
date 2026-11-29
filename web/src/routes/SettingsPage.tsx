@@ -27,7 +27,7 @@ export function SettingsPage() {
         </Link>
       }
     >
-      <h2 className="mb-2 text-[21px] leading-[1.2] font-light">AI services</h2>
+      <h2 className="mb-2 text-[21px] leading-[1.2] font-display">AI services</h2>
       {isPending && <p className="text-[15px] font-medium text-ink-dim">Checking…</p>}
       {isError && (
         <p className="text-[15px] font-medium text-danger">Could not reach the server.</p>
@@ -57,7 +57,7 @@ export function SettingsPage() {
         </ul>
       )}
 
-      <h2 className="mt-8 mb-2 text-[21px] leading-[1.2] font-light">This device</h2>
+      <h2 className="mt-8 mb-2 text-[21px] leading-[1.2] font-display">This device</h2>
       <ul className="border-b border-line">
         <li className="border-t border-line">
           <button

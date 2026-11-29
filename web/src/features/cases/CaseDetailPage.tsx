@@ -38,7 +38,7 @@ function NextHearing({ c, now }: { c: DiaryCase; now: Date }) {
             <Stamp tilt={-9}>{c.nextDate ? stampDay(c.nextDate, now) : ""}</Stamp>
           </span>
           <p className="mt-2 flex items-end gap-4">
-            <span className="text-[112px] leading-[0.82] font-light tracking-[-0.05em] tabular-nums">
+            <span className="text-[112px] leading-[0.82] font-display tracking-[-0.03em]">
               {format(date, "d")}
             </span>
             <span className="flex flex-col pb-1 text-[21px] leading-[1.3]">
@@ -54,7 +54,9 @@ function NextHearing({ c, now }: { c: DiaryCase; now: Date }) {
         </>
       ) : (
         <>
-          <p className="text-[34px] leading-[1.1] font-light tracking-[-0.02em]">No date listed</p>
+          <p className="text-[34px] leading-[1.1] font-display tracking-[-0.01em]">
+            No date listed
+          </p>
           <p className="mt-2 text-[15px] leading-[1.45] font-medium text-on-manila-dim">
             The next date appears here once you record a hearing.
           </p>
@@ -115,7 +117,7 @@ export function CaseDetailView({
         </Link>
       </header>
 
-      <h1 className="mt-5 text-[34px] leading-[1.1] font-light tracking-[-0.02em]">{c.title}</h1>
+      <h1 className="mt-5 text-[34px] leading-[1.1] font-display tracking-[-0.01em]">{c.title}</h1>
       <p className="mt-1 text-[15px] leading-[1.45] font-medium text-ink-dim">
         {[c.caseNumber, c.category].filter(Boolean).join(" · ")}
       </p>

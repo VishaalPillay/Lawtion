@@ -190,7 +190,7 @@ export function Welcome({ onFinish }: { onFinish: () => void }) {
           id="inside-title"
           ref={insideRef}
           tabIndex={-1}
-          className="mt-[22px] text-[28px] leading-[1.1] font-light tracking-[-0.02em] outline-none"
+          className="mt-[22px] text-[28px] leading-[1.1] font-display tracking-[-0.01em] outline-none"
         >
           You talk.
         </h2>
@@ -201,7 +201,7 @@ export function Welcome({ onFinish }: { onFinish: () => void }) {
           </p>
         </div>
 
-        <h2 className="mt-[22px] text-[28px] leading-[1.1] font-light tracking-[-0.02em]">
+        <h2 className="mt-[22px] text-[28px] leading-[1.1] font-display tracking-[-0.01em]">
           It writes the diary.
         </h2>
         <div className="relative mt-2.5 rounded-[20px] bg-manila py-1.5 pr-4 pl-[58px]">
@@ -244,7 +244,7 @@ export function Welcome({ onFinish }: { onFinish: () => void }) {
         </div>
         <p className="sr-only">The year was assumed, so the diary asks you to check it.</p>
 
-        <h2 className="mt-[22px] text-[28px] leading-[1.1] font-light tracking-[-0.02em]">
+        <h2 className="mt-[22px] text-[28px] leading-[1.1] font-display tracking-[-0.01em]">
           You sign it.
         </h2>
         <p className="mt-2 text-[15px] leading-[1.45] font-medium text-ink-dim">

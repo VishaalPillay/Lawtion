@@ -92,7 +92,7 @@ function AddRow({ label, onClick }: { label: string; onClick: () => void }) {
 function SectionTitle({ children, status }: { children: ReactNode; status?: FieldStatus }) {
   return (
     <div className="mb-2 flex items-center justify-between gap-3">
-      <h2 className="text-[21px] leading-[1.2] font-light tracking-[-0.01em]">{children}</h2>
+      <h2 className="text-[21px] leading-[1.2] font-display">{children}</h2>
       {status && <FieldStatusBadge status={status} />}
     </div>
   );
@@ -153,7 +153,7 @@ export function ConfirmCard({ draft, onConfirm, onStartOver, onDiscard }: Confir
         </FrostedPill>
       </header>
 
-      <h1 className="mt-6 text-[34px] leading-[1.1] font-light tracking-[-0.02em]">
+      <h1 className="mt-6 text-[34px] leading-[1.1] font-display tracking-[-0.01em]">
         Check the entry
       </h1>
       <p className="mt-1 text-[15px] leading-[1.45] font-medium text-ink-dim">
@@ -179,7 +179,7 @@ export function ConfirmCard({ draft, onConfirm, onStartOver, onDiscard }: Confir
       >
         {nextDate ? (
           <span className="flex items-end gap-4">
-            <span className="text-[112px] leading-[0.82] font-light tracking-[-0.05em]">
+            <span className="text-[112px] leading-[0.82] font-display tracking-[-0.03em]">
               {format(nextDate, "d")}
             </span>
             <span className="flex flex-col pb-1 text-[21px] leading-[1.3]">
@@ -193,7 +193,7 @@ export function ConfirmCard({ draft, onConfirm, onStartOver, onDiscard }: Confir
             </span>
           </span>
         ) : (
-          <span className="block text-[34px] leading-[1.1] font-light tracking-[-0.02em]">
+          <span className="block text-[34px] leading-[1.1] font-display tracking-[-0.01em]">
             {dateNeeded ? "No next date yet" : "No next date needed"}
           </span>
         )}

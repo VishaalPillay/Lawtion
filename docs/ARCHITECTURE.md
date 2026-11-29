@@ -36,7 +36,7 @@ Constraints:
 - **vite-plugin-pwa** (injectManifest, Workbox) for the app-shell cache, manifest, app shortcut and update prompt
 - **openapi-typescript + openapi-fetch** for a typed API client generated from FastAPI's OpenAPI. This is the one source of truth for the contract
 - Audio: a custom **AudioWorklet** (resamples to 16 kHz PCM and computes the level meter), plus WebSocket streaming. Web Speech API is the no-key fallback
-- **date-fns** for dates. Self-hosted **Host Grotesk + Noto Sans Tamil + Noto Sans Devanagari** fonts (subsetted)
+- **date-fns** for dates. Self-hosted **Federo (headings) + Host Grotesk + Noto Sans Tamil + Noto Sans Devanagari** fonts (subsetted)
 - Quality: **Biome** (lint and format), **Vitest + Testing Library**, **Playwright** with Pixel 7 and iPhone (WebKit) profiles and a fake mic audio file
 
 ### Backend: `server/` (Python)
@@ -162,7 +162,7 @@ A floating Style 2 tab bar: an ink pill with **Today** · **Cases** · **Tasks**
   - mic live ≤ 300 ms after tap
   - extraction ≤ 200 ms with rules and ≤ 2.5 s p95 with the LLM
   - mic tap → confirmed in **about 20 s**
-- Visual system: **Nikhil's Style 2, Calm mood** (https://claude.ai/artifact/HNz9K8ToiNjLwxvXibHLNv). Fog ground, thin lowercase Host Grotesk display type, frosted pills, ink primary buttons with an arrow disc, glow blobs only behind glass. Colour roles live in `web/src/styles.css` (`ground`, `surface`, `ink`, `accent`, `danger`, `positive`, …), never raw hex. LAWTION adds one role Style 2 lacks: `caution` (amber) for inferred or ambiguous fields. Host Grotesk for UI text and Noto for Indic scripts.
+- Visual system: **Nikhil's Style 2, Calm mood** (https://claude.ai/artifact/HNz9K8ToiNjLwxvXibHLNv). Fog ground, Federo display type for headings (flared, serif-less, one weight; `font-display`), frosted pills, ink primary buttons with an arrow disc, glow blobs only behind glass. Colour roles live in `web/src/styles.css` (`ground`, `surface`, `ink`, `accent`, `danger`, `positive`, …), never raw hex. LAWTION adds one role Style 2 lacks: `caution` (amber) for inferred or ambiguous fields. Host Grotesk for UI text and Noto for Indic scripts.
 - Law layer on top of Calm (`web/src/components/law/`): manila, kraft and paper for files and slips, a violet `stamp` ink for outcome and day stamps, `highlight` yellow for the lawyer's own line, Doto (dot-matrix, for case numbers, cause lists and counts) and Caveat (handwritten margin notes, always decorative and hidden from screen readers). Puns stay in headings and asides; dates, errors and guardrails stay plain, and every date the lawyer acts on is shown in full.
 - Hero object: the **glass mic** (`web/src/components/glass/`), a WebGL ray-marched glass microphone that refracts the scene behind it. One per screen, always over type or glow, with a plain-text fallback when WebGL is missing. It is the welcome portal now and becomes the record button on Capture.
 
@@ -238,6 +238,7 @@ The contract between them is the OpenAPI schema and the `HearingDraft` model.
 | D13 | 2026-11-29 | Own date grammar (`extraction/dates.py`) instead of `dateparser.search_dates` | On our eval set dateparser read "of 2025" in a case number as a date and resolved "Last hearing was on 2nd December" to Dec 2027. We need every candidate with its span and context to score which one is the next date | dateparser search (kept as a dependency for now) |
 | D14 | 2026-11-29 | One httpx client for OpenAI-compatible chat (`providers/openai_compat.py`) instead of PydanticAI | OpenAI, Gemini (OpenAI endpoint) and Sarvam-105B all take `response_format: json_schema`; one small client, no extra SDKs; output still validated by a Pydantic model | PydanticAI, vendor SDKs |
 | D15 | 2026-11-29 | `extract()` calls the LLM only with `ai_consent=True`; the API passes the workspace's flag | DPDP: nothing reaches an AI provider without consent | Global env switch only |
+| D16 | 2026-11-29 | Headings, section titles, hall names and big date numerals use Federo instead of Host Grotesk Light; Today's date line is Federo in spaced capitals | Thin Host Grotesk headings read as plain. Federo is the closest open-licence match to the flared modern-serif look Nikhil picked (Salsico), and it is self-hosted so it works offline | Salsico (commercial, needs a web licence), Bodoni Moda, Gloock, Fraunces, Bricolage Grotesque |
 
 ## Sources
 - Sarvam realtime STT: https://docs.sarvam.ai/api/api-guides-tutorials/speech-to-text/realtime-api · https://docs.sarvam.ai/api-reference/speech-to-text/transcribe/realtime/ws

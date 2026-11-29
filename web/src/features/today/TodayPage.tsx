@@ -39,7 +39,9 @@ export function TodayView({ diary, now }: { diary: Diary; now: Date }) {
   return (
     <main className="mx-auto max-w-md pt-[calc(env(safe-area-inset-top)+20px)] pb-36">
       <header className="flex min-h-11 items-center justify-between gap-4 px-6">
-        <p className="text-[15px] font-medium text-ink-dim">{format(now, FULL)}</p>
+        <p className="font-display text-[13px] tracking-[0.24em] text-ink-dim uppercase">
+          {format(now, FULL)}
+        </p>
         <Link
           to="/settings"
           aria-label="Settings"
@@ -50,7 +52,7 @@ export function TodayView({ diary, now }: { diary: Diary; now: Date }) {
       </header>
 
       <div className="relative mt-2 px-6 animate-lift-in">
-        <h1 className="text-[46px] leading-[0.98] font-light tracking-[-0.035em]">
+        <h1 className="text-[46px] leading-[0.98] font-display tracking-[-0.02em]">
           {inSession ? "Court's in" : "Court's out"} <br />
           {inSession ? "session." : "today."}
         </h1>
@@ -79,7 +81,7 @@ export function TodayView({ diary, now }: { diary: Diary; now: Date }) {
       {tickets.length > 0 && (
         <section aria-labelledby="tickets-title" className="mt-5">
           <div className="flex items-baseline justify-between px-6">
-            <h2 id="tickets-title" className="text-[21px] font-light">
+            <h2 id="tickets-title" className="text-[21px] font-display">
               Your tickets
             </h2>
             {tickets.length > 1 && (
