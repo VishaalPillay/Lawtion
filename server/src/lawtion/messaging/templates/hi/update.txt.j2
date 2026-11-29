@@ -1,0 +1,19 @@
+{% if client_name %}नमस्ते {{ client_name }} जी,{% else %}नमस्ते,{% endif %}
+
+{% if case_label %}आपके मुकदमे {{ case_label }} के बारे में:
+{% endif %}
+{% if outcome == "adjourned" %}आज की सुनवाई स्थगित हो गई।
+{% elif outcome == "heard" %}आज आपके मुकदमे की सुनवाई हुई।
+{% elif outcome == "order_reserved" %}बहस पूरी हो गई है। अदालत अपना आदेश बाद में देगी।
+{% elif outcome == "disposed" %}आपका मुकदमा आज निपटा दिया गया। पूरी जानकारी के लिए मुझे फ़ोन करें।
+{% endif %}
+{% if next_date %}{% if outcome == "order_reserved" %}आदेश की संभावित तारीख: {{ next_date }}।{% else %}अगली सुनवाई: {{ next_date }}।{% if purpose %} उद्देश्य: {{ purpose }}।{% endif %}{% endif %}
+
+{% endif %}
+{% if tasks %}
+आपको यह करना है:
+{% for t in tasks %}• {{ t }}
+{% endfor %}
+
+{% endif %}
+आपके वकील

@@ -1,0 +1,19 @@
+{% if client_name %}வணக்கம் {{ client_name }},{% else %}வணக்கம்,{% endif %}
+
+{% if case_label %}உங்கள் வழக்கு {{ case_label }} பற்றி:
+{% endif %}
+{% if outcome == "adjourned" %}இன்றைய விசாரணை ஒத்திவைக்கப்பட்டது.
+{% elif outcome == "heard" %}இன்று உங்கள் வழக்கு விசாரிக்கப்பட்டது.
+{% elif outcome == "order_reserved" %}வாதங்கள் முடிந்துவிட்டன. நீதிமன்றம் தனது உத்தரவை பின்னர் வழங்கும்.
+{% elif outcome == "disposed" %}உங்கள் வழக்கு இன்று முடித்து வைக்கப்பட்டது. விவரங்களுக்கு என்னை அழைக்கவும்.
+{% endif %}
+{% if next_date %}{% if outcome == "order_reserved" %}உத்தரவு எதிர்பார்க்கப்படும் நாள்: {{ next_date }}.{% else %}அடுத்த விசாரணை: {{ next_date }}.{% if purpose %} நோக்கம்: {{ purpose }}.{% endif %}{% endif %}
+
+{% endif %}
+{% if tasks %}
+நீங்கள் செய்ய வேண்டியது:
+{% for t in tasks %}• {{ t }}
+{% endfor %}
+
+{% endif %}
+உங்கள் வழக்கறிஞர்

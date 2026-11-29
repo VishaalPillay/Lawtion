@@ -1,0 +1,196 @@
+"""Client messages: right facts, right language, never anything unconfirmed."""
+
+from datetime import date
+
+import pytest
+
+from lawtion.domain.schemas import (
+    DraftTask,
+    Extracted,
+    FieldStatus,
+    HearingDraft,
+    Language,
+    Outcome,
+    TaskOwner,
+)
+from lawtion.messaging import (
+    MessageFacts,
+    draft_client_message,
+    facts_from_draft,
+    validate_message,
+)
+from lawtion.messaging.phrases import translate_task
+from lawtion.providers.base import ProviderError
+
+FACTS = MessageFacts(
+    client_name="Ramesh Kumar",
+    case_title="Ramesh vs Suresh",
+    outcome=Outcome.adjourned,
+    next_date=date(2027, 1, 14),
+    client_tasks=["Bring original rent receipts"],
+)
+
+
+async def test_tamil_message_with_gloss() -> None:
+    msg = await draft_client_message(FACTS, Language.ta)
+    assert "14 ஜனவரி 2027" in msg.body
+    assert "வியாழன்" in msg.body  # weekday always shown
+    assert "ஒத்திவைக்கப்பட்டது" in msg.body
+    assert "அசல் வாடகை ரசீதுகள் கொண்டு வரவும்." in msg.body
+    assert msg.source == "template"
+    assert msg.flags == []
+    assert msg.gloss_en
+    assert "Thursday, 14 January 2027" in msg.gloss_en
+
+
+async def test_hindi_message() -> None:
+    msg = await draft_client_message(FACTS, Language.hi)
+    assert "गुरुवार, 14 जनवरी 2027" in msg.body
+    assert "मूल किराया रसीदें लेकर आएँ।" in msg.body
+    assert msg.flags == []
+
+
+async def test_english_has_no_gloss() -> None:
+    msg = await draft_client_message(FACTS, Language.en)
+    assert msg.gloss_en is None
+    assert "Next hearing: Thursday, 14 January 2027." in msg.body
+
+
+async def test_unknown_task_stays_english_and_is_flagged() -> None:
+    facts = FACTS.model_copy(update={"client_tasks": ["Find the old municipal survey map"]})
+    msg = await draft_client_message(facts, Language.ta)
+    assert "Find the old municipal survey map." in msg.body
+    assert any("kept in English" in f for f in msg.flags)
+
+
+class FakeTranslator:
+    name = "fake"
+
+    async def translate(self, text: str, *, source: Language, target: Language) -> str:
+        return f"[{target.value}] {text}"
+
+
+class BrokenTranslator:
+    name = "broken"
+
+    async def translate(self, text: str, *, source: Language, target: Language) -> str:
+        raise ProviderError("down")
+
+
+async def test_translator_used_only_for_unknown_tasks() -> None:
+    facts = FACTS.model_copy(
+        update={"client_tasks": ["Bring original rent receipts", "Find the survey map"]}
+    )
+    msg = await draft_client_message(facts, Language.ta, translator=FakeTranslator())
+    assert "[ta] Find the survey map" in msg.body
+    assert "அசல் வாடகை ரசீதுகள்" in msg.body
+    assert msg.source == "translated"
+
+
+async def test_broken_translator_falls_back() -> None:
+    facts = FACTS.model_copy(update={"client_tasks": ["Find the survey map"]})
+    msg = await draft_client_message(facts, Language.ta, translator=BrokenTranslator())
+    assert "Find the survey map." in msg.body
+    assert msg.source == "template"
+
+
+async def test_reserved_and_disposed_wording() -> None:
+    reserved = FACTS.model_copy(update={"outcome": Outcome.order_reserved, "client_tasks": []})
+    assert "order is expected on" in (await draft_client_message(reserved, Language.en)).body
+    disposed = FACTS.model_copy(
+        update={"outcome": Outcome.disposed, "next_date": None, "client_tasks": []}
+    )
+    body = (await draft_client_message(disposed, Language.ta)).body
+    assert "முடித்து வைக்கப்பட்டது" in body
+    assert "அடுத்த விசாரணை:" not in body
+
+
+async def test_purpose_line_matches_web_preview() -> None:
+    facts = FACTS.model_copy(update={"next_purpose": "Arguments"})
+    ta = await draft_client_message(facts, Language.ta)
+    assert "அடுத்த விசாரணை: வியாழன், 14 ஜனவரி 2027. நோக்கம்: வாதம்." in ta.body
+    assert ta.gloss_en
+    assert "Purpose: arguments." in ta.gloss_en
+    hi = await draft_client_message(facts, Language.hi)
+    assert "उद्देश्य: बहस।" in hi.body
+    assert "• मूल किराया रसीदें लेकर आएँ।" in hi.body
+
+
+async def test_unknown_purpose_stays_english_and_is_flagged() -> None:
+    facts = FACTS.model_copy(update={"next_purpose": "Marking of exhibits"})
+    msg = await draft_client_message(facts, Language.ta)
+    assert "நோக்கம்: Marking of exhibits." in msg.body
+    assert any("Purpose kept in English" in f for f in msg.flags)
+
+
+async def test_case_number_year_is_not_a_wrong_date() -> None:
+    facts = FACTS.model_copy(update={"case_number": "O.S. No. 412 of 2025"})
+    msg = await draft_client_message(facts, Language.ta)
+    assert "O.S. No. 412 of 2025" in msg.body
+    assert msg.flags == []
+
+
+def test_validator_catches_edited_date() -> None:
+    body = "வணக்கம் Ramesh Kumar, அடுத்த விசாரணை: 15 ஜனவரி 2027."
+    problems = validate_message(body, FACTS, Language.ta)
+    assert any("missing or changed" in p for p in problems)
+
+
+def test_validator_catches_extra_year() -> None:
+    body = "Dear Ramesh, Next hearing: Thursday, 14 January 2027. Last time was 2025."
+    assert any("another year" in p for p in validate_message(body, FACTS, Language.en))
+
+
+@pytest.mark.parametrize(
+    ("task", "ta"),
+    [
+        ("Bring the original sale deed", "அசல் கிரையப் பத்திரம் கொண்டு வரவும்."),
+        ("Bring Aadhaar copy", "ஆதார் நகல் கொண்டு வரவும்."),
+        (
+            "Bring her salary slips and the bank passbook",
+            "சம்பளச் சீட்டுகள் மற்றும் வங்கி பாஸ்புக் கொண்டு வரவும்.",
+        ),
+        ("Be present in person", "அடுத்த விசாரணையில் நேரில் ஆஜராகவும்."),
+        ("Come in person with his ID proof", "அடையாளச் சான்று உடன் நேரில் ஆஜராகவும்."),
+        ("Attend the counselling session", "ஆலோசனை அமர்வில் கலந்துகொள்ளவும்."),
+    ],
+)
+def test_phrase_lexicon_tamil(task: str, ta: str) -> None:
+    assert translate_task(task, Language.ta) == ta
+
+
+def _confirmed_draft(outcome: Outcome | None) -> HearingDraft:
+    ok = FieldStatus.ok
+    return HearingDraft(
+        transcript="(confirmed by the lawyer)",
+        hearing_date=date(2026, 11, 28),
+        outcome=Extracted(value=outcome, status=ok) if outcome else Extracted(),
+        next_date=Extracted(value=date(2027, 1, 14), status=ok),
+        tasks=[
+            DraftTask(
+                owner=Extracted(value=TaskOwner.client, status=ok),
+                description="Bring the original rent receipts",
+            ),
+            DraftTask(
+                owner=Extracted(value=TaskOwner.opposite_party, status=ok),
+                description="File their reply",
+            ),
+        ],
+    )
+
+
+async def test_only_client_tasks_reach_the_client() -> None:
+    facts = facts_from_draft(
+        _confirmed_draft(Outcome.adjourned),
+        client_name="Ramesh Kumar",
+        case_title="Ramesh vs Suresh",
+    )
+    assert facts.client_tasks == ["Bring the original rent receipts"]  # not the OP's task
+    msg = await draft_client_message(facts, Language.ta)
+    assert "14 ஜனவரி 2027" in msg.body
+    assert "reply" not in msg.body.lower()
+
+
+def test_unconfirmed_outcome_is_refused() -> None:
+    with pytest.raises(ValueError, match="Outcome"):
+        facts_from_draft(_confirmed_draft(None))
