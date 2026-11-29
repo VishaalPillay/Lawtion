@@ -136,7 +136,8 @@ function listenStream(lang: SpeechLang, events: SpeechEvents): Listening {
 
   let pendingReason: StopReason | "tap" = "tap";
   const stop = (reason: StopReason | "tap") => {
-    if (over) return;
+    // The auto-stop ticker keeps firing while we wait for the final: stop only once.
+    if (over || stopping) return;
     stopping = true;
     pendingReason = reason;
     mic?.stop();

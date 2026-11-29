@@ -73,6 +73,7 @@ export function openSttSocket(lang: string, handlers: SttHandlers): SttSocket {
       else if (ws.readyState === WebSocket.CONNECTING) queued.push(buf);
     },
     finish: () => {
+      if (finished) return; // one stop per session, however often auto-stop asks
       finished = true;
       if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: "stop" }));
       else stopQueued = true;

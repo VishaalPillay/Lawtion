@@ -12,7 +12,7 @@ from typing import Literal
 from pydantic import AliasChoices, Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-SttProviderName = Literal["sarvam", "openai", "gemini", "browser"]
+SttProviderName = Literal["sarvam", "groq", "openai", "gemini", "browser"]
 LlmProviderName = Literal["openai", "gemini", "sarvam", "groq", "none"]
 TranslatorName = Literal["sarvam", "openai", "gemini", "templates"]
 

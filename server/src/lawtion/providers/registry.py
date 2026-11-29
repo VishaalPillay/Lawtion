@@ -32,8 +32,16 @@ def get_capabilities(settings: Settings) -> Capabilities:
         )
     else:
         llm = _status(settings, settings.llm_provider, "rules")
+    if settings.stt_provider == "groq" and _key_for(settings, "groq") and not settings.stt_model:
+        stt = CapabilityStatus(
+            provider="browser",
+            configured=False,
+            detail="groq: model not set (LAWTION_STT_MODEL); using browser",
+        )
+    else:
+        stt = _status(settings, settings.stt_provider, "browser")
     return Capabilities(
-        stt=_status(settings, settings.stt_provider, "browser"),
+        stt=stt,
         llm=llm,
         translate=_status(settings, settings.translator, "templates"),
         tts=_status(settings, "sarvam", "browser"),
