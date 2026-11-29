@@ -1,5 +1,6 @@
 """Confirm-and-save, and the client update drafted from a saved hearing."""
 
+from datetime import UTC, datetime, timedelta, timezone
 from typing import Annotated
 from uuid import UUID
 
@@ -20,6 +21,10 @@ from lawtion.messaging import MessageFacts, draft_client_message
 from lawtion.providers.factory import get_translator
 
 router = APIRouter(prefix="/hearings", tags=["hearings"])
+
+# The lawyers are in India (no daylight saving), so "today" is the date in IST, whatever
+# timezone the server runs in.
+IST = timezone(timedelta(hours=5, minutes=30))
 
 
 @router.post("", status_code=201)
@@ -59,6 +64,8 @@ async def draft_client_message_for(
         case_title=case.title,
         case_number=case.case_number,
         outcome=hearing.outcome,
+        hearing_date=hearing.hearing_date,
+        today=datetime.now(UTC).astimezone(IST).date(),
         next_date=hearing.next_date,
         next_purpose=hearing.next_purpose,
         client_tasks=[t.description for t in hearing.tasks if t.owner == TaskOwner.client],

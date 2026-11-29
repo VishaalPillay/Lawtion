@@ -194,3 +194,40 @@ async def test_only_client_tasks_reach_the_client() -> None:
 def test_unconfirmed_outcome_is_refused() -> None:
     with pytest.raises(ValueError, match="Outcome"):
         facts_from_draft(_confirmed_draft(None))
+
+
+# --- A hearing recorded on a later day names its own day, never "today" ---
+
+LATE = FACTS.model_copy(update={"hearing_date": date(2026, 11, 27), "today": date(2026, 11, 30)})
+
+
+async def test_later_recording_names_the_hearing_day() -> None:
+    en = await draft_client_message(LATE, Language.en)
+    assert "The hearing on Friday, 27 November 2026 was adjourned." in en.body
+    assert "today" not in en.body.lower()
+    assert en.flags == []  # the hearing's own year is not "another year"
+    ta = await draft_client_message(LATE, Language.ta)
+    assert "அன்று நடந்த விசாரணை ஒத்திவைக்கப்பட்டது." in ta.body
+    assert "இன்று" not in ta.body
+    assert ta.flags == []
+    assert ta.gloss_en
+    assert "The hearing on Friday, 27 November 2026" in ta.gloss_en
+    hi = await draft_client_message(LATE, Language.hi)
+    assert "की सुनवाई स्थगित हो गई।" in hi.body
+    assert "आज" not in hi.body
+    assert hi.flags == []
+
+
+async def test_same_day_still_says_today() -> None:
+    same = FACTS.model_copy(
+        update={"hearing_date": date(2026, 11, 30), "today": date(2026, 11, 30)}
+    )
+    assert "Today's hearing was adjourned." in (await draft_client_message(same, Language.en)).body
+
+
+@pytest.mark.parametrize("outcome", [Outcome.heard, Outcome.disposed])
+async def test_later_recording_other_outcomes(outcome: Outcome) -> None:
+    facts = LATE.model_copy(update={"outcome": outcome, "next_date": None})
+    en = await draft_client_message(facts, Language.en)
+    assert "on Friday, 27 November 2026" in en.body
+    assert en.flags == []

@@ -37,6 +37,10 @@ class MessageFacts(BaseModel):
     case_title: str | None = None
     case_number: str | None = None
     outcome: Outcome
+    hearing_date: date | None = None
+    today: date | None = Field(
+        default=None, description="When the message is drafted; 'today' only if they match."
+    )
     next_date: date | None = None
     next_purpose: str | None = None
     client_tasks: list[str] = Field(default_factory=list)
@@ -44,6 +48,13 @@ class MessageFacts(BaseModel):
     @property
     def case_label(self) -> str | None:
         return self.case_number or self.case_title
+
+    @property
+    def held_on(self) -> date | None:
+        """The hearing's day when it was not today (a hearing recorded later), else None."""
+        if self.hearing_date and self.today and self.hearing_date != self.today:
+            return self.hearing_date
+        return None
 
 
 class ClientMessageDraft(BaseModel):
@@ -90,6 +101,7 @@ def _render(facts: MessageFacts, language: Language, tasks: list[str], purpose: 
         client_name=facts.client_name,
         case_label=facts.case_label,
         outcome=facts.outcome.value,
+        held_on=format_hearing_date(facts.held_on, language) if facts.held_on else None,
         next_date=format_hearing_date(facts.next_date, language) if facts.next_date else None,
         purpose=purpose,
         tasks=tasks,
@@ -141,6 +153,8 @@ def validate_message(body: str, facts: MessageFacts, language: Language) -> list
     for label in (facts.case_number, facts.case_title):
         if label:
             scan = scan.replace(label, " ")  # "O.S. 412 of 2025" is not a date
+    if facts.held_on:
+        scan = scan.replace(format_hearing_date(facts.held_on, language), " ")  # the hearing day
     if facts.next_date:
         want = format_date(facts.next_date, "d MMMM y", locale=LOCALES[language])
         if want not in body:

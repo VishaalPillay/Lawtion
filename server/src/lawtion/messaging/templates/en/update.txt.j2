@@ -2,10 +2,11 @@
 
 {% if case_label %}About your case {{ case_label }}:
 {% endif %}
-{% if outcome == "adjourned" %}Today's hearing was adjourned.
-{% elif outcome == "heard" %}Your case was heard today.
+{% if outcome == "adjourned" %}{% if held_on %}The hearing on {{ held_on }} was adjourned.{% else %}Today's hearing was adjourned.{% endif %}
+
+{% elif outcome == "heard" %}Your case was heard {% if held_on %}on {{ held_on }}{% else %}today{% endif %}.
 {% elif outcome == "order_reserved" %}Arguments are complete and the court has reserved its order.
-{% elif outcome == "disposed" %}Your case was disposed of today. Please call me for the details.
+{% elif outcome == "disposed" %}Your case was disposed of {% if held_on %}on {{ held_on }}{% else %}today{% endif %}. Please call me for the details.
 {% endif %}
 {% if next_date %}{% if outcome == "order_reserved" %}The order is expected on: {{ next_date }}.{% else %}Next hearing: {{ next_date }}.{% if purpose %} Purpose: {{ purpose }}.{% endif %}{% endif %}
 
