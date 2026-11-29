@@ -7,15 +7,32 @@ import {
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { DEMO_IDS, type Diary, demoDiary } from "@/features/diary/diary";
+import type { OutboxItem } from "@/lib/offline/db";
 import { TodayView } from "./TodayPage";
+
+const KEPT: OutboxItem = {
+  id: "kept-1",
+  createdAt: "2026-11-30T05:40:00.000Z",
+  kind: "text",
+  text: "Ramesh versus Suresh adjourned to 18 January",
+  language: "en",
+  caseId: DEMO_IDS.ramesh412,
+  status: "pending",
+};
 
 // Sunday, 29 November 2026, evening.
 // Monday, 30 November 2026, evening: a court day.
 const NOW = new Date(2026, 10, 30, 19, 30);
 const SUNDAY = new Date(2026, 10, 29, 19, 30);
 
-async function renderToday(diary: Diary = demoDiary(NOW), now = NOW) {
-  const rootRoute = createRootRoute({ component: () => <TodayView diary={diary} now={now} /> });
+async function renderToday(
+  diary: Diary = demoDiary(NOW),
+  now = NOW,
+  extra: { waiting?: OutboxItem[]; online?: boolean } = {},
+) {
+  const rootRoute = createRootRoute({
+    component: () => <TodayView diary={diary} now={now} {...extra} />,
+  });
   const router = createRouter({
     routeTree: rootRoute,
     history: createMemoryHistory({ initialEntries: ["/"] }),
@@ -92,5 +109,28 @@ describe("Today", () => {
       screen.getByText(/^Nothing listed today. Next up Monday, 30 November 2026/),
     ).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /Record the update for/ })).not.toBeInTheDocument();
+  });
+
+  it("lists updates kept on the phone, and opens the first to check when online", async () => {
+    await renderToday(demoDiary(NOW), NOW, { waiting: [KEPT, { ...KEPT, id: "kept-2" }] });
+    const slip = screen.getByRole("region", { name: "Updates waiting on this phone" });
+    expect(within(slip).getByText("2 updates waiting on this phone")).toBeInTheDocument();
+    expect(within(slip).getByRole("link", { name: "Check now" })).toHaveAttribute(
+      "href",
+      `/capture?outbox=kept-1&case=${DEMO_IDS.ramesh412}`,
+    );
+  });
+
+  it("offline, says the updates are safe and shows the diary as it was last saved", async () => {
+    await renderToday({ ...demoDiary(NOW), savedAt: "2026-11-30T04:11:00.000Z" }, NOW, {
+      waiting: [KEPT],
+      online: false,
+    });
+    const slip = screen.getByRole("region", { name: "Updates waiting on this phone" });
+    expect(within(slip).getByText(/It's safe here/)).toBeInTheDocument();
+    expect(within(slip).queryByRole("link")).not.toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent(
+      /^Offline\. Showing your diary as it was at/,
+    );
   });
 });

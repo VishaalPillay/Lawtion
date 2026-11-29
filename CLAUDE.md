@@ -131,14 +131,14 @@ CI (`.github/workflows/ci.yml`) runs all of the above, plus `alembic check` (mig
 - **P0 API contract (M1):** `POST /api/session/demo`, `GET/POST /api/cases`, `GET /api/cases/{id}`, `POST /api/hearings`, `POST /api/hearings/{id}/message`, `GET /api/tasks`, `PATCH /api/tasks/{id}`, `GET /api/briefing?date=`. They run on Postgres (`server/src/lawtion/db/queries.py`; every query is scoped by `workspace_id`). `POST /api/session/demo` creates a workspace seeded from `fixtures/seed/demo.yaml` (dates in court days from today, never on a weekend; demo workspaces older than 7 days are swept). The session is an httpOnly `lawtion_session` cookie, and a missing or unknown cookie gives 401. Case search is token-prefix first, then `pg_trgm` word similarity for typos
 - **Client messages** name the hearing's own day ("The hearing on Friday, 27 November 2026 …") unless it was today (IST), on the server and in the on-device fallback
 - `/api/capabilities` ("key not set" UI in Settings)
-- PWA manifest, service worker, gavel-mic icons, Federo headings with trimmed fonts
+- **Offline:** an update made with no signal is kept on the phone (Dexie outbox) and waits on Today until the lawyer checks it on the confirm card; the last diary stays readable offline
+- PWA manifest, service worker, gavel-mic icons, Federo headings with trimmed fonts; update-available toast, install prompts (Android prompt, iOS steps), iPhone launch screens, haptic ticks
 - DB schema + migrations `0001`, `0002`
 
 **Not built yet:**
 - cause-list item numbers (not stored; screens show "--")
 - recording that an update was shared with the client (history always says "not shared")
 - the voice-correction mic on the confirm card (the endpoint works; tap-to-edit works)
-- offline outbox (M4), update-available toast, install prompts
 - one combined diary endpoint (the app loads each case's detail separately)
 
 **Not set up or checked yet:**

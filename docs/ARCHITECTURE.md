@@ -30,7 +30,7 @@ Constraints:
 ### Frontend: `web/` (mobile-only PWA)
 - **React 19 + Vite + TypeScript (strict)**, built by **pnpm**
 - **Tailwind CSS v4 + shadcn/ui** (Radix primitives, accessible, we own the code)
-- **TanStack Router** for type-safe routes, and **TanStack Query** for server state, persisted to IndexedDB so the diary can be read offline
+- **TanStack Router** for type-safe routes, and **TanStack Query** for server state. The last diary that loaded is kept on the phone (`lib/offline/copy.ts`) so it can be read offline; requests use `networkMode: "always"` so they fail at once with no signal instead of pausing
 - **Zustand** for the capture flow as an explicit state machine: `idle → listening → processing → review → correcting → saving → share`
 - **Dexie** for the IndexedDB outbox, which holds recordings and typed notes made offline
 - **vite-plugin-pwa** (injectManifest, Workbox) for the app-shell cache, manifest, app shortcut and update prompt
@@ -92,7 +92,7 @@ SERVER (FastAPI, :3000)
 - When Sarvam is configured, the browser streams PCM over `/ws/stt`. The server relays it to Sarvam realtime (en-IN, ta-IN, or codemix), and live partial transcripts are drawn on screen. If the stream fails, the same audio is uploaded to the batch STT endpoint.
 - With only a Groq key (`LAWTION_STT_PROVIDER=groq`, `LAWTION_STT_MODEL=whisper-large-v3-turbo`), `/ws/stt` buffers the same PCM and re-transcribes it with Groq Whisper every 3 s for live partials, then once more on stop for the final (`speech/chunked.py`). Same protocol, same consent check; batch `/api/stt` uses Whisper too.
 - With no key, it uses Web Speech API where available (Android Chrome, the iOS Safari tab). Otherwise the typing fallback appears, and it is always reachable.
-- Offline, audio is recorded locally and placed in the outbox, which is processed on the `online` event or when the app is next opened. iOS has no Background Sync, so the app syncs on open everywhere.
+- Offline, the update is kept on the phone in the Dexie outbox (`lib/offline/outbox.ts`): the words, since voice arrives as text from the phone's recognizer; recording raw audio for `/api/stt` later is not built. Capture shows "Kept on this phone." Today shows "N updates waiting on this phone", and once online **Check now** opens the first on the confirm card. Nothing is extracted or saved in the background: each one still goes through the lawyer's confirmation, then leaves the outbox (as it does when discarded). iOS has no Background Sync, so the app looks at the outbox on open and on `online` everywhere. Dexie loads only when the outbox is used, to keep the first-load JS under budget.
 
 ### Client message pipeline
 1. Build canonical facts **only from confirmed fields**: outcome, next date, purpose, and client-owned tasks.
@@ -151,7 +151,7 @@ A floating Style 2 tab bar: an ink pill with **Today** · **Cases** · **Tasks**
 5. **Cases and case detail:** the files as spines on a shelf, soonest first, with the next one due pulled out and tied in red tape; below, each case as a manila folder (number on the tab, hall, item and purpose, the next date in full, the last outcome stamped on). The list sorts by next hearing, searches case numbers the way lawyers type them ("412/2025", "os 412") plus party, client, hall and category, filters to Next up (this week) or All files, and files a case (number and parties required). Case detail leads with the next hearing on a manila card as the focal date and a record button, then the client (call, update language), tasks on a notebook slip and a timeline of past hearings, each stamped with its outcome, with directions and whether the client update was shared. Until `GET/POST /api/cases` and `PATCH /api/tasks` exist, added cases and task ticks live in the device's diary cache (`web/src/features/diary/diary.ts`).
    - **Tasks:** "Whose court is the ball in?" The scales of justice weigh open tasks as cricket balls: your court (you and your clients) against theirs (the opposite party), the heavier side dipping. A switch for Your court / Their court / Done, then each case's tasks on a torn notebook slip, soonest hearing first. Ticking one strikes it through in pen and stamps it SUSTAINED in place; the toast offers **Overrule** (undo).
 6. **Briefing (P2):** a list with a "Read aloud" button (browser TTS, or Sarvam Bulbul for natural Tamil).
-7. **Settings:** default input language, AI consent toggle, capability status, delete my data, and install instructions (an iOS sheet; the Android install prompt).
+7. **Settings:** AI consent toggle, capability status, delete my data (which also clears the diary copy and outbox on the phone), and **install**: Chrome's own prompt on Android, the Share → Add to Home Screen steps in a sheet on iOS, "Installed on this phone" once installed. Today shows a one-time "Put LAWTION on your home screen" card where install is possible. The default input language is remembered by the capture screen itself.
 
 ### Interaction rules for the corridor
 - Touch targets ≥ 48 px. The primary actions sit in the bottom third of the screen.
@@ -169,7 +169,7 @@ A floating Style 2 tab bar: an ink pill with **Today** · **Cases** · **Tasks**
 
 ### PWA specifics
 - Manifest with maskable icons, `display: standalone`, the fog theme colour, and a shortcut to `/capture`. Apple touch icons and splash screens. The icon is a judge's gavel whose head is the orange capsule mic (grille slots, ink bands), over a manila sound block, with violet sound waves and the glass mic's warm glow on fog, drawn in `web/public/icons/icon.svg` (rounded) and `icon-maskable.svg` (full bleed) and rendered by `web/scripts/render-icons.sh`.
-- Update-available toast. A custom install prompt (Android) and an iOS "Add to Home Screen" guide.
+- Update-available toast: the service worker waits (`registerType: "prompt"`) and "A new version is ready" offers **Update**; never shown on the capture screen, since updating reloads the page and can drop the mic. A custom install prompt (Android) and an iOS "Add to Home Screen" guide. iPhone launch screens (`public/splash/`, the gavel-mic on fog, one per screen size, made by `web/scripts/render-icons.sh`), kept out of the precache. A haptic tick when recording starts and stops (Android).
 - iOS hardening:
   - resume the AudioContext on the user gesture
   - no full page reloads, so mic permission persists
@@ -248,6 +248,7 @@ The contract between them is the OpenAPI schema and the `HearingDraft` model.
 | D22 | 2026-11-29 | A task found only by the trained model is added only if its clause could be a duty: not a case title, not negated, not a "today" statement without a duty word (`combine.could_be_task`) | The model was 87-92% sure that "Advocates boycott today" and "I did not note down the next date" were tasks; task precision fell to 90% | A higher threshold (would also drop real tasks) |
 | D23 | 2026-11-29 | Client messages say "today" only when the hearing date is today in IST; otherwise they name the day, on the server and on the device | A hearing recorded the next day told the client it was "today's hearing" | Always "today" |
 | D24 | 2026-11-29 | Groq Whisper as a second STT provider; `/ws/stt` re-reads the growing buffer every 3 s instead of streaming | Whisper has no streaming API but is fast (~1 s per pass). Re-reading the whole buffer keeps words at chunk edges intact and gives Tanglish (language auto-detect) without Sarvam. Tested with synthesized speech through a real browser: ~1.3 s from stop to final, ~18 s from mic tap to confirm card | Sarvam only (no server voice without its key); fixed chunks transcribed separately (words cut at the edges) |
+| D25 | 2026-11-30 | Offline: keep the words (not audio) in the Dexie outbox and have the lawyer check each on the confirm card when back online; keep the last diary on the phone for reading; all requests `networkMode: "always"` | Voice already arrives as text from the phone's recognizer; nothing may reach the diary without confirmation, so the outbox never auto-saves. TanStack Query's default pauses requests while the browser reports offline, which left capture spinning on "Understanding…" | Queuing raw audio for `/api/stt`; background extraction or saving; TanStack's IndexedDB query persister (another dependency for one query) |
 
 ## Sources
 - Sarvam realtime STT: https://docs.sarvam.ai/api/api-guides-tutorials/speech-to-text/realtime-api · https://docs.sarvam.ai/api-reference/speech-to-text/transcribe/realtime/ws

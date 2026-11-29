@@ -4,9 +4,14 @@ import { Settings } from "lucide-react";
 import { useState } from "react";
 import { Scribble } from "@/components/law/Scribble";
 import { buildAgenda, type Diary, type ScheduledCase, useDiary } from "@/features/diary/diary";
+import { InstallCard } from "@/features/settings/InstallApp";
 import { yourCourtCount } from "@/features/tasks/tasks";
+import type { OutboxItem } from "@/lib/offline/db";
+import { useOnline } from "@/lib/offline/network";
+import { useOutbox } from "@/lib/offline/outbox";
 import { CauseListBoard } from "./CauseListBoard";
 import { HearingTicket } from "./HearingTicket";
+import { WaitingSlip } from "./WaitingSlip";
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 const FULL = "EEEE, d MMMM yyyy";
@@ -20,7 +25,18 @@ function where(c: ScheduledCase) {
  * list pinned on the notice board with the lawyer's own item circled, a sticky note for the
  * tasks in their court, and the week's hearings as a rail of boarding-pass tickets.
  */
-export function TodayView({ diary, now }: { diary: Diary; now: Date }) {
+export function TodayView({
+  diary,
+  now,
+  waiting = [],
+  online = true,
+}: {
+  diary: Diary;
+  now: Date;
+  /** Updates kept on this phone while offline, waiting to be checked. */
+  waiting?: OutboxItem[];
+  online?: boolean;
+}) {
   const agenda = buildAgenda(diary.cases, now);
   const today = agenda.today.flatMap((g) => g.cases);
   const next = agenda.next?.groups.flatMap((g) => g.cases) ?? [];
@@ -65,7 +81,16 @@ export function TodayView({ diary, now }: { diary: Diary; now: Date }) {
             Demo diary. The cases are fictional.
           </p>
         )}
+        {diary.savedAt && (
+          <p role="status" className="mt-1 text-[15px] leading-[1.45] font-semibold text-caution">
+            Offline. Showing your diary as it was at{" "}
+            {format(new Date(diary.savedAt), "h:mm a, d MMMM")}.
+          </p>
+        )}
       </div>
+
+      <WaitingSlip items={waiting} online={online} />
+      <InstallCard />
 
       {focus ? (
         <CauseListBoard focus={focus} now={now} yourCourt={yourCourtCount(diary)} />
@@ -105,7 +130,9 @@ export function TodayView({ diary, now }: { diary: Diary; now: Date }) {
 
 export function TodayPage() {
   const { data } = useDiary();
+  const waiting = useOutbox();
+  const online = useOnline();
   const [now] = useState(() => new Date());
   if (!data) return null;
-  return <TodayView diary={data} now={now} />;
+  return <TodayView diary={data} now={now} waiting={waiting} online={online} />;
 }

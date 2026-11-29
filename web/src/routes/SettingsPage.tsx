@@ -1,13 +1,16 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useState } from "react";
 import { Page } from "@/components/layout/Page";
 import { resetOnboarding } from "@/features/onboarding/onboarding";
+import { INSTALL_LABEL, IosInstallSheet } from "@/features/settings/InstallApp";
 import {
   useCapabilities,
   useDeleteWorkspace,
   useSetAiConsent,
   useWorkspace,
 } from "@/lib/api/queries";
+import { useInstall } from "@/lib/pwa/install";
 
 const LABELS = {
   stt: "Speech to text",
@@ -23,6 +26,8 @@ export function SettingsPage() {
   const setConsent = useSetAiConsent();
   const remove = useDeleteWorkspace();
   const consent = workspace.data?.ai_consent ?? false;
+  const install = useInstall();
+  const [steps, setSteps] = useState(false);
   return (
     <Page
       title="Settings"
@@ -129,6 +134,22 @@ export function SettingsPage() {
       <h2 className="mt-8 mb-2 text-[21px] leading-[1.2] font-display">This device</h2>
       <ul className="border-b border-line">
         <li className="border-t border-line">
+          {install.state === "installed" || install.state === "unavailable" ? (
+            <p className="flex min-h-14 items-center py-3 text-lg font-medium text-ink-dim">
+              {INSTALL_LABEL[install.state]}
+            </p>
+          ) : (
+            <button
+              type="button"
+              onClick={() => (install.state === "prompt" ? void install.install() : setSteps(true))}
+              className="flex min-h-14 w-full items-center justify-between gap-3 py-3 text-left text-lg font-medium"
+            >
+              {INSTALL_LABEL[install.state]}
+              <ChevronRight aria-hidden="true" className="size-5 text-ink-dim" />
+            </button>
+          )}
+        </li>
+        <li className="border-t border-line">
           <button
             type="button"
             onClick={() => {
@@ -142,6 +163,7 @@ export function SettingsPage() {
           </button>
         </li>
       </ul>
+      <IosInstallSheet open={steps} onClose={() => setSteps(false)} />
     </Page>
   );
 }

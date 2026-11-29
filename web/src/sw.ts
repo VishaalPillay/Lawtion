@@ -20,5 +20,9 @@ registerRoute(
   }),
 );
 
-self.skipWaiting();
+// A new version waits until the lawyer taps Update (never mid-recording): the page posts
+// SKIP_WAITING, then reloads once the new worker takes over.
+self.addEventListener("message", (event) => {
+  if (event.data?.type === "SKIP_WAITING") void self.skipWaiting();
+});
 clientsClaim();
