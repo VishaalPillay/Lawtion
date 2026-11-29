@@ -1,0 +1,13 @@
+# Covers: "reserved for orders" with no next date -> next_date must stay empty, not guessed.
+tags: [order-reserved, no-next-date]
+transcript: >-
+  Kavitha versus Kaveri Co-operative Bank. Arguments are over on both sides and
+  the judge has reserved the matter for orders. No next date given.
+input_language: en
+today: 2026-12-01
+expected:
+  case_title: Kavitha vs Kaveri Co-operative Bank
+  outcome: order_reserved
+  next_date: null
+  next_date_status: missing
+  tasks: []

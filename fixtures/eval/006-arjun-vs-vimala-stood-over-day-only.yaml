@@ -1,0 +1,16 @@
+# Covers: "stood over to" + day only ("the 22nd") -> month and year inferred from today.
+tags: [adjourned, stood-over, day-only, inferred]
+transcript: >-
+  Arjun versus Vimala, the rent control petition stood over to the 22nd for enquiry.
+  I need to file the vakalat for the second petitioner.
+input_language: en
+today: 2026-12-03
+expected:
+  case_title: Arjun vs Vimala
+  outcome: adjourned
+  next_date: 2026-12-22
+  next_date_status: inferred
+  next_purpose: Enquiry
+  tasks:
+    - owner: lawyer
+      description: File vakalat for second petitioner

@@ -1,0 +1,14 @@
+# Covers: order reserved WITH a date for pronouncement ("orders on 16th December").
+tags: [order-reserved, dated, single-party, inferred]
+transcript: >-
+  Bail petition of Vignesh, Crl.M.P. 3301 of 2026, heard in full. Orders on 16th December.
+input_language: en
+today: 2026-12-11
+expected:
+  case_title: Vignesh bail petition
+  case_number: Crl.M.P. 3301/2026
+  outcome: order_reserved
+  next_date: 2026-12-16
+  next_date_status: inferred
+  next_purpose: Orders
+  tasks: []

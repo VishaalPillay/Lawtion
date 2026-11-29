@@ -1,0 +1,15 @@
+# Covers: duration-relative date "by two weeks" (2026-12-01 + 14 days = 2026-12-15).
+tags: [adjourned, relative-duration]
+transcript: >-
+  Hearing in Sundar versus Prakash adjourned by two weeks for want of time.
+  Client must come for the next hearing.
+input_language: en
+today: 2026-12-01
+expected:
+  case_title: Sundar vs Prakash
+  outcome: adjourned
+  next_date: 2026-12-15
+  next_date_status: inferred   # exact day not said; court may pick a nearby date
+  tasks:
+    - owner: client
+      description: Attend next hearing

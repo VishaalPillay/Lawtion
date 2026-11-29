@@ -1,0 +1,15 @@
+# Covers: Tanglish (Tamil in Latin script), English month name, client task in Tamil.
+tags: [tanglish, adjourned, client-task, inferred]
+transcript: >-
+  Rajesh vs Ganesan case la judge adjourn pannitaanga, next date January 20.
+  Client kitta Aadhaar copy kondu vara sollanum.
+input_language: ta
+today: 2026-12-03
+expected:
+  case_title: Rajesh vs Ganesan
+  outcome: adjourned
+  next_date: 2027-01-20
+  next_date_status: inferred
+  tasks:
+    - owner: client
+      description: Bring Aadhaar copy

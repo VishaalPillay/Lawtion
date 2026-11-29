@@ -1,0 +1,19 @@
+# Covers: "disposed", no next date, two lawyer tasks.
+tags: [disposed, no-next-date, multiple-lawyer-tasks]
+transcript: >-
+  Selvam versus Anbu, cheque bounce case C.C. 112 of 2025. Disposed today,
+  settled in the Lok Adalat. I need to inform the client and I have to apply
+  for the certified copy of the award.
+input_language: en
+today: 2026-12-01
+expected:
+  case_title: Selvam vs Anbu
+  case_number: C.C. 112/2025
+  outcome: disposed
+  next_date: null
+  next_date_status: missing
+  tasks:
+    - owner: lawyer
+      description: Inform client of settlement
+    - owner: lawyer
+      description: Apply for certified copy of the award

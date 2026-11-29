@@ -1,0 +1,17 @@
+# Covers: date spoken in words ("twenty-first January 2027"), counselling purpose.
+tags: [adjourned, date-in-words, explicit-year, client-task]
+transcript: >-
+  Nagarajan versus Bhuvana divorce petition. Counselling is not completed, so it is
+  posted to twenty-first January 2027 for the counselling report. Client must attend
+  the counselling session before that.
+input_language: en
+today: 2026-12-14
+expected:
+  case_title: Nagarajan vs Bhuvana
+  outcome: adjourned
+  next_date: 2027-01-21
+  next_date_status: ok
+  next_purpose: Counselling report
+  tasks:
+    - owner: client
+      description: Attend counselling session

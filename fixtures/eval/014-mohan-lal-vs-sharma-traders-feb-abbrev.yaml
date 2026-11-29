@@ -1,0 +1,16 @@
+# Covers: Indian English phrasing, abbreviated month "Feb", part-heard evidence.
+tags: [heard, month-abbrev, client-task, inferred]
+transcript: >-
+  Case of Mohan Lal versus Sharma Traders, plaintiff side evidence part heard.
+  Next date is 12th Feb. Client has to come in person with his ID proof.
+input_language: en
+today: 2026-12-08
+expected:
+  case_title: Mohan Lal vs Sharma Traders
+  outcome: heard
+  next_date: 2027-02-12
+  next_date_status: inferred
+  next_purpose: Plaintiff evidence
+  tasks:
+    - owner: client
+      description: Appear in person with ID proof

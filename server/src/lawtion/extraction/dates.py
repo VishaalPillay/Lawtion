@@ -1,0 +1,291 @@
+"""Date grammar for spoken hearing updates.
+
+Why not `dateparser.search_dates`? On our eval set it read "of 2025" in a case number as a
+date and resolved "Last hearing was on 2nd December" to December 2027. The confirm card
+needs every candidate date with its exact span and surrounding words, so we find them with
+our own patterns, resolve them against `today`, then score which one is the *next* date.
+
+Resolution rules (docs/ARCHITECTURE.md "Dates are dangerous"):
+- no year spoken -> the first such date after today, status `inferred`
+- "next Monday"  -> the first Monday after today, status `inferred` (Indian usage varies)
+- "by two weeks" -> today + 14 days, status `inferred` (the court picks the exact day)
+- "tomorrow"     -> today + 1, status `ok`
+- DD/MM order for numeric dates (6.1.2027 is 6 January)
+"""
+
+import calendar
+import re
+from dataclasses import dataclass, field
+from datetime import date, timedelta
+
+from lawtion.extraction.lexicon import (
+    MONTHS,
+    NEGATIONS,
+    NEXT_DATE_CUES,
+    NUMBER_WORDS,
+    ORDINALS,
+    PAST_CUES,
+    WEEKDAYS,
+)
+
+
+@dataclass
+class DateCandidate:
+    value: date
+    start: int
+    end: int
+    text: str
+    year_spoken: bool
+    kind: str  # absolute | day_only | next_month | weekday | duration | tomorrow
+    notes: list[str] = field(default_factory=list)
+    score: int = 0
+
+    @property
+    def inferred(self) -> bool:
+        return (
+            self.kind in {"day_only", "next_month", "duration", "numeric_dm"}
+            or (self.kind == "weekday" and "next" in self.text.lower())
+            or (self.kind == "absolute" and not self.year_spoken)
+        )
+
+
+def _alt(words: list[str]) -> str:
+    return "|".join(re.escape(w) for w in sorted(words, key=len, reverse=True))
+
+
+_MONTH = rf"(?P<month>{_alt(list(MONTHS))})\.?"
+_ORD = _alt(list(ORDINALS))
+_DAY = rf"(?:(?P<dnum>\d{{1,2}})(?!\d)(?:\s*(?:st|nd|rd|th))?|(?P<dword>{_ORD}))"
+_YEAR = r"(?:,?\s*(?P<year>(?:19|20)\d{2})(?!\d))?"
+_WD = _alt(list(WEEKDAYS))
+_NUM = rf"(?:\d{{1,2}}|{_alt(list(NUMBER_WORDS))})"
+_L = r"(?<![\w])"  # left word edge that also works next to Tamil/Devanagari
+_R = r"(?![\w])"
+
+_FLAGS = re.IGNORECASE
+PATTERNS: list[tuple[str, re.Pattern[str]]] = [
+    (
+        "numeric_dmy",
+        re.compile(
+            r"(?<![\d])(?<![\d][./])(?P<d>\d{1,2})[./-](?P<m>\d{1,2})[./-](?P<y>\d{4}|\d{2})"
+            r"(?![\d])(?![./]\d)"
+        ),
+    ),
+    (
+        # "adjourned to 4/1": day/month without a year. Only trusted right after a posting
+        # cue (see score_candidates), so "5.5 lakhs" never becomes 5 May.
+        "numeric_dm",
+        re.compile(r"(?<![\d])(?<![\d][./])(?P<d>\d{1,2})[./](?P<m>\d{1,2})(?![\d])(?![./]\d)"),
+    ),
+    (
+        "next_month",
+        re.compile(rf"{_L}(?:the\s+)?{_DAY}\s+of\s+(?:the\s+)?next\s+month{_R}", _FLAGS),
+    ),
+    (
+        "day_month",
+        re.compile(
+            rf"{_L}(?:the\s+)?{_DAY}\s*(?:day\s+)?(?:of\s+)?(?:the\s+month\s+of\s+)?{_MONTH}{_R}{_YEAR}",
+            _FLAGS,
+        ),
+    ),
+    ("month_day", re.compile(rf"{_L}{_MONTH}\s+(?:the\s+)?{_DAY}{_R}{_YEAR}", _FLAGS)),
+    ("tomorrow", re.compile(rf"{_L}(?:(?P<dat>day\s+after\s+)?tomorrow|nalaikku|நாளை){_R}", _FLAGS)),
+    (
+        "weekday",
+        re.compile(
+            rf"{_L}(?:(?P<mod>next|this|coming|upcoming|following|on)\s+)?(?P<nw>next\s+week\s+)?"
+            rf"(?P<wd>{_WD}){_R}(?P<nw2>\s+next\s+week)?",
+            _FLAGS,
+        ),
+    ),
+    (
+        "duration",
+        re.compile(
+            rf"{_L}(?P<prep>by|after|in|within|for)\s+(?:(?:another|a\s+further|further)\s+)?"
+            rf"(?:(?P<n>{_NUM})\s+(?P<unit>days?|weeks?|months?)|(?P<fort>a\s+fortnight))"
+            rf"|{_L}(?P<nextweek>next\s+week){_R}",
+            _FLAGS,
+        ),
+    ),
+    (
+        # "to the 22nd", "on 5th": a day with no month. Must not be "the 2nd petitioner".
+        "day_only",
+        re.compile(
+            r"(?<![\w])(?:to|on|till|for)\s+(?:the\s+)?(?P<dnum>\d{1,2})\s*(?:st|nd|rd|th)(?![\w])"
+            r"(?!\s+(?:petitioner|respondent|defendant|plaintiff|witness|accused|floor|hall|"
+            r"court|time|item|row|appeal|application))",
+            _FLAGS,
+        ),
+    ),
+]
+
+_CUE_BEFORE = re.compile(
+    rf"(?:{'|'.join(NEXT_DATE_CUES)}|adjourn\w*)(?:\W+(?:the|to|on|is|was|of|for|till|until|"
+    r"uh|um|so|date|day|be|it|matter|case|hearing|again|now)){0,4}[\W]*$",
+    _FLAGS,
+)
+_CUE_AFTER = re.compile(r"^\s*(?:க்கு|அன்று|ku|kku|ko|tak|को)", _FLAGS)
+_SENTENCE_CUE = re.compile(
+    rf"(?:{'|'.join(NEXT_DATE_CUES)}|adjourn\w*|ஒத்திவைக்க|ஒத்தி|tare?e?kh)", _FLAGS
+)
+_PAST_BEFORE = re.compile(rf"(?:{'|'.join(PAST_CUES)})(?:\W+\w+){{0,3}}\W*$", _FLAGS)
+_NEGATION = re.compile(NEGATIONS, _FLAGS)
+_TASK_MODAL = re.compile(
+    r"\b(?:i|we)\s+(?:have|need|must|will|should|'ll)\b|\b(?:has|have|need|needs)\s+to\b", _FLAGS
+)
+
+
+def _day(m: re.Match[str]) -> int | None:
+    if m.groupdict().get("dnum"):
+        return int(m.group("dnum"))
+    word = m.groupdict().get("dword")
+    return ORDINALS.get(word.lower().replace("  ", " ")) if word else None
+
+
+def _safe(y: int, mo: int, d: int) -> date | None:
+    try:
+        return date(y, mo, d)
+    except ValueError:
+        return None
+
+
+def _roll_forward(mo: int, d: int, today: date) -> date | None:
+    """The first (month, day) strictly after today."""
+    for y in (today.year, today.year + 1):
+        cand = _safe(y, mo, d)
+        if cand and cand > today:
+            return cand
+    return None
+
+
+def _add_months(start: date, months: int) -> date:
+    mo = start.month - 1 + months
+    y, mo = start.year + mo // 12, mo % 12 + 1
+    return date(y, mo, min(start.day, calendar.monthrange(y, mo)[1]))
+
+
+def _resolve(kind: str, m: re.Match[str], today: date) -> DateCandidate | None:
+    text = m.group(0)
+    notes: list[str] = []
+    year_spoken = False
+    value: date | None = None
+
+    if kind == "numeric_dmy":
+        y = int(m.group("y"))
+        y = y + 2000 if y < 100 else y
+        value, year_spoken, kind = _safe(y, int(m.group("m")), int(m.group("d"))), True, "absolute"
+    elif kind == "numeric_dm":
+        value = _roll_forward(int(m.group("m")), int(m.group("d")), today)
+        if value:
+            notes.append(f"Read as day/month; year assumed {value.year}.")
+    elif kind in {"day_month", "month_day"}:
+        d = _day(m)
+        mo = MONTHS[m.group("month").lower()]
+        if d is None:
+            return None
+        if m.group("year"):
+            value, year_spoken = _safe(int(m.group("year")), mo, d), True
+        else:
+            value = _roll_forward(mo, d, today)
+            if value:
+                notes.append(f"Year not said: assumed {value.year}.")
+        kind = "absolute"
+    elif kind == "next_month":
+        d = _day(m)
+        nm = _add_months(today.replace(day=1), 1)
+        value = _safe(nm.year, nm.month, d) if d else None
+        notes.append("Read as the next calendar month.")
+    elif kind == "day_only":
+        d = int(m.group("dnum"))
+        for months_ahead in (0, 1):
+            base = _add_months(today.replace(day=1), months_ahead)
+            cand = _safe(base.year, base.month, d)
+            if cand and cand > today:
+                value = cand
+                break
+        notes.append("Only the day was said: month and year assumed.")
+    elif kind == "tomorrow":
+        value = today + timedelta(days=2 if m.group("dat") else 1)
+    elif kind == "weekday":
+        wd = WEEKDAYS[m.group("wd").lower()]
+        ahead = (wd - today.weekday()) % 7 or 7
+        value = today + timedelta(days=ahead)
+        if m.group("nw") or m.group("nw2"):
+            monday_next_week = today + timedelta(days=7 - today.weekday())
+            value = monday_next_week + timedelta(days=wd)
+            notes.append("Read as that day in the coming week.")
+        elif (m.group("mod") or "").lower() == "next":
+            notes.append(
+                f"'{text.strip()}' read as {value:%A %d %B %Y}; check if the week after was meant."
+            )
+    elif kind == "duration":
+        if (m.group("prep") or "").lower() == "within":
+            return None  # "within four weeks" is a deadline inside a direction, not a posting
+        if m.group("nextweek"):
+            value = today + timedelta(days=7)
+        elif m.group("fort"):
+            value = today + timedelta(days=14)
+        else:
+            raw = m.group("n").lower()
+            n = int(raw) if raw.isdigit() else NUMBER_WORDS[raw]
+            unit = m.group("unit").lower()
+            if unit.startswith("day"):
+                value = today + timedelta(days=n)
+            elif unit.startswith("week"):
+                value = today + timedelta(weeks=n)
+            else:
+                value = _add_months(today, n)
+        notes.append("Only a gap was said, not the exact day: the court may pick a nearby date.")
+
+    if value is None:
+        return None
+    return DateCandidate(value, m.start(), m.end(), text, year_spoken, kind, notes)
+
+
+def find_dates(text: str, today: date) -> list[DateCandidate]:
+    """Every date-like span in the text, resolved against today. Non-overlapping."""
+    taken: list[tuple[int, int]] = []
+    found: list[DateCandidate] = []
+    for kind, pat in PATTERNS:
+        for m in pat.finditer(text):
+            if any(m.start() < e and s < m.end() for s, e in taken):
+                continue
+            cand = _resolve(kind, m, today)
+            if cand is None:
+                continue
+            taken.append((m.start(), m.end()))
+            found.append(cand)
+    return sorted(found, key=lambda c: c.start)
+
+
+def _sentence_bounds(text: str, pos: int) -> tuple[int, int]:
+    start = max(text.rfind(".", 0, pos), text.rfind("?", 0, pos), text.rfind("!", 0, pos))
+    # Skip abbreviations like "O.S." / "No." when finding the sentence start.
+    while start > 0 and re.search(r"(?:\b[A-Za-z]{1,3}\.)$", text[: start + 1]):
+        start = max(text.rfind(".", 0, start), -1)
+    ends = [i for i in (text.find(".", pos), text.find("?", pos), text.find("!", pos)) if i != -1]
+    return start + 1, (min(ends) if ends else len(text))
+
+
+def score_candidates(text: str, today: date, cands: list[DateCandidate]) -> None:
+    """How likely each candidate is the next hearing date. Mutates `score`."""
+    for c in cands:
+        before = text[max(0, c.start - 60) : c.start]
+        s_start, s_end = _sentence_bounds(text, c.start)
+        sentence = text[s_start:s_end]
+        score = 0
+        if _CUE_BEFORE.search(before) or _CUE_BEFORE.search(c.text):
+            score += 4
+        if _CUE_AFTER.search(text[c.end : c.end + 8]):
+            score += 3
+        if _SENTENCE_CUE.search(sentence) and not _NEGATION.search(sentence):
+            score += 2
+        if _PAST_BEFORE.search(before) or re.search(r"\blast\b|\bprevious", sentence, _FLAGS):
+            score -= 6
+        if _TASK_MODAL.search(text[s_start : c.start]) and score < 4:
+            score -= 3  # "I need to check the cause list tomorrow" is a task deadline
+        if c.kind == "numeric_dm" and score < 4:
+            score -= 10  # a bare "5.5" is a number unless a posting cue sits right before it
+        if c.value <= today:
+            score -= 10
+        c.score = score

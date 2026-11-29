@@ -1,0 +1,16 @@
+# Covers: "next Friday" said ON a Friday (2026-12-04 Fri -> 2026-12-11). Classic ambiguity.
+tags: [adjourned, relative-date, edge-case]
+transcript: >-
+  Chitra versus Mani, adjourned to next Friday for filing of documents.
+  I need to file the documents list.
+input_language: en
+today: 2026-12-04
+expected:
+  case_title: Chitra vs Mani
+  outcome: adjourned
+  next_date: 2026-12-11
+  next_date_status: inferred
+  next_purpose: Filing of documents
+  tasks:
+    - owner: lawyer
+      description: File list of documents

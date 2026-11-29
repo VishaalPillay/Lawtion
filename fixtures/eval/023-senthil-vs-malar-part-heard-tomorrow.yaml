@@ -1,0 +1,16 @@
+# Covers: "part heard, continued tomorrow" -> outcome heard, next date = today + 1.
+tags: [heard, relative-date, tomorrow]
+transcript: >-
+  Arguments part heard in Senthil versus Malar, to be continued tomorrow.
+  I have to keep the case law compilation ready.
+input_language: en
+today: 2026-12-17
+expected:
+  case_title: Senthil vs Malar
+  outcome: heard
+  next_date: 2026-12-18
+  next_date_status: ok
+  next_purpose: Continuation of arguments
+  tasks:
+    - owner: lawyer
+      description: Prepare case law compilation

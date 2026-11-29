@@ -1,0 +1,12 @@
+# Covers: numeric Indian DD.MM.YYYY date (6.1.2027 = 6 January, NOT 1 June).
+tags: [adjourned, numeric-date, ddmm, explicit-year, no-tasks]
+transcript: >-
+  Advocates boycott today. Gopal versus Revathi adjourned to 6.1.2027.
+input_language: en
+today: 2026-12-16
+expected:
+  case_title: Gopal vs Revathi
+  outcome: adjourned
+  next_date: 2027-01-06
+  next_date_status: ok
+  tasks: []

@@ -1,0 +1,16 @@
+# Covers: speech fillers and disfluency as STT would really produce them; "other side" cue.
+tags: [adjourned, disfluent, opposite-party-task, inferred]
+transcript: >-
+  Uh, so, in that, uh, Pandian versus Rajam matter, yeah, they gave next date,
+  um, 30th December, for filing counter. Other side has to file the counter.
+input_language: en
+today: 2026-12-14
+expected:
+  case_title: Pandian vs Rajam
+  outcome: adjourned
+  next_date: 2026-12-30
+  next_date_status: inferred
+  next_purpose: Counter
+  tasks:
+    - owner: opposite_party
+      description: File counter

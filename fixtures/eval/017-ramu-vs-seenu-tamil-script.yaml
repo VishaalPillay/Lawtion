@@ -1,0 +1,16 @@
+# Covers: Tamil script transcript (what Sarvam ta-IN would return).
+# Translation: "Ramu vs Seenu case adjourned to January 8. Client must bring a copy of the deed."
+tags: [tamil, adjourned, client-task, inferred]
+transcript: >-
+  ராமு எதிர் சீனு வழக்கு ஜனவரி 8 க்கு ஒத்திவைக்கப்பட்டது.
+  கட்சிக்காரர் பத்திர நகல் கொண்டு வர வேண்டும்.
+input_language: ta
+today: 2026-12-14
+expected:
+  case_title: Ramu vs Seenu
+  outcome: adjourned
+  next_date: 2027-01-08
+  next_date_status: inferred
+  tasks:
+    - owner: client
+      description: Bring copy of the deed
