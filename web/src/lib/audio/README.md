@@ -31,8 +31,12 @@ server →  text:   {"type":"final","text":"…"}     exactly once, then the ser
 server →  text:   {"type":"error","message":"…"}  then close
 ```
 
-The client queues audio until the socket opens, keeps the last partial if the final never
-arrives (4 s timeout), and reports a network error only when nothing was heard.
+The client queues audio until the socket opens and keeps the last partial if the final never
+arrives (4 s timeout). If the stream fails before any words come back (the relay isn't there,
+or it drops), the recording carries on with the `browser` engine, and every later tap that
+visit skips the stream. It reports a network error only when nothing was heard and there is
+no browser recognizer, or the lawyer had already stopped. On iOS the recognizer may refuse to
+start outside the tap; the next tap then uses it directly (not yet checked on a device).
 
 Not built yet: `POST /api/stt` batch fallback (needs the endpoint) and recording into the
 offline outbox (M4).
