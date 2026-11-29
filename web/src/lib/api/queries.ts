@@ -1,5 +1,6 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
-import { api } from "./client";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { api, type Schemas } from "./client";
+import { ok, withSession } from "./session";
 
 export function useCapabilities() {
   return useQuery({
@@ -34,5 +35,73 @@ export function useExtractDraft() {
         throw new Error("Could not reach LAWTION to understand the update");
       return data;
     },
+  });
+}
+
+/**
+ * Confirm and save: POST /api/hearings, the only write in the core flow. On success the
+ * diary reloads so Today, the case and Tasks show the new next date and tasks.
+ */
+export function useSaveHearing() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (entry: Schemas["ConfirmedHearing"]) =>
+      ok(await withSession(() => api.POST("/api/hearings", { body: entry })), "save the entry"),
+    onSuccess: () => client.invalidateQueries({ queryKey: ["diary"] }),
+  });
+}
+
+/**
+ * The client update for a saved hearing in one language, from the server's checked templates
+ * (and Sarvam translation when a key is set). Never sent by us.
+ */
+export function useClientMessage(hearingId: string | null, language: Schemas["Language"]) {
+  return useQuery({
+    queryKey: ["client-message", hearingId, language],
+    enabled: hearingId !== null,
+    staleTime: Number.POSITIVE_INFINITY,
+    retry: 1,
+    queryFn: async () =>
+      ok(
+        await withSession(() =>
+          api.POST("/api/hearings/{hearing_id}/message", {
+            params: { path: { hearing_id: hearingId ?? "" } },
+            body: { language },
+          }),
+        ),
+        "draft the client update",
+      ),
+  });
+}
+
+/** The caller's workspace (demo or real, and whether AI is allowed). */
+export function useWorkspace() {
+  return useQuery({
+    queryKey: ["workspace"],
+    queryFn: async () => ok(await withSession(() => api.GET("/api/workspace")), "open settings"),
+  });
+}
+
+export function useSetAiConsent() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (aiConsent: boolean) =>
+      ok(
+        await withSession(() => api.PATCH("/api/workspace", { body: { ai_consent: aiConsent } })),
+        "change AI consent",
+      ),
+    onSuccess: (ws) => client.setQueryData(["workspace"], ws),
+  });
+}
+
+/** Delete the whole workspace (DPDP). The next screen starts a fresh demo diary. */
+export function useDeleteWorkspace() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const { response } = await api.DELETE("/api/workspace");
+      if (!response.ok && response.status !== 401) throw new Error("Could not delete your data");
+    },
+    onSuccess: () => client.removeQueries(),
   });
 }

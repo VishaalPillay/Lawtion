@@ -1,8 +1,30 @@
-import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { fireEvent, render as rtlRender, screen } from "@testing-library/react";
+import type { ReactElement } from "react";
+import { describe, expect, it, vi } from "vitest";
 import { toConfirmed, toReview } from "@/features/confirm/draft";
 import { SAMPLE_DRAFT } from "@/features/confirm/sampleDraft";
 import { ClientUpdate } from "./ClientUpdate";
+
+// The saved hearing's message comes from POST /api/hearings/{id}/message.
+const server = vi.hoisted(() => ({
+  POST: vi.fn(async () => ({
+    data: {
+      language: "ta",
+      body: "வணக்கம் from the server",
+      gloss_en: "Hello from the server",
+      flags: [],
+      source: "template",
+    },
+    response: new Response(null, { status: 200 }),
+  })),
+}));
+vi.mock("@/lib/api/client", () => ({ api: server }));
+
+function render(ui: ReactElement) {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return rtlRender(<QueryClientProvider client={client}>{ui}</QueryClientProvider>);
+}
 
 const entry = toConfirmed(toReview(SAMPLE_DRAFT));
 const client = {
@@ -31,6 +53,17 @@ describe("ClientUpdate", () => {
     expect(link).toHaveAttribute("href", "https://wa.me/919800000001?text=See%20you%20in%20court.");
     expect(link).toHaveAttribute("target", "_blank");
     expect(screen.getByText(/Never sent automatically/)).toBeInTheDocument();
+  });
+
+  it("uses the server's checked template once the hearing is saved", async () => {
+    render(<ClientUpdate entry={entry} hearingId="h-1" client={client} onDone={() => {}} />);
+    expect(await screen.findByText("வணக்கம் from the server")).toBeInTheDocument();
+    expect(screen.getByText("Hello from the server")).toBeInTheDocument();
+    expect(screen.getByText(/Saved to the diary/)).toBeInTheDocument();
+    expect(server.POST).toHaveBeenCalledWith("/api/hearings/{hearing_id}/message", {
+      params: { path: { hearing_id: "h-1" } },
+      body: { language: "ta" },
+    });
   });
 
   it("still lets the lawyer share when no client is on file", () => {

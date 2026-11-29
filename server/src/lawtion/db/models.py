@@ -86,7 +86,13 @@ class Case(TimestampMixin, Base):
         ForeignKey("client.id", ondelete="SET NULL")
     )
     status: Mapped[str] = mapped_column(String(16), default="active")
+    # Denormalised from the latest saved hearing (or set by hand for a new case), so lists
+    # sort and search without joining every hearing.
+    next_date: Mapped[date | None] = mapped_column(Date, index=True)
+    next_purpose: Mapped[str | None] = mapped_column(String(300))
+    last_outcome: Mapped[Outcome | None] = mapped_column(_enum(Outcome, "outcome"))
 
+    client: Mapped[Client | None] = relationship()
     hearings: Mapped[list["HearingEntry"]] = relationship(back_populates="case")
 
     __table_args__ = (

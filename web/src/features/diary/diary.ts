@@ -7,7 +7,8 @@ import {
   parseISO,
   startOfDay,
 } from "date-fns";
-import type { Schemas } from "@/lib/api/client";
+import { api, type Schemas } from "@/lib/api/client";
+import { ok, withSession } from "@/lib/api/session";
 
 type TaskOwner = Schemas["TaskOwner"];
 type Outcome = Schemas["Outcome"];
@@ -260,17 +261,74 @@ export function demoDiary(today: Date): Diary {
   };
 }
 
-const diaryKey = () => ["diary", format(new Date(), "yyyy-MM-dd")];
+export const diaryKey = () => ["diary", format(new Date(), "yyyy-MM-dd")];
 
-/**
- * The lawyer's diary. TODO(workstream C contract): replace the demo with GET /api/cases and
- * GET /api/tasks once they are in the OpenAPI schema; the screens read only this hook.
- */
+/** One case from the API, in the shape the diary screens read. */
+export function caseFromApi(c: Schemas["CaseDetail"]): DiaryCase {
+  return {
+    id: c.id,
+    caseNumber: c.case_number ?? "",
+    title: c.title,
+    category: c.category ?? "",
+    courtName: c.court_name ?? "",
+    courtHall: c.court_hall ?? "",
+    clientName: c.client_name ?? "",
+    clientPhone: c.client_phone ?? "",
+    clientLanguage: c.client_language ?? "en",
+    nextDate: c.next_date ?? null,
+    // The cause-list item number is not on record yet: screens show "--", never a guess.
+    item: null,
+    purpose: c.next_purpose ?? "",
+    history: (c.history ?? []).map((h) => ({
+      id: h.id,
+      date: h.hearing_date,
+      outcome: h.outcome,
+      purpose: h.next_purpose ?? null,
+      note: null,
+      directions: h.directions ?? [],
+      shared: h.client_update_shared ?? false,
+    })),
+  };
+}
+
+export function taskFromApi(t: Schemas["TaskOut"]): DiaryTask {
+  return {
+    id: t.id,
+    caseId: t.case_id,
+    owner: t.owner,
+    description: t.description,
+    done: t.status === "done",
+  };
+}
+
+/** Load the whole diary: the workspace, every case with its history, and every task. */
+export async function fetchDiary(): Promise<Diary> {
+  const workspace = ok(await withSession(() => api.GET("/api/workspace")), "open your diary");
+  const [summaries, tasks] = await Promise.all([
+    withSession(() => api.GET("/api/cases")).then((r) => ok(r, "load your cases")),
+    withSession(() => api.GET("/api/tasks")).then((r) => ok(r, "load your tasks")),
+  ]);
+  // TODO(workstream C): one call for list + history; per-case detail is fine for a diary of tens.
+  const details = await Promise.all(
+    summaries.map((c) =>
+      withSession(() =>
+        api.GET("/api/cases/{case_id}", { params: { path: { case_id: c.id } } }),
+      ).then((r) => ok(r, "load a case")),
+    ),
+  );
+  return {
+    demo: workspace.kind === "demo",
+    cases: details.map(caseFromApi),
+    tasks: tasks.map(taskFromApi),
+  };
+}
+
+/** The lawyer's diary from the API. The screens read only this hook. */
 export function useDiary() {
   return useQuery({
     queryKey: diaryKey(),
-    queryFn: async () => demoDiary(new Date()),
-    staleTime: Number.POSITIVE_INFINITY,
+    queryFn: fetchDiary,
+    staleTime: 30_000,
   });
 }
 
@@ -305,16 +363,37 @@ export function newCaseFrom(input: NewCase, id: string): DiaryCase {
   };
 }
 
-/**
- * Quick-add a case. TODO(workstream C contract): POST /api/cases. Until then the case lives in
- * this device's diary cache for the session, and the screen says so.
- */
+const orNull = (s: string) => s.trim() || null;
+
+/** Quick-add a case: POST /api/cases, then show it in every screen straight away. */
 export function useAddCase() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: async (input: NewCase) => newCaseFrom(input, crypto.randomUUID()),
+    mutationFn: async (input: NewCase): Promise<DiaryCase> => {
+      const created = ok(
+        await withSession(() =>
+          api.POST("/api/cases", {
+            body: {
+              case_number: input.caseNumber.trim(),
+              petitioner: input.petitioner.trim(),
+              respondent: input.respondent.trim(),
+              category: orNull(input.category),
+              court_name: orNull(input.courtName),
+              court_hall: orNull(input.courtHall),
+              client_name: orNull(input.clientName),
+              client_phone: orNull(input.clientPhone.replace(/[^\d+]/g, "")),
+              client_language: input.clientLanguage,
+              next_date: input.nextDate,
+            },
+          }),
+        ),
+        "file the case",
+      );
+      return caseFromApi({ ...created, history: [], open_tasks: [] });
+    },
     onSuccess: (added) => {
       client.setQueryData<Diary>(diaryKey(), (d) => (d ? { ...d, cases: [...d.cases, added] } : d));
+      void client.invalidateQueries({ queryKey: ["diary"] });
     },
   });
 }
@@ -424,13 +503,31 @@ export function greeting(now: Date) {
 }
 
 /**
- * Tick a task off (or back on). TODO(workstream C contract): PATCH /api/tasks/{id}. Until
- * then the tick lives in this device's diary cache, shared by every screen.
+ * Tick a task off (or back on, for Overrule). The tick shows at once on every screen, then
+ * PATCH /api/tasks/{id} saves it; if the save fails the tick is undone and the diary reloads.
  */
 export function useToggleTask() {
   const client = useQueryClient();
-  return (taskId: string) =>
-    client.setQueryData<Diary>(diaryKey(), (d) =>
-      d ? { ...d, tasks: d.tasks.map((t) => (t.id === taskId ? { ...t, done: !t.done } : t)) } : d,
-    );
+  return (taskId: string) => {
+    const key = diaryKey();
+    const before = client.getQueryData<Diary>(key);
+    const task = before?.tasks.find((t) => t.id === taskId);
+    if (!before || !task) return;
+    const done = !task.done;
+    client.setQueryData<Diary>(key, {
+      ...before,
+      tasks: before.tasks.map((t) => (t.id === taskId ? { ...t, done } : t)),
+    });
+    void withSession(() =>
+      api.PATCH("/api/tasks/{task_id}", {
+        params: { path: { task_id: taskId } },
+        body: { status: done ? "done" : "open" },
+      }),
+    )
+      .then((r) => ok(r, "save the task"))
+      .catch(() => {
+        client.setQueryData<Diary>(key, before);
+        void client.invalidateQueries({ queryKey: ["diary"] });
+      });
+  };
 }

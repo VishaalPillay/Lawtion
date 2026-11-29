@@ -2,7 +2,12 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Page } from "@/components/layout/Page";
 import { resetOnboarding } from "@/features/onboarding/onboarding";
-import { useCapabilities } from "@/lib/api/queries";
+import {
+  useCapabilities,
+  useDeleteWorkspace,
+  useSetAiConsent,
+  useWorkspace,
+} from "@/lib/api/queries";
 
 const LABELS = {
   stt: "Speech to text",
@@ -14,6 +19,10 @@ const LABELS = {
 export function SettingsPage() {
   const navigate = useNavigate();
   const { data, isPending, isError } = useCapabilities();
+  const workspace = useWorkspace();
+  const setConsent = useSetAiConsent();
+  const remove = useDeleteWorkspace();
+  const consent = workspace.data?.ai_consent ?? false;
   return (
     <Page
       title="Settings"
@@ -55,6 +64,66 @@ export function SettingsPage() {
             );
           })}
         </ul>
+      )}
+
+      <h2 className="mt-8 mb-2 text-[21px] leading-[1.2] font-light">Privacy</h2>
+      <ul className="border-b border-line">
+        <li className="flex min-h-14 items-center justify-between gap-4 border-t border-line py-3">
+          <span>
+            <span id="ai-consent-label" className="block text-lg font-medium">
+              Allow AI services
+            </span>
+            <span className="block text-[15px] leading-[1.45] font-medium text-ink-dim">
+              Off: nothing you say leaves LAWTION's own rules. On: hearing text may go to the AI
+              services above to read it more accurately.
+            </span>
+          </span>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={consent}
+            aria-labelledby="ai-consent-label"
+            disabled={!workspace.data || setConsent.isPending}
+            onClick={() => setConsent.mutate(!consent)}
+            className={`relative h-8 w-14 shrink-0 rounded-full transition-colors disabled:opacity-50 ${
+              consent ? "bg-ink" : "bg-line"
+            }`}
+          >
+            <span
+              aria-hidden="true"
+              className={`absolute top-1 size-6 rounded-full bg-ground transition-[left] ${
+                consent ? "left-7" : "left-1"
+              }`}
+            />
+          </button>
+        </li>
+        <li className="border-t border-line">
+          <button
+            type="button"
+            disabled={remove.isPending}
+            onClick={() => {
+              const sure = window.confirm(
+                "Delete every case, hearing, task and message in this diary? This cannot be undone.",
+              );
+              if (!sure) return;
+              remove.mutate(undefined, { onSuccess: () => void navigate({ to: "/" }) });
+            }}
+            className="flex min-h-14 w-full items-center justify-between gap-3 py-3 text-left text-lg font-medium text-danger"
+          >
+            {remove.isPending ? "Deleting…" : "Delete my data"}
+            <ChevronRight aria-hidden="true" className="size-5" />
+          </button>
+        </li>
+      </ul>
+      {(setConsent.isError || remove.isError) && (
+        <p role="alert" className="mt-2 text-[15px] font-medium text-danger">
+          {(setConsent.error ?? remove.error)?.message}
+        </p>
+      )}
+      {workspace.data?.kind === "demo" && (
+        <p className="mt-2 text-[15px] leading-[1.45] font-medium text-ink-dim">
+          This is a demo diary with fictional cases. Deleting it starts a fresh one.
+        </p>
       )}
 
       <h2 className="mt-8 mb-2 text-[21px] leading-[1.2] font-light">This device</h2>

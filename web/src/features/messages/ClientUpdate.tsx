@@ -3,6 +3,7 @@ import { useId, useState } from "react";
 import { FrostedPill, PrimaryLink, SecondaryButton } from "@/components/ui/PillButton";
 import { Segmented } from "@/components/ui/Segmented";
 import type { ConfirmedHearing } from "@/features/confirm/ConfirmCard";
+import { useClientMessage } from "@/lib/api/queries";
 import { buildClientMessage, LANGUAGES, type MessageLanguage } from "./compose";
 import { displayPhone, whatsappLink } from "./whatsapp";
 
@@ -15,6 +16,8 @@ export interface ClientOnFile {
 
 interface ClientUpdateProps {
   entry: ConfirmedHearing;
+  /** The saved hearing. With it, the server drafts the message (checked templates, Sarvam). */
+  hearingId?: string | null;
   client: ClientOnFile | null;
   onDone: () => void;
 }
@@ -24,7 +27,7 @@ interface ClientUpdateProps {
  * client's language with an English reading for the lawyer, who can edit it, then shares it.
  * Nothing is ever sent automatically: WhatsApp opens with the text ready and the lawyer sends.
  */
-export function ClientUpdate({ entry, client, onDone }: ClientUpdateProps) {
+export function ClientUpdate({ entry, hearingId = null, client, onDone }: ClientUpdateProps) {
   const [language, setLanguage] = useState<MessageLanguage>(client?.language ?? "ta");
   const [edits, setEdits] = useState<Partial<Record<MessageLanguage, string>>>({});
   const [editing, setEditing] = useState(false);
@@ -32,8 +35,10 @@ export function ClientUpdate({ entry, client, onDone }: ClientUpdateProps) {
   const [shared, setShared] = useState(false);
   const fieldId = useId();
 
-  // TODO(contract): POST /api/hearings/{id}/message (workstream B templates + Sarvam) once it exists.
-  const message = buildClientMessage(
+  // The saved hearing's message comes from the server (POST /api/hearings/{id}/message).
+  // Until it arrives, or if the server can't be reached, the on-device draft stands in.
+  const server = useClientMessage(hearingId, language);
+  const local = buildClientMessage(
     {
       clientName: client?.name ?? "",
       caseNumber: client?.caseNumber ?? "",
@@ -44,6 +49,13 @@ export function ClientUpdate({ entry, client, onDone }: ClientUpdateProps) {
     },
     language,
   );
+  const message = server.data
+    ? {
+        body: server.data.body,
+        gloss: server.data.gloss_en ?? null,
+        flags: server.data.flags ?? [],
+      }
+    : local;
   const edited = edits[language] !== undefined && edits[language] !== message.body;
   const text = edits[language] ?? message.body;
   const firstName = client?.name.split(" ")[0];
@@ -205,7 +217,8 @@ export function ClientUpdate({ entry, client, onDone }: ClientUpdateProps) {
             )}
           </div>
           <p className="text-[13px] leading-[1.45] font-medium text-ink-dim">
-            Never sent automatically. Saving to the diary connects when the hearings API is ready.
+            {hearingId ? "Saved to the diary. " : ""}Never sent automatically.
+            {hearingId && server.isError ? " Showing the on-device draft." : ""}
           </p>
         </div>
       </div>

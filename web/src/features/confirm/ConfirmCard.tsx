@@ -38,6 +38,10 @@ interface ConfirmCardProps {
   onConfirm: (entry: ConfirmedHearing) => void;
   onStartOver: () => void;
   onDiscard: () => void;
+  /** True while POST /api/hearings is saving the confirmed entry. */
+  saving?: boolean;
+  /** Why the last save failed; the lawyer's edits stay on the card. */
+  saveError?: string | null;
 }
 
 /** A diary line: value on top, what it is underneath, its state on the right. Tap to fix. */
@@ -103,7 +107,14 @@ function SectionTitle({ children, status }: { children: ReactNode; status?: Fiel
  * honesty status; the lawyer fixes anything by tapping it. Nothing is saved until "Confirm and
  * save", which stays blocked while the case, outcome or next date is unsettled.
  */
-export function ConfirmCard({ draft, onConfirm, onStartOver, onDiscard }: ConfirmCardProps) {
+export function ConfirmCard({
+  draft,
+  onConfirm,
+  onStartOver,
+  onDiscard,
+  saving = false,
+  saveError = null,
+}: ConfirmCardProps) {
   const [d, dispatch] = useReducer(reviewReducer, draft, toReview);
   const [editing, setEditing] = useState<Editing | null>(null);
   const close = () => setEditing(null);
@@ -343,8 +354,20 @@ export function ConfirmCard({ draft, onConfirm, onStartOver, onDiscard }: Confir
               )}
             </p>
           )}
-          <PrimaryButton disabled={blockers.length > 0} onClick={() => onConfirm(toConfirmed(d))}>
-            Confirm and save
+          {saveError && blockers.length === 0 && (
+            <p
+              role="alert"
+              className="flex items-start gap-2 text-[15px] leading-[1.45] font-medium text-danger"
+            >
+              <CircleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+              {saveError} Nothing was saved; your edits are still here.
+            </p>
+          )}
+          <PrimaryButton
+            disabled={blockers.length > 0 || saving}
+            onClick={() => onConfirm(toConfirmed(d))}
+          >
+            {saving ? "Saving…" : "Confirm and save"}
           </PrimaryButton>
         </div>
       </div>

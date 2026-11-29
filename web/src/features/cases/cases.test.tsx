@@ -9,10 +9,28 @@ import {
 } from "@tanstack/react-router";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { format } from "date-fns";
-import { describe, expect, it } from "vitest";
-import { DEMO_IDS } from "@/features/diary/diary";
+import { describe, expect, it, vi } from "vitest";
+import { DEMO_IDS, demoDiary, diaryKey } from "@/features/diary/diary";
 import { CaseDetailPage } from "./CaseDetailPage";
 import { CasesPage } from "./CasesPage";
+
+// The screens read the diary through TanStack Query; seed it with the fictional demo diary and
+// stand in for the server: filing a case answers like POST /api/cases, any reload fails quietly.
+const server = vi.hoisted(() => ({
+  POST: vi.fn(async (_path: string, init: { body: Record<string, unknown> }) => ({
+    data: {
+      ...init.body,
+      id: "00000000-0000-4000-8000-00000000f11e",
+      title: `${init.body.petitioner} vs ${init.body.respondent}`,
+      status: "active",
+      next_purpose: null,
+      last_outcome: null,
+    },
+    response: new Response(null, { status: 201 }),
+  })),
+  GET: vi.fn(async () => ({ data: undefined, response: new Response(null, { status: 503 }) })),
+}));
+vi.mock("@/lib/api/client", () => ({ api: server }));
 
 // The demo diary dates itself from today, so the expected dates do too.
 const TODAY = format(new Date(), "EEEE, d MMMM yyyy");
@@ -27,8 +45,10 @@ function renderAt(path: string) {
     routeTree: root.addChildren(routes),
     history: createMemoryHistory({ initialEntries: [path] }),
   });
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  client.setQueryData(diaryKey(), demoDiary(new Date()));
   render(
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider client={client}>
       <RouterProvider router={router} />
     </QueryClientProvider>,
   );
