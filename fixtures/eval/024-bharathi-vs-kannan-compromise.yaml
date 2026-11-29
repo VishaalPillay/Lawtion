@@ -1,0 +1,19 @@
+# Covers: joint compromise memo, both client and opposite party must appear.
+tags: [adjourned, compromise, client-task, opposite-party-task, inferred]
+transcript: >-
+  In Bharathi versus Kannan both sides filed a joint memo of compromise. Posted to
+  22nd December for recording the compromise. Client and the opposite party both
+  have to be present in person.
+input_language: en
+today: 2026-12-17
+expected:
+  case_title: Bharathi vs Kannan
+  outcome: adjourned
+  next_date: 2026-12-22
+  next_date_status: inferred
+  next_purpose: Recording compromise
+  tasks:
+    - owner: client
+      description: Appear in person
+    - owner: opposite_party
+      description: Appear in person

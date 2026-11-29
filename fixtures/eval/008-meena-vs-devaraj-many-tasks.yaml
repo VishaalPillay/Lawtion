@@ -1,0 +1,24 @@
+# Covers: several tasks across all three owners, two for the lawyer.
+tags: [adjourned, multiple-tasks, all-owners, inferred]
+transcript: >-
+  Meena versus Devaraj, maintenance petition. Counter has been filed by the respondent
+  and the matter is posted to 18th December for enquiry. I have to prepare the proof
+  affidavit and also file the memo of appearance. Client should bring her salary slips
+  and the bank passbook. Respondent must produce his income tax returns.
+input_language: en
+today: 2026-12-04
+expected:
+  case_title: Meena vs Devaraj
+  outcome: adjourned
+  next_date: 2026-12-18
+  next_date_status: inferred
+  next_purpose: Enquiry
+  tasks:
+    - owner: lawyer
+      description: Prepare proof affidavit
+    - owner: lawyer
+      description: File memo of appearance
+    - owner: client
+      description: Bring salary slips and bank passbook
+    - owner: opposite_party
+      description: Produce income tax returns

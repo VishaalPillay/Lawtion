@@ -1,0 +1,15 @@
+# Covers: Hinglish phrasing (Hindi in Latin script), "tareekh" for date.
+tags: [hinglish, adjourned, client-task, inferred]
+transcript: >-
+  Karthika versus Ramesh Babu, agli tareekh 19 January di hai, matter adjourn ho gaya.
+  Client ko property tax receipt lana hai.
+input_language: hi
+today: 2026-12-18
+expected:
+  case_title: Karthika vs Ramesh Babu
+  outcome: adjourned
+  next_date: 2027-01-19
+  next_date_status: inferred
+  tasks:
+    - owner: client
+      description: Bring property tax receipt

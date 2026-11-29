@@ -1,0 +1,13 @@
+# Covers: judge on leave, "7th of next month" (today 2026-12-10 -> 2027-01-07, crosses the year).
+tags: [adjourned, relative-month, year-rollover]
+transcript: >-
+  Judge is on leave today in Ramya versus Karthik. Case adjourned to the 7th of next month.
+  Nothing to do from our side.
+input_language: en
+today: 2026-12-10
+expected:
+  case_title: Ramya vs Karthik
+  outcome: adjourned
+  next_date: 2027-01-07
+  next_date_status: inferred
+  tasks: []

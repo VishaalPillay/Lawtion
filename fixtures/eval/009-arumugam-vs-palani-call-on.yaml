@@ -1,0 +1,15 @@
+# Covers: "call on" phrasing, explicit year, no tasks.
+tags: [adjourned, call-on, explicit-year, no-tasks]
+transcript: >-
+  Arumugam versus Palani, execution petition E.P. 18 of 2023. Call on 11th January 2027
+  for steps.
+input_language: en
+today: 2026-12-04
+expected:
+  case_title: Arumugam vs Palani
+  case_number: E.P. 18/2023
+  outcome: adjourned
+  next_date: 2027-01-11
+  next_date_status: ok
+  next_purpose: Steps
+  tasks: []

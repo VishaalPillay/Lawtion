@@ -1,0 +1,15 @@
+# Covers: adjourned but next date NOT stated -> must be missing, never guessed.
+tags: [adjourned, missing-date, lawyer-task]
+transcript: >-
+  Ravi versus Kumar got adjourned. I did not note down the next date, I need to
+  check the cause list tomorrow.
+input_language: en
+today: 2026-12-07
+expected:
+  case_title: Ravi vs Kumar
+  outcome: adjourned
+  next_date: null
+  next_date_status: missing
+  tasks:
+    - owner: lawyer
+      description: Check cause list for next date

@@ -1,0 +1,17 @@
+# Covers: "disposed of with a direction" -> outcome disposed, direction captured, no date.
+tags: [disposed, direction, lawyer-task]
+transcript: >-
+  Writ petition of Sasikala disposed of with a direction to the authority to consider
+  her representation within eight weeks. I will send the copy of the order to the client.
+input_language: en
+today: 2026-12-11
+expected:
+  case_title: Sasikala writ petition
+  outcome: disposed
+  next_date: null
+  next_date_status: missing
+  directions:
+    - Authority to consider representation within eight weeks
+  tasks:
+    - owner: lawyer
+      description: Send copy of order to client

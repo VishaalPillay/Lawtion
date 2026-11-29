@@ -1,0 +1,18 @@
+# Covers: outcome "heard", explicit full date with year (status ok), case number, client task.
+tags: [heard, explicit-year, case-number, client-task]
+transcript: >-
+  Lakshmi versus Muthu, partition suit O.S. No. 245 of 2024. Evidence heard today,
+  cross examination of PW1 completed. Posted to 3rd February 2027 for arguments.
+  Client should bring the original sale deed next time.
+input_language: en
+today: 2026-11-30
+expected:
+  case_title: Lakshmi vs Muthu
+  case_number: O.S. 245/2024
+  outcome: heard
+  next_date: 2027-02-03
+  next_date_status: ok
+  next_purpose: Arguments
+  tasks:
+    - owner: client
+      description: Bring original sale deed

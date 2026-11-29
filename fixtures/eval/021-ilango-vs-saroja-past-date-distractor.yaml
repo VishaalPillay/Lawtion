@@ -1,0 +1,16 @@
+# Covers: a PAST date mentioned as context; the extractor must pick the future one.
+tags: [adjourned, distractor-date, client-task, inferred]
+transcript: >-
+  Last hearing was on 2nd December. Today in Ilango versus Saroja the matter was
+  adjourned to 13th January for cross examination of DW1. Client must be present.
+input_language: en
+today: 2026-12-16
+expected:
+  case_title: Ilango vs Saroja
+  outcome: adjourned
+  next_date: 2027-01-13
+  next_date_status: inferred
+  next_purpose: Cross examination of DW1
+  tasks:
+    - owner: client
+      description: Be present at hearing

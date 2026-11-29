@@ -1,0 +1,18 @@
+# Covers: a court direction (must be captured as a direction, not invented), duration inside it.
+tags: [adjourned, direction, opposite-party-task, inferred]
+transcript: >-
+  In Jayanthi versus the Town Panchayat, the court directed the respondent to file a
+  status report within four weeks. Posted to 25th January for compliance.
+input_language: en
+today: 2026-12-08
+expected:
+  case_title: Jayanthi vs Town Panchayat
+  outcome: adjourned
+  next_date: 2027-01-25
+  next_date_status: inferred
+  next_purpose: Compliance
+  directions:
+    - Respondent to file status report within four weeks
+  tasks:
+    - owner: opposite_party
+      description: File status report

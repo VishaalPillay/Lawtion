@@ -1,0 +1,16 @@
+# Covers: relative date "next Monday" (today is Wednesday 2026-12-02 -> Monday 2026-12-07).
+tags: [adjourned, relative-date, opposite-party-task]
+transcript: >-
+  Priya versus Dinesh, the injunction application. Adjourned to next Monday because
+  the respondent counsel sought time. Respondent has to file the counter affidavit by then.
+input_language: en
+today: 2026-12-02
+expected:
+  case_title: Priya vs Dinesh
+  outcome: adjourned
+  next_date: 2026-12-07
+  next_date_status: inferred   # "next Monday" could be read as the Monday after; flag for review
+  next_purpose: Counter by respondent
+  tasks:
+    - owner: opposite_party
+      description: File counter affidavit
