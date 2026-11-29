@@ -32,3 +32,11 @@ class LlmProvider(Protocol):
     model: str
 
     async def complete_json(self, *, system: str, user: str, schema: dict[str, object]) -> str: ...
+
+
+class TtsProvider(Protocol):
+    """Text -> spoken audio (WAV bytes, one clip per chunk of text)."""
+
+    name: str
+
+    async def synthesize(self, text: str, *, language: Language) -> list[bytes]: ...

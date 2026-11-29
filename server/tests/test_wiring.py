@@ -92,7 +92,9 @@ class _FakeLlm:
 def test_llm_runs_only_with_ai_consent(demo: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
     llm = _FakeLlm()
     monkeypatch.setattr(drafts_api, "get_llm", lambda _settings: llm)
-    body = {"transcript": TEXT, "today": "2026-11-28"}
+    # No posting words, so rules + classifiers stay unsure and the LLM is worth asking.
+    unsure = "Ramesh versus Suresh, the judge gave 14th January for evidence."
+    body = {"transcript": unsure, "today": "2026-11-28"}
 
     assert demo.post("/api/drafts/extract", json=body).status_code == 200
     assert llm.calls == 0, "no consent: nothing may reach the provider"

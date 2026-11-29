@@ -91,9 +91,12 @@ Then:
 6. **Voice corrections (M4):** `corrections/` uses a rule grammar first ("change the date to …", "change the outcome to …"), with the LLM as fallback. It returns a patch applied to the draft.
 7. **Provider benchmark:** run the eval with each key and record the results in the ARCHITECTURE.md decision log. That's how the default models get picked.
 
-**B status (2026-11-29, branch `feat/eval-fixtures`):**
-- Done, tested offline: 25 eval fixtures; rule extractor (eval 100% next date / outcome / task owner, task precision 100%, purpose 87%, ~1 ms); case matching; ta/hi/en client messages with gloss + validator; voice-correction grammar; grounding + merge; LLM extractor; Sarvam STT (batch + realtime relay), Sarvam Translate; provider factory.
-- Not yet: real-key benchmark (`uv run lawtion-eval --ai`), `.wav` recordings, TTS, LLM fallback for corrections, native-speaker review of the Tamil/Hindi templates.
+**B status (2026-11-29, branch `feat/ml-classifier`):**
+- Done, tested offline: 25 eval fixtures; rule extractor (eval 100% next date / outcome / task owner, task precision 90%, purpose 87%, ~3 ms); case matching; ta/hi/en client messages with gloss + validator; voice-correction grammar with an LLM fallback; grounding + merge; LLM extractor; Sarvam STT (batch + realtime relay), Translate and TTS; provider factory.
+- **ML layer** (`extraction/classifier.py`, `combine.py`): two small trained classifiers (outcome; task owner) sit between the rules and the LLM. Trained on ~3,600 Groq-generated, judge-checked fictional examples; tested on 260 hand-written ones never trained on. Hold-out: outcome 39% (rules) -> 85% combined with 3 silent errors; task owner 89% (15 silent errors) -> 93% combined with 2. The LLM is called only when rules and model are unsure (`llm_policy="when_unsure"`). Retrain: `uv run lawtion-ml-train`.
+- Live API test on 15 unseen updates: outcome 13/15 rules + ML, 14/15 with Groq when unsure; every spoken next date found.
+- Not yet: `.wav` recordings, native-speaker review of the Tamil/Hindi templates.
+- **Needs C (config.py):** add `groq_api_key: SecretStr | None` and `"groq"` to `LlmProviderName` so `LAWTION_LLM_PROVIDER=groq` works; the provider code already supports it.
 - **Wiring for C** (functions are ready; routes are C's):
   - `/api/drafts/extract`: `extract(req, cases=[CaseRecord...], llm=get_llm(settings), ai_consent=workspace.ai_consent)`
   - `/api/drafts/correct`: `corrections.apply_correction(draft, utterance, today=...)` → `CorrectionResult`

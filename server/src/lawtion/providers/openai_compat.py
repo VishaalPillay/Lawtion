@@ -1,6 +1,6 @@
-"""One client for every OpenAI-compatible chat API: OpenAI, Gemini, and Sarvam-105B.
+"""One client for every OpenAI-compatible chat API: OpenAI, Gemini, Sarvam-105B and Groq.
 
-All three accept `POST {base}/chat/completions` with `response_format: json_schema`
+All accept `POST {base}/chat/completions` with `response_format: json_schema`
 (Gemini via its OpenAI-compatible endpoint). Plain httpx, so there is no SDK per vendor.
 """
 
@@ -12,6 +12,7 @@ BASE_URLS = {
     "openai": "https://api.openai.com/v1",
     "gemini": "https://generativelanguage.googleapis.com/v1beta/openai",
     "sarvam": "https://api.sarvam.ai/v1",
+    "groq": "https://api.groq.com/openai/v1",
 }
 
 
@@ -24,6 +25,8 @@ class OpenAICompatLlm:
         model: str,
         base_url: str | None = None,
         timeout: float = 8.0,
+        temperature: float = 0.0,
+        extra: dict[str, object] | None = None,
         transport: httpx.AsyncBaseTransport | None = None,
     ) -> None:
         self.name = name
@@ -31,12 +34,15 @@ class OpenAICompatLlm:
         self._key = api_key
         self._url = (base_url or BASE_URLS[name]).rstrip("/") + "/chat/completions"
         self._timeout = timeout
+        self._temperature = temperature
+        self._extra = extra or {}  # provider-specific body fields, e.g. reasoning_effort
         self._transport = transport
 
     async def complete_json(self, *, system: str, user: str, schema: dict[str, object]) -> str:
-        body = {
+        body: dict[str, object] = {
+            **self._extra,
             "model": self.model,
-            "temperature": 0,
+            "temperature": self._temperature,
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
             "response_format": {
                 "type": "json_schema",

@@ -1,0 +1,123 @@
+# Hand-written HOLD-OUT set for the outcome classifier. Never used for training.
+# Format: label | spoken update. Labels: adjourned, heard, order_reserved, disposed.
+# All names and facts are fictional.
+adjourned | Ganesh versus Kala, the matter got pushed to the fourteenth, other side wanted time.
+adjourned | Bench didn't sit today, so our case has been given a fresh date in January.
+adjourned | Sundari case, posted to next week for counter.
+adjourned | They called the matter but the respondent counsel was absent, so it is listed again on 9th.
+adjourned | Okay so Velu vs Kannan stood over, new date is 3rd Feb.
+adjourned | Judge was on leave, everything in that hall moved to Monday.
+adjourned | Item number 12, Prakash matter, just got a date, nothing else happened.
+adjourned | Malathi case adjourn aagiduchu, next date 20th.
+adjourned | Rani versus Shekar, they gave long date, sometime in March.
+adjourned | Advocates abstained from work today, so the suit is put off to next Thursday.
+adjourned | No progress, the petition was simply adjourned for want of time.
+adjourned | Matter not reached today, came up at the end of the list, new date given.
+adjourned | Senthil case ko agle mahine tak tal diya gaya.
+adjourned | The court took it up and passed it over to the 18th for filing objections.
+adjourned | Opposite counsel filed a memo seeking adjournment and the court allowed it, posted to 22nd.
+adjourned | Kumaravel matter, call work only, next hearing on 6th January.
+adjourned | It was listed but the presiding officer was busy with a sessions trial, so it goes to Friday.
+adjourned | Bhavani case, the date is changed to 11th because summons not served.
+adjourned | Notice not served on the second respondent, matter shifted to next month.
+adjourned | Today's hearing got postponed, the new date is 29th.
+adjourned | Ilavarasi vs Muthu, case vaaitha pottaanga, January 7.
+adjourned | Mediation failed report came, so the court posted it for trial on 15th.
+adjourned | The suit is listed again on 2nd February for marking documents.
+adjourned | Our case was not taken up, court rose early, it is now on 10th.
+adjourned | Agli peshi 5 February ko hai, aaj kuch nahi hua.
+adjourned | The bail application got deferred to tomorrow since the case diary was not produced.
+adjourned | They have given us time till next Tuesday to file the rejoinder.
+adjourned | Last item, adjourned by consent of both sides to the 27th.
+adjourned | Revision petition is posted after vacation for hearing.
+adjourned | Court gave a short date, Monday, for the defendant's evidence affidavit.
+heard | Arguments were heard for about an hour today in the Jothi appeal, to continue on Monday.
+heard | PW2 was examined in chief and cross today, we finished the witness.
+heard | Matter was taken up and part heard, remaining arguments tomorrow.
+heard | The judge heard both sides at length on the interim application.
+heard | Cross examination of the defendant got over today.
+heard | Today our evidence was recorded, chief examination of my client is done.
+heard | The appeal was argued fully from our side, other side will reply next time.
+heard | Kesavan case, arguments half done, continues after lunch tomorrow.
+heard | We completed the cross of DW1, it went on for two hours.
+heard | Evidence of the plaintiff closed today.
+heard | The court heard the bail plea and asked the prosecutor for the case diary.
+heard | Detailed arguments happened on the maintainability point today.
+heard | Senior counsel argued for the petitioner, we are part heard.
+heard | My client was in the box today, cross is complete.
+heard | Case la argument nadanthuchu, innum konjam baaki irukku.
+heard | Aaj behes hui, poori nahi hui, kal phir se.
+heard | The trial started today, first witness examined.
+heard | The court heard us on the injunction application and will continue on the 12th.
+heard | Commissioner's report was argued on today, partly heard.
+heard | Opening arguments in the sessions case were heard.
+heard | Both sides addressed the court on framing of issues today.
+heard | Witness for the respondent deposed and was cross examined.
+heard | Today the chief of PW3 got over, cross on next date.
+heard | Final arguments heard in part in the Lakshmanan suit.
+heard | The judge spent the whole morning hearing our revision.
+heard | Lengthy hearing today on the execution petition, it will go on.
+heard | We argued the stay petition, judge listened carefully, continued to Thursday.
+heard | Prosecution witness two examined today and cross reserved.
+heard | Arguments on the IA heard, the main matter remains.
+heard | The cross examination went on the whole day and is still not over.
+order_reserved | Arguments are complete and orders are reserved in the Thangam appeal.
+order_reserved | Judgment reserved, the judge will pronounce later.
+order_reserved | Both sides finished, the bench reserved the matter for judgment.
+order_reserved | Bail petition fully argued, orders on Friday.
+order_reserved | Court closed the hearing and said it will deliver the order on 20th.
+order_reserved | The interim application is reserved for orders.
+order_reserved | Hearing over, now we wait for the judgment, posted for pronouncement on 8th.
+order_reserved | Written submissions filed and judgment is reserved.
+order_reserved | Order reserve pannittaanga, date innum sollala.
+order_reserved | Faisla surakshit rakha gaya hai.
+order_reserved | All arguments over in the divorce petition, it is now for judgment.
+order_reserved | The magistrate said orders will be passed on the next date, arguments closed.
+order_reserved | Matter is closed for orders, nothing more to argue.
+order_reserved | The court reserved its verdict after hearing the prosecutor.
+order_reserved | Final hearing done in the rent control appeal and orders kept reserved.
+order_reserved | Posted for judgment on the 14th.
+order_reserved | Arguments concluded; the judge said he will dictate the order shortly.
+order_reserved | The anticipatory bail is reserved, orders expected tomorrow.
+order_reserved | Hearing concluded and the case has been kept for orders.
+order_reserved | Judge heard everything and reserved orders on the stay application.
+order_reserved | Bench reserved the verdict in the Pandian appeal.
+order_reserved | Counsel completed replies, so the matter now stands reserved.
+order_reserved | Orders are awaited, the court has reserved them after today's hearing.
+order_reserved | It is listed only for pronouncement of judgment now.
+order_reserved | Execution matter argued, order on the objection petition reserved.
+order_reserved | The court will pronounce judgment on 3rd, arguments are over.
+order_reserved | Quashing petition heard fully and reserved.
+order_reserved | Ruling on the preliminary objection reserved till next week.
+order_reserved | Arguments over, judgment day is the 30th.
+order_reserved | Matter kept for orders, no further hearing.
+disposed | The Rajan cheque case got settled and closed today.
+disposed | Suit decreed in our favour with costs.
+disposed | The petition was dismissed as withdrawn.
+disposed | Bail granted and the petition is disposed.
+disposed | Appeal allowed, the lower court order is set aside.
+disposed | Accused acquitted today in the Selvi case.
+disposed | Compromise recorded and the suit disposed of in terms of the memo.
+disposed | The writ was disposed with a direction to the collector.
+disposed | Case closed in the Lok Adalat.
+disposed | Petition dismissed for default since the petitioner did not appear.
+disposed | The divorce was granted by mutual consent, matter over.
+disposed | Judgment delivered today, suit dismissed.
+disposed | Final order passed, revision allowed.
+disposed | The complainant withdrew the complaint, case closed.
+disposed | Case mudinjiduchu, settle aagiduchu.
+disposed | Mamla khatam ho gaya, samjhauta ho gaya.
+disposed | The court quashed the FIR, petition allowed.
+disposed | Maintenance petition allowed, husband to pay monthly.
+disposed | The eviction petition was ordered, tenant to vacate in three months.
+disposed | Anticipatory bail rejected and the petition dismissed.
+disposed | Execution petition closed as satisfied.
+disposed | Matter disposed of as infructuous.
+disposed | Accused convicted and sentenced today.
+disposed | Appeal dismissed, we will have to go higher.
+disposed | Suit partly decreed today.
+disposed | The parties settled before the mediator and the case is closed.
+disposed | Injunction suit dismissed with costs.
+disposed | Court passed the final decree in the partition suit.
+disposed | The claim petition was allowed with interest.
+disposed | It is all over, the judgment came and the petition is dismissed.

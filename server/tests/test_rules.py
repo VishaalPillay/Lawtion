@@ -153,3 +153,31 @@ def test_every_value_has_evidence_from_the_transcript(path: Path) -> None:
             continue
         assert f.evidence, f"{path.stem}: value {f.value!r} has no evidence"
         assert _norm(f.evidence) in transcript, f"{path.stem}: evidence {f.evidence!r} not said"
+
+
+@pytest.mark.parametrize(
+    ("text", "want"),
+    [
+        ("Matter got pushed to 12th January because they wanted time.", date(2027, 1, 12)),
+        ("Bench didn't sit, the suit is shifted to next Friday.", date(2026, 12, 4)),
+        ("PW3 examined today, cross pending, next date 6th.", date(2026, 12, 6)),
+        ("Bail fully argued, orders tomorrow.", date(2026, 12, 2)),
+        ("Malar vs Gopi case la vaaitha January 15 pottaanga.", date(2027, 1, 15)),
+    ],
+)
+def test_everyday_posting_phrases(text: str, want: date) -> None:
+    got = extract_rules(text, today=date(2026, 12, 1), language=Language.en).next_date
+    assert got.value == want
+
+
+def test_lone_future_date_is_offered_amber_not_sure() -> None:
+    text = "Ramesh versus Suresh. The bench gave a short date, the twelfth of January."
+    got = extract_rules(text, today=date(2026, 12, 1), language=Language.en).next_date
+    assert got.value == date(2027, 1, 12)
+    assert got.status is FieldStatus.inferred
+
+
+def test_two_unmarked_dates_stay_blank() -> None:
+    text = "Client meets me on 3rd January. The bench gave a short date, the twelfth of January."
+    got = extract_rules(text, today=date(2026, 12, 1), language=Language.en).next_date
+    assert got.value is None

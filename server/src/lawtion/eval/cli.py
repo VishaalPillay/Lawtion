@@ -1,9 +1,10 @@
 """Extraction accuracy report over fixtures/eval/*.yaml (PDF section 13 metrics).
 
-Usage: uv run lawtion-eval [--fixtures PATH] [--ai] [--min PCT]
-Runs the same pipeline as POST /api/drafts/extract. Rules only by default (what CI runs);
-`--ai` also calls the configured LLM (LAWTION_LLM_PROVIDER + key + LAWTION_LLM_MODEL) so
-providers can be benchmarked side by side. `--min` fails the run below that accuracy.
+Usage: uv run lawtion-eval [--fixtures PATH] [--ai | --ai-always] [--min PCT]
+Runs the same pipeline as POST /api/drafts/extract: rules + trained classifiers by default
+(what CI runs, no keys). `--ai` adds the configured LLM the way the app uses it (only when
+rules + classifiers are unsure); `--ai-always` calls it on every update, to benchmark
+providers side by side. `--min` fails the run below that accuracy.
 """
 
 import argparse
@@ -20,7 +21,7 @@ import yaml
 
 from lawtion.config import get_settings
 from lawtion.domain.schemas import ExtractRequest, HearingDraft, Language
-from lawtion.extraction.pipeline import extract
+from lawtion.extraction.pipeline import LlmPolicy, extract
 from lawtion.providers.factory import get_llm
 
 DEFAULT_FIXTURES = Path(__file__).resolve().parents[4] / "fixtures" / "eval"
@@ -125,11 +126,12 @@ def _load(fixtures: Path) -> list[tuple[Path, dict[str, Any]]]:
     return [(p, yaml.safe_load(p.read_text(encoding="utf-8"))) for p in files]
 
 
-async def _run(fixtures: Path, use_ai: bool) -> Report:
+async def _run(fixtures: Path, use_ai: bool, always: bool = False) -> Report:
     report = Report()
     llm = get_llm(get_settings()) if use_ai else None
     if use_ai and llm is None:
         raise SystemExit("--ai: no LLM configured (needs provider key + LAWTION_LLM_MODEL)")
+    policy: LlmPolicy = "always" if always else "when_unsure"
     for path, case in _load(fixtures):
         req = ExtractRequest(
             transcript=case["transcript"],
@@ -137,7 +139,7 @@ async def _run(fixtures: Path, use_ai: bool) -> Report:
             today=date.fromisoformat(str(case["today"])),
         )
         t0 = time.perf_counter()
-        draft = await extract(req, llm=llm, ai_consent=use_ai)
+        draft = await extract(req, llm=llm, ai_consent=use_ai, llm_policy=policy)
         report.latencies_ms.append((time.perf_counter() - t0) * 1000)
         _score(draft, case["expected"], path.stem, report)
     return report
@@ -146,13 +148,17 @@ async def _run(fixtures: Path, use_ai: bool) -> Report:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--fixtures", type=Path, default=DEFAULT_FIXTURES)
-    parser.add_argument("--ai", action="store_true", help="also run the configured LLM")
+    parser.add_argument("--ai", action="store_true", help="LLM when unsure (as the app does)")
+    parser.add_argument("--ai-always", action="store_true", help="LLM on every update")
     parser.add_argument("--min", type=float, default=None, help="fail below this %% (headline)")
     args = parser.parse_args()
-    report = asyncio.run(_run(args.fixtures, args.ai))
+    use_ai = args.ai or args.ai_always
+    report = asyncio.run(_run(args.fixtures, use_ai, args.ai_always))
     lat = sorted(report.latencies_ms)
     p95 = lat[min(len(lat) - 1, int(0.95 * len(lat)))] if lat else 0.0
-    print(f"LAWTION extraction eval ({'rules + AI' if args.ai else 'rules only'})")
+    mode = "rules + classifiers" + (" + LLM" if use_ai else "")
+    mode += " (LLM always)" if args.ai_always else (" (LLM when unsure)" if args.ai else "")
+    print(f"LAWTION extraction eval ({mode})")
     print(f"  next date   {report.next_date}")
     print(f"  outcome     {report.outcome}")
     print(f"  task owner  {report.task_owner}")

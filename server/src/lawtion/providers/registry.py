@@ -7,12 +7,8 @@ KEY_NOT_SET = "key not set"
 
 
 def _key_for(settings: Settings, provider: str) -> bool:
-    key = {
-        "sarvam": settings.sarvam_api_key,
-        "openai": settings.openai_api_key,
-        "gemini": settings.gemini_api_key,
-    }.get(provider)
-    return key is not None
+    # Any `<provider>_api_key` setting counts (Groq works once config.py declares it).
+    return getattr(settings, f"{provider}_api_key", None) is not None
 
 
 def _status(settings: Settings, provider: str, fallback: str) -> CapabilityStatus:

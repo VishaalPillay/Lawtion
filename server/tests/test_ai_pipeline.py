@@ -130,7 +130,10 @@ async def test_no_consent_means_no_ai_call() -> None:
 
 async def test_agreeing_llm_merges_cleanly() -> None:
     draft = await extract(
-        ExtractRequest(transcript=TEXT, today=TODAY), llm=FakeLlm(GOOD), ai_consent=True
+        ExtractRequest(transcript=TEXT, today=TODAY),
+        llm=FakeLlm(GOOD),
+        ai_consent=True,
+        llm_policy="always",
     )
     assert draft.extraction_source is ExtractionSource.merged
     assert draft.next_date.value == date(2027, 1, 14)
@@ -141,7 +144,10 @@ async def test_agreeing_llm_merges_cleanly() -> None:
 async def test_invented_date_is_flagged_not_trusted() -> None:
     bad = {**GOOD, "next_date": "2027-01-15", "next_date_evidence": "15th January"}
     draft = await extract(
-        ExtractRequest(transcript=TEXT, today=TODAY), llm=FakeLlm(bad), ai_consent=True
+        ExtractRequest(transcript=TEXT, today=TODAY),
+        llm=FakeLlm(bad),
+        ai_consent=True,
+        llm_policy="always",
     )
     assert draft.next_date.value == date(2027, 1, 14)  # the rules value stays
     assert draft.next_date.status is FieldStatus.ambiguous
@@ -149,14 +155,21 @@ async def test_invented_date_is_flagged_not_trusted() -> None:
 
 
 async def test_ai_fills_a_gap_the_rules_missed() -> None:
-    text = "Ramesh versus Suresh. The bench gave a short date, the twelfth of January."
+    # Two dates and no posting words: the rules can't tell which is the next date.
+    text = (
+        "Ramesh versus Suresh. Client meets me on 3rd January. "
+        "The bench gave a short date, the twelfth of January."
+    )
     payload = {
         "next_date": "2027-01-12",
         "next_date_evidence": "the twelfth of January",
         "year_spoken": False,
     }
     draft = await extract(
-        ExtractRequest(transcript=text, today=TODAY), llm=FakeLlm(payload), ai_consent=True
+        ExtractRequest(transcript=text, today=TODAY),
+        llm=FakeLlm(payload),
+        ai_consent=True,
+        llm_policy="always",
     )
     assert draft.next_date.value == date(2027, 1, 12)
     assert "AI only" in (draft.next_date.note or "")
@@ -164,7 +177,10 @@ async def test_ai_fills_a_gap_the_rules_missed() -> None:
 
 async def test_garbage_json_falls_back_to_rules() -> None:
     draft = await extract(
-        ExtractRequest(transcript=TEXT, today=TODAY), llm=FakeLlm("not json"), ai_consent=True
+        ExtractRequest(transcript=TEXT, today=TODAY),
+        llm=FakeLlm("not json"),
+        ai_consent=True,
+        llm_policy="always",
     )
     assert draft.extraction_source is ExtractionSource.rules
     assert any("AI check unavailable" in f for f in draft.flags)
@@ -269,3 +285,84 @@ async def test_transcript_to_tamil_message() -> None:
     assert "14 ஜனவரி 2027" in msg.body
     assert "அசல் வாடகை ரசீதுகள் கொண்டு வரவும்." in msg.body
     assert "reply" not in msg.body.lower()
+
+
+# --- Corrections: LLM fallback -------------------------------------------------------
+
+
+async def test_ai_correction_used_only_when_rules_fail() -> None:
+    from lawtion.corrections import correct
+
+    llm = FakeLlm({"field": "next_date", "next_date": "2027-01-21"})
+    understood = await correct(
+        base_draft(), "change the date to 15th January", today=TODAY, llm=llm, ai_consent=True
+    )
+    assert llm.calls == 0  # the rule grammar handled it
+    assert understood.draft.next_date.value == date(2027, 1, 15)
+
+    r = await correct(
+        base_draft(), "shift it to the 21st of jan", today=TODAY, llm=llm, ai_consent=True
+    )
+    assert llm.calls == 1
+    assert r.changed == ["next_date"]
+    assert r.draft.next_date.value == date(2027, 1, 21)
+
+
+async def test_ai_correction_cannot_invent_a_date() -> None:
+    from lawtion.corrections import correct
+
+    llm = FakeLlm({"field": "next_date", "next_date": "2027-02-09"})  # not what was said
+    r = await correct(
+        base_draft(), "shift it to the 21st of jan", today=TODAY, llm=llm, ai_consent=True
+    )
+    assert not r.understood
+    assert r.draft.next_date.value == date(2027, 1, 14)  # unchanged
+
+
+async def test_ai_correction_needs_consent() -> None:
+    from lawtion.corrections import correct
+
+    llm = FakeLlm({"field": "outcome", "outcome": "heard"})
+    r = await correct(
+        base_draft(), "hmm make that the other one", today=TODAY, llm=llm, ai_consent=False
+    )
+    assert llm.calls == 0
+    assert not r.understood
+
+
+# --- Text-to-speech -----------------------------------------------------------------------
+
+
+async def test_sarvam_tts_decodes_audio_and_chunks_long_text() -> None:
+    import base64
+
+    from lawtion.providers.sarvam import SarvamTts, split_for_tts
+
+    sent: list[dict[str, object]] = []
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        body = json.loads(req.content)
+        sent.append(body)
+        assert req.headers["api-subscription-key"] == "k"
+        return httpx.Response(200, json={"audios": [base64.b64encode(b"RIFF....").decode()]})
+
+    tts = SarvamTts("k", transport=httpx.MockTransport(handler))
+    clips = await tts.synthesize("நாளை இரண்டு வழக்குகள் உள்ளன.", language=Language.ta)
+    assert clips == [b"RIFF...."]
+    assert sent[0]["language_code"] == "ta-IN"
+    assert "model" not in sent[0]  # Sarvam's default unless configured
+
+    long = " ".join(f"Hearing number {i} is in hall four." for i in range(200))
+    chunks = split_for_tts(long)
+    assert len(chunks) > 1
+    assert all(len(c) <= 2500 for c in chunks)
+    assert all(c.endswith(".") for c in chunks)  # cut at sentence ends
+    assert " ".join(chunks) == long
+
+
+async def test_sarvam_tts_error_is_provider_error() -> None:
+    from lawtion.providers.sarvam import SarvamTts
+
+    tts = SarvamTts("k", transport=httpx.MockTransport(lambda r: httpx.Response(429)))
+    with pytest.raises(ProviderError):
+        await tts.synthesize("hello", language=Language.en)
