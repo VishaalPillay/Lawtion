@@ -43,6 +43,8 @@ export function ClientUpdate({ entry, hearingId = null, client, onDone }: Client
       clientName: client?.name ?? "",
       caseNumber: client?.caseNumber ?? "",
       outcome: entry.outcome,
+      hearingDate: entry.hearing_date,
+      today: new Date().toLocaleDateString("en-CA"), // YYYY-MM-DD, device-local
       nextDate: entry.next_date,
       purpose: entry.next_purpose,
       clientTasks: entry.tasks.filter((t) => t.owner === "client").map((t) => t.description),

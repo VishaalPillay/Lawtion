@@ -22,6 +22,10 @@ export interface MessageFacts {
   clientName: string;
   caseNumber: string;
   outcome: Outcome | null;
+  /** The day of the hearing being reported (YYYY-MM-DD), as the lawyer confirmed it. */
+  hearingDate: string;
+  /** The device's own date (YYYY-MM-DD). The message says "today" only when they match. */
+  today: string;
   nextDate: string | null;
   purpose: string | null;
   clientTasks: string[];
@@ -39,7 +43,8 @@ export interface ClientMessage {
 interface Template {
   hello: (name: string) => string;
   about: (caseNumber: string) => string;
-  outcome: Record<Outcome, string>;
+  /** `on` is the hearing date written out, or null when the hearing was today. */
+  outcome: Record<Outcome, (on: string | null) => string>;
   next: (date: string, purpose: string | null) => string;
   tasks: string;
   signoff: string;
@@ -60,10 +65,12 @@ const TEMPLATES: Record<MessageLanguage, Template> = {
     hello: (name) => (name ? `வணக்கம் ${name},` : "வணக்கம்,"),
     about: (no) => `உங்கள் வழக்கு ${no} பற்றி:`,
     outcome: {
-      adjourned: "இன்றைய விசாரணை ஒத்திவைக்கப்பட்டது.",
-      heard: "இன்று உங்கள் வழக்கு விசாரிக்கப்பட்டது.",
-      order_reserved: "நீதிமன்றம் தனது உத்தரவை பின்னர் வழங்கும்.",
-      disposed: "உங்கள் வழக்கு இன்று முடித்து வைக்கப்பட்டது. விவரங்களுக்கு என்னை அழைக்கவும்.",
+      adjourned: (on) =>
+        on ? `${on} அன்று நடந்த விசாரணை ஒத்திவைக்கப்பட்டது.` : "இன்றைய விசாரணை ஒத்திவைக்கப்பட்டது.",
+      heard: (on) => `${on ? `${on} அன்று` : "இன்று"} உங்கள் வழக்கு விசாரிக்கப்பட்டது.`,
+      order_reserved: () => "நீதிமன்றம் தனது உத்தரவை பின்னர் வழங்கும்.",
+      disposed: (on) =>
+        `உங்கள் வழக்கு ${on ? `${on} அன்று` : "இன்று"} முடித்து வைக்கப்பட்டது. விவரங்களுக்கு என்னை அழைக்கவும்.`,
     },
     next: (date, purpose) => `அடுத்த விசாரணை: ${date}.${purpose ? ` நோக்கம்: ${purpose}.` : ""}`,
     tasks: "நீங்கள் செய்ய வேண்டியது:",
@@ -83,10 +90,11 @@ const TEMPLATES: Record<MessageLanguage, Template> = {
     hello: (name) => (name ? `नमस्ते ${name} जी,` : "नमस्ते,"),
     about: (no) => `आपके मुकदमे ${no} के बारे में:`,
     outcome: {
-      adjourned: "आज की सुनवाई स्थगित हो गई।",
-      heard: "आज आपके मुकदमे की सुनवाई हुई।",
-      order_reserved: "अदालत अपना आदेश बाद में देगी।",
-      disposed: "आपका मुकदमा आज निपटा दिया गया। पूरी जानकारी के लिए मुझे फ़ोन करें।",
+      adjourned: (on) => `${on ? `${on} की` : "आज की"} सुनवाई स्थगित हो गई।`,
+      heard: (on) => `${on ? `${on} को` : "आज"} आपके मुकदमे की सुनवाई हुई।`,
+      order_reserved: () => "अदालत अपना आदेश बाद में देगी।",
+      disposed: (on) =>
+        `आपका मुकदमा ${on ? `${on} को` : "आज"} निपटा दिया गया। पूरी जानकारी के लिए मुझे फ़ोन करें।`,
     },
     next: (date, purpose) => `अगली सुनवाई: ${date}।${purpose ? ` उद्देश्य: ${purpose}।` : ""}`,
     tasks: "आपको यह करना है:",
@@ -106,10 +114,12 @@ const TEMPLATES: Record<MessageLanguage, Template> = {
     hello: (name) => (name ? `Hello ${name},` : "Hello,"),
     about: (no) => `About your case ${no}:`,
     outcome: {
-      adjourned: "Today's hearing was adjourned.",
-      heard: "Your case was heard today.",
-      order_reserved: "The court will give its order later.",
-      disposed: "Your case was disposed of today. Please call me for the details.",
+      adjourned: (on) =>
+        on ? `The hearing on ${on} was adjourned.` : "Today's hearing was adjourned.",
+      heard: (on) => `Your case was heard ${on ? `on ${on}` : "today"}.`,
+      order_reserved: () => "The court will give its order later.",
+      disposed: (on) =>
+        `Your case was disposed of ${on ? `on ${on}` : "today"}. Please call me for the details.`,
     },
     next: (date, purpose) =>
       `Next hearing: ${date}.${purpose ? ` Purpose: ${purpose.toLowerCase()}.` : ""}`,
@@ -134,7 +144,9 @@ function render(lang: MessageLanguage, f: MessageFacts): { text: string; untrans
     }
   }
   const lines = [t.hello(f.clientName), t.about(f.caseNumber)];
-  if (f.outcome) lines.push(t.outcome[f.outcome]);
+  // The lawyer may record a hearing from an earlier day: then name the day, never "today".
+  const on = f.hearingDate === f.today ? null : t.date(f.hearingDate);
+  if (f.outcome) lines.push(t.outcome[f.outcome](on));
   if (f.nextDate) lines.push(t.next(t.date(f.nextDate), purpose));
   if (f.clientTasks.length > 0) {
     lines.push("", t.tasks, ...f.clientTasks.map((task) => `• ${task}`));
