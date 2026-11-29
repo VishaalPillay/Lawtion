@@ -1,6 +1,7 @@
 """Demo workspaces: a fresh, sandboxed workspace seeded from `fixtures/seed/demo.yaml`.
 
-Fictional data only. Dates in the seed are relative to the day the session starts.
+Fictional data only. Dates in the seed are relative to the day the session starts, counted
+in court days (no weekends).
 """
 
 from datetime import UTC, date, datetime, timedelta
@@ -26,6 +27,28 @@ from lawtion.matching import normalise_case_number
 log = structlog.get_logger()
 
 DEMO_NAME = "Demo chambers"
+
+
+def court_day(today: date, days: int) -> date:
+    """A weekday `days` court days from `today`; courts don't sit on weekends.
+
+    0 is today when court sits, else the next Monday; later days skip weekends. Past days
+    (negative) step back to the Friday before a weekend. Same rule as the web demo diary.
+    """
+    if days < 0:
+        d = today + timedelta(days=days)
+        while d.weekday() >= 5:
+            d -= timedelta(days=1)
+        return d
+    d = today
+    while d.weekday() >= 5:
+        d += timedelta(days=1)
+    left = days
+    while left > 0:
+        d += timedelta(days=1)
+        if d.weekday() < 5:
+            left -= 1
+    return d
 
 
 def _load(path: Path) -> dict[str, Any] | None:
@@ -78,7 +101,7 @@ async def create_demo_workspace(
             court_name=c.get("court_name"),
             court_hall=c.get("court_hall"),
             client_id=client.id if client else None,
-            next_date=today + timedelta(days=c["next_in_days"]) if "next_in_days" in c else None,
+            next_date=court_day(today, c["next_in_days"]) if "next_in_days" in c else None,
             next_purpose=c.get("purpose"),
         )
         history = c.get("history", [])
@@ -87,11 +110,12 @@ async def create_demo_workspace(
         session.add(case)
         await session.flush()
         for h in history:
-            ago = timedelta(days=h["days_ago"])
+            heard_on = court_day(today, -h["days_ago"])
+            ago = today - heard_on
             entry = HearingEntry(
                 workspace_id=workspace.id,
                 case_id=case.id,
-                hearing_date=today - ago,
+                hearing_date=heard_on,
                 outcome=Outcome(h["outcome"]),
                 next_date=case.next_date,
                 next_purpose=h.get("purpose"),

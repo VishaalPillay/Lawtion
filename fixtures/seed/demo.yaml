@@ -1,9 +1,13 @@
 # Fictional demo data, loaded into each sandboxed demo workspace (POST /api/session/demo).
 # Every name, number and phone here is made up. Never put real client data in this repo.
 #
-# Dates are relative to the day the demo session starts, so the demo never goes stale:
-#   next_in_days: 0       the next hearing is today (the lawyer records it after court)
-#   history[].days_ago:   a past hearing that many days back
+# Dates are relative to the day the demo session starts, so the demo never goes stale.
+# Courts don't sit on weekends, so they are counted in court days (db/seed.py `court_day`):
+#   next_in_days: 0       the next hearing is today (the lawyer records it after court);
+#                         on a Saturday or Sunday it is the coming Monday
+#   next_in_days: N       N court days later, skipping weekends
+#   history[].days_ago:   a past hearing that many days back, stepped back to the Friday
+#                         before if that lands on a weekend
 clients:
   - key: ramesh
     name: Ramesh Kumar

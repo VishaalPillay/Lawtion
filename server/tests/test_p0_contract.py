@@ -5,13 +5,14 @@ web app and workstream B build against; keep them stable.
 """
 
 from collections.abc import Callable
-from datetime import date, timedelta
+from datetime import date
 from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
 
 from lawtion.config import Settings
+from lawtion.db.seed import court_day
 
 Json = dict[str, Any]
 
@@ -113,7 +114,7 @@ def test_cases_sorted_soonest_first(demo: TestClient) -> None:
     assert len(cases) == 5
     dates = [c["next_date"] for c in cases]
     assert dates == sorted(dates)
-    assert cases[0]["next_date"] == date.today().isoformat()
+    assert cases[0]["next_date"] == court_day(date.today(), 0).isoformat()
 
 
 @pytest.mark.parametrize(
@@ -334,14 +335,17 @@ def test_briefing_groups_by_hall(demo: TestClient) -> None:
     assert res.status_code == 200
     body = res.json()
     assert body["for_date"] == date.today().isoformat()
+    # On a weekend court is out: the demo's first hearing is Monday.
+    first = court_day(date.today(), 0).isoformat()
+    body = demo.get("/api/briefing", params={"date": first}).json()
     assert body["total"] == 1
     assert body["halls"][0]["court_hall"] == "Hall 4"
     assert body["halls"][0]["hearings"][0]["case_number"] == "O.S. No. 412 of 2025"
 
 
 def test_briefing_for_a_date_and_an_empty_day(demo: TestClient) -> None:
-    tomorrow = (date.today() + timedelta(days=1)).isoformat()
-    body = demo.get("/api/briefing", params={"date": tomorrow}).json()
+    next_court_day = court_day(date.today(), 1).isoformat()
+    body = demo.get("/api/briefing", params={"date": next_court_day}).json()
     assert body["total"] == 1
     assert body["halls"][0]["hearings"][0]["purpose"] == "Counter"
     empty = demo.get("/api/briefing", params={"date": "2030-01-01"}).json()
