@@ -1,10 +1,31 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import type { SpeechEvents } from "@/lib/audio/speech";
 import { ConfirmCard } from "./ConfirmCard";
 import { withChosenCase } from "./draft";
 import { SAMPLE_DRAFT } from "./sampleDraft";
 
 const noop = () => {};
+
+// The phone's recognizer, played by the test.
+let heard: SpeechEvents | null = null;
+vi.mock("@/lib/audio/speech", async (original) => ({
+  ...(await original<typeof import("@/lib/audio/speech")>()),
+  startListening: (_engine: string, _lang: string, e: SpeechEvents) => {
+    heard = e;
+    return { stop: vi.fn(), cancel: vi.fn() };
+  },
+}));
+
+const FIFTEENTH = {
+  ...SAMPLE_DRAFT,
+  next_date: {
+    value: "2027-01-15",
+    status: "inferred" as const,
+    evidence: "change the date to 15 January",
+    note: "Year not said; assumed 2027.",
+  },
+};
 
 describe("ConfirmCard", () => {
   it("shows the next date in full and flags an assumed year", () => {
@@ -102,5 +123,94 @@ describe("ConfirmCard", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Confirm and save" }));
     expect(onConfirm).toHaveBeenCalledWith(expect.objectContaining({ case_id: "case-9" }));
+  });
+
+  it("types a fix, shows what changed, and undoes it", async () => {
+    const correct = vi.fn().mockResolvedValue({
+      draft: FIFTEENTH,
+      changed: ["next_date"],
+      understood: true,
+    });
+    render(
+      <ConfirmCard
+        draft={SAMPLE_DRAFT}
+        correct={correct}
+        onConfirm={noop}
+        onStartOver={noop}
+        onDiscard={noop}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Type a fix" }));
+    const sheet = screen.getByRole("dialog", { name: "Say the fix" });
+    fireEvent.change(within(sheet).getByLabelText("Type the fix"), {
+      target: { value: "change the date to 15 January" },
+    });
+    fireEvent.click(within(sheet).getByRole("button", { name: "Make the change" }));
+
+    await screen.findByText(/the next date\./);
+    expect(correct).toHaveBeenCalledWith(
+      expect.objectContaining({ transcript: SAMPLE_DRAFT.transcript }),
+      "change the date to 15 January",
+    );
+    expect(screen.getByText("15")).toBeInTheDocument();
+    expect(screen.getByText("Friday")).toBeInTheDocument();
+    expect(screen.getByText("Year assumed")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+    expect(screen.getByText("18")).toBeInTheDocument();
+    expect(screen.getByText("Monday")).toBeInTheDocument();
+  });
+
+  it("says so when it didn't understand, and changes nothing", async () => {
+    const correct = vi.fn().mockResolvedValue({
+      draft: SAMPLE_DRAFT,
+      changed: [],
+      understood: false,
+      message: "Didn't understand the change. Say it again, e.g. “change the date to 15 January”.",
+    });
+    render(
+      <ConfirmCard
+        draft={SAMPLE_DRAFT}
+        correct={correct}
+        onConfirm={noop}
+        onStartOver={noop}
+        onDiscard={noop}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Type a fix" }));
+    const sheet = screen.getByRole("dialog", { name: "Say the fix" });
+    fireEvent.change(within(sheet).getByLabelText("Type the fix"), {
+      target: { value: "the weather is nice" },
+    });
+    fireEvent.click(within(sheet).getByRole("button", { name: "Make the change" }));
+    expect(await within(sheet).findByRole("alert")).toHaveTextContent("Didn't understand");
+    expect(screen.getByText("18")).toBeInTheDocument();
+  });
+
+  it("listens from the tap and sends what it heard", async () => {
+    const correct = vi.fn().mockResolvedValue({
+      draft: FIFTEENTH,
+      changed: ["next_date"],
+      understood: true,
+    });
+    render(
+      <ConfirmCard
+        draft={SAMPLE_DRAFT}
+        correct={correct}
+        engine="browser"
+        onConfirm={noop}
+        onStartOver={noop}
+        onDiscard={noop}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Fix by voice" }));
+    expect(screen.getByText("LISTENING")).toBeInTheDocument();
+    act(() => heard?.onPartial("change the date"));
+    expect(screen.getByText("change the date")).toBeInTheDocument();
+    act(() => heard?.onEnd({ transcript: "change the date to 15 January", reason: "pause" }));
+    await waitFor(() =>
+      expect(correct).toHaveBeenCalledWith(expect.anything(), "change the date to 15 January"),
+    );
+    await screen.findByText(/the next date\./);
   });
 });

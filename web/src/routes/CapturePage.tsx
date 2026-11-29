@@ -8,7 +8,12 @@ import { ConfirmCard, type ConfirmedHearing } from "@/features/confirm/ConfirmCa
 import { withChosenCase } from "@/features/confirm/draft";
 import { useDiary } from "@/features/diary/diary";
 import { ClientUpdate } from "@/features/messages/ClientUpdate";
-import { useCapabilities, useExtractDraft, useSaveHearing } from "@/lib/api/queries";
+import {
+  useCapabilities,
+  useCorrectDraft,
+  useExtractDraft,
+  useSaveHearing,
+} from "@/lib/api/queries";
 import { pickEngine, type SpeechLang } from "@/lib/audio/speech";
 
 /**
@@ -22,6 +27,7 @@ export function CapturePage() {
   const reset = useCaptureStore((s) => s.reset);
   const extract = useExtractDraft();
   const capabilities = useCapabilities();
+  const fix = useCorrectDraft();
   const engine = pickEngine(capabilities.data?.stt.configured ?? false);
   const { case: caseId } = useSearch({ from: "/capture" });
   const diaryCases = useDiary().data?.cases ?? [];
@@ -114,6 +120,8 @@ export function CapturePage() {
       <ConfirmCard
         draft={state.draft}
         tappedCaseId={chosen?.id}
+        correct={(draft, utterance) => fix.mutateAsync({ draft, utterance })}
+        engine={engine}
         onConfirm={(entry) => void confirmAndSave(entry)}
         saving={save.isPending}
         saveError={save.error ? save.error.message : null}

@@ -142,7 +142,11 @@ export type DraftAction =
   | { type: "removeDirection"; id: string }
   | { type: "task"; id: string; description: string; owner: TaskOwner }
   | { type: "addTask"; description: string; owner: TaskOwner }
-  | { type: "removeTask"; id: string };
+  | { type: "removeTask"; id: string }
+  /** A spoken correction the server understood: take only the fields it says it changed. */
+  | { type: "voice"; result: HearingDraft; changed: string[] }
+  /** Undo a voice correction: put back the card exactly as it was before it. */
+  | { type: "restore"; draft: ReviewDraft };
 
 function audit(d: ReviewDraft, fieldName: string, from: unknown, to: unknown): ReviewDraft {
   return {
@@ -226,7 +230,95 @@ export function reviewReducer(d: ReviewDraft, a: DraftAction): ReviewDraft {
         null,
       );
     }
+    case "voice": {
+      // Fields keep the server's status and evidence: a year it had to assume stays amber.
+      const heard = toReview(a.result);
+      let next = d;
+      for (const name of a.changed) {
+        if (name === "next_date")
+          next = audit(
+            { ...next, nextDate: heard.nextDate },
+            name,
+            next.nextDate.value,
+            heard.nextDate.value,
+          );
+        else if (name === "next_purpose")
+          next = audit(
+            { ...next, purpose: heard.purpose },
+            name,
+            next.purpose.value,
+            heard.purpose.value,
+          );
+        else if (name === "outcome")
+          next = audit(
+            { ...next, outcome: heard.outcome },
+            name,
+            next.outcome.value,
+            heard.outcome.value,
+          );
+        else if (name === "tasks")
+          next = audit(
+            { ...next, tasks: heard.tasks },
+            name,
+            taskList(next.tasks),
+            taskList(heard.tasks),
+          );
+      }
+      return next;
+    }
+    case "restore":
+      return a.draft;
   }
+}
+
+const taskList = (tasks: Task[]) =>
+  tasks.map((t) => ({ owner: t.owner.value, description: t.description }));
+
+function extracted<T>(f: Field<T>) {
+  return { value: f.value, status: f.status, evidence: f.evidence, note: f.note };
+}
+
+/**
+ * The card as it stands, lawyer's edits included, back in the server's HearingDraft shape:
+ * what POST /api/drafts/correct corrects. Nothing is saved by sending it.
+ */
+export function toHearingDraft(d: ReviewDraft): HearingDraft {
+  return {
+    transcript: d.transcript,
+    input_language: d.inputLanguage,
+    hearing_date: d.hearingDate,
+    case_match: {
+      status: d.caseMatch.status,
+      case_id: d.caseMatch.caseId,
+      candidates: d.caseMatch.candidates,
+    },
+    outcome: extracted(d.outcome),
+    next_date: extracted(d.nextDate),
+    next_purpose: extracted(d.purpose),
+    directions: d.directions.map(extracted),
+    tasks: d.tasks.map((t) => ({
+      owner: extracted(t.owner),
+      description: t.description,
+      evidence: t.evidence,
+    })),
+    extraction_source: d.source,
+    flags: d.flags,
+  };
+}
+
+/** "the next date", "the purpose"…: what a voice correction changed, for the lawyer. */
+export function changedLabel(changed: string[]): string {
+  const names: Record<string, string> = {
+    next_date: "the next date",
+    next_purpose: "the purpose",
+    outcome: "the outcome",
+    tasks: "the tasks",
+  };
+  const said = changed.map((c) => names[c]).filter(Boolean);
+  if (said.length === 0) return "the entry";
+  return said.length === 1
+    ? (said[0] as string)
+    : `${said.slice(0, -1).join(", ")} and ${said.at(-1)}`;
 }
 
 /** A disposed case or reserved orders have no next date to fix. */

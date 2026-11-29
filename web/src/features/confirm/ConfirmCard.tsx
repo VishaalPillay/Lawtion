@@ -1,27 +1,32 @@
 import { format, parseISO } from "date-fns";
-import { ChevronLeft, ChevronRight, CircleAlert, Plus, X } from "lucide-react";
-import { type ReactNode, useReducer, useState } from "react";
+import { ChevronLeft, ChevronRight, CircleAlert, Mic, PenLine, Plus, X } from "lucide-react";
+import { type ReactNode, useEffect, useReducer, useState } from "react";
 import { FrostedPill, PrimaryButton, SecondaryButton } from "@/components/ui/PillButton";
 import { Sheet } from "@/components/ui/Sheet";
-import type { HearingDraft } from "@/lib/api/client";
+import type { HearingDraft, Schemas } from "@/lib/api/client";
+import type { Engine } from "@/lib/audio/speech";
 import { cn } from "@/lib/utils";
 import {
   caseConflict,
+  changedLabel,
   type FieldStatus,
   longDate,
   needsNextDate,
   OUTCOMES,
   OWNERS,
   PURPOSES,
+  type ReviewDraft,
   reviewReducer,
   saveBlockers,
   selectedCase,
   type TaskOwner,
   toConfirmed,
+  toHearingDraft,
   toReview,
 } from "./draft";
 import { CaseEditor, DateEditor, TaskEditor, TextEditor } from "./editors";
 import { FieldStatusBadge } from "./FieldStatusBadge";
+import { useVoiceFix, VoiceFixPanel } from "./VoiceFix";
 
 export type ConfirmedHearing = ReturnType<typeof toConfirmed>;
 
@@ -45,6 +50,13 @@ interface ConfirmCardProps {
   saveError?: string | null;
   /** The case the lawyer tapped on Today before recording, if any. */
   tappedCaseId?: string;
+  /**
+   * Apply one spoken or typed fix (POST /api/drafts/correct). Without it there is no fix
+   * button, and the card is edited by tapping only.
+   */
+  correct?: (draft: HearingDraft, utterance: string) => Promise<Schemas["CorrectionResult"]>;
+  /** How the fix is heard: the same engine as capture; "none" means typing only. */
+  engine?: Engine;
 }
 
 /** A diary line: value on top, what it is underneath, its state on the right. Tap to fix. */
@@ -118,11 +130,59 @@ export function ConfirmCard({
   saving = false,
   saveError = null,
   tappedCaseId,
+  correct,
+  engine = "none",
 }: ConfirmCardProps) {
   const [d, dispatch] = useReducer(reviewReducer, draft, toReview);
   // Worked out once, from the draft as it arrived: the lawyer's pick settles it.
   const [heardCase] = useState(() => caseConflict(draft, tappedCaseId));
   const [editing, setEditing] = useState<Editing | null>(null);
+  const [fixing, setFixing] = useState(false);
+  const [fixText, setFixText] = useState("");
+  const [fixProblem, setFixProblem] = useState<string | null>(null);
+  const [working, setWorking] = useState(false);
+  const [undo, setUndo] = useState<{ label: string; before: ReviewDraft } | null>(null);
+
+  const applyFix = async (utterance: string) => {
+    if (!correct || !utterance.trim()) return;
+    setFixText(utterance);
+    setFixProblem(null);
+    setWorking(true);
+    const before = d;
+    try {
+      const r = await correct(toHearingDraft(before), utterance.trim());
+      const changed = r.changed ?? [];
+      if (!r.understood || changed.length === 0) {
+        setFixProblem(r.message ?? "Didn't catch a change. Try “change the date to 15 January”.");
+        return;
+      }
+      dispatch({ type: "voice", result: r.draft, changed });
+      setUndo({ label: changedLabel(changed), before });
+      setFixing(false);
+    } catch (e) {
+      setFixProblem(e instanceof Error ? e.message : "Could not make the change.");
+    } finally {
+      setWorking(false);
+    }
+  };
+  const voice = useVoiceFix(engine, (heard) => void applyFix(heard));
+
+  useEffect(() => {
+    if (!undo) return;
+    const t = setTimeout(() => setUndo(null), 8000);
+    return () => clearTimeout(t);
+  }, [undo]);
+
+  const openFix = () => {
+    setFixProblem(null);
+    setFixText("");
+    setFixing(true);
+    voice.start(); // inside the tap, for iOS
+  };
+  const closeFix = () => {
+    voice.cancel();
+    setFixing(false);
+  };
   const close = () => setEditing(null);
   const blockers = saveBlockers(d);
   const chosenCase = selectedCase(d);
@@ -373,14 +433,62 @@ export function ConfirmCard({
               {saveError} Nothing was saved; your edits are still here.
             </p>
           )}
-          <PrimaryButton
-            disabled={blockers.length > 0 || saving}
-            onClick={() => onConfirm(toConfirmed(d))}
-          >
-            {saving ? "Saving…" : "Confirm and save"}
-          </PrimaryButton>
+          {undo && (
+            <div
+              aria-live="polite"
+              className="flex items-center justify-between gap-2.5 rounded-full bg-ink py-1.5 pr-1.5 pl-[18px] text-on-accent"
+            >
+              <p className="min-w-0 truncate text-[15px] font-medium">
+                <b className="font-bold">Changed</b> {undo.label}.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  dispatch({ type: "restore", draft: undo.before });
+                  setUndo(null);
+                }}
+                className="min-h-11 shrink-0 rounded-full bg-on-accent px-4 text-sm font-semibold text-ink"
+              >
+                Undo
+              </button>
+            </div>
+          )}
+          <div className="flex items-center gap-2.5">
+            {correct && (
+              <button
+                type="button"
+                onClick={openFix}
+                aria-label={engine === "none" ? "Type a fix" : "Fix by voice"}
+                className="flex size-13 shrink-0 items-center justify-center rounded-full bg-capsule text-on-capsule transition-transform duration-300 ease-spring active:scale-96"
+              >
+                {engine === "none" ? (
+                  <PenLine aria-hidden="true" className="size-5" />
+                ) : (
+                  <Mic aria-hidden="true" className="size-5" />
+                )}
+              </button>
+            )}
+            <PrimaryButton
+              disabled={blockers.length > 0 || saving}
+              onClick={() => onConfirm(toConfirmed(d))}
+              className="min-w-0 flex-1"
+            >
+              {saving ? "Saving…" : "Confirm and save"}
+            </PrimaryButton>
+          </div>
         </div>
       </div>
+
+      <Sheet open={fixing} title="Say the fix" onClose={closeFix}>
+        <VoiceFixPanel
+          voice={voice}
+          text={fixText}
+          onText={setFixText}
+          onApply={(t) => void applyFix(t)}
+          working={working}
+          problem={fixProblem}
+        />
+      </Sheet>
 
       <Sheet
         open={editing !== null}

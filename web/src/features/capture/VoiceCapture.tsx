@@ -15,7 +15,7 @@ import { clock, timerScene } from "./captureScene";
 
 const LANG_KEY = "lawtion.speechLang.v1";
 
-function savedLang(): SpeechLang {
+export function savedLang(): SpeechLang {
   try {
     const v = window.localStorage.getItem(LANG_KEY);
     return v === "en" || v === "ta" || v === "mix" ? v : "mix";

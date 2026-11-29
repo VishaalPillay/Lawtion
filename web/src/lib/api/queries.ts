@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api, type Schemas } from "./client";
+import { api, type HearingDraft, type Schemas } from "./client";
 import { ok, withSession } from "./session";
 
 export function useCapabilities() {
@@ -33,6 +33,24 @@ export function useExtractDraft() {
       // Never hand the confirm card an empty draft: a 5xx with no body has no `error` either.
       if (!response.ok || !data)
         throw new Error("Could not reach LAWTION to understand the update");
+      return data;
+    },
+  });
+}
+
+/**
+ * One spoken correction ("change the date to 15 January") applied to the draft under review:
+ * POST /api/drafts/correct. Stateless: nothing is saved. With no session it uses the rule
+ * grammar only; the LLM fallback needs a provider and the workspace's AI consent.
+ */
+export function useCorrectDraft() {
+  return useMutation({
+    mutationFn: async ({ draft, utterance }: { draft: HearingDraft; utterance: string }) => {
+      const today = new Date().toLocaleDateString("en-CA"); // YYYY-MM-DD, device-local
+      const { data, response } = await api.POST("/api/drafts/correct", {
+        body: { draft, utterance, today },
+      });
+      if (!response.ok || !data) throw new Error("Could not reach LAWTION to make the change");
       return data;
     },
   });

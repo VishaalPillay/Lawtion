@@ -5,6 +5,7 @@ import {
   reviewReducer,
   saveBlockers,
   toConfirmed,
+  toHearingDraft,
   toReview,
   withChosenCase,
 } from "./draft";
@@ -132,5 +133,57 @@ describe("recording from a hearing on Today", () => {
     expect(d.caseMatch.caseId).toBe("case-1");
     expect(d.caseMatch.candidates.map((c) => c.case_id)).toEqual(["case-1", "case-2"]);
     expect(caseConflict(draft, chosen.id)).toBeNull();
+  });
+});
+
+describe("voice corrections", () => {
+  const fifteenth = {
+    ...SAMPLE_DRAFT,
+    next_date: {
+      value: "2027-01-15",
+      status: "inferred" as const,
+      evidence: "change the date to 15 January",
+      note: "Year not said; assumed 2027.",
+    },
+    next_purpose: { value: "Something the server should not touch", status: "ok" as const },
+  };
+
+  it("sends the card as it stands, the lawyer's edits included", () => {
+    const edited = reviewReducer(base(), { type: "outcome", value: "heard" });
+    const sent = toHearingDraft(edited);
+    expect(sent.outcome).toEqual({ value: "heard", status: "ok", evidence: null, note: null });
+    expect(sent.next_date?.value).toBe("2027-01-18");
+    expect(sent.tasks).toHaveLength(SAMPLE_DRAFT.tasks?.length ?? 0);
+    expect(toReview(sent).tasks.map((t) => t.description)).toEqual(
+      base().tasks.map((t) => t.description),
+    );
+  });
+
+  it("takes only the fields the server changed, keeps its honesty status, and audits it", () => {
+    const edited = reviewReducer(base(), { type: "outcome", value: "heard" });
+    const fixed = reviewReducer(edited, {
+      type: "voice",
+      result: fifteenth,
+      changed: ["next_date"],
+    });
+    expect(fixed.nextDate.value).toBe("2027-01-15");
+    expect(fixed.nextDate.status).toBe("inferred");
+    expect(fixed.outcome.value).toBe("heard");
+    expect(fixed.purpose.value).toBe(edited.purpose.value);
+    expect(fixed.corrections.at(-1)).toMatchObject({
+      field: "next_date",
+      from: "2027-01-18",
+      to: "2027-01-15",
+    });
+  });
+
+  it("undoes a voice correction exactly", () => {
+    const before = base();
+    const fixed = reviewReducer(before, {
+      type: "voice",
+      result: fifteenth,
+      changed: ["next_date"],
+    });
+    expect(reviewReducer(fixed, { type: "restore", draft: before })).toBe(before);
   });
 });
