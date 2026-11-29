@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  caseConflict,
   longDate,
   reviewReducer,
   saveBlockers,
@@ -77,6 +78,7 @@ describe("confirm-card draft", () => {
 
 describe("recording from a hearing on Today", () => {
   const chosen = { id: "case-1", caseNumber: "O.S. No. 412 of 2025", title: "Ramesh vs Suresh" };
+  const other = { id: "case-9", caseNumber: "H.M.O.P. No. 156 of 2025", title: "Lakshmi vs Muthu" };
   const bare = {
     transcript: "adjourned",
     input_language: "en" as const,
@@ -84,13 +86,51 @@ describe("recording from a hearing on Today", () => {
     extraction_source: "rules" as const,
   };
 
-  it("uses the case the lawyer tapped when the extractor matched none", () => {
+  it("uses the case the lawyer tapped when the update names none", () => {
     const d = toReview(withChosenCase(bare, chosen));
     expect(d.caseMatch.caseId).toBe("case-1");
     expect(saveBlockers(d)).not.toContain("Choose which case this is.");
+    expect(caseConflict(withChosenCase(bare, chosen), chosen.id)).toBeNull();
   });
 
-  it("never overrides a case the extractor did match", () => {
-    expect(withChosenCase(SAMPLE_DRAFT, chosen)).toBe(SAMPLE_DRAFT);
+  it("changes nothing when the update names the case that was tapped", () => {
+    const tapped = { ...chosen, id: SAMPLE_DRAFT.case_match?.case_id ?? "" };
+    expect(withChosenCase(SAMPLE_DRAFT, tapped)).toBe(SAMPLE_DRAFT);
+  });
+
+  it("asks, never picks, when the update names a different case", () => {
+    const draft = withChosenCase(SAMPLE_DRAFT, other);
+    const d = toReview(draft);
+    expect(d.caseMatch.caseId).toBeNull();
+    expect(d.caseMatch.status).toBe("ambiguous");
+    expect(d.caseMatch.candidates.map((c) => c.title)).toEqual([
+      "Lakshmi vs Muthu",
+      "Ramesh vs Suresh",
+    ]);
+    expect(saveBlockers(d)).toContain("Choose which case this is.");
+    expect(caseConflict(draft, other.id)?.title).toBe("Ramesh vs Suresh");
+  });
+
+  it("lets the tap settle an update that could be several cases, keeping the others", () => {
+    const several = {
+      ...bare,
+      case_match: {
+        status: "ambiguous" as const,
+        candidates: [
+          {
+            case_id: "case-2",
+            case_number: "O.S. No. 88 of 2024",
+            title: "Ramesh vs Saravanan",
+            score: 0.6,
+          },
+          { case_id: "case-1", case_number: chosen.caseNumber, title: chosen.title, score: 0.58 },
+        ],
+      },
+    };
+    const draft = withChosenCase(several, chosen);
+    const d = toReview(draft);
+    expect(d.caseMatch.caseId).toBe("case-1");
+    expect(d.caseMatch.candidates.map((c) => c.case_id)).toEqual(["case-1", "case-2"]);
+    expect(caseConflict(draft, chosen.id)).toBeNull();
   });
 });

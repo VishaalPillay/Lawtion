@@ -63,9 +63,11 @@ export function CapturePage() {
     setText(transcript);
     set({ step: "processing", transcript });
     try {
+      // The tapped case is not sent as pre-selected: the server would take it without
+      // reading the words. Matching runs on the words, and withChosenCase asks the lawyer
+      // when the two disagree.
       const draft = await extract.mutateAsync({
         transcript,
-        caseId: chosen?.id,
         language: lang === "ta" ? "ta" : "en",
       });
       const picked = chosen && {
@@ -111,6 +113,7 @@ export function CapturePage() {
     return (
       <ConfirmCard
         draft={state.draft}
+        tappedCaseId={chosen?.id}
         onConfirm={(entry) => void confirmAndSave(entry)}
         saving={save.isPending}
         saveError={save.error ? save.error.message : null}

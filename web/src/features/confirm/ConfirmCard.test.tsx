@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { ConfirmCard } from "./ConfirmCard";
+import { withChosenCase } from "./draft";
 import { SAMPLE_DRAFT } from "./sampleDraft";
 
 const noop = () => {};
@@ -71,5 +72,35 @@ describe("ConfirmCard", () => {
     fireEvent.click(screen.getByRole("button", { name: /Use this date/ }));
     expect(screen.getByText("19")).toBeInTheDocument();
     expect(screen.queryByText("Year assumed")).not.toBeInTheDocument();
+  });
+
+  it("asks which case when the update names a different one than the lawyer tapped", () => {
+    const onConfirm = vi.fn();
+    const tapped = {
+      id: "case-9",
+      caseNumber: "H.M.O.P. No. 156 of 2025",
+      title: "Lakshmi vs Muthu",
+    };
+    render(
+      <ConfirmCard
+        draft={withChosenCase(SAMPLE_DRAFT, tapped)}
+        tappedCaseId={tapped.id}
+        onConfirm={onConfirm}
+        onStartOver={noop}
+        onDiscard={noop}
+      />,
+    );
+    expect(screen.getByRole("button", { name: "Confirm and save" })).toBeDisabled();
+    expect(
+      screen.getByText("You tapped one case, but the update names another"),
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /Which case\?/ }));
+    expect(screen.getByText("Tapped on Today")).toBeInTheDocument();
+    expect(screen.getByText("Named in the update")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Lakshmi vs Muthu/ }));
+
+    fireEvent.click(screen.getByRole("button", { name: "Confirm and save" }));
+    expect(onConfirm).toHaveBeenCalledWith(expect.objectContaining({ case_id: "case-9" }));
   });
 });

@@ -6,6 +6,7 @@ import { Sheet } from "@/components/ui/Sheet";
 import type { HearingDraft } from "@/lib/api/client";
 import { cn } from "@/lib/utils";
 import {
+  caseConflict,
   type FieldStatus,
   longDate,
   needsNextDate,
@@ -42,6 +43,8 @@ interface ConfirmCardProps {
   saving?: boolean;
   /** Why the last save failed; the lawyer's edits stay on the card. */
   saveError?: string | null;
+  /** The case the lawyer tapped on Today before recording, if any. */
+  tappedCaseId?: string;
 }
 
 /** A diary line: value on top, what it is underneath, its state on the right. Tap to fix. */
@@ -114,8 +117,11 @@ export function ConfirmCard({
   onDiscard,
   saving = false,
   saveError = null,
+  tappedCaseId,
 }: ConfirmCardProps) {
   const [d, dispatch] = useReducer(reviewReducer, draft, toReview);
+  // Worked out once, from the draft as it arrived: the lawyer's pick settles it.
+  const [heardCase] = useState(() => caseConflict(draft, tappedCaseId));
   const [editing, setEditing] = useState<Editing | null>(null);
   const close = () => setEditing(null);
   const blockers = saveBlockers(d);
@@ -258,7 +264,11 @@ export function ConfirmCard({
             }
             meta={
               chosenCase?.case_number ??
-              (d.caseMatch.status === "ambiguous" ? "A few cases match" : "Case")
+              (heardCase
+                ? "You tapped one case, but the update names another"
+                : d.caseMatch.status === "ambiguous"
+                  ? "A few cases match"
+                  : "Case")
             }
             status={
               d.caseMatch.caseId
@@ -381,6 +391,8 @@ export function ConfirmCard({
           <CaseEditor
             candidates={d.caseMatch.candidates}
             selected={d.caseMatch.caseId}
+            tappedId={tappedCaseId}
+            heardId={heardCase?.case_id}
             onPick={(caseId) => {
               dispatch({ type: "case", caseId });
               close();
