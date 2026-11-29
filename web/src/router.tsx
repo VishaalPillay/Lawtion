@@ -7,6 +7,7 @@ import {
   useRouterState,
 } from "@tanstack/react-router";
 import { BottomNav } from "@/components/layout/BottomNav";
+import { BriefingPage } from "@/features/briefing/BriefingPage";
 import { CaseDetailPage } from "@/features/cases/CaseDetailPage";
 import { CasesPage } from "@/features/cases/CasesPage";
 import { hasOnboarded } from "@/features/onboarding/onboarding";
@@ -57,6 +58,7 @@ const routes = [
     component: CaseDetailPage,
   }),
   createRoute({ getParentRoute: () => rootRoute, path: "/tasks", component: TasksPage }),
+  createRoute({ getParentRoute: () => rootRoute, path: "/briefing", component: BriefingPage }),
   createRoute({ getParentRoute: () => rootRoute, path: "/settings", component: SettingsPage }),
 ];
 
