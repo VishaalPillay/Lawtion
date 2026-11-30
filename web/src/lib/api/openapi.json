@@ -121,7 +121,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HearingDraft"
+                  "$ref": "#/components/schemas/HearingDraft-Output"
                 }
               }
             }
@@ -1822,7 +1822,7 @@
       "CorrectRequest": {
         "properties": {
           "draft": {
-            "$ref": "#/components/schemas/HearingDraft"
+            "$ref": "#/components/schemas/HearingDraft-Input"
           },
           "utterance": {
             "type": "string",
@@ -1881,7 +1881,7 @@
       "CorrectionResult": {
         "properties": {
           "draft": {
-            "$ref": "#/components/schemas/HearingDraft"
+            "$ref": "#/components/schemas/HearingDraft-Output"
           },
           "changed": {
             "items": {
@@ -1945,6 +1945,40 @@
         ],
         "title": "DemoSession",
         "description": "Returned by POST /api/session/demo; the workspace itself travels in an httpOnly cookie."
+      },
+      "DraftField": {
+        "type": "string",
+        "enum": [
+          "outcome",
+          "next_date",
+          "next_purpose"
+        ],
+        "title": "DraftField"
+      },
+      "DraftFlag": {
+        "properties": {
+          "field": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DraftField"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "field",
+          "text"
+        ],
+        "title": "DraftFlag",
+        "description": "One review warning and the field it is about (null: the whole entry)."
       },
       "DraftTask": {
         "properties": {
@@ -2231,7 +2265,7 @@
         "type": "object",
         "title": "HTTPValidationError"
       },
-      "HearingDraft": {
+      "HearingDraft-Input": {
         "properties": {
           "transcript": {
             "type": "string",
@@ -2289,6 +2323,78 @@
         "required": [
           "transcript",
           "hearing_date"
+        ],
+        "title": "HearingDraft",
+        "description": "Unsaved result of understanding one spoken update. Never persisted as-is."
+      },
+      "HearingDraft-Output": {
+        "properties": {
+          "transcript": {
+            "type": "string",
+            "title": "Transcript"
+          },
+          "input_language": {
+            "$ref": "#/components/schemas/Language",
+            "default": "en"
+          },
+          "hearing_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Hearing Date"
+          },
+          "case_match": {
+            "$ref": "#/components/schemas/CaseMatch"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/Extracted_Outcome_"
+          },
+          "next_date": {
+            "$ref": "#/components/schemas/Extracted_date_"
+          },
+          "next_purpose": {
+            "$ref": "#/components/schemas/Extracted_str_"
+          },
+          "directions": {
+            "items": {
+              "$ref": "#/components/schemas/Extracted_str_"
+            },
+            "type": "array",
+            "title": "Directions"
+          },
+          "tasks": {
+            "items": {
+              "$ref": "#/components/schemas/DraftTask"
+            },
+            "type": "array",
+            "title": "Tasks"
+          },
+          "extraction_source": {
+            "$ref": "#/components/schemas/ExtractionSource",
+            "default": "rules"
+          },
+          "flags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Flags",
+            "description": "Human-readable review warnings."
+          },
+          "warnings": {
+            "items": {
+              "$ref": "#/components/schemas/DraftFlag"
+            },
+            "type": "array",
+            "title": "Warnings",
+            "description": "`flags` with the field each one is about. Read-only.",
+            "readOnly": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "transcript",
+          "hearing_date",
+          "warnings"
         ],
         "title": "HearingDraft",
         "description": "Unsaved result of understanding one spoken update. Never persisted as-is."

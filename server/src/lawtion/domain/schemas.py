@@ -9,7 +9,9 @@ from datetime import date, datetime
 from enum import StrEnum
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, JsonValue, model_validator
+from pydantic import BaseModel, ConfigDict, Field, JsonValue, computed_field, model_validator
+
+from lawtion.domain.flags import DraftField, flag_field
 
 
 class FieldStatus(StrEnum):
@@ -82,6 +84,13 @@ class CaseMatch(BaseModel):
     candidates: list[CaseCandidate] = Field(default_factory=list)
 
 
+class DraftFlag(BaseModel):
+    """One review warning and the field it is about (null: the whole entry)."""
+
+    field: DraftField | None
+    text: str
+
+
 class HearingDraft(BaseModel):
     """Unsaved result of understanding one spoken update. Never persisted as-is."""
 
@@ -96,6 +105,11 @@ class HearingDraft(BaseModel):
     tasks: list[DraftTask] = Field(default_factory=list)
     extraction_source: ExtractionSource = ExtractionSource.rules
     flags: list[str] = Field(default_factory=list, description="Human-readable review warnings.")
+
+    @computed_field(description="`flags` with the field each one is about. Read-only.")
+    @property
+    def warnings(self) -> list[DraftFlag]:
+        return [DraftFlag(field=flag_field(f), text=f) for f in self.flags]
 
 
 class ExtractRequest(BaseModel):
