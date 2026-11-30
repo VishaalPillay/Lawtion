@@ -3,6 +3,19 @@ import { forgetLocalData } from "@/lib/offline/copy";
 import { api, type HearingDraft, type Schemas } from "./client";
 import { ok, withSession } from "./session";
 
+const CAPABILITIES_KEY = "lawtion.capabilities";
+
+/** The last capabilities seen on this phone, so a mic tap right after opening the app picks
+ * the right engine before /api/capabilities answers (it is refreshed straight away). */
+function keptCapabilities(): Schemas["Capabilities"] | undefined {
+  try {
+    const raw = localStorage.getItem(CAPABILITIES_KEY);
+    return raw ? (JSON.parse(raw) as Schemas["Capabilities"]) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export function useCapabilities() {
   return useQuery({
     queryKey: ["capabilities"],
@@ -10,8 +23,15 @@ export function useCapabilities() {
       const { data, response } = await api.GET("/api/capabilities");
       // A dead server or proxy can answer 5xx with an empty body: no `error`, no `data`.
       if (!response.ok || !data) throw new Error("Could not load capabilities");
+      try {
+        localStorage.setItem(CAPABILITIES_KEY, JSON.stringify(data));
+      } catch {
+        // Private mode or storage full: the kept copy is only a head start.
+      }
       return data;
     },
+    initialData: keptCapabilities,
+    initialDataUpdatedAt: 0, // always refresh the kept copy
     staleTime: 5 * 60_000,
   });
 }
@@ -89,6 +109,28 @@ export function useClientMessage(hearingId: string | null, language: Schemas["La
         ),
         "draft the client update",
       ),
+  });
+}
+
+/**
+ * Record that the lawyer shared the update (they tapped Share; WhatsApp does the sending).
+ * Case history then says "Update shared with client". Best effort: a failure changes nothing
+ * the lawyer sees.
+ */
+export function useMarkShared(hearingId: string | null) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (message: Schemas["SharedRequest"]) =>
+      ok(
+        await withSession(() =>
+          api.POST("/api/hearings/{hearing_id}/shared", {
+            params: { path: { hearing_id: hearingId ?? "" } },
+            body: message,
+          }),
+        ),
+        "record the share",
+      ),
+    onSuccess: () => client.invalidateQueries({ queryKey: ["diary"] }),
   });
 }
 

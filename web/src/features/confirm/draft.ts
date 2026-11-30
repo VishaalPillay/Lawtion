@@ -53,6 +53,8 @@ export interface ReviewDraft {
   directions: Direction[];
   tasks: Task[];
   flags: string[];
+  /** Which field each flag is about, as the server says (`warnings`); null: the whole entry. */
+  flagFields?: Record<string, string | null>;
   source: Schemas["ExtractionSource"];
   corrections: Correction[];
   /**
@@ -133,6 +135,7 @@ export function toReview(draft: HearingDraft): ReviewDraft {
       evidence: t.evidence ?? null,
     })),
     flags: draft.flags ?? [],
+    flagFields: Object.fromEntries((draft.warnings ?? []).map((w) => [w.text, w.field ?? null])),
     source: draft.extraction_source ?? "rules",
     corrections: [],
     amended: [],
@@ -405,7 +408,9 @@ export function flagField(flag: string): string | null {
 export function openFlags(d: ReviewDraft): string[] {
   const settled = new Set(d.corrections.map((c) => c.field));
   return d.flags.filter((flag) => {
-    const field = flagField(flag);
+    // The server names the field; the wording match is only for drafts kept from before.
+    const field =
+      d.flagFields && flag in d.flagFields ? (d.flagFields[flag] ?? null) : flagField(flag);
     return field === null || !settled.has(field);
   });
 }

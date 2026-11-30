@@ -303,8 +303,8 @@ export function caseFromApi(c: Schemas["CaseDetail"]): DiaryCase {
     clientPhone: c.client_phone ?? "",
     clientLanguage: c.client_language ?? "en",
     nextDate: c.next_date ?? null,
-    // The cause-list item number is not on record yet: screens show "--", never a guess.
-    item: null,
+    // Unknown until the lawyer records it: screens show "--", never a guess.
+    item: c.next_item_no ?? null,
     purpose: c.next_purpose ?? "",
     history: (c.history ?? []).map((h) => ({
       id: h.id,
@@ -330,23 +330,12 @@ export function taskFromApi(t: Schemas["TaskOut"]): DiaryTask {
 
 /** Load the whole diary: the workspace, every case with its history, and every task. */
 export async function fetchDiary(): Promise<Diary> {
-  const workspace = ok(await withSession(() => api.GET("/api/workspace")), "open your diary");
-  const [summaries, tasks] = await Promise.all([
-    withSession(() => api.GET("/api/cases")).then((r) => ok(r, "load your cases")),
-    withSession(() => api.GET("/api/tasks")).then((r) => ok(r, "load your tasks")),
-  ]);
-  // TODO(workstream C): one call for list + history; per-case detail is fine for a diary of tens.
-  const details = await Promise.all(
-    summaries.map((c) =>
-      withSession(() =>
-        api.GET("/api/cases/{case_id}", { params: { path: { case_id: c.id } } }),
-      ).then((r) => ok(r, "load a case")),
-    ),
-  );
+  // One round trip for everything (GET /api/diary), not one per case.
+  const diary = ok(await withSession(() => api.GET("/api/diary")), "open your diary");
   return {
-    demo: workspace.kind === "demo",
-    cases: details.map(caseFromApi),
-    tasks: tasks.map(taskFromApi),
+    demo: diary.workspace.kind === "demo",
+    cases: diary.cases.map(caseFromApi),
+    tasks: diary.tasks.map(taskFromApi),
   };
 }
 

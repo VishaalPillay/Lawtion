@@ -29,6 +29,14 @@ test("type an update, confirm, save, draft the client message", async ({ page })
   await expect(message).toContainText("18 ஜனவரி 2027");
   const share = page.getByRole("link", { name: /Share on WhatsApp/ });
   await expect(share).toHaveAttribute("href", /^https:\/\/wa\.me\//); // opened by the lawyer only
+  // Tapping Share is recorded: the case history then says the update went out.
+  const [whatsapp] = await Promise.all([page.waitForEvent("popup"), share.click()]);
+  await whatsapp.close();
+  await expect(page.getByText(/WhatsApp opened with the message/)).toBeVisible();
+  await page.goto("/cases");
+  await page.getByLabel("Search cases").fill("412"); // its next date is in 2027 now
+  await page.getByText("Ramesh vs Suresh").first().click();
+  await expect(page.getByText("Update shared with client")).toHaveCount(2); // seeded + this one
 
   await page.goto("/tasks");
   await expect(page.getByText(/rent receipts/i).first()).toBeVisible();
