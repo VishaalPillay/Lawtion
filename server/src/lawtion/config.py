@@ -47,6 +47,9 @@ class Settings(BaseSettings):
     openai_api_key: SecretStr | None = None
     gemini_api_key: SecretStr | None = None
     groq_api_key: SecretStr | None = None
+    # A second Groq key (ideally another account: limits are per account), tried when the
+    # first is rate-limited or fails.
+    groq_api_key_backup: SecretStr | None = None
 
     # Which provider to use per capability when its key is present.
     stt_provider: SttProviderName = "sarvam"
@@ -88,7 +91,12 @@ class Settings(BaseSettings):
         return base + ("?" + "&".join(params) if params else "")
 
     @field_validator(
-        "sarvam_api_key", "openai_api_key", "gemini_api_key", "groq_api_key", mode="before"
+        "sarvam_api_key",
+        "openai_api_key",
+        "gemini_api_key",
+        "groq_api_key",
+        "groq_api_key_backup",
+        mode="before",
     )
     @classmethod
     def _blank_is_none(cls, v: object) -> object:

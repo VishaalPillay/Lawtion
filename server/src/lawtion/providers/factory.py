@@ -4,7 +4,9 @@ the zero-key path: rules for extraction, templates for messages, browser speech 
 
 from lawtion.config import Settings
 from lawtion.providers.base import (
+    FallbackLlm,
     FallbackStt,
+    FallbackTts,
     LlmProvider,
     SttProvider,
     Translator,
@@ -22,19 +24,30 @@ def _key(settings: Settings, provider: str) -> str | None:
     return secret.get_secret_value() if secret else None
 
 
+def _keys(settings: Settings, provider: str) -> list[str]:
+    """The provider's key, then its backup key (Groq only) when one is set."""
+    keys = [k for k in (_key(settings, provider),) if k]
+    if provider == "groq" and settings.groq_api_key_backup:
+        keys.append(settings.groq_api_key_backup.get_secret_value())
+    return keys
+
+
+def _chat(settings: Settings, provider: str, model: str) -> LlmProvider | None:
+    """A chat model on every key the provider has, tried in turn."""
+    llms: list[LlmProvider] = [
+        OpenAICompatLlm(name=provider, api_key=k, model=model, extra=llm_extra(model))
+        for k in _keys(settings, provider)
+    ]
+    if not llms:
+        return None
+    return llms[0] if len(llms) == 1 else FallbackLlm(llms)
+
+
 def get_llm(settings: Settings) -> LlmProvider | None:
     """Needs both a key and LAWTION_LLM_MODEL: model IDs are config, never hardcoded."""
     if settings.llm_provider == "none" or not settings.llm_model:
         return None
-    key = _key(settings, settings.llm_provider)
-    if not key:
-        return None
-    return OpenAICompatLlm(
-        name=settings.llm_provider,
-        api_key=key,
-        model=settings.llm_model,
-        extra=llm_extra(settings.llm_model),
-    )
+    return _chat(settings, settings.llm_provider, settings.llm_model)
 
 
 def llm_extra(model: str) -> dict[str, object]:
@@ -75,12 +88,9 @@ def _translator(settings: Settings, which: str | None) -> Translator | None:
         key = _key(settings, "sarvam")
         return SarvamTranslator(key) if key else None
     if which in ("groq", "openai", "gemini"):
-        key, model = _key(settings, which), translate_model(settings, which)
-        if not key or not model:
-            return None
-        return LlmTranslator(
-            OpenAICompatLlm(name=which, api_key=key, model=model, extra=llm_extra(model))
-        )
+        model = translate_model(settings, which)
+        llm = _chat(settings, which, model) if model else None
+        return LlmTranslator(llm) if llm else None
     return None
 
 
@@ -90,10 +100,15 @@ def get_stt(
     """Batch STT. Groq Whisper needs LAWTION_STT_MODEL (e.g. whisper-large-v3-turbo).
     `hint`: the lawyer's party names and case numbers, so Whisper spells them right."""
     if settings.stt_provider == "groq":
-        key = _key(settings, "groq")
-        if not key or not settings.stt_model:
+        model = settings.stt_model
+        if not model:
             return None
-        return GroqWhisperStt(key, model=settings.stt_model, mode=mode, hint=hint)
+        stts: list[SttProvider] = [
+            GroqWhisperStt(k, model=model, mode=mode, hint=hint) for k in _keys(settings, "groq")
+        ]
+        if not stts:
+            return None
+        return stts[0] if len(stts) == 1 else FallbackStt(stts)
     if settings.stt_provider != "sarvam":
         return None
     key = _key(settings, "sarvam")
@@ -123,10 +138,15 @@ def get_tts(settings: Settings) -> TtsProvider | None:
     """A natural voice for reading aloud: Sarvam Bulbul (Tamil too) or Groq Orpheus (English).
     None means the browser's own speech."""
     if settings.tts_provider == "groq":
-        key = _key(settings, "groq")
-        if not key or not settings.tts_model or not settings.tts_voice:
+        model, voice = settings.tts_model, settings.tts_voice
+        if not model or not voice:
             return None
-        return GroqTts(key, model=settings.tts_model, voice=settings.tts_voice)
+        voices: list[TtsProvider] = [
+            GroqTts(k, model=model, voice=voice) for k in _keys(settings, "groq")
+        ]
+        if not voices:
+            return None
+        return voices[0] if len(voices) == 1 else FallbackTts(voices)
     if settings.tts_provider != "sarvam":
         return None
     key = _key(settings, "sarvam")

@@ -92,3 +92,9 @@ def new_client(test_engine: AsyncEngine) -> Callable[[Settings], TestClient]:
 @pytest.fixture
 def client(settings: Settings, new_client: Callable[[Settings], TestClient]) -> TestClient:
     return new_client(settings)
+
+
+@pytest.fixture(autouse=True)
+def _no_local_backup_key(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A developer's server/.env may hold a backup Groq key; tests set their own keys."""
+    monkeypatch.setenv("LAWTION_GROQ_API_KEY_BACKUP", "")

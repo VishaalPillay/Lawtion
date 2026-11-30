@@ -102,20 +102,25 @@ SPEECH_MAX_CHARS = 200  # Orpheus takes at most 200 characters per request
 
 
 def join_wavs(clips: list[bytes]) -> bytes:
-    """Several WAV clips with the same format -> one WAV file."""
-    if len(clips) == 1:
-        return clips[0]
+    """WAV clips with the same format -> one WAV file with a true length in its header.
+
+    Groq streams its WAV, so the header claims the maximum length (about 24 hours): some
+    phones (Safari) refuse to play that or show a broken duration. The audio is read to
+    its real end and written again, even for a single clip."""
     frames: list[bytes] = []
-    params = None
+    fmt: tuple[int, int, int] | None = None
     for clip in clips:
         with wave.open(io.BytesIO(clip), "rb") as w:
-            params = params or w.getparams()
-            frames.append(w.readframes(w.getnframes()))
-    if params is None:
+            fmt = fmt or (w.getnchannels(), w.getsampwidth(), w.getframerate())
+            frames.append(w.readframes(2**31 - 1))  # to the end, whatever the header says
+    if fmt is None:
         raise ProviderError("no audio")
+    channels, width, rate = fmt
     buf = io.BytesIO()
     with wave.open(buf, "wb") as out:
-        out.setparams(params)
+        out.setnchannels(channels)
+        out.setsampwidth(width)
+        out.setframerate(rate)
         out.writeframes(b"".join(frames))
     return buf.getvalue()
 

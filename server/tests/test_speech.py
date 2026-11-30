@@ -134,3 +134,12 @@ def test_speech_without_a_voice_service(client: TestClient) -> None:
     assert client.post("/api/session/demo").status_code == 200
     client.patch("/api/workspace", json={"ai_consent": True})
     assert client.post("/api/speech", json={"text": "Hello."}).status_code == 503
+
+
+def test_a_streamed_wav_gets_its_true_length() -> None:
+    """Groq's streamed WAV says 0xFFFFFFFF bytes of data; the joined file says the truth."""
+    real = wav(24_000)  # one second
+    streamed = real[:40] + (0xFFFFFFFF).to_bytes(4, "little") + real[44:]
+    out = join_wavs([streamed])
+    assert frames_in(out) == 24_000
+    assert int.from_bytes(out[40:44], "little") == 48_000
