@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { openDemo, setConsent } from "./helpers";
+import { openCapture, openDemo, setConsent } from "./helpers";
 
 /**
  * The same flow against a real speech provider: run with a server that has a key, e.g.
@@ -12,7 +12,7 @@ test.skip(!process.env.E2E_LIVE_STT, "needs a server with a real STT key (E2E_LI
 test("speak to the real STT: transcript, confirm, save, client message", async ({ page }) => {
   await openDemo(page);
   await setConsent(page, true);
-  await page.goto("/capture");
+  await openCapture(page);
   await page.getByRole("button", { name: "Start speaking" }).click();
   await expect(page.getByLabel("What you said")).toContainText(/Ramesh/i, { timeout: 20_000 });
   await expect(page.getByText("Check the entry")).toBeVisible({ timeout: 40_000 });

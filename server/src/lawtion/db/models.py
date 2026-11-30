@@ -15,6 +15,7 @@ from sqlalchemy import (
     Enum,
     ForeignKey,
     Index,
+    Integer,
     String,
     Text,
     func,
@@ -91,6 +92,9 @@ class Case(TimestampMixin, Base):
     next_date: Mapped[date | None] = mapped_column(Date, index=True)
     next_purpose: Mapped[str | None] = mapped_column(String(300))
     last_outcome: Mapped[Outcome | None] = mapped_column(_enum(Outcome, "outcome"))
+    # Item number on the cause list for the next hearing. A new date has a new list, so
+    # saving a hearing replaces it (unknown until the lawyer says it).
+    next_item_no: Mapped[int | None] = mapped_column(Integer)
 
     client: Mapped[Client | None] = relationship()
     hearings: Mapped[list["HearingEntry"]] = relationship(back_populates="case")

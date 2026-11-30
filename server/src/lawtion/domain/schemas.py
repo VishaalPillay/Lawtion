@@ -9,7 +9,9 @@ from datetime import date, datetime
 from enum import StrEnum
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, JsonValue, model_validator
+from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_serializer, model_validator
+
+from lawtion.domain.flags import DraftField, flag_field
 
 
 class FieldStatus(StrEnum):
@@ -82,6 +84,13 @@ class CaseMatch(BaseModel):
     candidates: list[CaseCandidate] = Field(default_factory=list)
 
 
+class DraftFlag(BaseModel):
+    """One review warning and the field it is about (null: the whole entry)."""
+
+    field: DraftField | None
+    text: str
+
+
 class HearingDraft(BaseModel):
     """Unsaved result of understanding one spoken update. Never persisted as-is."""
 
@@ -96,6 +105,16 @@ class HearingDraft(BaseModel):
     tasks: list[DraftTask] = Field(default_factory=list)
     extraction_source: ExtractionSource = ExtractionSource.rules
     flags: list[str] = Field(default_factory=list, description="Human-readable review warnings.")
+
+    warnings: list[DraftFlag] = Field(
+        default_factory=list,
+        description="`flags` with the field each one is about. Filled by the server from "
+        "`flags` when sending; ignored when sent back.",
+    )
+
+    @field_serializer("warnings")
+    def _warnings_from_flags(self, _sent: list[DraftFlag]) -> list[DraftFlag]:
+        return [DraftFlag(field=flag_field(f), text=f) for f in self.flags]
 
 
 class ExtractRequest(BaseModel):
@@ -168,6 +187,9 @@ class CaseSummary(BaseModel):
         default=None, description="Date of the next listed hearing, if any."
     )
     next_purpose: str | None = None
+    next_item_no: int | None = Field(
+        default=None, description="Item number on the cause list for the next hearing."
+    )
     last_outcome: Outcome | None = Field(
         default=None, description="Outcome of the most recent saved hearing."
     )
@@ -229,6 +251,7 @@ class CaseCreate(BaseModel):
     client_phone: str | None = Field(default=None, max_length=20, description="E.164")
     client_language: Language = Language.en
     next_date: date | None = None
+    next_item_no: int | None = Field(default=None, ge=1, le=9999)
 
 
 class Correction(BaseModel):
@@ -259,6 +282,9 @@ class ConfirmedHearing(BaseModel):
     outcome: Outcome
     next_date: date | None = None
     next_purpose: str | None = Field(default=None, max_length=300)
+    next_item_no: int | None = Field(
+        default=None, ge=1, le=9999, description="Cause-list item number, if known."
+    )
     directions: list[str] = Field(default_factory=list)
     tasks: list[ConfirmedTask] = Field(default_factory=list)
     raw_transcript: str = Field(min_length=1, max_length=5000)
@@ -290,10 +316,20 @@ class ClientMessageOut(BaseModel):
     source: MessageSource = MessageSource.template
 
 
+class SharedRequest(BaseModel):
+    """The lawyer tapped Share on WhatsApp: the message as it was shared, for the record."""
+
+    language: Language
+    body: str = Field(min_length=1, max_length=4000)
+    gloss_en: str | None = Field(default=None, max_length=4000)
+    source: MessageSource = MessageSource.template
+
+
 class BriefingItem(BaseModel):
     case_id: UUID
     case_number: str | None
     title: str
+    item_no: int | None = Field(default=None, description="Cause-list item number.")
     purpose: str | None = None
     client_name: str | None = None
     open_task_count: int = 0
@@ -341,3 +377,12 @@ class WorkspaceOut(BaseModel):
 
 class WorkspacePatch(BaseModel):
     ai_consent: bool
+
+
+class Diary(BaseModel):
+    """The whole diary in one call: the workspace, every case with its history and open
+    tasks (as GET /api/cases/{id} gives them), and every task. Cases soonest first."""
+
+    workspace: WorkspaceOut
+    cases: list[CaseDetail]
+    tasks: list[TaskOut]

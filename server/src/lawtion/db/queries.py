@@ -20,11 +20,14 @@ from lawtion.domain.schemas import (
     CaseDetail,
     CaseSummary,
     ConfirmedHearing,
+    Diary,
     HearingEntryOut,
     Language,
+    SharedRequest,
     TaskOut,
     TaskOwner,
     TaskStatus,
+    WorkspaceOut,
 )
 from lawtion.matching import CaseRecord, normalise_case_number
 
@@ -50,6 +53,7 @@ def case_summary(c: Case) -> CaseSummary:
         status=c.status,
         next_date=c.next_date,
         next_purpose=c.next_purpose,
+        next_item_no=c.next_item_no,
         last_outcome=c.last_outcome,
     )
 
@@ -217,6 +221,42 @@ async def get_case_detail(
     )
 
 
+async def get_diary(session: AsyncSession, workspace: Workspace) -> Diary:
+    """Every case with its history and open tasks, and every task: four queries in all,
+    however many cases (GET /api/cases/{id} per case was one round trip each)."""
+    ws = workspace.id
+    cases = (await session.execute(_cases(ws).order_by(*_ORDER))).unique().scalars().all()
+    hearings = await session.execute(
+        select(HearingEntry)
+        .where(HearingEntry.workspace_id == ws)
+        .options(selectinload(HearingEntry.tasks))
+        .order_by(HearingEntry.hearing_date.desc(), HearingEntry.confirmed_at.desc())
+    )
+    by_case: dict[UUID, list[HearingEntry]] = {}
+    for h in hearings.scalars():
+        by_case.setdefault(h.case_id, []).append(h)
+    shared = await _shared_hearing_ids(session, ws)
+    tasks = await list_tasks(session, ws)
+    details = [
+        CaseDetail(
+            **case_summary(c).model_dump(),
+            history=[hearing_out(h, c, shared=h.id in shared) for h in by_case.get(c.id, [])],
+            open_tasks=[t for t in tasks if t.case_id == c.id and t.status is TaskStatus.open],
+        )
+        for c in cases
+    ]
+    return Diary(
+        workspace=WorkspaceOut(
+            id=workspace.id,
+            kind=workspace.kind,
+            name=workspace.name,
+            ai_consent=workspace.ai_consent,
+        ),
+        cases=details,
+        tasks=tasks,
+    )
+
+
 async def add_case(session: AsyncSession, workspace_id: UUID, data: CaseCreate) -> CaseDetail:
     client_id: UUID | None = None
     if data.client_name:
@@ -242,6 +282,7 @@ async def add_case(session: AsyncSession, workspace_id: UUID, data: CaseCreate) 
         court_hall=data.court_hall,
         client_id=client_id,
         next_date=data.next_date,
+        next_item_no=data.next_item_no,
     )
     session.add(case)
     await session.commit()
@@ -290,6 +331,7 @@ async def save_hearing(
     session.add(hearing)
     case.next_date = data.next_date
     case.next_purpose = data.next_purpose
+    case.next_item_no = data.next_item_no
     case.last_outcome = data.outcome
     await session.commit()
     return hearing_out(hearing, case, shared=False)
@@ -310,6 +352,28 @@ async def get_hearing(
     case = case_result.unique().scalar_one()
     shared = hearing.id in await _shared_hearing_ids(session, workspace_id)
     return hearing_out(hearing, case, shared=shared), case_summary(case)
+
+
+async def mark_shared(
+    session: AsyncSession, workspace_id: UUID, hearing_id: UUID, data: SharedRequest
+) -> HearingEntryOut | None:
+    """Record that the lawyer shared this hearing's client update (they send it, not us)."""
+    found = await get_hearing(session, workspace_id, hearing_id)
+    if found is None:
+        return None
+    session.add(
+        ClientMessage(
+            workspace_id=workspace_id,
+            hearing_entry_id=hearing_id,
+            language=data.language,
+            body=data.body,
+            gloss_en=data.gloss_en,
+            source=data.source.value,
+            shared_at=datetime.now(UTC),
+        )
+    )
+    await session.commit()
+    return found[0].model_copy(update={"client_update_shared": True})
 
 
 # --- tasks -------------------------------------------------------------------------------

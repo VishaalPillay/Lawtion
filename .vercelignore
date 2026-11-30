@@ -1,0 +1,17 @@
+# Upload for `vercel deploy`: what the Dockerfile needs, never secrets.
+**/.env
+**/.env.*
+!**/.env.example
+**/node_modules
+**/.venv
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+web/dist
+web/dev-dist
+web/e2e
+web/test-results
+web/playwright-report
+.github
+CLAUDE.local.md
+.claude

@@ -2,7 +2,18 @@
 
 from fastapi import FastAPI
 
-from lawtion.api import briefing, cases, drafts, hearings, session, stt, system, tasks, workspace
+from lawtion.api import (
+    briefing,
+    cases,
+    diary,
+    drafts,
+    hearings,
+    session,
+    stt,
+    system,
+    tasks,
+    workspace,
+)
 from lawtion.config import get_settings
 from lawtion.log import configure_logging
 from lawtion.spa import SPAStaticFiles
@@ -26,6 +37,7 @@ def create_app() -> FastAPI:
     app.include_router(hearings.router, prefix="/api")
     app.include_router(tasks.router, prefix="/api")
     app.include_router(briefing.router, prefix="/api")
+    app.include_router(diary.router, prefix="/api")
     app.include_router(stt.router, prefix="/api")
     app.include_router(workspace.router, prefix="/api")
     app.include_router(stt.ws_router, prefix="/ws")

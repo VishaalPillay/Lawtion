@@ -216,3 +216,14 @@ def test_diary_shorthand_owner_to_verb() -> None:
         (TaskOwner.client, "Bring the rent receipts"),
     ]
     assert not run("Matter posted to 14th January.").tasks
+
+
+def test_judge_on_leave_went_over_is_adjourned() -> None:
+    d = extract_rules(
+        "Ramesh Suresh matter, judge was on leave so it went over, come back on the "
+        "twenty second of January.",
+        today=date(2026, 11, 30),
+        language=Language.en,
+    )
+    assert d.outcome.value is Outcome.adjourned
+    assert d.next_date.value == date(2027, 1, 22)
