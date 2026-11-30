@@ -235,3 +235,7 @@ web/dev-dist/
 # Playwright
 web/test-results/
 web/playwright-report/
+
+# Vercel CLI (project link, pulled env)
+.vercel
+.env.local

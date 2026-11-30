@@ -118,7 +118,7 @@ sequenceDiagram
 | **Data** | Postgres 17 with `pg_trgm` for fuzzy case matching |
 | **Voice & language** | Sarvam (speech-to-text, translation, Tamil TTS) · OpenAI / Gemini as alternates · Web Speech API as the no-key fallback |
 | **Contract** | FastAPI OpenAPI → generated TypeScript client (`openapi-typescript`) |
-| **Ship** | One Docker image on `:3000` · docker compose · GitHub Actions · Railway |
+| **Ship** | One Docker image on `:3000` · docker compose · GitHub Actions · Vercel + Neon |
 
 Why these choices: see the [decision log](docs/ARCHITECTURE.md#decision-log).
 
