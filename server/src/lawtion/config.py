@@ -28,8 +28,12 @@ class Settings(BaseSettings):
     env: Literal["dev", "prod", "test"] = "dev"
     database_url: str = Field(
         default="postgresql+asyncpg://lawtion:lawtion@localhost:5432/lawtion",
-        # Railway/Heroku inject a bare DATABASE_URL.
-        validation_alias=AliasChoices("LAWTION_DATABASE_URL", "DATABASE_URL"),
+        # Hosts inject a bare DATABASE_URL. Neon (Vercel Marketplace) also injects
+        # DATABASE_URL_UNPOOLED: the direct URL, preferred (asyncpg and PgBouncer's
+        # transaction pooling don't mix).
+        validation_alias=AliasChoices(
+            "LAWTION_DATABASE_URL", "DATABASE_URL_UNPOOLED", "DATABASE_URL"
+        ),
     )
     # Built SPA served by FastAPI in the single-image deploy. Unset in dev (Vite serves it).
     static_dir: Path | None = None
@@ -55,11 +59,21 @@ class Settings(BaseSettings):
     @field_validator("database_url")
     @classmethod
     def _force_asyncpg(cls, v: str) -> str:
-        # Railway / Heroku-style URLs come as postgres:// or postgresql://.
+        # Host-injected URLs come as postgres:// or postgresql://.
         for prefix in ("postgres://", "postgresql://"):
             if v.startswith(prefix):
-                return "postgresql+asyncpg://" + v.removeprefix(prefix)
-        return v
+                v = "postgresql+asyncpg://" + v.removeprefix(prefix)
+        # libpq options asyncpg rejects (Neon adds both): sslmode -> ssl, no channel_binding.
+        base, _, query = v.partition("?")
+        if not query:
+            return v
+        params: list[str] = []
+        for part in query.split("&"):
+            key, _, val = part.partition("=")
+            if key == "channel_binding":
+                continue
+            params.append(f"ssl={val}" if key == "sslmode" else part)
+        return base + ("?" + "&".join(params) if params else "")
 
     @field_validator(
         "sarvam_api_key", "openai_api_key", "gemini_api_key", "groq_api_key", mode="before"

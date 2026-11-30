@@ -7,9 +7,9 @@ web/dist
 web/dev-dist
 .git
 .github
-.env
-.env.*
-!.env.example
+**/.env
+**/.env.*
+!**/.env.example
 *.md
 !server/**/*.md
 web/e2e

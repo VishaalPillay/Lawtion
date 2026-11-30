@@ -103,6 +103,7 @@ async def create_demo_workspace(
             client_id=client.id if client else None,
             next_date=court_day(today, c["next_in_days"]) if "next_in_days" in c else None,
             next_purpose=c.get("purpose"),
+            next_item_no=c.get("item_no"),
         )
         history = c.get("history", [])
         if history:

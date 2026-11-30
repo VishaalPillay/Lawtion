@@ -29,13 +29,19 @@ async def get_briefing(
                 case_id=case.id,
                 case_number=case.case_number,
                 title=case.title,
+                item_no=case.next_item_no,
                 purpose=case.next_purpose,
                 client_name=case.client_name,
                 open_task_count=open_tasks,
             )
         )
     halls = [
-        BriefingHall(court_hall=hall, court_name=court, hearings=items)
+        BriefingHall(
+            court_hall=hall,
+            court_name=court,
+            # In cause-list order, as they'll be called; unnumbered ones last.
+            hearings=sorted(items, key=lambda i: (i.item_no is None, i.item_no or 0)),
+        )
         for (hall, court), items in sorted(
             by_hall.items(), key=lambda kv: (kv[0][0] is None, kv[0][0] or "")
         )

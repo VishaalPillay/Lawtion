@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { claimStreamingStt, openDemo, setConsent } from "./helpers";
+import { claimStreamingStt, openCapture, openDemo, setConsent } from "./helpers";
 
 /**
  * Voice through our own stream, with no API key: the fake mic plays a WAV, the real
@@ -35,7 +35,7 @@ test("speak: live partials, auto-stop, confirm card from the transcript", async 
 
   await openDemo(page);
   await setConsent(page, true);
-  await page.goto("/capture");
+  await openCapture(page);
   await page.getByRole("button", { name: "Start speaking" }).click();
 
   const said = page.getByLabel("What you said");
@@ -64,7 +64,7 @@ test("no consent: the stream is refused and no audio is sent", async ({ page }) 
   });
   await openDemo(page);
   await setConsent(page, false);
-  await page.goto("/capture");
+  await openCapture(page);
   await page.getByRole("button", { name: "Start speaking" }).click();
   // Falls back to the phone's recognizer, then typing; never a crash.
   await expect(page.getByRole("button", { name: "Type instead" })).toBeVisible({

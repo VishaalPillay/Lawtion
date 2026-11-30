@@ -23,6 +23,7 @@ from lawtion.domain.schemas import (
     Diary,
     HearingEntryOut,
     Language,
+    SharedRequest,
     TaskOut,
     TaskOwner,
     TaskStatus,
@@ -52,6 +53,7 @@ def case_summary(c: Case) -> CaseSummary:
         status=c.status,
         next_date=c.next_date,
         next_purpose=c.next_purpose,
+        next_item_no=c.next_item_no,
         last_outcome=c.last_outcome,
     )
 
@@ -280,6 +282,7 @@ async def add_case(session: AsyncSession, workspace_id: UUID, data: CaseCreate) 
         court_hall=data.court_hall,
         client_id=client_id,
         next_date=data.next_date,
+        next_item_no=data.next_item_no,
     )
     session.add(case)
     await session.commit()
@@ -328,6 +331,7 @@ async def save_hearing(
     session.add(hearing)
     case.next_date = data.next_date
     case.next_purpose = data.next_purpose
+    case.next_item_no = data.next_item_no
     case.last_outcome = data.outcome
     await session.commit()
     return hearing_out(hearing, case, shared=False)
@@ -348,6 +352,28 @@ async def get_hearing(
     case = case_result.unique().scalar_one()
     shared = hearing.id in await _shared_hearing_ids(session, workspace_id)
     return hearing_out(hearing, case, shared=shared), case_summary(case)
+
+
+async def mark_shared(
+    session: AsyncSession, workspace_id: UUID, hearing_id: UUID, data: SharedRequest
+) -> HearingEntryOut | None:
+    """Record that the lawyer shared this hearing's client update (they send it, not us)."""
+    found = await get_hearing(session, workspace_id, hearing_id)
+    if found is None:
+        return None
+    session.add(
+        ClientMessage(
+            workspace_id=workspace_id,
+            hearing_entry_id=hearing_id,
+            language=data.language,
+            body=data.body,
+            gloss_en=data.gloss_en,
+            source=data.source.value,
+            shared_at=datetime.now(UTC),
+        )
+    )
+    await session.commit()
+    return found[0].model_copy(update={"client_update_shared": True})
 
 
 # --- tasks -------------------------------------------------------------------------------

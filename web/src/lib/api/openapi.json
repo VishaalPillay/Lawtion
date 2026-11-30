@@ -541,6 +541,76 @@
         }
       }
     },
+    "/api/hearings/{hearing_id}/shared": {
+      "post": {
+        "tags": [
+          "hearings"
+        ],
+        "summary": "Mark Client Update Shared",
+        "description": "Record that the lawyer shared the client update (called when they tap Share on\nWhatsApp). Case history then shows it as shared. Each share is kept, with its text.",
+        "operationId": "mark_client_update_shared_api_hearings__hearing_id__shared_post",
+        "parameters": [
+          {
+            "name": "hearing_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Hearing Id"
+            }
+          },
+          {
+            "name": "lawtion_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lawtion Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SharedRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HearingEntryOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/tasks": {
       "get": {
         "tags": [
@@ -1153,6 +1223,18 @@
             "type": "string",
             "title": "Title"
           },
+          "item_no": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Item No",
+            "description": "Cause-list item number."
+          },
           "purpose": {
             "anyOf": [
               {
@@ -1377,6 +1459,19 @@
               }
             ],
             "title": "Next Date"
+          },
+          "next_item_no": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 9999.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Item No"
           }
         },
         "type": "object",
@@ -1506,6 +1601,18 @@
               }
             ],
             "title": "Next Purpose"
+          },
+          "next_item_no": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Item No",
+            "description": "Item number on the cause list for the next hearing."
           },
           "last_outcome": {
             "anyOf": [
@@ -1701,6 +1808,18 @@
             ],
             "title": "Next Purpose"
           },
+          "next_item_no": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Item No",
+            "description": "Item number on the cause list for the next hearing."
+          },
           "last_outcome": {
             "anyOf": [
               {
@@ -1803,6 +1922,20 @@
               }
             ],
             "title": "Next Purpose"
+          },
+          "next_item_no": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 9999.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Item No",
+            "description": "Cause-list item number, if known."
           },
           "directions": {
             "items": {
@@ -2024,6 +2157,40 @@
         ],
         "title": "Diary",
         "description": "The whole diary in one call: the workspace, every case with its history and open\ntasks (as GET /api/cases/{id} gives them), and every task. Cases soonest first."
+      },
+      "DraftField": {
+        "type": "string",
+        "enum": [
+          "outcome",
+          "next_date",
+          "next_purpose"
+        ],
+        "title": "DraftField"
+      },
+      "DraftFlag": {
+        "properties": {
+          "field": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DraftField"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "field",
+          "text"
+        ],
+        "title": "DraftFlag",
+        "description": "One review warning and the field it is about (null: the whole entry)."
       },
       "DraftTask": {
         "properties": {
@@ -2362,6 +2529,14 @@
             "type": "array",
             "title": "Flags",
             "description": "Human-readable review warnings."
+          },
+          "warnings": {
+            "items": {
+              "$ref": "#/components/schemas/DraftFlag"
+            },
+            "type": "array",
+            "title": "Warnings",
+            "description": "`flags` with the field each one is about. Filled by the server from `flags` when sending; ignored when sent back."
           }
         },
         "type": "object",
@@ -2498,6 +2673,42 @@
           "disposed"
         ],
         "title": "Outcome"
+      },
+      "SharedRequest": {
+        "properties": {
+          "language": {
+            "$ref": "#/components/schemas/Language"
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Body"
+          },
+          "gloss_en": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 4000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gloss En"
+          },
+          "source": {
+            "$ref": "#/components/schemas/MessageSource",
+            "default": "template"
+          }
+        },
+        "type": "object",
+        "required": [
+          "language",
+          "body"
+        ],
+        "title": "SharedRequest",
+        "description": "The lawyer tapped Share on WhatsApp: the message as it was shared, for the record."
       },
       "SttResult": {
         "properties": {

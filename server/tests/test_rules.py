@@ -204,3 +204,14 @@ def test_part_heard_evidence_keeps_the_side() -> None:
     text = "Plaintiff side evidence part heard. Next date is 12th Feb."
     got = extract_rules(text, today=date(2026, 12, 1), language=Language.en).next_purpose
     assert got.value == "Plaintiff evidence"
+
+
+def test_judge_on_leave_went_over_is_adjourned() -> None:
+    d = extract_rules(
+        "Ramesh Suresh matter, judge was on leave so it went over, come back on the "
+        "twenty second of January.",
+        today=date(2026, 11, 30),
+        language=Language.en,
+    )
+    assert d.outcome.value is Outcome.adjourned
+    assert d.next_date.value == date(2027, 1, 22)
