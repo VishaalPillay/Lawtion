@@ -11,6 +11,7 @@ import {
   type SpeechLang,
   startListening,
 } from "@/lib/audio/speech";
+import { tick } from "@/lib/haptics";
 import { clock, timerScene } from "./captureScene";
 
 const LANG_KEY = "lawtion.speechLang.v1";
@@ -96,12 +97,14 @@ export function VoiceCapture({
     setElapsed(0);
     startedAt.current = performance.now();
     setListening(true);
+    tick();
     session.current = startListening(engine, lang, {
       onPartial: setPartial,
       onLevel: (level) => {
         controls.current.level = level;
       },
       onEnd: ({ transcript }) => {
+        tick();
         session.current = null;
         controls.current.level = 0;
         setListening(false);

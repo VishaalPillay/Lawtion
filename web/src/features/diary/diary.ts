@@ -12,6 +12,8 @@ import {
 } from "date-fns";
 import { api, type Schemas } from "@/lib/api/client";
 import { ok, withSession } from "@/lib/api/session";
+import { diaryCopy, keepDiaryCopy } from "@/lib/offline/copy";
+import { isNetworkFailure } from "@/lib/offline/network";
 
 type TaskOwner = Schemas["TaskOwner"];
 type Outcome = Schemas["Outcome"];
@@ -67,6 +69,11 @@ export interface Diary {
   tasks: DiaryTask[];
   /** True while this is the built-in fictional demo diary, not the lawyer's own. */
   demo: boolean;
+  /**
+   * Set only when the phone is offline and this is the copy kept from the last time the diary
+   * loaded: when that was (ISO). The screens say so, so nobody mistakes it for live.
+   */
+  savedAt?: string;
 }
 
 /** UUID-shaped, like real case ids, so they pass the API's `case_id` validation. */
@@ -343,11 +350,27 @@ export async function fetchDiary(): Promise<Diary> {
   };
 }
 
+/**
+ * The diary from the API, kept on the phone after every load so it can still be read with no
+ * signal (court corridors). Offline, the kept copy comes back marked with when it was saved.
+ */
+export async function fetchDiaryKeepingCopy(): Promise<Diary> {
+  try {
+    const diary = await fetchDiary();
+    keepDiaryCopy(diary);
+    return diary;
+  } catch (e) {
+    const kept = diaryCopy<Diary>();
+    if (kept && isNetworkFailure(e)) return { ...kept.diary, savedAt: kept.savedAt };
+    throw e;
+  }
+}
+
 /** The lawyer's diary from the API. The screens read only this hook. */
 export function useDiary() {
   return useQuery({
     queryKey: diaryKey(),
-    queryFn: fetchDiary,
+    queryFn: fetchDiaryKeepingCopy,
     staleTime: 30_000,
   });
 }
