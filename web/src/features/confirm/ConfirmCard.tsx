@@ -1,6 +1,6 @@
 import { format, parseISO } from "date-fns";
 import { ChevronLeft, ChevronRight, CircleAlert, Plus, X } from "lucide-react";
-import { type ReactNode, useReducer, useState } from "react";
+import { type ReactNode, useEffect, useReducer, useRef, useState } from "react";
 import { Scribble } from "@/components/law/Scribble";
 import { FrostedPill, PrimaryButton, SecondaryButton } from "@/components/ui/PillButton";
 import { Sheet } from "@/components/ui/Sheet";
@@ -8,6 +8,7 @@ import type { HearingDraft } from "@/lib/api/client";
 import type { Engine } from "@/lib/audio/speech";
 import { cn } from "@/lib/utils";
 import {
+  applyCorrection,
   CHANGED_LABELS,
   type CorrectionResult,
   caseConflict,
@@ -17,6 +18,7 @@ import {
   OUTCOMES,
   OWNERS,
   PURPOSES,
+  type ReviewDraft,
   reviewReducer,
   saveBlockers,
   selectedCase,
@@ -61,7 +63,7 @@ interface ConfirmCardProps {
 function Amended({ on, children }: { on: boolean; children: ReactNode }) {
   if (!on) return <>{children}</>;
   return (
-    <span className="relative">
+    <span data-amended="" className="relative">
       <span
         aria-hidden="true"
         className="absolute inset-x-[-4px] bottom-0.5 h-[55%] -rotate-[0.6deg] -skew-x-12 rounded-[2px] bg-highlight/85"
@@ -136,7 +138,10 @@ function SectionTitle({
 }) {
   return (
     <div className="mb-2 flex items-center justify-between gap-3">
-      <h2 className="flex items-baseline gap-3 text-[21px] leading-[1.2] font-display">
+      <h2
+        data-amended={amended ? "" : undefined}
+        className="flex items-baseline gap-3 text-[21px] leading-[1.2] font-display"
+      >
         {children}
         {amended && <Scribble className="text-[20px]">amended</Scribble>}
       </h2>
@@ -164,7 +169,18 @@ export function ConfirmCard({
   const [d, dispatch] = useReducer(reviewReducer, draft, toReview);
   const [applying, setApplying] = useState<string | null>(null);
   const [reply, setReply] = useState<FixReply | null>(null);
+  // The card just before and just after the last spoken fix. Undo is offered only while the
+  // card is still exactly "after": once the lawyer edits anything, undoing would lose it.
+  const [undo, setUndo] = useState<{ before: ReviewDraft; after: ReviewDraft } | null>(null);
+  const latest = useRef(d);
+  latest.current = d;
   const amended = (key: string) => d.amended.includes(key);
+
+  // The correction slip can cover the field a fix changed: bring the first mark into view.
+  useEffect(() => {
+    if (d.amended.length === 0) return;
+    document.querySelector("[data-amended]")?.scrollIntoView?.({ block: "center" });
+  }, [d.amended]);
 
   /** Send the card as the lawyer sees it now, then apply only what the server changed. */
   const correct = async (utterance: string) => {
@@ -172,6 +188,7 @@ export function ConfirmCard({
     const sent = toDraft(d);
     setApplying(utterance);
     setReply(null);
+    setUndo(null);
     try {
       const result = await onCorrect(sent, utterance);
       const what = (result.understood === false ? [] : (result.changed ?? []))
@@ -184,7 +201,11 @@ export function ConfirmCard({
             result.message ?? "Didn't catch which field to change. Tap the field to edit it.",
         });
       } else {
-        dispatch({ type: "voice", sent, result });
+        // Applied to the card as it is now: a tap edit made while the fix was out is kept.
+        const before = latest.current;
+        const after = applyCorrection(before, sent, result);
+        dispatch({ type: "restore", draft: after });
+        setUndo({ before, after });
         setReply({ kind: "amended", what });
       }
     } catch (e) {
@@ -483,9 +504,22 @@ export function ConfirmCard({
             <VoiceFix
               engine={engine}
               applying={applying}
-              reply={reply}
+              // "Marked in yellow" is only true until the next tap edit takes the marks off.
+              reply={reply?.kind === "amended" && undo?.after !== d ? null : reply}
               onSaid={(utterance) => void correct(utterance)}
-              onStart={() => setReply(null)}
+              onStart={() => {
+                setReply(null);
+                setUndo(null);
+              }}
+              onUndo={
+                undo && undo.after === d
+                  ? () => {
+                      dispatch({ type: "restore", draft: undo.before });
+                      setUndo(null);
+                      setReply({ kind: "undone" });
+                    }
+                  : undefined
+              }
             >
               {confirmButton}
             </VoiceFix>

@@ -1,4 +1,4 @@
-import { CircleAlert, Keyboard, Mic, PenLine, Square } from "lucide-react";
+import { CircleAlert, Keyboard, Mic, PenLine, Square, Undo2 } from "lucide-react";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { Scribble } from "@/components/law/Scribble";
 import { Stamp } from "@/components/law/Stamp";
@@ -22,6 +22,7 @@ const ERRORS: Record<SpeechErrorKind, string> = {
 /** What came back from the last correction, for the slip to say. */
 export type FixReply =
   | { kind: "amended"; what: string[] }
+  | { kind: "undone" }
   | { kind: "unclear"; message: string }
   | { kind: "failed"; message: string };
 
@@ -39,14 +40,33 @@ interface VoiceFixProps {
   onSaid: (utterance: string) => void;
   /** Called when the lawyer starts a new fix, so the old reply can go. */
   onStart: () => void;
+  /** Put the card back as it was before the last fix. Absent when there is nothing to undo. */
+  onUndo?: () => void;
   /** The primary action ("Confirm and save"), laid out beside the mic. */
   children: ReactNode;
+}
+
+/** Fixes the correction grammar understands with no AI key (checked on the Docker stack). */
+export const FIX_EXAMPLES = [
+  "No, next date is Monday",
+  "Make it heard",
+  "Purpose is arguments",
+  "Client has to bring the sale deed",
+  "Remove the rent receipts task",
+];
+
+function Examples() {
+  return (
+    <p className="mt-2 text-[15px] leading-[1.45] text-ink-dim">
+      Try: {FIX_EXAMPLES.map((e) => `“${e}”`).join(" · ")}
+    </p>
+  );
 }
 
 const sentence = (what: string[]) => {
   const list =
     what.length > 1 ? `${what.slice(0, -1).join(", ")} and ${what[what.length - 1]}` : what[0];
-  return `${list?.[0]?.toUpperCase()}${list?.slice(1)} changed, marked in yellow. Check it, then confirm.`;
+  return `${list?.[0]?.toUpperCase()}${list?.slice(1)} changed and marked on the card. Check it, then confirm.`;
 };
 
 /**
@@ -55,7 +75,15 @@ const sentence = (what: string[]) => {
  * recognizer without one) and typing is always one tap away. The words go to the server's
  * correction grammar; the card applies only what changed. It never saves anything.
  */
-export function VoiceFix({ engine, applying, reply, onSaid, onStart, children }: VoiceFixProps) {
+export function VoiceFix({
+  engine,
+  applying,
+  reply,
+  onSaid,
+  onStart,
+  onUndo,
+  children,
+}: VoiceFixProps) {
   const [mode, setMode] = useState<Mode>({ kind: "idle" });
   const session = useRef<Listening | null>(null);
   const inputId = useId();
@@ -121,8 +149,9 @@ export function VoiceFix({ engine, applying, reply, onSaid, onStart, children }:
                 Objection noted…
               </Scribble>
               <p className="mt-1.5 min-h-7 text-[19px] leading-[1.4]">
-                {mode.partial || <span className="text-ink-dim">“No, next date is Monday”</span>}
+                {mode.partial || <span className="text-ink-dim">Say what to change…</span>}
               </p>
+              {!mode.partial && <Examples />}
               <div className="mt-1 flex items-center justify-between gap-3">
                 <span className="text-[15px] font-medium text-ink-dim">Stops when you pause</span>
                 <TypeLink onClick={() => type(mode.partial)} />
@@ -148,7 +177,7 @@ export function VoiceFix({ engine, applying, reply, onSaid, onStart, children }:
                   autoFocus
                   value={mode.text}
                   onChange={(e) => setMode({ kind: "typing", text: e.target.value })}
-                  placeholder="Purpose is arguments"
+                  placeholder={FIX_EXAMPLES[0]}
                   enterKeyHint="done"
                   className="h-12 min-w-0 flex-1 rounded-full bg-surface px-4 text-[17px] text-ink outline-none placeholder:text-ink-dim focus:ring-2 focus:ring-ink"
                 />
@@ -160,6 +189,7 @@ export function VoiceFix({ engine, applying, reply, onSaid, onStart, children }:
                   Apply
                 </button>
               </div>
+              <Examples />
             </form>
           )}
 
@@ -182,31 +212,53 @@ export function VoiceFix({ engine, applying, reply, onSaid, onStart, children }:
           )}
 
           {mode.kind === "idle" && !busy && reply?.kind === "amended" && (
-            <div className="flex items-start gap-3">
-              <Stamp size="sm" tilt={-6} className="mt-0.5">
-                Amended
-              </Stamp>
-              <p className="text-[15px] leading-[1.45] font-medium">{sentence(reply.what)}</p>
+            <div className="flex flex-col">
+              <div className="flex items-start gap-3">
+                <Stamp size="sm" tilt={-6} className="mt-0.5">
+                  Amended
+                </Stamp>
+                <p className="text-[15px] leading-[1.45] font-medium">{sentence(reply.what)}</p>
+              </div>
+              {onUndo && (
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={onUndo}
+                    className="-mr-2 flex min-h-12 items-center gap-1.5 px-2 text-[15px] font-medium underline underline-offset-4"
+                  >
+                    <Undo2 aria-hidden="true" className="size-4" />
+                    Undo
+                  </button>
+                </div>
+              )}
             </div>
           )}
 
-          {mode.kind === "idle" && !busy && reply && reply.kind !== "amended" && (
-            <div className="flex flex-col gap-1">
-              <p role="alert" className="flex gap-2 text-[15px] leading-[1.45] font-medium">
-                <CircleAlert
-                  aria-hidden="true"
-                  className={cn(
-                    "mt-0.5 size-4 shrink-0",
-                    reply.kind === "failed" ? "text-danger" : "text-caution",
-                  )}
-                />
-                {reply.message} Nothing on the card changed.
-              </p>
-              <div className="flex justify-end">
-                <TypeLink onClick={() => type()} />
-              </div>
-            </div>
+          {mode.kind === "idle" && !busy && reply?.kind === "undone" && (
+            <p className="text-[15px] leading-[1.45] font-medium">
+              Undone. The card is back as it was before that fix.
+            </p>
           )}
+
+          {mode.kind === "idle" &&
+            !busy &&
+            (reply?.kind === "unclear" || reply?.kind === "failed") && (
+              <div className="flex flex-col gap-1">
+                <p role="alert" className="flex gap-2 text-[15px] leading-[1.45] font-medium">
+                  <CircleAlert
+                    aria-hidden="true"
+                    className={cn(
+                      "mt-0.5 size-4 shrink-0",
+                      reply.kind === "failed" ? "text-danger" : "text-caution",
+                    )}
+                  />
+                  {reply.message} Nothing on the card changed.
+                </p>
+                <div className="flex justify-end">
+                  <TypeLink onClick={() => type()} />
+                </div>
+              </div>
+            )}
         </section>
       )}
 

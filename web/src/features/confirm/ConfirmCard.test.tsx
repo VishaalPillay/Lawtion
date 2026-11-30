@@ -173,4 +173,68 @@ describe("ConfirmCard", () => {
     );
     expect(screen.getByText("18")).toBeInTheDocument();
   });
+
+  it("undoes a fix, putting the card back exactly as it was", async () => {
+    const onConfirm = vi.fn();
+    render(
+      <ConfirmCard
+        draft={SAMPLE_DRAFT}
+        onCorrect={async (draft, utterance) => ({
+          understood: true,
+          changed: ["next_date"],
+          draft: {
+            ...draft,
+            next_date: { value: "2026-12-07", status: "ok", evidence: utterance },
+          },
+        })}
+        onConfirm={onConfirm}
+        onStartOver={noop}
+        onDiscard={noop}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Type a correction" }));
+    fireEvent.change(screen.getByLabelText("Type the fix"), {
+      target: { value: "no, next date is Monday" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Undo" }));
+
+    expect(screen.getByText(/Undone/)).toBeInTheDocument();
+    expect(screen.getByText("18")).toBeInTheDocument();
+    expect(screen.getByText("Year assumed")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Confirm and save" }));
+    expect(onConfirm).toHaveBeenCalledWith(
+      expect.objectContaining({ next_date: "2027-01-18", corrections: [] }),
+    );
+  });
+
+  it("stops offering Undo once the lawyer edits the card", async () => {
+    render(
+      <ConfirmCard
+        draft={SAMPLE_DRAFT}
+        onCorrect={async (draft, utterance) => ({
+          understood: true,
+          changed: ["next_date"],
+          draft: {
+            ...draft,
+            next_date: { value: "2026-12-07", status: "ok", evidence: utterance },
+          },
+        })}
+        onConfirm={noop}
+        onStartOver={noop}
+        onDiscard={noop}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Type a correction" }));
+    fireEvent.change(screen.getByLabelText("Type the fix"), {
+      target: { value: "no, next date is Monday" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+    expect(await screen.findByRole("button", { name: "Undo" })).toBeInTheDocument();
+
+    // Undoing now would throw this tap edit away, so Undo goes.
+    fireEvent.click(screen.getByRole("radio", { name: "Heard" }));
+    expect(screen.queryByRole("button", { name: "Undo" })).not.toBeInTheDocument();
+    expect(screen.getByText("7")).toBeInTheDocument();
+  });
 });

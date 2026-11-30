@@ -185,7 +185,9 @@ export type DraftAction =
   | { type: "task"; id: string; description: string; owner: TaskOwner }
   | { type: "addTask"; description: string; owner: TaskOwner }
   | { type: "removeTask"; id: string }
-  | { type: "voice"; sent: HearingDraft; result: CorrectionResult };
+  | { type: "voice"; sent: HearingDraft; result: CorrectionResult }
+  /** Put the card back exactly as it was (Undo after a spoken fix). */
+  | { type: "restore"; draft: ReviewDraft };
 
 function audit(d: ReviewDraft, fieldName: string, from: unknown, to: unknown): ReviewDraft {
   return {
@@ -196,6 +198,7 @@ function audit(d: ReviewDraft, fieldName: string, from: unknown, to: unknown): R
 
 export function reviewReducer(state: ReviewDraft, a: DraftAction): ReviewDraft {
   if (a.type === "voice") return applyCorrection(state, a.sent, a.result);
+  if (a.type === "restore") return a.draft;
   // A tap edit is the lawyer's own: the highlighter from the last spoken fix comes off.
   const d = state.amended.length ? { ...state, amended: [] } : state;
   switch (a.type) {
