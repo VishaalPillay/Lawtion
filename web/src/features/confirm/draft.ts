@@ -381,6 +381,36 @@ export function needsNextDate(outcome: Outcome | null) {
 }
 
 /**
+ * Which field an extraction warning is about. The server writes them as sentences that name
+ * the field (server/src/lawtion/extraction: rules.py, combine.py, merge.py, grounding.py);
+ * "AI suggested <date> …" is always the next date. Anything else (say "AI check unavailable")
+ * is about the whole entry.
+ */
+const FLAG_FIELDS: [RegExp, string][] = [
+  [/\bnext dates?\b|^AI suggested\b/i, "next_date"],
+  [/\bnext purpose\b/i, "next_purpose"],
+  [/\boutcome\b/i, "outcome"],
+];
+
+export function flagField(flag: string): string | null {
+  return FLAG_FIELDS.find(([pattern]) => pattern.test(flag))?.[1] ?? null;
+}
+
+/**
+ * The warnings still worth showing. Once the lawyer has set a field, by tapping or by voice,
+ * its warning has been answered: "Year not said for the next date" is stale after they pick
+ * the date. The field's own badge still says if anything about the new value is unsure.
+ * Undo puts the correction back off the list, and the warning returns with it.
+ */
+export function openFlags(d: ReviewDraft): string[] {
+  const settled = new Set(d.corrections.map((c) => c.field));
+  return d.flags.filter((flag) => {
+    const field = flagField(flag);
+    return field === null || !settled.has(field);
+  });
+}
+
+/**
  * Why "Confirm and save" is blocked, in the order the lawyer should fix them. Empty means the
  * entry can be saved. Ambiguous values are never guessed: the lawyer must settle them.
  */

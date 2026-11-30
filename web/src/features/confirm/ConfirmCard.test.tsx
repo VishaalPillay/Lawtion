@@ -237,4 +237,24 @@ describe("ConfirmCard", () => {
     expect(screen.queryByRole("button", { name: "Undo" })).not.toBeInTheDocument();
     expect(screen.getByText("7")).toBeInTheDocument();
   });
+
+  it("takes the year warning down once the lawyer sets the date", () => {
+    render(
+      <ConfirmCard
+        draft={{ ...SAMPLE_DRAFT, flags: ["Year not said for the next date: assumed 2027."] }}
+        onConfirm={noop}
+        onStartOver={noop}
+        onDiscard={noop}
+      />,
+    );
+    expect(screen.getByText("Year not said for the next date: assumed 2027.")).toBeInTheDocument();
+    fireEvent.click(screen.getByText("18"));
+    fireEvent.change(screen.getByLabelText("Date of the next hearing"), {
+      target: { value: "2026-12-07" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /Use this date/ }));
+    expect(
+      screen.queryByText("Year not said for the next date: assumed 2027."),
+    ).not.toBeInTheDocument();
+  });
 });
