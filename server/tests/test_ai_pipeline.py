@@ -113,6 +113,26 @@ def test_change_owner_picks_the_task(said: str, want: list[TaskOwner]) -> None:
     assert owners(r) == want
 
 
+@pytest.mark.parametrize(
+    "said",
+    [
+        "hmm the counter is actually for the junior to chase, not them",
+        "the counter is for me to chase",
+        "change owner of the counter task to me",
+    ],
+)
+def test_change_owner_spoken_loosely(said: str) -> None:
+    d = extract_rules(
+        "Matter adjourned to 14th January. I will draft the written arguments. "
+        "Opposite party has to file their counter.",
+        today=TODAY,
+        language=Language.en,
+    )
+    r = apply_correction(d, said, today=TODAY)
+    assert r.understood, said
+    assert [t.owner.value for t in r.draft.tasks] == [TaskOwner.lawyer, TaskOwner.lawyer]
+
+
 def test_change_owner_asks_which_task_when_unclear() -> None:
     d = extract_rules(TWO_TASKS, today=TODAY, language=Language.en)
     r = apply_correction(d, "change owner to client", today=TODAY)
@@ -427,6 +447,32 @@ async def test_ai_correction_needs_consent() -> None:
     )
     assert llm.calls == 0
     assert not r.understood
+
+
+async def test_ai_correction_can_change_an_owner() -> None:
+    from lawtion.corrections import correct
+
+    llm = FakeLlm({"field": "set_owner", "task_index": 1, "owner": "client"})
+    r = await correct(
+        base_draft(), "hmm let my fellow handle that bit", today=TODAY, llm=llm, ai_consent=True
+    )
+    assert r.changed == ["tasks"]
+    assert r.draft.tasks[0].owner.value is TaskOwner.client
+    assert r.draft.tasks[0].owner.status is FieldStatus.inferred  # amber: the AI read it
+
+
+async def test_ai_correction_removes_a_task_only_when_asked() -> None:
+    from lawtion.corrections import correct
+
+    llm = FakeLlm({"field": "remove_task", "task_index": 1})
+    kept = await correct(
+        base_draft(), "hmm that bit is for the junior", today=TODAY, llm=llm, ai_consent=True
+    )
+    assert len(kept.draft.tasks) == 1
+    gone = await correct(
+        base_draft(), "scratch the reply bit, not needed", today=TODAY, llm=llm, ai_consent=True
+    )
+    assert gone.draft.tasks == []
 
 
 # --- Text-to-speech -----------------------------------------------------------------------

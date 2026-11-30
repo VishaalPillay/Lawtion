@@ -75,6 +75,8 @@ NEXT_DATE_CUES = [
     # Everyday phrasing heard in live tests: "pushed to 12th", "shifted to next Friday".
     r"(?:pushed|shifted|moved|deferred|postponed|put\s+off)\s+(?:to|till|until)",
     r"(?:matter|case)\s+(?:is\s+)?now\s+(?:on|for)",
+    r"(?:come|comes|coming)\s+back\s+on",
+    r"went\s+over\s+to",
     r"(?:judgment|judgement|orders?)\s+(?:day|date)\s+(?:is|on)",
     r"\borders?",
     r"\bcontinues(?:\s+on)?",
@@ -155,6 +157,11 @@ OUTCOME_PATTERNS: list[tuple[Outcome, list[str]]] = [
             r"agli\s+(?:date|peshi)",
             r"pott?(?:aanga|irukaanga|irukku|aachu)",
             r"sine\s+die",
+            # No hearing happened: "judge was on leave, it went over", "bench didn't sit".
+            r"went\s+over",
+            r"(?:judge|presiding\s+officer|po)\s+(?:was\s+|is\s+)?on\s+leave",
+            r"(?:court|bench|judge)\s+(?:didn'?t|did\s+not)\s+sit",
+            r"not\s+taken\s+up",
             r"ஒத்திவைக்க\w*",
             r"ஒத்தி\s*வை\w*",
             r"வாய்தா",

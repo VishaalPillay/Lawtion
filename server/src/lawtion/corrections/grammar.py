@@ -32,7 +32,7 @@ OUTCOME_WORDS: list[tuple[Outcome, str]] = [
 OWNER_WORDS: list[tuple[TaskOwner, str]] = [
     (TaskOwner.opposite_party, r"opposite\s+party|other\s+side|respondent|defendant|them"),
     (TaskOwner.client, r"client|petitioner|him|her"),
-    (TaskOwner.lawyer, r"me|my\s+own|mine|lawyer|myself|i"),
+    (TaskOwner.lawyer, r"me|my\s+own|mine|lawyer|myself|i|junior|associate|us|our\s+office"),
 ]
 
 _DATE_INTENT = re.compile(
@@ -176,14 +176,19 @@ def _remove_task(draft: HearingDraft, utterance: str) -> bool:
     return True
 
 
+_WHO = "|".join(p for _, p in OWNER_WORDS)
 _OWNER_INTENT = re.compile(
     r"\bowner\b|\b(?:re)?assign|\b(?:give|hand|move|switch)\b|"
     r"\b(?:change|make|set|put)\b[^.]*?\b(?:task|it|that|this|one)\b|"
     r"\b(?:task|that|this|it|one)\s+(?:\w+\s+)?(?:is|should\s+be|was)\s+(?:for|on|the|my)\b|"
+    rf"\b(?:is|are|be)\s+(?:actually\s+|really\s+|now\s+)?(?:for|on)\s+(?:the\s+|my\s+|our\s+)?"
+    rf"(?:{_WHO})\b|"
     r"'?s\s+(?:job|task|work)\b|\bmine\b|\bmy\s+(?:job|task|work)\b",
     _I,
 )
-_OWNER_TAIL = re.compile(r"\b(?:to|for|on|as|is|be)\s+", _I)
+# The new owner directly follows "to / for / on / as / is / be": "to the client", "is mine".
+_OWNER_SLOT = re.compile(rf"\b(?:to|for|on|as|is|be)\s+(?:the\s+|my\s+|our\s+)?(?P<o>{_WHO})\b", _I)
+_NOT_OWNER = re.compile(rf"\bnot\s+(?:for\s+|to\s+|on\s+)?(?:the\s+)?(?:{_WHO})\b", _I)
 _POSSESSIVE = re.compile(
     r"\b(?P<w>(?:opposite\s+party|other\s+side|\w+))'?s\s+(?:job|task|work)\b|"
     r"\b(?P<m>mine|my\s+(?:job|task|work))\b",
@@ -200,7 +205,8 @@ _TASK_NUM = re.compile(
 )
 _OWNER_FILLER = re.compile(
     r"\b(?:change|make|set|put|re-?assign|assign|give|hand|move|switch|the|owner|of|tasks?|"
-    r"it|that|this|one|please|should|was|who|does|do|job|work|so|okay|ok|no|actually)\b",
+    r"it|that|this|one|please|should|was|who|does|do|job|work|so|okay|ok|no|actually|really|"
+    r"now|is|are|be|to|for|on|as|hmm|um|uh|chase|handle)\b",
     _I,
 )
 ASK_WHICH_TASK = "Which task? Say its number, like 'task 2 is for the client'."
@@ -216,14 +222,18 @@ def _which_task(draft: HearingDraft, utterance: str, head: str) -> int | None:
     if len(what) >= 3:
         scored = sorted(
             (
-                (fuzz.partial_ratio(what.lower(), t.description.lower()), i)
+                (
+                    fuzz.partial_ratio(what.lower(), t.description.lower()),
+                    fuzz.ratio(what.lower(), t.description.lower()),  # closer wording wins a tie
+                    i,
+                )
                 for i, t in enumerate(draft.tasks)
             ),
             reverse=True,
         )
-        best, i = scored[0]
-        if best >= 70 and (len(scored) == 1 or scored[1][0] < best):
-            return i
+        best = scored[0]
+        if best[0] >= 70 and (len(scored) == 1 or scored[1][:2] < best[:2]):
+            return best[2]
     return 0 if len(draft.tasks) == 1 else None
 
 
@@ -237,15 +247,16 @@ def _set_owner(draft: HearingDraft, utterance: str) -> bool | None:
         return False
     owner: TaskOwner | None = None
     head = ""
-    tails = list(_OWNER_TAIL.finditer(utterance))
-    if tails:
-        owner = _owner_from(utterance[tails[-1].end() :])
-        head = utterance[: tails[-1].start()]
+    said = _NOT_OWNER.sub(lambda m: " " * len(m.group()), utterance)  # "..., not them"
+    slots = list(_OWNER_SLOT.finditer(said))
+    if slots:
+        owner = _owner_from(slots[-1].group("o"))
+        head = said[: slots[-1].start()]
     if owner is None:
-        poss = _POSSESSIVE.search(utterance)
+        poss = _POSSESSIVE.search(said)
         if poss:
             owner = TaskOwner.lawyer if poss.group("m") else _owner_from(poss.group("w"))
-            head = utterance[: poss.start()]
+            head = said[: poss.start()]
     if owner is None:
         return False
     idx = _which_task(draft, utterance, head)
