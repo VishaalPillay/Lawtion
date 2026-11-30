@@ -176,11 +176,95 @@ def _remove_task(draft: HearingDraft, utterance: str) -> bool:
     return True
 
 
+_OWNER_INTENT = re.compile(
+    r"\bowner\b|\b(?:re)?assign|\b(?:give|hand|move|switch)\b|"
+    r"\b(?:change|make|set|put)\b[^.]*?\b(?:task|it|that|this|one)\b|"
+    r"\b(?:task|that|this|it|one)\s+(?:\w+\s+)?(?:is|should\s+be|was)\s+(?:for|on|the|my)\b|"
+    r"'?s\s+(?:job|task|work)\b|\bmine\b|\bmy\s+(?:job|task|work)\b",
+    _I,
+)
+_OWNER_TAIL = re.compile(r"\b(?:to|for|on|as|is|be)\s+", _I)
+_POSSESSIVE = re.compile(
+    r"\b(?P<w>(?:opposite\s+party|other\s+side|\w+))'?s\s+(?:job|task|work)\b|"
+    r"\b(?P<m>mine|my\s+(?:job|task|work))\b",
+    _I,
+)
+_ORDINALS = {
+    "first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5,
+    "one": 1, "two": 2, "three": 3, "four": 4, "five": 5,
+}  # fmt: skip
+_TASK_NUM = re.compile(
+    r"\btask\s+(?:number\s+|no\.?\s*)?(?P<n>\d+|one|two|three|four|five)\b|"
+    r"\b(?P<o>first|second|third|fourth|fifth|last)\s+(?:task|one)\b",
+    _I,
+)
+_OWNER_FILLER = re.compile(
+    r"\b(?:change|make|set|put|re-?assign|assign|give|hand|move|switch|the|owner|of|tasks?|"
+    r"it|that|this|one|please|should|was|who|does|do|job|work|so|okay|ok|no|actually)\b",
+    _I,
+)
+ASK_WHICH_TASK = "Which task? Say its number, like 'task 2 is for the client'."
+
+
+def _which_task(draft: HearingDraft, utterance: str, head: str) -> int | None:
+    num = _TASK_NUM.search(utterance)
+    if num:
+        word = (num.group("n") or num.group("o") or "").lower()
+        i = len(draft.tasks) if word == "last" else int(_ORDINALS.get(word, word or 0))
+        return i - 1 if 1 <= i <= len(draft.tasks) else None
+    what = " ".join(_OWNER_FILLER.sub(" ", head).split())
+    if len(what) >= 3:
+        scored = sorted(
+            (
+                (fuzz.partial_ratio(what.lower(), t.description.lower()), i)
+                for i, t in enumerate(draft.tasks)
+            ),
+            reverse=True,
+        )
+        best, i = scored[0]
+        if best >= 70 and (len(scored) == 1 or scored[1][0] < best):
+            return i
+    return 0 if len(draft.tasks) == 1 else None
+
+
+def _set_owner(draft: HearingDraft, utterance: str) -> bool | None:
+    """'change owner to client', 'the sale deed task is mine', 'task 2 is for them'.
+
+    True if a task's owner changed, False if this isn't an owner change, None if it is one
+    but which task is unclear (several tasks and nothing said to tell them apart).
+    """
+    if not draft.tasks or not _OWNER_INTENT.search(utterance):
+        return False
+    owner: TaskOwner | None = None
+    head = ""
+    tails = list(_OWNER_TAIL.finditer(utterance))
+    if tails:
+        owner = _owner_from(utterance[tails[-1].end() :])
+        head = utterance[: tails[-1].start()]
+    if owner is None:
+        poss = _POSSESSIVE.search(utterance)
+        if poss:
+            owner = TaskOwner.lawyer if poss.group("m") else _owner_from(poss.group("w"))
+            head = utterance[: poss.start()]
+    if owner is None:
+        return False
+    idx = _which_task(draft, utterance, head)
+    if idx is None:
+        return None
+    draft.tasks[idx].owner = Extracted(
+        value=owner, status=FieldStatus.ok, evidence=utterance.strip()
+    )
+    return True
+
+
 def apply_correction(draft: HearingDraft, utterance: str, *, today: date) -> CorrectionResult:
     """Apply one spoken correction. Returns a copy; the input draft is not modified."""
     new = draft.model_copy(deep=True)
     changed: list[str] = []
-    if _remove_task(new, utterance):
+    owner = False if _ADD_TASK.match(utterance) else _set_owner(new, utterance)
+    if owner is None:
+        return CorrectionResult(draft=draft, understood=False, message=ASK_WHICH_TASK)
+    if owner or _remove_task(new, utterance):
         changed.append("tasks")
     elif _ADD_TASK.match(utterance):
         if _add_tasks(new, utterance):

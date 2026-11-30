@@ -78,6 +78,61 @@ def test_spoken_task_sentence_is_added() -> None:
     assert r.draft.tasks[-1].owner.value is TaskOwner.lawyer
 
 
+TWO_TASKS = TEXT + " Client has to bring the original sale deed."
+
+
+def owners(r):
+    return [t.owner.value for t in r.draft.tasks]
+
+
+def test_change_owner_of_the_only_task() -> None:
+    r = apply_correction(base_draft(), "change owner to client", today=TODAY)
+    assert r.understood
+    assert r.changed == ["tasks"]
+    assert owners(r) == [TaskOwner.client]
+    assert r.draft.tasks[0].owner.status is FieldStatus.ok
+    assert r.draft.tasks[0].owner.evidence == "change owner to client"
+
+
+@pytest.mark.parametrize(
+    ("said", "want"),
+    [
+        ("change the owner of task 2 to me", [TaskOwner.opposite_party, TaskOwner.lawyer]),
+        ("the sale deed task is mine", [TaskOwner.opposite_party, TaskOwner.lawyer]),
+        ("the reply is the client's job", [TaskOwner.client, TaskOwner.client]),
+        ("assign the first task to the client", [TaskOwner.client, TaskOwner.client]),
+        ("make the last one for the other side", [TaskOwner.opposite_party] * 2),
+        ("reassign the reply to me", [TaskOwner.lawyer, TaskOwner.client]),
+    ],
+)
+def test_change_owner_picks_the_task(said: str, want: list[TaskOwner]) -> None:
+    d = extract_rules(TWO_TASKS, today=TODAY, language=Language.en)
+    assert [t.owner.value for t in d.tasks] == [TaskOwner.opposite_party, TaskOwner.client]
+    r = apply_correction(d, said, today=TODAY)
+    assert r.understood, said
+    assert owners(r) == want
+
+
+def test_change_owner_asks_which_task_when_unclear() -> None:
+    d = extract_rules(TWO_TASKS, today=TODAY, language=Language.en)
+    r = apply_correction(d, "change owner to client", today=TODAY)
+    assert not r.understood
+    assert r.message
+    assert "Which task" in r.message
+    assert r.draft == d
+
+
+def test_owner_words_do_not_hijack_other_corrections() -> None:
+    assert apply_correction(base_draft(), "change it to 15th January", today=TODAY).changed == [
+        "next_date"
+    ]
+    assert apply_correction(base_draft(), "change the outcome to heard", today=TODAY).changed == [
+        "outcome"
+    ]
+    added = apply_correction(base_draft(), "add task for client: bring the deed", today=TODAY)
+    assert owners(added)[-1] is TaskOwner.client
+
+
 def test_not_understood_keeps_draft() -> None:
     d = base_draft()
     r = apply_correction(d, "hmm okay", today=TODAY)
