@@ -17,6 +17,7 @@ import {
   needsNextDate,
   OUTCOMES,
   OWNERS,
+  openFlags,
   PURPOSES,
   type ReviewDraft,
   reviewReducer,
@@ -222,6 +223,7 @@ export function ConfirmCard({
   const [editing, setEditing] = useState<Editing | null>(null);
   const close = () => setEditing(null);
   const blockers = saveBlockers(d);
+  const flags = openFlags(d);
   const chosenCase = selectedCase(d);
   const nd = d.nextDate;
   const nextDate = nd.value ? parseISO(nd.value) : null;
@@ -292,9 +294,9 @@ export function ConfirmCard({
           : "Tap anything to fix it. Nothing is saved until you confirm."}
       </p>
 
-      {d.flags.length > 0 && (
+      {flags.length > 0 && (
         <ul className="mt-5 flex flex-col gap-2 rounded-[28px] bg-caution/10 p-5 text-[15px] leading-[1.45] font-medium">
-          {d.flags.map((flag) => (
+          {flags.map((flag) => (
             <li key={flag} className="flex gap-2">
               <CircleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-caution" />
               {flag}

@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   applyCorrection,
   caseConflict,
+  flagField,
   longDate,
+  openFlags,
   reviewReducer,
   saveBlockers,
   toConfirmed,
@@ -242,5 +244,47 @@ describe("applying a spoken correction", () => {
     });
     expect(voiced.amended).toEqual(["outcome"]);
     expect(reviewReducer(voiced, { type: "purpose", value: "Orders" }).amended).toEqual([]);
+  });
+});
+
+describe("extraction warnings", () => {
+  it("knows which field each warning the server writes is about", () => {
+    // Every warning in server/src/lawtion/extraction, as it reads today.
+    const cases: [string, string | null][] = [
+      ["Year not said for the next date: assumed 2027.", "next_date"],
+      ["Next date 18 Jan 2027 guessed (no 'adjourned to'): check it.", "next_date"],
+      ["Next date not found in the update: add it before saving.", "next_date"],
+      ["Two possible next dates (14 Jan 2027, 15 Jan 2027): pick one.", "next_date"],
+      ["Next date 17 Jan 2027 is a Sunday: check it.", "next_date"],
+      ["Next date is more than a year away: check it.", "next_date"],
+      ["AI suggested 15 Jan 2027 but it isn't in the transcript.", "next_date"],
+      ["Rules and AI disagree on next date: pick one.", "next_date"],
+      ["Rules and AI disagree on next purpose: pick one.", "next_purpose"],
+      ["Rules and AI disagree on outcome: pick one.", "outcome"],
+      ["Outcome not recognised: pick one.", "outcome"],
+      ["Outcome read by the trained model: check it.", "outcome"],
+      ["Rules and the trained model disagree on the outcome: pick one.", "outcome"],
+      ["AI check unavailable right now: showing the rules result.", null],
+    ];
+    for (const [flag, field] of cases) expect(flagField(flag), flag).toBe(field);
+  });
+
+  it("drops a warning once the lawyer sets its field, and only that one", () => {
+    const d = toReview({
+      ...SAMPLE_DRAFT,
+      flags: [
+        "Year not said for the next date: assumed 2027.",
+        "Outcome read by the trained model: check it.",
+        "AI check unavailable right now: showing the rules result.",
+      ],
+    });
+    expect(openFlags(d)).toHaveLength(3);
+    const dated = reviewReducer(d, { type: "nextDate", value: "2026-12-07" });
+    expect(openFlags(dated)).toEqual([
+      "Outcome read by the trained model: check it.",
+      "AI check unavailable right now: showing the rules result.",
+    ]);
+    const both = reviewReducer(dated, { type: "outcome", value: "heard" });
+    expect(openFlags(both)).toEqual(["AI check unavailable right now: showing the rules result."]);
   });
 });
