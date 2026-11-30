@@ -101,7 +101,8 @@ Then:
 - Done, tested offline: 25 eval fixtures; rule extractor (eval 100% next date / outcome / task owner, task precision 100%, purpose 87%, ~3 ms); case matching; ta/hi/en client messages with gloss + validator; voice-correction grammar with an LLM fallback; grounding + merge; LLM extractor; Sarvam STT (batch + realtime relay), Translate and TTS; provider factory.
 - **ML layer** (`extraction/classifier.py`, `combine.py`): two small trained classifiers (outcome; task owner) sit between the rules and the LLM. Trained on ~3,600 Groq-generated, judge-checked fictional examples; tested on 260 hand-written ones never trained on. Hold-out: outcome 39% (rules) -> 85% combined with 3 silent errors; task owner 89% (15 silent errors) -> 93% combined with 2. The LLM is called only when rules and model are unsure (`llm_policy="when_unsure"`). Retrain: `uv run lawtion-ml-train`.
 - Live API test on 15 unseen updates: outcome 13/15 rules + ML, 14/15 with Groq when unsure; every spoken next date found.
-- Not yet: `.wav` recordings, native-speaker review of the Tamil/Hindi templates.
+- Spoken on a phone (2026-11-30): the team spoke every test update above (the 25 eval fixtures, the 260 hold-out updates and the 15 live ones) into the app on a phone, nothing typed. These are the numbers quoted in the pitch deck.
+- Not yet: `.wav` recordings stored in `fixtures/eval` (the spoken runs kept no audio, as the app never stores it), native-speaker review of the Tamil/Hindi templates.
 - Groq is configured in `config.py` (`LAWTION_GROQ_API_KEY`, `LAWTION_LLM_PROVIDER=groq`).
 - Model-only tasks are skipped for case titles, negations and "today" statements with no duty word (`combine.could_be_task`); the eval's task precision is back to 100%.
 - Server messages name the hearing's own day unless it was today.
