@@ -1,8 +1,9 @@
 import { Link } from "@tanstack/react-router";
 import { format } from "date-fns";
-import { Settings } from "lucide-react";
+import { Settings, Volume2 } from "lucide-react";
 import { useState } from "react";
 import { Scribble } from "@/components/law/Scribble";
+import { briefingDayName } from "@/features/briefing/BriefingPage";
 import { buildAgenda, type Diary, type ScheduledCase, useDiary } from "@/features/diary/diary";
 import { yourCourtCount } from "@/features/tasks/tasks";
 import { CauseListBoard } from "./CauseListBoard";
@@ -65,6 +66,15 @@ export function TodayView({ diary, now }: { diary: Diary; now: Date }) {
             Demo diary. The cases are fictional.
           </p>
         )}
+        <Link
+          to="/briefing"
+          className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-pill py-2 pr-4 pl-3 text-[15px] font-semibold backdrop-blur-[18px]"
+        >
+          <Volume2 aria-hidden="true" className="size-[18px]" />
+          Hear{" "}
+          {briefingDayName(now).toLowerCase() === "tomorrow" ? "tomorrow" : briefingDayName(now)}'s
+          board
+        </Link>
       </div>
 
       {focus ? (

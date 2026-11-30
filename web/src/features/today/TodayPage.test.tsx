@@ -65,6 +65,14 @@ describe("Today", () => {
     expect(record[0]?.getAttribute("href")).toBe(`/capture?case=${DEMO_IDS.ramesh412}`);
   });
 
+  it("offers the next court day's briefing", async () => {
+    await renderToday();
+    expect(screen.getByRole("link", { name: "Hear tomorrow's board" })).toHaveAttribute(
+      "href",
+      "/briefing",
+    );
+  });
+
   it("opens a case from its ticket", async () => {
     await renderToday();
     expect(

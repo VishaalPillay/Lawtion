@@ -131,6 +131,7 @@ CI (`.github/workflows/ci.yml`) runs all of the above, plus `alembic check` (mig
 - **P0 API contract (M1):** `POST /api/session/demo`, `GET/POST /api/cases`, `GET /api/cases/{id}`, `POST /api/hearings`, `POST /api/hearings/{id}/message`, `GET /api/tasks`, `PATCH /api/tasks/{id}`, `GET /api/briefing?date=`. They run on Postgres (`server/src/lawtion/db/queries.py`; every query is scoped by `workspace_id`). `POST /api/session/demo` creates a workspace seeded from `fixtures/seed/demo.yaml` (dates in court days from today, never on a weekend; demo workspaces older than 7 days are swept). The session is an httpOnly `lawtion_session` cookie, and a missing or unknown cookie gives 401. Case search is token-prefix first, then `pg_trgm` word similarity for typos
 - **Client messages** name the hearing's own day ("The hearing on Friday, 27 November 2026 …") unless it was today (IST), on the server and in the on-device fallback
 - `/api/capabilities` ("key not set" UI in Settings)
+- **Daily briefing** (`/briefing`, linked from Today): the next court day's board from `GET /api/briefing`, grouped by hall, read aloud by the phone's own voice (English only; no Sarvam TTS yet)
 - PWA manifest, service worker, gavel-mic icons, Federo headings with trimmed fonts
 - DB schema + migrations `0001`, `0002`
 
