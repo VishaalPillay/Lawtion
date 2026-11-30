@@ -12,6 +12,9 @@ export async function openDemo(page: Page) {
 /** Turn AI consent on or off in Settings. */
 export async function setConsent(page: Page, on: boolean) {
   await page.goto("/settings");
+  // Read the switch only once the workspace has loaded: before that it shows "off", and a
+  // click would flip the real value (demo diaries start with AI on).
+  await page.waitForLoadState("networkidle");
   const toggle = page.locator('[aria-labelledby="ai-consent-label"]');
   if ((await toggle.getAttribute("aria-checked")) !== String(on)) await toggle.click();
   await expect(toggle).toHaveAttribute("aria-checked", String(on));
