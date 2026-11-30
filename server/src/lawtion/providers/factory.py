@@ -3,7 +3,13 @@ the zero-key path: rules for extraction, templates for messages, browser speech 
 """
 
 from lawtion.config import Settings
-from lawtion.providers.base import LlmProvider, SttProvider, Translator, TtsProvider
+from lawtion.providers.base import (
+    FallbackStt,
+    LlmProvider,
+    SttProvider,
+    Translator,
+    TtsProvider,
+)
 from lawtion.providers.groq import GroqTts, GroqWhisperStt
 from lawtion.providers.llm_translate import FallbackTranslator, LlmTranslator
 from lawtion.providers.openai_compat import OpenAICompatLlm
@@ -92,6 +98,25 @@ def get_stt(
         return None
     key = _key(settings, "sarvam")
     return SarvamStt(key, model=settings.stt_model) if key else None
+
+
+def get_stt_with_fallback(
+    settings: Settings, *, mode: str | None = None, hint: str | None = None
+) -> SttProvider | None:
+    """The batch STT plus LAWTION_STT_FALLBACK behind it, for a transcript that must arrive
+    (the final pass, the batch upload). None if neither is set up."""
+    main = get_stt(settings, mode=mode, hint=hint)
+    backup = None
+    if settings.stt_fallback and settings.stt_fallback != settings.stt_provider:
+        backup = get_stt(
+            settings.model_copy(update={"stt_provider": settings.stt_fallback, "stt_model": None}),
+            mode=mode,
+            hint=hint,
+        )
+    found = [p for p in (main, backup) if p is not None]
+    if len(found) > 1:
+        return FallbackStt(found)
+    return found[0] if found else None
 
 
 def get_tts(settings: Settings) -> TtsProvider | None:
