@@ -65,7 +65,9 @@ async def create_demo_workspace(
     """Create a demo workspace and seed it. One transaction; also sweeps stale demos."""
     today = today or date.today()
     await purge_old_demos(session)
-    workspace = Workspace(kind="demo", name=DEMO_NAME, ai_consent=False)
+    # The demo diary is fictional, so AI starts on: live voice, the AI check and translation
+    # work from the first tap. A real workspace starts with AI off until the lawyer agrees.
+    workspace = Workspace(kind="demo", name=DEMO_NAME, ai_consent=True)
     session.add(workspace)
     await session.flush()
 

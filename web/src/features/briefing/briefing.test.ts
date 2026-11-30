@@ -1,6 +1,6 @@
 import { format } from "date-fns";
-import { describe, expect, it } from "vitest";
-import { briefingScript, nextCourtDay, speakable } from "./briefing";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { briefingScript, nextCourtDay, readAloudVoiced, speakable } from "./briefing";
 import { SAMPLE_BRIEFING } from "./sample";
 
 const day = (d: Date) => format(d, "EEEE, d MMMM yyyy");
@@ -34,5 +34,63 @@ describe("briefing", () => {
     expect(briefingScript({ for_date: "2026-12-05", total: 0, halls: [] })).toEqual([
       { key: "intro", text: "Saturday, 5 December 2026. Nothing is listed." },
     ]);
+  });
+});
+
+describe("readAloudVoiced", () => {
+  // A stand-in <audio>: "plays" a clip by ending it on the next tick.
+  class FakeAudio {
+    src = "";
+    onended: (() => void) | null = null;
+    onerror: (() => void) | null = null;
+    played: string[] = [];
+    play() {
+      this.played.push(this.src);
+      if (!this.src.startsWith("data:")) setTimeout(() => this.onended?.(), 0);
+      return Promise.resolve();
+    }
+    pause() {}
+  }
+  const lines = [
+    { key: "intro", text: "Monday. 2 hearings." },
+    { key: "a", text: "Ramesh vs Suresh." },
+    { key: "outro", text: "That's the board." },
+  ];
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("plays each line with the server voice, in order, then ends", async () => {
+    vi.stubGlobal("Audio", FakeAudio);
+    vi.stubGlobal("URL", { createObjectURL: (b: Blob) => `blob:${b.size}`, revokeObjectURL() {} });
+    const heard: string[] = [];
+    const speak = vi.fn(async (text: string) => new Blob([text]));
+    await new Promise<void>((done) => {
+      readAloudVoiced(lines, { onLine: (k) => heard.push(k), onEnd: done }, speak);
+    });
+    expect(heard).toEqual(["intro", "a", "outro"]);
+    expect(speak.mock.calls.map((c) => c[0])).toEqual(lines.map((l) => l.text));
+  });
+
+  it("hands the rest to the phone's voice when the server voice fails", async () => {
+    vi.stubGlobal("Audio", FakeAudio);
+    vi.stubGlobal("URL", { createObjectURL: () => "blob:x", revokeObjectURL() {} });
+    const said: string[] = [];
+    vi.stubGlobal("speechSynthesis", {
+      cancel() {},
+      getVoices: () => [],
+      speak: (u: { text: string }) => said.push(u.text),
+    });
+    vi.stubGlobal(
+      "SpeechSynthesisUtterance",
+      class {
+        constructor(public text: string) {}
+      },
+    );
+    const speak = vi.fn(async (text: string) => {
+      if (text.startsWith("Ramesh")) throw new Error("voice down");
+      return new Blob([text]);
+    });
+    readAloudVoiced(lines, { onLine: () => {}, onEnd: () => {} }, speak);
+    await vi.waitFor(() => expect(said).toEqual(["Ramesh vs Suresh.", "That's the board."]));
   });
 });

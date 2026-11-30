@@ -1,9 +1,12 @@
 """Client messages: right facts, right language, never anything unconfirmed."""
 
+import json
 from datetime import date
 
 import pytest
+from pydantic import SecretStr
 
+from lawtion.config import Settings
 from lawtion.domain.schemas import (
     DraftTask,
     Extracted,
@@ -21,6 +24,9 @@ from lawtion.messaging import (
 )
 from lawtion.messaging.phrases import translate_task
 from lawtion.providers.base import ProviderError
+from lawtion.providers.factory import get_translator
+from lawtion.providers.llm_translate import LlmTranslator
+from lawtion.providers.registry import get_capabilities
 
 FACTS = MessageFacts(
     client_name="Ramesh Kumar",
@@ -231,3 +237,92 @@ async def test_later_recording_other_outcomes(outcome: Outcome) -> None:
     en = await draft_client_message(facts, Language.en)
     assert "on Friday, 27 November 2026" in en.body
     assert en.flags == []
+
+
+# --- Groq / OpenAI / Gemini translation (LlmTranslator) --------------------------------
+
+
+class AnswerLlm:
+    """A chat model that answers every translation with `answer`."""
+
+    name = "groq"
+    model = "fake"
+
+    def __init__(self, answer: str) -> None:
+        self.answer = answer
+        self.calls: list[str] = []
+
+    async def complete_json(self, *, system: str, user: str, schema: dict[str, object]) -> str:
+        self.calls.append(system)
+        return json.dumps({"translation": self.answer})
+
+
+@pytest.mark.parametrize(
+    ("language", "answer"),
+    [(Language.ta, "பழைய நகராட்சி அளவை வரைபடத்தை கண்டுபிடிக்கவும்"),
+     (Language.hi, "पुराना नगरपालिका सर्वे नक्शा ढूंढें")],
+)  # fmt: skip
+async def test_llm_translator_fills_unknown_tasks(language: Language, answer: str) -> None:
+    llm = AnswerLlm(answer)
+    facts = FACTS.model_copy(update={"client_tasks": ["Find the old municipal survey map"]})
+    msg = await draft_client_message(facts, language, translator=LlmTranslator(llm))
+    assert answer in msg.body
+    assert msg.source == "translated"
+    assert not any("kept in English" in f for f in msg.flags)
+    assert ("Tamil" if language is Language.ta else "Hindi") in llm.calls[0]
+
+
+@pytest.mark.parametrize(
+    "answer",
+    ["Find the old municipal survey map", "", "ஆவணம் 3 கொண்டு வாருங்கள்"],
+    ids=["wrong script", "empty", "number changed"],
+)
+async def test_llm_translator_bad_answers_stay_english(answer: str) -> None:
+    facts = FACTS.model_copy(update={"client_tasks": ["Bring document 2 and the survey map"]})
+    msg = await draft_client_message(
+        facts, Language.ta, translator=LlmTranslator(AnswerLlm(answer))
+    )
+    assert "Bring document 2 and the survey map." in msg.body
+    assert any("kept in English" in f for f in msg.flags)
+
+
+async def test_llm_translator_not_called_for_english_or_known_tasks() -> None:
+    llm = AnswerLlm("unused")
+    t = LlmTranslator(llm)
+    await draft_client_message(FACTS, Language.en, translator=t)
+    await draft_client_message(FACTS, Language.ta, translator=t)  # rent receipts: lexicon
+    assert llm.calls == []
+
+
+def test_groq_translator_from_settings() -> None:
+    s = Settings(
+        env="test", translator="groq", groq_api_key=SecretStr("k"),
+        llm_provider="groq", llm_model="openai/gpt-oss-20b",
+    )  # fmt: skip
+    assert isinstance(get_translator(s), LlmTranslator)
+    assert get_capabilities(s).translate.configured
+    no_model = Settings(env="test", translator="groq", groq_api_key=SecretStr("k"), llm_model=None)
+    assert get_translator(no_model) is None
+    assert "model not set" in (get_capabilities(no_model).translate.detail or "")
+
+
+async def test_fallback_translator_tries_the_next_one() -> None:
+    from lawtion.providers.llm_translate import FallbackTranslator
+
+    t = FallbackTranslator([BrokenTranslator(), LlmTranslator(AnswerLlm("வரைபடம் கொண்டு வாருங்கள்"))])
+    facts = FACTS.model_copy(update={"client_tasks": ["Find the survey map"]})
+    msg = await draft_client_message(facts, Language.ta, translator=t)
+    assert "வரைபடம் கொண்டு வாருங்கள்" in msg.body
+
+
+def test_sarvam_first_groq_as_backup_from_settings() -> None:
+    from lawtion.providers.llm_translate import FallbackTranslator
+
+    s = Settings(
+        env="test", translator="sarvam", translate_fallback="groq",
+        sarvam_api_key=SecretStr("s"), groq_api_key=SecretStr("g"),
+        llm_provider="groq", llm_model="openai/gpt-oss-20b",
+    )  # fmt: skip
+    t = get_translator(s)
+    assert isinstance(t, FallbackTranslator)
+    assert t.name == "sarvam+groq"

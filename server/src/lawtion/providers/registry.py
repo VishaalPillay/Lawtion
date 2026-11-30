@@ -2,6 +2,7 @@
 
 from lawtion.config import Settings
 from lawtion.domain.schemas import Capabilities, CapabilityStatus
+from lawtion.providers.factory import translate_model
 
 KEY_NOT_SET = "key not set"
 
@@ -40,9 +41,40 @@ def get_capabilities(settings: Settings) -> Capabilities:
         )
     else:
         stt = _status(settings, settings.stt_provider, "browser")
+    if settings.translator == "templates":
+        translate = CapabilityStatus(
+            provider="templates", configured=False, detail="templates and phrase list only"
+        )
+    elif (
+        settings.translator != "sarvam"
+        and _key_for(settings, settings.translator)
+        and not translate_model(settings)
+    ):
+        translate = CapabilityStatus(
+            provider="templates",
+            configured=False,
+            detail=f"{settings.translator}: model not set (LAWTION_TRANSLATE_MODEL); "
+            "using templates",
+        )
+    else:
+        translate = _status(settings, settings.translator, "templates")
+    if settings.tts_provider == "browser":
+        tts = CapabilityStatus(provider="browser", configured=False, detail="phone's own voice")
+    elif (
+        settings.tts_provider == "groq"
+        and _key_for(settings, "groq")
+        and not (settings.tts_model and settings.tts_voice)
+    ):
+        tts = CapabilityStatus(
+            provider="browser",
+            configured=False,
+            detail="groq: voice not set (LAWTION_TTS_MODEL, LAWTION_TTS_VOICE); using browser",
+        )
+    else:
+        tts = _status(settings, settings.tts_provider, "browser")
     return Capabilities(
         stt=stt,
         llm=llm,
-        translate=_status(settings, settings.translator, "templates"),
-        tts=_status(settings, "sarvam", "browser"),
+        translate=translate,
+        tts=tts,
     )

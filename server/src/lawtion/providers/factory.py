@@ -4,7 +4,8 @@ the zero-key path: rules for extraction, templates for messages, browser speech 
 
 from lawtion.config import Settings
 from lawtion.providers.base import LlmProvider, SttProvider, Translator, TtsProvider
-from lawtion.providers.groq import GroqWhisperStt
+from lawtion.providers.groq import GroqTts, GroqWhisperStt
+from lawtion.providers.llm_translate import FallbackTranslator, LlmTranslator
 from lawtion.providers.openai_compat import OpenAICompatLlm
 from lawtion.providers.sarvam import SarvamStt, SarvamTranslator, SarvamTts
 
@@ -38,11 +39,43 @@ def llm_extra(model: str) -> dict[str, object]:
     return {}
 
 
+def translate_model(settings: Settings, which: str | None = None) -> str | None:
+    """The chat model for groq/openai/gemini translation: LAWTION_TRANSLATE_MODEL, else the
+    LLM model when the LLM is the same provider."""
+    if settings.translate_model:
+        return settings.translate_model
+    which = which or settings.translator
+    return settings.llm_model if settings.llm_provider == which else None
+
+
 def get_translator(settings: Settings) -> Translator | None:
-    if settings.translator != "sarvam":
-        return None  # OpenAI/Gemini translation not built yet: templates + phrase lexicon
-    key = _key(settings, "sarvam")
-    return SarvamTranslator(key) if key else None
+    """None means templates + the phrase lexicon only (unknown client tasks stay English).
+    With LAWTION_TRANSLATE_FALLBACK set, a failed translation tries that one next."""
+    found = [
+        t
+        for t in (
+            _translator(settings, settings.translator),
+            _translator(settings, settings.translate_fallback),
+        )
+        if t is not None
+    ]
+    if len(found) > 1:
+        return FallbackTranslator(found)
+    return found[0] if found else None
+
+
+def _translator(settings: Settings, which: str | None) -> Translator | None:
+    if which == "sarvam":
+        key = _key(settings, "sarvam")
+        return SarvamTranslator(key) if key else None
+    if which in ("groq", "openai", "gemini"):
+        key, model = _key(settings, which), translate_model(settings, which)
+        if not key or not model:
+            return None
+        return LlmTranslator(
+            OpenAICompatLlm(name=which, api_key=key, model=model, extra=llm_extra(model))
+        )
+    return None
 
 
 def get_stt(settings: Settings, *, mode: str | None = None) -> SttProvider | None:
@@ -59,6 +92,14 @@ def get_stt(settings: Settings, *, mode: str | None = None) -> SttProvider | Non
 
 
 def get_tts(settings: Settings) -> TtsProvider | None:
-    """Sarvam Bulbul for a natural Tamil voice; None means the browser's own speech."""
+    """A natural voice for reading aloud: Sarvam Bulbul (Tamil too) or Groq Orpheus (English).
+    None means the browser's own speech."""
+    if settings.tts_provider == "groq":
+        key = _key(settings, "groq")
+        if not key or not settings.tts_model or not settings.tts_voice:
+            return None
+        return GroqTts(key, model=settings.tts_model, voice=settings.tts_voice)
+    if settings.tts_provider != "sarvam":
+        return None
     key = _key(settings, "sarvam")
     return SarvamTts(key) if key else None

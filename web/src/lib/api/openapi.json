@@ -903,6 +903,64 @@
         }
       }
     },
+    "/api/speech": {
+      "post": {
+        "tags": [
+          "speech"
+        ],
+        "summary": "Speak",
+        "description": "Speak one line with the server's voice. The app falls back to the phone's voice.",
+        "operationId": "speak_api_speech_post",
+        "parameters": [
+          {
+            "name": "lawtion_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lawtion Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SpeechRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The text spoken, as one WAV file.",
+            "content": {
+              "audio/wav": {}
+            }
+          },
+          "403": {
+            "description": "AI consent is off: nothing is sent to a voice service."
+          },
+          "422": {
+            "description": "The voice doesn't speak this language."
+          },
+          "502": {
+            "description": "The voice service failed."
+          },
+          "503": {
+            "description": "No voice service is set up."
+          }
+        }
+      }
+    },
     "/api/stt": {
       "post": {
         "tags": [
@@ -2709,6 +2767,26 @@
         ],
         "title": "SharedRequest",
         "description": "The lawyer tapped Share on WhatsApp: the message as it was shared, for the record."
+      },
+      "SpeechRequest": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 600,
+            "minLength": 1,
+            "title": "Text"
+          },
+          "language": {
+            "$ref": "#/components/schemas/Language",
+            "default": "en"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "title": "SpeechRequest",
+        "description": "Text to read aloud with the server's voice (one line of the briefing)."
       },
       "SttResult": {
         "properties": {

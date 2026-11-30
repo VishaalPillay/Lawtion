@@ -23,6 +23,8 @@ TEXT = "Ramesh versus Suresh, adjourned to 14th January for evidence."
 @pytest.fixture
 def demo(client: TestClient) -> TestClient:
     assert client.post("/api/session/demo").status_code == 200
+    # Demo diaries start with AI on; these tests turn it on themselves where they need it.
+    assert client.patch("/api/workspace", json={"ai_consent": False}).status_code == 200
     return client
 
 
@@ -162,11 +164,14 @@ def test_correct_rejects_an_empty_utterance(client: TestClient) -> None:
 # --- /api/workspace ---
 
 
-def test_workspace_consent_roundtrip(demo: TestClient) -> None:
-    assert demo.get("/api/workspace").json()["ai_consent"] is False
-    assert demo.patch("/api/workspace", json={"ai_consent": True}).json()["ai_consent"] is True
+def test_workspace_consent_roundtrip(client: TestClient) -> None:
+    demo = client
+    assert demo.post("/api/session/demo").status_code == 200
+    # The demo diary is fictional, so AI starts on; the lawyer can still turn it off.
     assert demo.get("/api/workspace").json()["ai_consent"] is True
     assert demo.patch("/api/workspace", json={"ai_consent": False}).json()["ai_consent"] is False
+    assert demo.get("/api/workspace").json()["ai_consent"] is False
+    assert demo.patch("/api/workspace", json={"ai_consent": True}).json()["ai_consent"] is True
 
 
 def test_workspace_routes_need_a_session(client: TestClient) -> None:
@@ -232,6 +237,7 @@ def test_stt_needs_consent_even_with_a_key(
     c = keyed
     assert upload(c).status_code == 403  # no session
     c.post("/api/session/demo")
+    c.patch("/api/workspace", json={"ai_consent": False})
     assert upload(c).status_code == 403  # session, but no consent
     assert fake.seen is None, "audio must not reach the provider without consent"
 
@@ -277,6 +283,7 @@ def test_ws_without_a_key_sends_key_not_set_and_closes(client: TestClient) -> No
 def test_ws_needs_consent(keyed: TestClient) -> None:
     c = keyed
     c.post("/api/session/demo")
+    c.patch("/api/workspace", json={"ai_consent": False})
     with c.websocket_connect("/ws/stt") as ws:
         assert ws.receive_json() == {"type": "error", "message": "AI consent not given"}
         with pytest.raises(WebSocketDisconnect):
