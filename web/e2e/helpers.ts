@@ -26,3 +26,9 @@ export async function claimStreamingStt(page: Page) {
     await route.fulfill({ response: res, json: body });
   });
 }
+
+/** Open the capture screen once its data (capabilities) has loaded, as a person would see it. */
+export async function openCapture(page: Page) {
+  await page.goto("/capture");
+  await page.waitForLoadState("networkidle"); // the engine is picked from /api/capabilities
+}
