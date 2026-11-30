@@ -126,7 +126,8 @@ export function CasesPage() {
         {files(cases.length)}
       </p>
 
-      {cases.length === 0 ? (
+      {!data ? null : cases.length === 0 ? (
+        // Only once the diary has loaded: before that, "empty" would be a false claim.
         <div className="mt-6">
           <EmptyState>
             {searching

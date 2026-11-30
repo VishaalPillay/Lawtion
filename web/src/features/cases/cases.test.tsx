@@ -40,7 +40,7 @@ beforeAll(() => {
 });
 afterAll(() => vi.useRealTimers());
 
-function renderAt(path: string) {
+function renderAt(path: string, { loaded = true }: { loaded?: boolean } = {}) {
   const root = createRootRoute({ component: () => <Outlet /> });
   const routes = [
     createRoute({ getParentRoute: () => root, path: "/cases", component: CasesPage }),
@@ -51,7 +51,7 @@ function renderAt(path: string) {
     history: createMemoryHistory({ initialEntries: [path] }),
   });
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  client.setQueryData(diaryKey(), demoDiary(new Date()));
+  if (loaded) client.setQueryData(diaryKey(), demoDiary(new Date()));
   render(
     <QueryClientProvider client={client}>
       <RouterProvider router={router} />
@@ -96,6 +96,13 @@ describe("Cases", () => {
       "href",
       `/cases/${DEMO_IDS.ramesh412}`,
     );
+  });
+
+  it("doesn't call the shelf empty while the diary is still loading", async () => {
+    server.GET.mockImplementationOnce(() => new Promise(() => {})); // never answers
+    renderAt("/cases", { loaded: false });
+    expect(await screen.findByRole("heading", { level: 1 })).toBeInTheDocument();
+    expect(screen.queryByText(/shelf is empty/i)).not.toBeInTheDocument();
   });
 
   it("says plainly when nothing matches", async () => {
