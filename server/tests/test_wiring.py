@@ -234,6 +234,7 @@ def test_stt_needs_consent_even_with_a_key(
 ) -> None:
     fake = _FakeStt()
     monkeypatch.setattr(stt_api, "get_stt", lambda _s, **_kw: fake)
+    monkeypatch.setattr(stt_api, "get_stt_with_fallback", lambda _s, **_kw: fake)
     c = keyed
     assert upload(c).status_code == 403  # no session
     c.post("/api/session/demo")
@@ -247,6 +248,7 @@ def test_stt_transcribes_with_key_and_consent(
 ) -> None:
     fake = _FakeStt()
     monkeypatch.setattr(stt_api, "get_stt", lambda _s, **_kw: fake)
+    monkeypatch.setattr(stt_api, "get_stt_with_fallback", lambda _s, **_kw: fake)
     c = keyed
     c.post("/api/session/demo")
     c.patch("/api/workspace", json={"ai_consent": True})
@@ -261,6 +263,7 @@ def test_stt_provider_failure_is_502_and_empty_or_huge_audio_rejected(
 ) -> None:
     fake = _FakeStt(fail=True)
     monkeypatch.setattr(stt_api, "get_stt", lambda _s, **_kw: fake)
+    monkeypatch.setattr(stt_api, "get_stt_with_fallback", lambda _s, **_kw: fake)
     c = keyed
     c.post("/api/session/demo")
     c.patch("/api/workspace", json={"ai_consent": True})

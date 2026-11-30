@@ -55,6 +55,8 @@ class Settings(BaseSettings):
     tts_provider: TtsProviderName = "sarvam"
     # Tried when the translator fails or isn't set up (e.g. sarvam first, groq as backup).
     translate_fallback: TranslatorName | None = None
+    # Batch STT tried when the main one fails (e.g. Groq rate-limited -> Sarvam).
+    stt_fallback: SttProviderName | None = None
 
     # Model IDs are config, never hardcoded. Defaults are picked from our eval set.
     llm_model: str | None = None

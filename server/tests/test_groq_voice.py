@@ -2,6 +2,7 @@
 
 import asyncio
 import contextlib
+import itertools
 import json
 import wave
 from collections.abc import AsyncIterator, Callable
@@ -218,7 +219,7 @@ def test_ws_on_groq_uses_the_chunked_relay(
 
     seen: dict[str, Any] = {}
 
-    async def fake_chunked(client: Any, send: Any, *, stt: Any, lang: str) -> str:
+    async def fake_chunked(client: Any, send: Any, *, stt: Any, lang: str, **_kw: Any) -> str:
         seen["provider"], seen["lang"] = stt, lang
         async for m in client:
             if isinstance(m, str):
@@ -254,3 +255,38 @@ async def test_whisper_prompt_carries_the_diary_names() -> None:
     )
     await stt.transcribe(b"RIFF", language=Language.en, mime="audio/wav")
     assert sent["prompt_has_name"]
+
+
+async def test_a_rate_limited_final_is_read_by_the_backup() -> None:
+    from lawtion.providers.base import FallbackStt
+
+    groq = FakeStt(["Ramesh versus"], fail_from=1)  # previews work, then Groq says 429
+    sarvam = FakeStt(["Ramesh versus Suresh adjourned to 14th January"])
+    out = await run(groq, 5.0, every=2.0, final_stt=FallbackStt([groq, sarvam]))
+    assert out[-1] == {"type": "final", "text": "Ramesh versus Suresh adjourned to 14th January"}
+    assert len(sarvam.lengths) == 1  # the backup only reads the final
+
+
+async def test_previews_slow_down_after_12_seconds() -> None:
+    stt = FakeStt(["x"])
+    await run(stt, 30.0, every=3.0)
+    previews = stt.lengths[:-1]
+    gaps = [b - a for a, b in itertools.pairwise(previews)]
+    assert all(g <= 3.2 * BYTES_PER_SECOND for g in gaps[:3])  # every 3 s at first
+    assert all(g >= 5.8 * BYTES_PER_SECOND for g in gaps[4:])  # then every 6 s
+    assert len(stt.lengths) <= 8  # 30 s: 7 previews + the final, not 11
+
+
+def test_groq_with_sarvam_backup_from_settings() -> None:
+    from lawtion.providers.base import FallbackStt
+    from lawtion.providers.factory import get_stt_with_fallback
+
+    s = Settings(
+        env="test", stt_provider="groq", stt_model="whisper-large-v3-turbo",
+        groq_api_key=SecretStr("g"), sarvam_api_key=SecretStr("s"), stt_fallback="sarvam",
+    )  # fmt: skip
+    both = get_stt_with_fallback(s)
+    assert isinstance(both, FallbackStt)
+    assert both.name == "groq+sarvam"
+    no_backup = s.model_copy(update={"stt_fallback": None})
+    assert get_stt_with_fallback(no_backup).name == "groq"  # pyright: ignore[reportOptionalMemberAccess]

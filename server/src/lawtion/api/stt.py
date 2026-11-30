@@ -19,7 +19,7 @@ from lawtion.db import queries
 from lawtion.domain.schemas import Language, SttResult
 from lawtion.matching import names_hint
 from lawtion.providers.base import ProviderError
-from lawtion.providers.factory import get_stt
+from lawtion.providers.factory import get_stt, get_stt_with_fallback
 from lawtion.providers.registry import KEY_NOT_SET
 from lawtion.speech.chunked import relay_chunked
 from lawtion.speech.relay import relay
@@ -43,7 +43,7 @@ async def transcribe(
         raise HTTPException(503, KEY_NOT_SET)
     if workspace is None or not workspace.ai_consent:
         raise HTTPException(403, NEEDS_CONSENT)
-    provider = get_stt(settings, hint=await _hint(session, workspace.id))
+    provider = get_stt_with_fallback(settings, hint=await _hint(session, workspace.id))
     assert provider is not None  # checked above with the same settings
     data = await audio.read(MAX_AUDIO_BYTES + 1)
     if len(data) > MAX_AUDIO_BYTES:
@@ -95,9 +95,12 @@ async def stt_stream(
         return await _fail(ws, NEEDS_CONSENT)
     if sample_rate != 16000:
         return await _fail(ws, "Only 16 kHz audio is supported")
+    final_stt = None
     if batch is not None:  # Whisper takes a spelling hint; Sarvam's realtime API doesn't
         mode = "codemix" if lang == "codemix" else None
-        batch = get_stt(settings, mode=mode, hint=await _hint(session, workspace.id))
+        hint = await _hint(session, workspace.id)
+        batch = get_stt(settings, mode=mode, hint=hint)
+        final_stt = get_stt_with_fallback(settings, mode=mode, hint=hint)
 
     async def incoming() -> AsyncIterator[bytes | str]:
         while True:
@@ -119,7 +122,7 @@ async def stt_stream(
                 model=settings.stt_model,
             )
         elif batch is not None:  # Groq Whisper: no streaming API, re-read every few seconds
-            await relay_chunked(incoming(), ws.send_json, stt=batch, lang=lang)
+            await relay_chunked(incoming(), ws.send_json, stt=batch, lang=lang, final_stt=final_stt)
     except ProviderError:
         pass  # relay already told the client; it falls back to typing
     except (WebSocketDisconnect, RuntimeError):

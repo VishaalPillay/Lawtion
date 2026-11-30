@@ -25,6 +25,23 @@ class SttProvider(Protocol):
     async def transcribe(self, audio: bytes, *, language: Language, mime: str) -> str: ...
 
 
+class FallbackStt:
+    """Try each STT provider in turn (e.g. Groq, then Sarvam when Groq is rate-limited)."""
+
+    def __init__(self, providers: list[SttProvider]) -> None:
+        self._all = providers
+        self.name = "+".join(p.name for p in providers)
+
+    async def transcribe(self, audio: bytes, *, language: Language, mime: str) -> str:
+        last: ProviderError | None = None
+        for p in self._all:
+            try:
+                return await p.transcribe(audio, language=language, mime=mime)
+            except ProviderError as e:
+                last = e
+        raise last or ProviderError("no stt provider")
+
+
 class LlmProvider(Protocol):
     """Structured extraction. Returns JSON text matching the schema it was given."""
 

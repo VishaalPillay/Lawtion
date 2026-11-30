@@ -7,8 +7,10 @@
     server -> text   {"type":"error","message"}      only if nothing was heard
 
 Every `every` seconds of new audio, the whole buffer is transcribed again and sent as a
-partial (re-transcribing keeps words at chunk edges intact). On stop, one last pass gives
-the final. A short update (~10 s) costs 3-4 calls.
+partial (re-transcribing keeps words at chunk edges intact). After the first 12 s the gap
+doubles, so a long update doesn't spend the provider's per-minute limit on previews. On stop,
+one last pass gives the final, through `final_stt` (a backup provider) when one is given.
+A short update (~10 s) costs 3-4 calls; a minute about 13.
 """
 
 import asyncio
@@ -38,6 +40,7 @@ async def relay_chunked(
     stt: SttProvider,
     lang: str,
     every: float = 3.0,
+    final_stt: SttProvider | None = None,
 ) -> str:
     """Run one streaming session over a batch provider. Ends with exactly one final or one
     error event. Returns the final transcript (not logged: it may contain client details)."""
@@ -52,8 +55,10 @@ async def relay_chunked(
     step = int(every * BYTES_PER_SECOND)
     next_at = step
 
-    async def transcribe() -> str:
-        return await stt.transcribe(pcm_to_wav(bytes(pcm)), language=language, mime="audio/wav")
+    async def transcribe(provider: SttProvider = stt) -> str:
+        return await provider.transcribe(
+            pcm_to_wav(bytes(pcm)), language=language, mime="audio/wav"
+        )
 
     partial: asyncio.Task[None] | None = None
 
@@ -74,7 +79,8 @@ async def relay_chunked(
         if len(pcm) > MAX_SECONDS * BYTES_PER_SECOND:
             break
         if len(pcm) >= next_at and (partial is None or partial.done()):
-            next_at = len(pcm) + step
+            slow = len(pcm) >= 12 * BYTES_PER_SECOND  # past 12 s: a preview every 6 s
+            next_at = len(pcm) + (2 * step if slow else step)
             partial = asyncio.create_task(update())
 
     if partial is not None:
@@ -83,7 +89,7 @@ async def relay_chunked(
         await send({"type": "final", "text": heard})
         return heard
     try:
-        final = await transcribe()
+        final = await transcribe(final_stt or stt)
     except ProviderError:
         if heard:
             await send({"type": "final", "text": heard})  # keep what was heard
