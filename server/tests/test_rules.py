@@ -206,6 +206,18 @@ def test_part_heard_evidence_keeps_the_side() -> None:
     assert got.value == "Plaintiff evidence"
 
 
+def test_diary_shorthand_owner_to_verb() -> None:
+    d = run(
+        "Adjourned to 22nd January. Opposite party to file their counter. "
+        "Client to bring the rent receipts."
+    )
+    assert [(t.owner.value, t.description) for t in d.tasks] == [
+        (TaskOwner.opposite_party, "File their counter"),
+        (TaskOwner.client, "Bring the rent receipts"),
+    ]
+    assert not run("Matter posted to 14th January.").tasks
+
+
 def test_judge_on_leave_went_over_is_adjourned() -> None:
     d = extract_rules(
         "Ramesh Suresh matter, judge was on leave so it went over, come back on the "
