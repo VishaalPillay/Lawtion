@@ -107,6 +107,35 @@ def test_seeded_history_is_marked_shared_but_a_new_hearing_is_not(demo: TestClie
     assert [h["client_update_shared"] for h in history] == [False, True]
 
 
+def test_sharing_a_client_update_is_recorded(demo: TestClient, test_engine: AsyncEngine) -> None:
+    case = demo.get("/api/cases", params={"q": "412"}).json()[0]
+    saved = demo.post("/api/hearings", json=hearing_payload(case["id"])).json()
+    shared = demo.post(
+        f"/api/hearings/{saved['id']}/shared",
+        json={"language": "ta", "body": "வணக்கம்", "gloss_en": "Hello", "source": "template"},
+    )
+    assert shared.status_code == 200
+    assert shared.json()["client_update_shared"] is True
+    history = demo.get(f"/api/cases/{case['id']}").json()["history"]
+    assert [h["client_update_shared"] for h in history] == [True, True]
+    (row,) = rows(
+        test_engine,
+        "SELECT language, body, shared_at FROM client_message WHERE hearing_entry_id = :h",
+        h=saved["id"],
+    )
+    assert row.language == "ta"
+    assert row.body == "வணக்கம்"
+    assert row.shared_at is not None
+
+
+def test_sharing_needs_a_hearing_in_this_workspace(demo: TestClient) -> None:
+    r = demo.post(
+        "/api/hearings/00000000-0000-0000-0000-000000000000/shared",
+        json={"language": "en", "body": "Hi"},
+    )
+    assert r.status_code == 404
+
+
 def test_task_status_persists(demo: TestClient, test_engine: AsyncEngine) -> None:
     task = demo.get("/api/tasks", params={"status": "open"}).json()[0]
     demo.patch(f"/api/tasks/{task['id']}", json={"status": "done"})

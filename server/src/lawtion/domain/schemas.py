@@ -290,6 +290,15 @@ class ClientMessageOut(BaseModel):
     source: MessageSource = MessageSource.template
 
 
+class SharedRequest(BaseModel):
+    """The lawyer tapped Share on WhatsApp: the message as it was shared, for the record."""
+
+    language: Language
+    body: str = Field(min_length=1, max_length=4000)
+    gloss_en: str | None = Field(default=None, max_length=4000)
+    source: MessageSource = MessageSource.template
+
+
 class BriefingItem(BaseModel):
     case_id: UUID
     case_number: str | None
