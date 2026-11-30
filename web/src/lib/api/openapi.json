@@ -783,6 +783,56 @@
         }
       }
     },
+    "/api/diary": {
+      "get": {
+        "tags": [
+          "diary"
+        ],
+        "summary": "Get Diary",
+        "description": "Workspace, every case with its hearing history and open tasks, and every task.\n\nSame shapes as /api/workspace, /api/cases/{id} and /api/tasks, in one round trip.",
+        "operationId": "get_diary_api_diary_get",
+        "parameters": [
+          {
+            "name": "lawtion_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lawtion Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Diary"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/stt": {
       "post": {
         "tags": [
@@ -1945,6 +1995,35 @@
         ],
         "title": "DemoSession",
         "description": "Returned by POST /api/session/demo; the workspace itself travels in an httpOnly cookie."
+      },
+      "Diary": {
+        "properties": {
+          "workspace": {
+            "$ref": "#/components/schemas/WorkspaceOut"
+          },
+          "cases": {
+            "items": {
+              "$ref": "#/components/schemas/CaseDetail"
+            },
+            "type": "array",
+            "title": "Cases"
+          },
+          "tasks": {
+            "items": {
+              "$ref": "#/components/schemas/TaskOut"
+            },
+            "type": "array",
+            "title": "Tasks"
+          }
+        },
+        "type": "object",
+        "required": [
+          "workspace",
+          "cases",
+          "tasks"
+        ],
+        "title": "Diary",
+        "description": "The whole diary in one call: the workspace, every case with its history and open\ntasks (as GET /api/cases/{id} gives them), and every task. Cases soonest first."
       },
       "DraftTask": {
         "properties": {

@@ -20,11 +20,13 @@ from lawtion.domain.schemas import (
     CaseDetail,
     CaseSummary,
     ConfirmedHearing,
+    Diary,
     HearingEntryOut,
     Language,
     TaskOut,
     TaskOwner,
     TaskStatus,
+    WorkspaceOut,
 )
 from lawtion.matching import CaseRecord, normalise_case_number
 
@@ -214,6 +216,42 @@ async def get_case_detail(
         **case_summary(case).model_dump(),
         history=[hearing_out(h, case, shared=h.id in shared) for h in hearings.scalars()],
         open_tasks=open_tasks,
+    )
+
+
+async def get_diary(session: AsyncSession, workspace: Workspace) -> Diary:
+    """Every case with its history and open tasks, and every task: four queries in all,
+    however many cases (GET /api/cases/{id} per case was one round trip each)."""
+    ws = workspace.id
+    cases = (await session.execute(_cases(ws).order_by(*_ORDER))).unique().scalars().all()
+    hearings = await session.execute(
+        select(HearingEntry)
+        .where(HearingEntry.workspace_id == ws)
+        .options(selectinload(HearingEntry.tasks))
+        .order_by(HearingEntry.hearing_date.desc(), HearingEntry.confirmed_at.desc())
+    )
+    by_case: dict[UUID, list[HearingEntry]] = {}
+    for h in hearings.scalars():
+        by_case.setdefault(h.case_id, []).append(h)
+    shared = await _shared_hearing_ids(session, ws)
+    tasks = await list_tasks(session, ws)
+    details = [
+        CaseDetail(
+            **case_summary(c).model_dump(),
+            history=[hearing_out(h, c, shared=h.id in shared) for h in by_case.get(c.id, [])],
+            open_tasks=[t for t in tasks if t.case_id == c.id and t.status is TaskStatus.open],
+        )
+        for c in cases
+    ]
+    return Diary(
+        workspace=WorkspaceOut(
+            id=workspace.id,
+            kind=workspace.kind,
+            name=workspace.name,
+            ai_consent=workspace.ai_consent,
+        ),
+        cases=details,
+        tasks=tasks,
     )
 
 

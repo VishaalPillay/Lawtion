@@ -341,3 +341,12 @@ class WorkspaceOut(BaseModel):
 
 class WorkspacePatch(BaseModel):
     ai_consent: bool
+
+
+class Diary(BaseModel):
+    """The whole diary in one call: the workspace, every case with its history and open
+    tasks (as GET /api/cases/{id} gives them), and every task. Cases soonest first."""
+
+    workspace: WorkspaceOut
+    cases: list[CaseDetail]
+    tasks: list[TaskOut]
