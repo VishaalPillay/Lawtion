@@ -131,12 +131,10 @@ def _heard(name: str, words: set[str]) -> bool:
         return True
     for w in words:
         # Near misses only for longer words with the same first letter: "sure" is not Suresh.
-        if (
-            len(w) >= 5
-            and w[0] == name[0]
-            and abs(len(w) - len(name)) <= 3
-            and fuzz.ratio(name, w) >= 80
-        ):
+        close = abs(len(w) - len(name)) <= 3 and fuzz.ratio(name, w)
+        if len(w) >= 5 and w[0] == name[0] and close >= 80:
+            return True
+        if len(w) >= 6 and close >= 83:  # a misheard first sound: Suresh as "Kuresh"
             return True
         if len(name) >= 5 and len(w) > len(name) and name in w:
             return True

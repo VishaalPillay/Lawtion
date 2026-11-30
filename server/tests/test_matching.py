@@ -123,6 +123,7 @@ def test_one_name_only_one_case_has_attaches_it(cases: list[CaseRecord]) -> None
         ("Joseph's case, judge on leave, came back on 12th.", "Joseph vs Chennai Metro Housing"),
         ("Sarvanan case, the money suit, posted to 20th January.", "Ramesh vs Saravanan"),
         ("Lakshmi Karpik matter heard in part today.", "Lakshmi vs Karthik"),
+        ("Ramesh Kuresh rent matter, adjourned to 18th January.", "Ramesh vs Suresh"),
     ],
 )  # fmt: skip
 def test_a_name_only_one_case_has_attaches_it(
