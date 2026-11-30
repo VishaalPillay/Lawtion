@@ -97,13 +97,11 @@ def test_preselected_case_is_respected(cases: list[CaseRecord]) -> None:
     assert match_case("anything at all", cases, preselected=chosen).case_id == chosen
 
 
-def test_one_spoken_party_name_is_offered_not_attached(cases: list[CaseRecord]) -> None:
-    m = match_case(
-        "In the Lakshmi partition suit, arguments are complete and orders reserved.", cases
-    )
-    assert m.status is CaseMatchStatus.ambiguous  # the lawyer picks; never auto-attached
+def test_a_name_two_cases_share_is_offered_not_attached(cases: list[CaseRecord]) -> None:
+    m = match_case("In the Ramesh matter, arguments are complete and orders reserved.", cases)
+    assert m.status is CaseMatchStatus.ambiguous  # Ramesh has two cases: the lawyer picks
     assert m.case_id is None
-    assert m.candidates[0].case_id == by_title(cases, "Lakshmi vs Karthik")
+    assert {c.title for c in m.candidates[:2]} == {"Ramesh vs Suresh", "Ramesh vs Saravanan"}
 
 
 def test_a_name_from_each_side_attaches_the_case(cases: list[CaseRecord]) -> None:
@@ -112,6 +110,47 @@ def test_a_name_from_each_side_attaches_the_case(cases: list[CaseRecord]) -> Non
     assert m.case_id == by_title(cases, "Lakshmi vs Karthik")
 
 
-def test_one_name_still_asks(cases: list[CaseRecord]) -> None:
-    m = match_case("The Lakshmi matter heard in part today.", cases)
-    assert m.status is CaseMatchStatus.ambiguous
+def test_one_name_only_one_case_has_attaches_it(cases: list[CaseRecord]) -> None:
+    m = match_case("The Lakshmi partition suit, arguments complete, orders reserved.", cases)
+    assert m.status is CaseMatchStatus.matched
+    assert m.case_id == by_title(cases, "Lakshmi vs Karthik")
+
+
+@pytest.mark.parametrize(
+    ("said", "title"),
+    [
+        ("Saravanan case, posted to 20th January for orders.", "Ramesh vs Saravanan"),
+        ("Joseph's case, judge on leave, came back on 12th.", "Joseph vs Chennai Metro Housing"),
+        ("Sarvanan case, the money suit, posted to 20th January.", "Ramesh vs Saravanan"),
+        ("Lakshmi Karpik matter heard in part today.", "Lakshmi vs Karthik"),
+        ("Ramesh Kuresh rent matter, adjourned to 18th January.", "Ramesh vs Suresh"),
+    ],
+)  # fmt: skip
+def test_a_name_only_one_case_has_attaches_it(
+    cases: list[CaseRecord], said: str, title: str
+) -> None:
+    """Names STT gets slightly wrong still count; a name unique to a case picks it."""
+    m = match_case(said, cases)
+    assert m.status is CaseMatchStatus.matched, said
+    assert m.case_id == by_title(cases, title)
+
+
+def test_a_shared_name_or_a_lookalike_word_still_asks(cases: list[CaseRecord]) -> None:
+    assert match_case("Ramesh case adjourned to 10th January.", cases).status is (
+        CaseMatchStatus.ambiguous
+    )  # Ramesh has two cases
+    assert match_case("I am sure it went over to January.", cases).status is (
+        CaseMatchStatus.none
+    )  # "sure" is not Suresh
+    assert match_case("The Chennai court was busy today.", cases).status is not (
+        CaseMatchStatus.matched
+    )  # a place name alone never attaches a case
+
+
+def test_names_hint_lists_parties_and_numbers(cases: list[CaseRecord]) -> None:
+    from lawtion.matching import names_hint
+
+    hint = names_hint(cases)
+    assert "Saravanan" in hint
+    assert "O.S. No. 412 of 2025" in hint
+    assert len(names_hint(cases, limit=60)) <= 61

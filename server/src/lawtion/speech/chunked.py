@@ -21,7 +21,7 @@ from lawtion.providers.groq import SAMPLE_RATE, pcm_to_wav
 from lawtion.speech.relay import Send, parse_lang
 
 BYTES_PER_SECOND = SAMPLE_RATE * 2  # Int16 mono
-MAX_SECONDS = 90  # past the web client's own 60 s cap: never buffer without bound
+MAX_SECONDS = 150  # past the web client's own 120 s cap: never buffer without bound
 
 
 def _is_stop(message: str) -> bool:

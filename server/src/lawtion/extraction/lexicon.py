@@ -131,6 +131,8 @@ OUTCOME_PATTERNS: list[tuple[Outcome, list[str]]] = [
         Outcome.heard,
         [
             r"part[\s-]?heard",
+            r"heard\s+in\s+(?:a\s+)?part",  # "heard in (a) part today"
+            r"partly\s+heard",
             r"(?:evidence|arguments?|matter|case|petition)\s+(?:was\s+|were\s+|is\s+)?heard",
             r"heard\s+(?:today|in\s+full|at\s+length|both\s+sides)",
             r"cross[\s-]?examination\s+(?:of\s+\w+\s+)?(?:is\s+|was\s+)?(?:completed|done|over)",
@@ -230,6 +232,8 @@ OWNER_SUBJECTS: list[tuple[TaskOwner, str]] = [
 CODEMIX_TASKS: list[tuple[TaskOwner, str, str | None]] = [
     (TaskOwner.client, r"client\s+(?:kitta|kita|ku|kku)\s+(?P<obj>.+?)\s+kondu\s+vara(?:\s+\w+)?$", "Bring {obj}"),
     (TaskOwner.client, r"client\s+(?:kitta|kita|ku|kku)\b.*\b(?:sollanum|varanum|vara\s+sollu)", None),
+    # "Client rent receipts kondu varanum", as Whisper writes it: "Kudunthu Varunam".
+    (TaskOwner.client, r"client\s+(?P<obj>[A-Za-z][A-Za-z\s]+?)[\s,]+(?:kondu|kond|kondhu|kudun?thu|kodun?thu)\s*(?:var|vaa)\w*", "Bring {obj}"),
     (TaskOwner.client, r"client\s+(?:ko|se)\s+(?P<obj>.+?)\s+(?:lana|laana|le\s+aana)\s+(?:hai|hoga|padega)", "Bring {obj}"),
     (TaskOwner.client, r"client\s+(?:ko|se)\s+(?P<obj>.+?)\s+(?:dena|jama\s+karna)\s+(?:hai|hoga|padega)", "Submit {obj}"),
     (TaskOwner.client, r"client\s+(?:ko|se)\b.*\b(?:aana|karna)\s+(?:hai|hoga|padega)", None),

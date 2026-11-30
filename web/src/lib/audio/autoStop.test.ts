@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AutoStop } from "./autoStop";
+import { AutoStop, DEFAULT_AUTO_STOP } from "./autoStop";
 import { rmsToLevel } from "./mic";
 
 const opts = { pauseMs: 2_500, noSpeechMs: 8_000, maxMs: 60_000 };
@@ -32,5 +32,15 @@ describe("auto-stop", () => {
     expect(rmsToLevel(0)).toBe(0);
     expect(rmsToLevel(0.01)).toBeCloseTo(0.2, 5);
     expect(rmsToLevel(1)).toBe(1);
+  });
+});
+
+describe("auto-stop defaults", () => {
+  it("lets a lawyer pause to think and speak softly without being cut off", () => {
+    const a = new AutoStop(0);
+    a.level(0.12, 1_000); // a soft voice at arm's length still counts as speech
+    expect(a.check(4_500)).toBeNull(); // a 3.5 s pause to think
+    expect(a.check(5_000)).toBe("pause");
+    expect(DEFAULT_AUTO_STOP.maxMs).toBe(120_000);
   });
 });

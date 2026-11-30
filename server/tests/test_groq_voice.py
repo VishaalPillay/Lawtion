@@ -236,3 +236,21 @@ def test_ws_on_groq_uses_the_chunked_relay(
     assert isinstance(seen["provider"], GroqWhisperStt)
     assert seen["lang"] == "codemix"
     assert groq.get("/api/capabilities").json()["stt"]["provider"] == "groq"
+
+
+async def test_whisper_prompt_carries_the_diary_names() -> None:
+    sent: dict[str, bool] = {}
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        body = req.content.decode("latin-1")
+        sent["prompt_has_name"] = "Saravanan" in body
+        return httpx.Response(200, json={"text": "ok"})
+
+    stt = GroqWhisperStt(
+        "k",
+        model="m",
+        hint="Parties: Ramesh Kumar, Saravanan.",
+        transport=httpx.MockTransport(handler),
+    )
+    await stt.transcribe(b"RIFF", language=Language.en, mime="audio/wav")
+    assert sent["prompt_has_name"]

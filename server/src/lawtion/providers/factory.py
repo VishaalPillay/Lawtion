@@ -78,13 +78,16 @@ def _translator(settings: Settings, which: str | None) -> Translator | None:
     return None
 
 
-def get_stt(settings: Settings, *, mode: str | None = None) -> SttProvider | None:
-    """Batch STT. Groq Whisper needs LAWTION_STT_MODEL (e.g. whisper-large-v3-turbo)."""
+def get_stt(
+    settings: Settings, *, mode: str | None = None, hint: str | None = None
+) -> SttProvider | None:
+    """Batch STT. Groq Whisper needs LAWTION_STT_MODEL (e.g. whisper-large-v3-turbo).
+    `hint`: the lawyer's party names and case numbers, so Whisper spells them right."""
     if settings.stt_provider == "groq":
         key = _key(settings, "groq")
         if not key or not settings.stt_model:
             return None
-        return GroqWhisperStt(key, model=settings.stt_model, mode=mode)
+        return GroqWhisperStt(key, model=settings.stt_model, mode=mode, hint=hint)
     if settings.stt_provider != "sarvam":
         return None
     key = _key(settings, "sarvam")

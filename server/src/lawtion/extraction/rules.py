@@ -66,6 +66,9 @@ def split_sentences(text: str) -> list[Span]:
             if not nxt or nxt[:1].isdigit() or nxt[:1].islower():
                 continue
             last_word = text[start : m.end()].split()[-1]
+            # "Anita Sharma vs. Bright Builders": STT writes "vs." mid-title, any case.
+            if last_word.lower() in {"vs.", "v.", "versus."}:
+                continue
             if len(last_word) <= 4 and last_word[:1].isupper() and last_word.count(".") >= 1:
                 # "O.S." / "No." / "Crl.M.P." are abbreviations unless the sentence is long
                 # enough that the full stop is clearly an ending ("... Lok Adalat.").
@@ -420,7 +423,10 @@ def _clause_owners(c: str, prev: list[TaskOwner] | None) -> tuple[list[TaskOwner
         cm = re.search(pat, c.rstrip(" .!?"), _I)
         if cm:
             if template and cm.groupdict().get("obj"):
-                return [owner], template.format(obj=cm.group("obj"))
+                obj = cm.group("obj").strip(" ,")
+                if obj.istitle():  # Whisper Title-Cases Tanglish: "Rent Receipts"
+                    obj = obj.lower()
+                return [owner], template.format(obj=obj)
             return [owner], c
     return None
 

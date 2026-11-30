@@ -11,11 +11,17 @@ export interface AutoStopOptions {
   maxMs: number;
 }
 
+// Lawyers stop to think mid-update ("...and the client has to, um, bring..."), and speak
+// softly in a corridor with the phone at arm's length: 2.5 s and a 0.18 level ended real
+// updates early in testing. The lawyer can always tap to stop sooner.
 export const DEFAULT_AUTO_STOP: AutoStopOptions = {
-  pauseMs: 2_500,
-  noSpeechMs: 8_000,
-  maxMs: 60_000,
+  pauseMs: 4_000,
+  noSpeechMs: 10_000,
+  maxMs: 120_000,
 };
+
+/** Mic level (0-1) that counts as speech. */
+export const SPEECH_LEVEL = 0.1;
 
 export type StopReason = "pause" | "no-speech" | "max";
 
@@ -36,7 +42,7 @@ export class AutoStop {
   }
 
   /** Feed a level reading; anything above `threshold` counts as speech. */
-  level(level: number, now: number, threshold = 0.18) {
+  level(level: number, now: number, threshold = SPEECH_LEVEL) {
     if (level >= threshold) this.heard(now);
   }
 
