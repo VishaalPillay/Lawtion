@@ -127,8 +127,10 @@ function listenStream(lang: SpeechLang, events: SpeechEvents): Listening {
 
   const socket = openSttSocket(STREAM_LANG[lang], {
     onPartial: (text) => {
+      // Whisper re-reads the audio every few seconds and repeats an unchanged partial: only
+      // new words mean the lawyer is still talking (the mic level covers the rest).
+      if (text !== transcript) auto.heard(performance.now());
       transcript = text;
-      auto.heard(performance.now());
       events.onPartial(text);
     },
     onFinal: (text) => {
