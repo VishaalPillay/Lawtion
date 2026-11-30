@@ -227,3 +227,33 @@ def test_judge_on_leave_went_over_is_adjourned() -> None:
     )
     assert d.outcome.value is Outcome.adjourned
     assert d.next_date.value == date(2027, 1, 22)
+
+
+# --- Real voice notes, as Groq Whisper wrote them (recorded for the demo, fictional cases) --
+
+
+def test_vs_with_a_full_stop_is_not_a_sentence_end() -> None:
+    d = run(
+        "Anita Sharma vs. Bright Builders. Arguments over orders reserved, "
+        "I need to file written submission."
+    )
+    assert d.outcome.value is Outcome.order_reserved
+    assert [(t.owner.value, t.description) for t in d.tasks] == [
+        (TaskOwner.lawyer, "File written submission")
+    ]
+
+
+def test_heard_in_a_part_is_heard() -> None:
+    d = run("Lakshmi Karthik Matter. Heard in a part today. The next date is 8th December.")
+    assert d.outcome.value is Outcome.heard
+    assert d.next_date.value == date(2026, 12, 8)
+
+
+def test_tanglish_bring_as_whisper_spells_it() -> None:
+    d = run(
+        "Ramesh Suresh Case Law Next Day January 18th, Kudunth Thanga, "
+        "Client Rent Receipts, Kudunthu Varunam,"
+    )
+    assert [(t.owner.value, t.description) for t in d.tasks] == [
+        (TaskOwner.client, "Bring rent receipts")
+    ]
