@@ -27,6 +27,8 @@ Rule from the concept: **nothing in P1 starts until P0 works end to end.**
 | **M4** | P1 | Voice corrections, choosing between similar cases, offline outbox |
 | **M5** | P2 + demo-ready | Spoken daily briefing, hosted on Vercel, eval ≥ target, demo script rehearsed |
 
+**Status (2026-11-30, submission day):** the features of M1 to M5 are built and merged; the app is hosted at https://lawtion.vercel.app; the eval is at 100% on every field. What's left is listed in each workstream's status below.
+
 ---
 
 ## C: Platform & integration (Karur; was Vishaal)
@@ -54,7 +56,8 @@ Then:
 - Done: items 1–5. Postgres storage behind every P0 route, demo sessions seeded in court days, the intelligence wired into the routes (extract, correct with the AI fallback, messages, STT, workspace and consent), and the web app connected to the API.
 - Playwright e2e (7) done: `web/e2e`, run by CI's `e2e` job on Pixel 7 and iPhone 14 viewports (Chromium; WebKit can't fake a mic, so iOS still needs a device test). The fake mic plays `e2e/fixtures/adjourned.wav` through the real AudioWorklet; the test plays the `/ws/stt` server side, so no key is needed. `E2E_LIVE_STT=1` runs the same flow against a real STT key. Run locally: `pnpm build && pnpm e2e` (Postgres up, `PW_CHANNEL=chrome` to use the installed Chrome).
 - Deploy (6) done (2026-11-30): https://lawtion.vercel.app. Vercel's container runtime builds the root Dockerfile as is (`PORT=3000` set in the project's env); Neon (free, us-east-1, same region as the function) is wired in through `DATABASE_URL_UNPOOLED`, which the server prefers, and its `sslmode`/`channel_binding` options are rewritten for asyncpg. Checked on the URL: the image runs and migrates, the zero-key flow and all e2e tests pass against it (`E2E_BASE_URL=https://lawtion.vercel.app pnpm e2e`), and `/ws/stt` works (WebSockets work on the container runtime). Redeploy: `vercel deploy --prod` from the repo root (the project isn't linked to GitHub). Keep it warm the day before judging: `gh variable set KEEP_WARM --body true` turns on `.github/workflows/keep-warm.yml`, plus a cron-job.org job on `/api/health` every 10 minutes.
-- Not yet: item numbers on the cause list, recording that an update was shared, and one combined diary endpoint.
+- Since then: item numbers on the cause list (migration `0003`), recording that an update was shared (`POST /api/hearings/{id}/shared`), and the whole diary in one call (`GET /api/diary`), all merged 2026-11-30.
+- `docker-compose.yml` gives Postgres no fixed host port unless `LAWTION_DB_PORT` is set (D29): a fresh clone failed to start beside a local Postgres on 5432. For local dev, put `LAWTION_DB_PORT=5432` in `.env`.
 
 ## A: Voice & PWA client (Nikhil)
 
@@ -73,7 +76,11 @@ Then:
 7. **Offline outbox (M4):** Dexie queue, drained on `online` and on app open, with a "2 updates waiting" banner.
 8. **Real-device testing every week:** Android Chrome, and iOS in both the Safari tab and installed mode.
 
-## B: Intelligence (Member 3)
+**A status (2026-11-30, merged to `main`):**
+- Done: items 1–7. Confirm card with voice fixes and Undo, case picker, client update with WhatsApp share (recorded as shared), Today / Cases / case detail / Tasks / Briefing on the API, voice capture (our `/ws/stt` stream, the phone's recognition with no key, typing always), welcome, Settings, PWA polish and the offline outbox. All Style 2 Calm with the court-desk law layer.
+- Real devices (8): the team spoke every test update into the app on a phone. WebKit can't fake a mic in Playwright, so iOS is covered by hand, not in CI.
+
+## B: Intelligence (Karur)
 
 **Can start immediately.** It's pure Python, and `uv run lawtion-eval` is your scoreboard.
 1. **Eval set first:** grow `fixtures/eval` to 20+ fictional updates. Cover every outcome, dates without years, relative dates ("next Monday"), several tasks per owner, Indian English phrasing, and Tanglish. Record `.wav` files for the STT comparisons later.

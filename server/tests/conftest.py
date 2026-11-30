@@ -1,6 +1,7 @@
 """Test fixtures. API tests run against a real Postgres (CI provides one; locally use
-`docker compose up -d db`). They use their own `lawtion_test` database on the same server, so
-a dev database is never touched. Every workspace is isolated by `workspace_id`.
+`LAWTION_DB_PORT=5432 docker compose up -d db`). They use their own `lawtion_test` database
+on the same server, so a dev database is never touched. Every workspace is isolated by
+`workspace_id`.
 """
 
 import asyncio
@@ -55,7 +56,8 @@ def test_engine() -> Iterator[AsyncEngine]:
         asyncio.run(_create_test_database(admin_dsn))
     except OSError as e:  # connection refused: no Postgres running
         pytest.exit(
-            f"Postgres is not reachable ({e}). Start it with `docker compose up -d db`.",
+            f"Postgres is not reachable ({e}). "
+            "Start it with `LAWTION_DB_PORT=5432 docker compose up -d db`.",
             returncode=2,
         )
     # NullPool: TestClient runs each request on its own event loop, so connections can't be reused.

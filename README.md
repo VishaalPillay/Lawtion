@@ -7,6 +7,10 @@
 Speak for ten seconds after a hearing. LAWTION files the case diary and drafts the client's
 update in the client's own language.
 
+**[Demo video](https://youtu.be/iCu7irKQo9U)** · **[Live demo](https://lawtion.vercel.app)** · **[Pitch deck](https://drive.google.com/file/d/1822dJVPvd_kIV4Cte3mjk4AJVodHhIPk/view?usp=sharing)** · [Run it locally](#run-it-locally) · [Try the flow](#try-the-flow-in-two-minutes) · [Architecture](docs/ARCHITECTURE.md)
+
+<a href="https://youtu.be/iCu7irKQo9U"><img src="https://i.ytimg.com/vi/iCu7irKQo9U/hqdefault.jpg" width="480" alt="Watch the LAWTION demo video on YouTube"></a>
+
 [![CI](https://github.com/VishaalPillay/Lawtion/actions/workflows/ci.yml/badge.svg)](https://github.com/VishaalPillay/Lawtion/actions/workflows/ci.yml)
 
 <sub>Scaler × Wispr · India Runs on Voice · Round 2 · Team Claude Coders · Theme: Livelihoods and small business</sub>
@@ -14,6 +18,51 @@ update in the client's own language.
 </div>
 
 ---
+
+## Run it locally
+
+You need Docker with Compose v2.24 or newer (any recent Docker Desktop). No `.env` and no API keys.
+
+```bash
+git clone https://github.com/VishaalPillay/Lawtion.git
+cd Lawtion
+docker compose up --build
+```
+
+Open **http://localhost:3000**. The first build takes a few minutes. Postgres starts beside the app, and migrations and the demo data run on their own.
+
+- **No keys needed.** The core flow runs on rules, checked templates and the browser's own speech recognition. **Settings** lists each AI service as `key not set` and names the fallback it uses.
+- **It's a phone app.** On a laptop it opens in a phone-width column. Your browser's device toolbar (Chrome DevTools → phone) gives the truest view.
+- **Port 3000 busy?** Run `LAWTION_PORT=3100 docker compose up` and open http://localhost:3100.
+- **Start over:** `docker compose down -v` clears the database.
+
+### Hackathon requirements
+
+| Requirement | How this repo meets it |
+|---|---|
+| Public GitHub project | This repository |
+| `docker-compose.yml`, one command | `docker compose up --build` at the root starts the app and Postgres |
+| App on a port in `docker-compose.yml` | The `app` service publishes **3000:3000** (`LAWTION_PORT` changes the host side only if you set it). Postgres takes no fixed host port, so it never clashes with one already on your machine |
+| Main screen with no secret keys | Yes. Every AI feature falls back and shows `key not set`; nothing crashes |
+| `.env.example`, starts without `.env` | [`.env.example`](.env.example) lists every optional variable with a comment. Compose loads `.env` only if it exists |
+| Own code written during the hackathon | About 15,000 lines of app code and 5,800 lines of tests, all written in Round 2 (first commit 28 Nov 2026) |
+
+## Try the flow in two minutes
+
+All cases, clients and phone numbers in the demo are fictional. Every visitor gets their own demo diary.
+
+1. **Skip intro** (or swipe up) to land on **Today**: today's cause list and the week's hearings as tickets.
+2. Tap the orange **mic**. With no keys it uses the browser's own speech recognition where there is one (Chrome, Safari). Or tap **Type instead** and paste:
+   > Ramesh versus Suresh, rental dispute. Matter adjourned to 14th January. Opposite party has to file their reply. I need to collect the original rent receipts from my client.
+3. **Check the entry.** The next date is written out as *Thursday, 14 January 2027* with the assumed year flagged. You also see the outcome, the purpose, and tasks grouped by owner, each with the words it came from. Tap any field to fix it, or tap the small mic and say the fix ("change the date to 15 January").
+4. **Confirm and save.** The client update appears in Tamil, Hindi or English with an English gloss. **Share on WhatsApp** opens WhatsApp with the text; LAWTION never sends anything itself.
+5. Then look around:
+   - **Cases**: search case numbers the way lawyers type them ("os 412")
+   - **Tasks**: tick one off; **Overrule** undoes it
+   - **Hear tomorrow's board** on Today: the next court day, read aloud
+   - **Settings**: the AI consent switch and **Delete my data**
+
+The [live demo](https://lawtion.vercel.app) runs the same image with Groq and Sarvam keys set, so speech goes through the server there. Open it on a phone: the mic needs HTTPS, which the live link has. The first visit can take a few seconds while the server wakes.
 
 ## The problem
 
@@ -39,9 +88,20 @@ flowchart LR
 
 | Lawyer says | LAWTION produces |
 |---|---|
-| *"Ramesh versus Suresh, rental dispute. Matter adjourned to 14th January. Opposite party has to file their reply. I need to collect the original rent receipts from my client."* | **Diary entry:** outcome *Adjourned* · next date *Thu, 14 Jan 2027 (year inferred, check)* · tasks: *opposite party: file reply*, *lawyer: collect receipts*, *client: bring original rent receipts*<br/>**Client message (Tamil):** what happened, the next date and what to bring, shared on WhatsApp with one tap |
+| *"Ramesh versus Suresh, rental dispute. Matter adjourned to 14th January. Opposite party has to file their reply. I need to collect the original rent receipts from my client."* | **Diary entry:** outcome *Adjourned* · next date *Thursday, 14 January 2027 (year assumed, flagged)* · purpose *reply by opposite party* · tasks: *opposite party: file their reply*, *me: collect the original rent receipts*, *client: bring original rent receipts (flagged to check)*<br/>**Client message (Tamil):** what happened, the next date and what to bring, shared on WhatsApp with one tap |
 
 Nothing is saved or sent until the lawyer confirms. Unclear values are **flagged, never guessed**.
+
+## What's built
+
+- **Speak or type an update.** The case is matched from the diary, and the fields are pulled out: outcome, next date, purpose, court directions, and tasks with an owner (me, client, opposite party). Each field carries a status and the words it came from.
+- **Confirm card.** Fix any field by tap or by voice. An unclear next date blocks saving. If the update could be about more than one case, the card asks which.
+- **Client update** in Tamil, Hindi or English with an English gloss, built only from confirmed fields. The lawyer shares it on WhatsApp with one tap, and the diary records that it was shared.
+- **Diary:** Today (cause list and hearing tickets), Cases (search and history), and Tasks ("whose court is the ball in?").
+- **Daily briefing:** the next court day's board, grouped by hall and read aloud.
+- **Offline:** an update made with no signal waits on the phone until the lawyer checks it. The last diary stays readable offline.
+- **Installable PWA** for Android Chrome and iOS Safari: install prompt, iPhone launch screens, update toast.
+- **Privacy:** an AI consent switch, one-tap delete of the whole workspace, and no audio stored.
 
 ## Architecture
 
@@ -51,27 +111,29 @@ flowchart TB
         direction LR
         MIC["🎙️ Mic capture<br/><sub>16 kHz audio stream</sub>"] --> UI["Confirm card · Diary · Tasks<br/><sub>React app</sub>"]
         UI --> WA["💬 WhatsApp share<br/><sub>lawyer taps · never auto-sent</sub>"]
-        OUT[("Offline outbox<br/><sub>syncs when online</sub>")]
+        OUT[("Offline outbox<br/><sub>checked when online</sub>")]
     end
 
     subgraph SERVER["⚙️ FastAPI · port 3000"]
         direction LR
-        STT["Speech relay"] --> EXT["Extraction<br/><sub>rules + LLM + grounding check</sub>"]
+        STT["Speech relay"] --> EXT["Extraction<br/><sub>rules + classifiers + LLM when unsure<br/>+ grounding check</sub>"]
         EXT --> MATCH["Case matching"]
         MSG["Client messages<br/><sub>templates + translation</sub>"]
+        BRIEF["Daily briefing"]
     end
 
     subgraph AI["☁️ Optional AI (works without keys)"]
         direction LR
-        SARVAM["Sarvam<br/><sub>speech · translation · Tamil voice</sub>"]
-        LLM["OpenAI / Gemini<br/><sub>extraction · speech</sub>"]
+        GROQ["Groq<br/><sub>Whisper speech · LLM · read-aloud</sub>"]
+        SARVAM["Sarvam<br/><sub>translation · backup speech</sub>"]
+        ALT["OpenAI / Gemini<br/><sub>alternates</sub>"]
     end
 
     DB[("🐘 Postgres<br/><sub>cases · hearings · tasks · messages</sub>")]
 
     PHONE <==>|"audio · drafts · confirmed entries (JSON)"| SERVER
     SERVER ==>|"save only after confirm"| DB
-    SERVER -.->|"only if a key is set"| AI
+    SERVER -.->|"only with a key and AI consent"| AI
 ```
 
 <details>
@@ -83,7 +145,7 @@ sequenceDiagram
     actor L as Lawyer
     participant P as PWA
     participant S as FastAPI
-    participant AI as Sarvam / LLM (optional)
+    participant AI as Groq / Sarvam (optional)
     participant DB as Postgres
 
     L->>P: Tap mic, speak ~10 s
@@ -91,7 +153,7 @@ sequenceDiagram
     S-->>AI: Speech-to-text (if key set)
     S-->>P: Live transcript
     P->>S: POST /api/drafts/extract
-    Note over S: Rules always run.<br/>LLM merged if configured.<br/>Values not in the transcript → flagged.
+    Note over S: Rules and two small classifiers always run.<br/>LLM only when they are unsure.<br/>Values not in the transcript → flagged.
     S-->>P: HearingDraft (fields + status + case match)
     L->>P: Review card, fix by tap or voice, Confirm
     P->>S: POST /api/hearings
@@ -104,10 +166,19 @@ sequenceDiagram
 </details>
 
 **Design rules:**
-- **Works with zero API keys.** A rule-based extractor and checked message templates power the core flow. AI keys only improve accuracy.
-- **Never invent.** Every field carries a status (`ok`, `inferred`, `ambiguous` or `missing`) and the transcript span it came from.
+- **Works with zero API keys.** A rule-based extractor, two small trained classifiers and checked message templates power the core flow. AI keys only improve accuracy.
+- **Never invent.** Every field carries a status (`ok`, `inferred`, `ambiguous` or `missing`) and the transcript span it came from. An AI value that isn't in the transcript is flagged.
 - **Nothing is saved before confirmation, and nothing is sent automatically.**
 - **Privacy first (DPDP Act 2023):** no audio is stored, there's consent before any AI call, and the lawyer can delete their whole workspace in one tap.
+
+The full design, API and decision log are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Accuracy and tests
+
+- **Extraction eval** ([`fixtures/eval`](fixtures/eval)): 25 hearing updates, rules only, no keys, run in CI on every change. Next date 25/25, outcome 25/25, task owner 27/27, task precision 27/27, purpose 15/15.
+- **Classifier hold-out:** 260 hand-written updates the models never trained on. Outcome: 39% with rules alone, 85% with rules plus the classifier. Task owner: 89%, then 93%.
+- **Spoken, not typed:** the team spoke every test update into the app on a phone.
+- **Automated tests:** 357 server tests, 132 web unit tests, and 8 Playwright end-to-end runs on Pixel 7 and iPhone 14 screen sizes with a fake mic. CI also runs lint, type checks, a migration check, a check that the generated API client is current, and a Docker build.
 
 ## Tech stack
 
@@ -116,39 +187,70 @@ sequenceDiagram
 | **App** | React 19 · Vite · TypeScript · Tailwind v4 · shadcn/ui · TanStack Router + Query · Zustand · Dexie · vite-plugin-pwa |
 | **API** | Python 3.13 · FastAPI · Pydantic v2 · SQLAlchemy 2 (async) · Alembic · uv |
 | **Data** | Postgres 17 with `pg_trgm` for fuzzy case matching |
-| **Voice & language** | Sarvam (speech-to-text, translation, Tamil TTS) · OpenAI / Gemini as alternates · Web Speech API as the no-key fallback |
+| **Extraction** | Own date grammar and court-phrase rules · rapidfuzz · two small logistic-regression classifiers (plain Python, shipped as JSON) · an LLM only when those are unsure |
+| **Voice & language** | Groq Whisper (speech-to-text, given the diary's party names) · Sarvam (translation, backup speech-to-text) · Groq Orpheus read-aloud · OpenAI / Gemini as alternates · the browser's own speech and voice with no key |
 | **Contract** | FastAPI OpenAPI → generated TypeScript client (`openapi-typescript`) |
-| **Ship** | One Docker image on `:3000` · docker compose · GitHub Actions · Vercel + Neon |
+| **Ship** | One Docker image on `:3000` · docker compose · GitHub Actions · hosted on Vercel (container runtime) with Neon Postgres |
 
 Why these choices: see the [decision log](docs/ARCHITECTURE.md#decision-log).
 
-## Quick start
+## Optional AI keys
+
+Copy `.env.example` to `.env`, fill in any keys, and run `docker compose up` again. Every variable is explained in [`.env.example`](.env.example). For example, live server speech with one Groq key:
 
 ```bash
-docker compose up --build
+LAWTION_GROQ_API_KEY=your-key
+LAWTION_STT_PROVIDER=groq
+LAWTION_STT_MODEL=whisper-large-v3-turbo
 ```
 
-Open **http://localhost:3000**. No `.env` is needed. To enable AI features, copy `.env.example` to `.env` and add keys. If port 3000 is busy: `LAWTION_PORT=3100 docker compose up`.
+AI is used only while the workspace's AI consent is on (Settings). Demo diaries start with it on, since their data is fictional.
 
-For local development, see [CLAUDE.md → Commands](CLAUDE.md#commands).
+## Development
+
+| What | Command (from the repo root) |
+|---|---|
+| Database for local dev | `LAWTION_DB_PORT=5432 docker compose up -d db` (or put `LAWTION_DB_PORT=5432` in `.env`) |
+| API with reload | `cd server && uv run alembic upgrade head && uv run uvicorn lawtion.main:app --reload --port 8000` |
+| PWA dev server | `cd web && pnpm install && pnpm dev` → http://localhost:5173 (proxies `/api` and `/ws` to :8000) |
+| Server checks | `cd server && uv run ruff check . && uv run pyright && uv run pytest` |
+| Web checks | `cd web && pnpm lint && pnpm typecheck && pnpm test && pnpm build` |
+| Extraction eval | `cd server && uv run lawtion-eval` |
+
+Prerequisites: Docker, Node 24 (`.nvmrc`), pnpm 12, uv. The full list, team conventions and product guardrails are in [CLAUDE.md](CLAUDE.md).
 
 ## Repository
 
 ```
-web/        React PWA (mobile-first)
-server/     FastAPI API, extraction, matching, messaging, migrations, eval
-fixtures/   eval set (spoken updates + expected fields) and fictional demo data
-docs/       architecture, decision log, work plan
+web/                  React PWA (mobile-first)
+  src/features/       capture, confirm, diary, today, cases, tasks, messages, briefing, settings,
+                      onboarding
+  src/lib/            api (generated client), audio (mic and speech), offline (outbox), pwa
+  e2e/                Playwright tests on phone profiles with a fake mic
+server/               FastAPI app
+  src/lawtion/        api, db, extraction, matching, corrections, messaging, speech, providers,
+                      briefing, eval
+  migrations/         Alembic migrations
+  tests/
+fixtures/
+  eval/               hearing updates with expected fields, and the classifiers' train and test sets
+  seed/demo.yaml      the fictional demo diary
+docs/                 architecture and decision log, work plan
+Dockerfile            one image: builds the PWA, then serves it and the API on port 3000
+docker-compose.yml    the app and Postgres
+.env.example          every optional setting, with comments
 ```
 
-## Roadmap
+## Status and what's next
 
-| Stage | Scope |
-|---|---|
-| **P0 (the demo)** | Voice hearing update → extracted fields → confirm card → case diary → client message (Tamil, Hindi, English) |
-| **P1** | Voice corrections ("change the date to 15 January") · choosing between similar cases |
-| **P2** | Spoken daily briefing: "What do I have tomorrow?" |
-| **Round 3** | Client intake by voice · eCourts sync by CNR · shared chamber diary · client reminders · voice search |
+| Stage | Scope | Status |
+|---|---|---|
+| **P0** | Voice hearing update → extracted fields → confirm card → case diary → client message (Tamil, Hindi, English) | ✅ Built |
+| **P1** | Voice corrections · choosing between similar cases · offline outbox | ✅ Built |
+| **P2** | Daily briefing: "What do I have tomorrow?", read aloud | ✅ Built (English voice) |
+| **Round 3** | Client intake by voice · eCourts sync by CNR · shared chamber diary · client reminders · voice search · Tamil read-aloud | Next |
+
+Not done yet: a native speaker's review of the Tamil and Hindi messages, and stored audio for the eval set.
 
 ## What LAWTION will not do
 
