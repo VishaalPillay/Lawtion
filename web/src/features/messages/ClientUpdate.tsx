@@ -3,7 +3,7 @@ import { useId, useState } from "react";
 import { FrostedPill, PrimaryLink, SecondaryButton } from "@/components/ui/PillButton";
 import { Segmented } from "@/components/ui/Segmented";
 import type { ConfirmedHearing } from "@/features/confirm/ConfirmCard";
-import { useClientMessage } from "@/lib/api/queries";
+import { useClientMessage, useMarkShared } from "@/lib/api/queries";
 import { buildClientMessage, LANGUAGES, type MessageLanguage } from "./compose";
 import { displayPhone, whatsappLink } from "./whatsapp";
 
@@ -38,6 +38,7 @@ export function ClientUpdate({ entry, hearingId = null, client, onDone }: Client
   // The saved hearing's message comes from the server (POST /api/hearings/{id}/message).
   // Until it arrives, or if the server can't be reached, the on-device draft stands in.
   const server = useClientMessage(hearingId, language);
+  const markShared = useMarkShared(hearingId);
   const local = buildClientMessage(
     {
       clientName: client?.name ?? "",
@@ -63,6 +64,18 @@ export function ClientUpdate({ entry, hearingId = null, client, onDone }: Client
   const firstName = client?.name.split(" ")[0];
   const canShareElsewhere =
     typeof navigator !== "undefined" && typeof navigator.share === "function";
+
+  // The lawyer shares; the diary only notes that they did, with the text as it went out.
+  const onShared = () => {
+    setShared(true);
+    if (!hearingId) return;
+    markShared.mutate({
+      language,
+      body: text,
+      gloss_en: message.gloss ?? null,
+      source: server.data?.source ?? "template",
+    });
+  };
 
   const copy = async () => {
     try {
@@ -190,7 +203,7 @@ export function ClientUpdate({ entry, hearingId = null, client, onDone }: Client
             href={whatsappLink(client?.phone ?? null, text)}
             target="_blank"
             rel="noopener noreferrer"
-            onClick={() => setShared(true)}
+            onClick={onShared}
           >
             {shared ? "Open WhatsApp again" : "Share on WhatsApp"}
           </PrimaryLink>
@@ -206,10 +219,7 @@ export function ClientUpdate({ entry, hearingId = null, client, onDone }: Client
             {canShareElsewhere && (
               <SecondaryButton
                 onClick={() => {
-                  navigator.share({ text }).then(
-                    () => setShared(true),
-                    () => {},
-                  );
+                  navigator.share({ text }).then(onShared, () => {});
                 }}
                 className="gap-2"
               >

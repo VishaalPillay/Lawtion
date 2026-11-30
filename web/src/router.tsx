@@ -15,6 +15,7 @@ import { hasOnboarded } from "@/features/onboarding/onboarding";
 import { WelcomePage } from "@/features/onboarding/WelcomePage";
 import { TasksPage } from "@/features/tasks/TasksPage";
 import { TodayPage } from "@/features/today/TodayPage";
+import { useCapabilities } from "@/lib/api/queries";
 import { CapturePage } from "@/routes/CapturePage";
 import { SettingsPage } from "@/routes/SettingsPage";
 
@@ -23,6 +24,7 @@ const NO_NAV = ["/welcome", "/capture", "/settings"];
 
 function RootLayout() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  useCapabilities(); // fetched on any screen, so it's ready before the mic is tapped
   return (
     <>
       <Outlet />
