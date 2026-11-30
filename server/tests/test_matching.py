@@ -104,3 +104,14 @@ def test_one_spoken_party_name_is_offered_not_attached(cases: list[CaseRecord]) 
     assert m.status is CaseMatchStatus.ambiguous  # the lawyer picks; never auto-attached
     assert m.case_id is None
     assert m.candidates[0].case_id == by_title(cases, "Lakshmi vs Karthik")
+
+
+def test_a_name_from_each_side_attaches_the_case(cases: list[CaseRecord]) -> None:
+    m = match_case("Lakshmi Karthik matter heard in part today.", cases)
+    assert m.status is CaseMatchStatus.matched
+    assert m.case_id == by_title(cases, "Lakshmi vs Karthik")
+
+
+def test_one_name_still_asks(cases: list[CaseRecord]) -> None:
+    m = match_case("The Lakshmi matter heard in part today.", cases)
+    assert m.status is CaseMatchStatus.ambiguous

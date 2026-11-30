@@ -1,14 +1,14 @@
-# LAWTION: Work plan (3 people)
+# LAWTION: Work plan
 
 Each person owns one **workstream** end to end: their code, tests and docs. The workstreams meet at one contract, the **OpenAPI schema** (generated TS client) and the **`HearingDraft`** model in `server/src/lawtion/domain/schemas.py`.
 
-> Fill in the names. Telling your Claude "I own workstream X, read docs/WORKPLAN.md" is enough context for it to start.
+> From 2026-11-30 (Vishaal out): Karur owns B and C, Nikhil owns A, and they review each other's PRs.
 
 | Workstream | Owner | Owns (paths) | In one line |
 |---|---|---|---|
-| **C: Platform & integration** | **Vishaal (lead)** | `server/src/lawtion/{api,db,main.py,config.py}`, `server/migrations`, `Dockerfile`, `docker-compose.yml`, `.github/`, deploy, `fixtures/seed` | Contract, data, sessions, deploy, e2e tests, demo |
-| **A: Voice & PWA client** | _Member 2_ | `web/**` | Everything the lawyer touches and hears on the phone |
-| **B: Intelligence** | _Member 3_ | `server/src/lawtion/{extraction,matching,corrections,messaging,speech,providers,eval}`, `fixtures/eval` | Turning speech into correct fields and the client message |
+| **C: Platform & integration** | **Karur** (was Vishaal) | `server/src/lawtion/{api,db,main.py,config.py}`, `server/migrations`, `Dockerfile`, `docker-compose.yml`, `.github/`, deploy, `fixtures/seed` | Contract, data, sessions, deploy, e2e tests, demo |
+| **A: Voice & PWA client** | **Nikhil** | `web/**` | Everything the lawyer touches and hears on the phone |
+| **B: Intelligence** | **Karur** | `server/src/lawtion/{extraction,matching,corrections,messaging,speech,providers,eval}`, `fixtures/eval` | Turning speech into correct fields and the client message |
 
 Why the lead takes C: C touches every seam (contract, DB, integration, deploy, demo), so the person making cross-cutting calls also owns the glue. Swap if the team prefers.
 
@@ -25,11 +25,11 @@ Rule from the concept: **nothing in P1 starts until P0 works end to end.**
 | **M2** | P0 with typing | Typed update → real extraction → editable confirm card → saved to the diary → Tamil/Hindi/English message → WhatsApp share |
 | **M3** | P0 with voice | Same flow by speaking: Sarvam streaming when a key is set, Web Speech API with no key, typing always available. Works on a real Android **and** a real iPhone |
 | **M4** | P1 | Voice corrections, choosing between similar cases, offline outbox |
-| **M5** | P2 + demo-ready | Spoken daily briefing, hosted on Railway, eval ≥ target, demo script rehearsed |
+| **M5** | P2 + demo-ready | Spoken daily briefing, hosted on Vercel, eval ≥ target, demo script rehearsed |
 
 ---
 
-## C: Platform & integration (Vishaal)
+## C: Platform & integration (Karur; was Vishaal)
 
 **First PR (M1, unblocks everyone):** the P0 contract. In `domain/schemas.py` + `api/`, add these with request/response models, returning stub data where logic isn't ready:
 - `POST /api/session/demo`
@@ -46,16 +46,17 @@ Then:
 3. **Save:** `POST /api/hearings` validates the confirmed draft, then writes the hearing, its tasks and the correction audit in one transaction. It's the only write in the core flow.
 4. **Tasks API**, plus `GET /api/briefing?date=` (P2), grouped by court hall.
 5. **Privacy:** `DELETE /api/workspace`, an AI-consent flag on the workspace, and no PII in logs.
-6. **Deploy:** a Railway service with managed Postgres, `DATABASE_URL` wiring, HTTPS, and the region nearest India.
+6. **Deploy:** Vercel (container runtime, Hobby) running the root Dockerfile, with Neon Postgres from the Vercel Marketplace; Render free as the fallback.
 7. **Playwright e2e** (Pixel 7 and iPhone profiles, fake mic audio) covering the M2 and M3 flows; add it to CI.
 8. **Integration owner:** reviews contract PRs, keeps CLAUDE.md and ARCHITECTURE.md current, and owns the demo script.
 
 **C status (2026-11-29, merged to `main`):**
 - Done: items 1–5. Postgres storage behind every P0 route, demo sessions seeded in court days, the intelligence wired into the routes (extract, correct with the AI fallback, messages, STT, workspace and consent), and the web app connected to the API.
 - Playwright e2e (7) done: `web/e2e`, run by CI's `e2e` job on Pixel 7 and iPhone 14 viewports (Chromium; WebKit can't fake a mic, so iOS still needs a device test). The fake mic plays `e2e/fixtures/adjourned.wav` through the real AudioWorklet; the test plays the `/ws/stt` server side, so no key is needed. `E2E_LIVE_STT=1` runs the same flow against a real STT key. Run locally: `pnpm build && pnpm e2e` (Postgres up, `PW_CHANNEL=chrome` to use the installed Chrome).
-- Not yet: deploy (6), item numbers on the cause list, recording that an update was shared, and one combined diary endpoint.
+- Deploy (6) done (2026-11-30): https://lawtion.vercel.app. Vercel's container runtime builds the root Dockerfile as is (`PORT=3000` set in the project's env); Neon (free, us-east-1, same region as the function) is wired in through `DATABASE_URL_UNPOOLED`, which the server prefers, and its `sslmode`/`channel_binding` options are rewritten for asyncpg. Checked on the URL: the image runs and migrates, the zero-key flow and all e2e tests pass against it (`E2E_BASE_URL=https://lawtion.vercel.app pnpm e2e`), and `/ws/stt` works (WebSockets work on the container runtime). Redeploy: `vercel deploy --prod` from the repo root (the project isn't linked to GitHub). Keep it warm the day before judging: `gh variable set KEEP_WARM --body true` turns on `.github/workflows/keep-warm.yml`, plus a cron-job.org job on `/api/health` every 10 minutes.
+- Not yet: item numbers on the cause list, recording that an update was shared, and one combined diary endpoint.
 
-## A: Voice & PWA client (Member 2)
+## A: Voice & PWA client (Nikhil)
 
 **Can start immediately** against the existing `/api/drafts/extract` and `/api/capabilities`.
 1. **Confirm card (M2):** every field is editable, with status colours (amber = inferred/ambiguous, red = missing), the full date with weekday and year, tasks grouped by owner, and an expandable transcript. **Confirm & save** stays blocked while the next date is ambiguous, unless the outcome is disposed or reserved.
