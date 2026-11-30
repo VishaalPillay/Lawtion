@@ -133,7 +133,12 @@ OUTCOME_PATTERNS: list[tuple[Outcome, list[str]]] = [
             r"heard\s+(?:today|in\s+full|at\s+length|both\s+sides)",
             r"cross[\s-]?examination\s+(?:of\s+\w+\s+)?(?:is\s+|was\s+)?(?:completed|done|over)",
             r"chief\s+examination\s+(?:completed|done|over)",
-            r"(?:evidence|deposition)\s+(?:recorded|completed)",
+            r"(?:evidence|deposition)\s+(?:of\s+\w+\s+)?(?:was\s+)?(?:recorded|completed)",
+            # A witness examined today: "PW3 was examined", "DW1 cross-examined", "witness
+            # examined in chief". The next date that follows is a continuation, not a pass-over.
+            r"(?:[PDC]W\s?-?\d+|witness(?:es)?)\s+(?:was\s+|were\s+|is\s+)?"
+            r"(?:examined|cross[\s-]?examined|re-?examined)",
+            r"examined\s+in\s+chief",
             r"விசாரிக்கப்பட்ட",
         ],
     ),

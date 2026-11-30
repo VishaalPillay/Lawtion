@@ -410,3 +410,26 @@ async def test_sarvam_tts_error_is_provider_error() -> None:
     tts = SarvamTts("k", transport=httpx.MockTransport(lambda r: httpx.Response(429)))
     with pytest.raises(ProviderError):
         await tts.synthesize("hello", language=Language.en)
+
+
+async def test_ai_date_is_dropped_for_a_disposed_case() -> None:
+    text = (
+        "Bail granted to my client in the Vignesh case, petition disposed. "
+        "He must report to the police station every Monday."
+    )
+    payload = {
+        "outcome": "disposed",
+        "outcome_evidence": "petition disposed",
+        "next_date": "2026-11-30",
+        "next_date_evidence": "every Monday",
+        "year_spoken": False,
+    }
+    draft = await extract(
+        ExtractRequest(transcript=text, today=TODAY),
+        llm=FakeLlm(payload),
+        ai_consent=True,
+        llm_policy="always",
+    )
+    assert draft.outcome.value is Outcome.disposed
+    assert draft.next_date.value is None
+    assert any("no next hearing" in f for f in draft.flags)

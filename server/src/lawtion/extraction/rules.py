@@ -114,7 +114,10 @@ def _hits(text: str, patterns: list[str]) -> list[re.Match[str]]:
     hits: list[re.Match[str]] = []
     for p in patterns:
         for m in re.finditer(rf"(?<![\w]){p}", text, _I):
-            if not _NEG.search(text[max(0, m.start() - 20) : m.start()]):
+            # A negation only counts in the same clause: "Witness did not turn up, matter
+            # adjourned" is still adjourned.
+            before = re.split(r"[,.;:]", text[max(0, m.start() - 20) : m.start()])[-1]
+            if not _NEG.search(before):
                 hits.append(m)
     return sorted(hits, key=lambda m: m.start())
 
@@ -259,7 +262,16 @@ def extract_purpose(
     cont = re.search(r"(?:to\s+be\s+)?continued|part[\s-]?heard", text, _I)
     if cont and outcome.value is Outcome.heard:
         what = re.search(r"\b(arguments?|evidence|cross[\s-]?examination|trial)\b", text, _I)
-        label = f"Continuation of {what.group(1).lower()}" if what else "Continuation"
+        side = re.search(
+            r"\b(plaintiff|defendant|petitioner|respondent|prosecution|defence|defense)(?:'s)?"
+            r"(?:\s+side)?\s+(?=evidence|arguments?)",
+            text,
+            _I,
+        )
+        if what and side:  # "plaintiff side evidence part heard" -> "Plaintiff evidence"
+            label = f"{side.group(1).capitalize()} {what.group(1).lower()}"
+        else:
+            label = f"Continuation of {what.group(1).lower()}" if what else "Continuation"
         return Extracted(value=label, status=FieldStatus.inferred, evidence=cont.group(0))
     if outcome.value is Outcome.order_reserved and outcome.evidence:
         has_word = "order" in outcome.evidence.lower()

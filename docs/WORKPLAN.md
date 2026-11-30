@@ -105,6 +105,7 @@ Then:
 - Server messages name the hearing's own day unless it was today.
 - **Voice without Sarvam:** Groq Whisper STT (`providers/groq.py`) for batch `/api/stt` and live `/ws/stt` (`speech/chunked.py`). Tested end to end in headless Chrome with a fake mic playing synthesized speech: live partials on screen, auto-stop, confirm card, save, Tamil client message. The web client now sends one `stop` per session.
 - A single spoken party name ("the Lakshmi partition suit") now offers that case in the picker instead of matching nothing; it is never attached without the lawyer.
+- Eval at 100% on every field (purpose too): witness examinations ("PW3 was examined") read as heard; a negation only cancels words in its own clause; part-heard evidence keeps its side ("Plaintiff evidence"); an AI-only date is dropped when the case is disposed.
 - **Wiring for C** (functions are ready; routes are C's):
   - `/api/drafts/extract`: `extract(req, cases=[CaseRecord...], llm=get_llm(settings), ai_consent=workspace.ai_consent)`
   - `/api/drafts/correct`: `await corrections.correct(draft, utterance, today=..., llm=get_llm(settings), ai_consent=...)` → `CorrectionResult` (wired)

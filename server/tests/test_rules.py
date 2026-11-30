@@ -181,3 +181,26 @@ def test_two_unmarked_dates_stay_blank() -> None:
     text = "Client meets me on 3rd January. The bench gave a short date, the twelfth of January."
     got = extract_rules(text, today=date(2026, 12, 1), language=Language.en).next_date
     assert got.value is None
+
+
+@pytest.mark.parametrize(
+    ("text", "want"),
+    [
+        ("PW3 was examined today, cross is still pending, next date 6th.", Outcome.heard),
+        ("PW2 was cross-examined today, matter posted to 10th December.", Outcome.heard),
+        ("Evidence of DW1 recorded today, next date 15th January.", Outcome.heard),
+        ("PW1 was not examined as he was absent, adjourned to 10th December.", Outcome.adjourned),
+        ("Witness did not turn up, matter adjourned to 10th December.", Outcome.adjourned),
+        ("Matter not adjourned, heard in full today.", Outcome.heard),
+    ],
+)
+def test_witness_examined_is_heard_and_negation_stays_in_its_clause(
+    text: str, want: Outcome
+) -> None:
+    assert extract_rules(text, today=date(2026, 12, 1), language=Language.en).outcome.value == want
+
+
+def test_part_heard_evidence_keeps_the_side() -> None:
+    text = "Plaintiff side evidence part heard. Next date is 12th Feb."
+    got = extract_rules(text, today=date(2026, 12, 1), language=Language.en).next_purpose
+    assert got.value == "Plaintiff evidence"

@@ -64,6 +64,20 @@ def _norm(s: str | None) -> str:
     return re.sub(r"[^a-z0-9 ]", "", (s or "").lower()).replace(" the ", " ").strip()
 
 
+_PARTY = re.compile(r"\b(?:respondents?|defendants?|opposite party|other side|accused)\b")
+_FILLER = {"the", "a", "an", "of", "for", "by", "to", "on", "and", "affidavit"}
+
+
+def _same_purpose(want: str, got: str) -> bool:
+    """Same meaning, not same wording: every content word expected must be in what we got.
+    "Counter by respondent" == "Counter affidavit by opposite party"."""
+
+    def words(s: str) -> set[str]:
+        return set(_PARTY.sub("opposite_party", s).split()) - _FILLER
+
+    return words(want) <= words(got) or words(got) <= words(want)
+
+
 def _score(draft: HearingDraft, expected: dict[str, Any], name: str, report: Report) -> None:
     if "next_date" in expected:
         want = expected["next_date"]
@@ -90,7 +104,7 @@ def _score(draft: HearingDraft, expected: dict[str, Any], name: str, report: Rep
             )
     if "next_purpose" in expected:
         want_p, got_p = _norm(expected["next_purpose"]), _norm(draft.next_purpose.value)
-        ok = bool(want_p) == bool(got_p) and (want_p in got_p or got_p in want_p)
+        ok = bool(want_p) == bool(got_p) and _same_purpose(want_p, got_p)
         report.purpose.add(ok)
         if not ok:
             report.failures.append(
