@@ -2079,6 +2079,40 @@
         "title": "DemoSession",
         "description": "Returned by POST /api/session/demo; the workspace itself travels in an httpOnly cookie."
       },
+      "DraftField": {
+        "type": "string",
+        "enum": [
+          "outcome",
+          "next_date",
+          "next_purpose"
+        ],
+        "title": "DraftField"
+      },
+      "DraftFlag": {
+        "properties": {
+          "field": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DraftField"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "field",
+          "text"
+        ],
+        "title": "DraftFlag",
+        "description": "One review warning and the field it is about (null: the whole entry)."
+      },
       "DraftTask": {
         "properties": {
           "owner": {
@@ -2416,6 +2450,14 @@
             "type": "array",
             "title": "Flags",
             "description": "Human-readable review warnings."
+          },
+          "warnings": {
+            "items": {
+              "$ref": "#/components/schemas/DraftFlag"
+            },
+            "type": "array",
+            "title": "Warnings",
+            "description": "`flags` with the field each one is about. Filled by the server from `flags` when sending; ignored when sent back."
           }
         },
         "type": "object",

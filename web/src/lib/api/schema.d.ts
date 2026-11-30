@@ -734,6 +734,20 @@ export interface components {
             /** Case Count */
             case_count: number;
         };
+        /**
+         * DraftField
+         * @enum {string}
+         */
+        DraftField: "outcome" | "next_date" | "next_purpose";
+        /**
+         * DraftFlag
+         * @description One review warning and the field it is about (null: the whole entry).
+         */
+        DraftFlag: {
+            field: components["schemas"]["DraftField"] | null;
+            /** Text */
+            text: string;
+        };
         /** DraftTask */
         DraftTask: {
             owner: components["schemas"]["Extracted_TaskOwner_"];
@@ -870,6 +884,11 @@ export interface components {
              * @description Human-readable review warnings.
              */
             flags?: string[];
+            /**
+             * Warnings
+             * @description `flags` with the field each one is about. Filled by the server from `flags` when sending; ignored when sent back.
+             */
+            warnings?: components["schemas"]["DraftFlag"][];
         };
         /**
          * HearingEntryOut
