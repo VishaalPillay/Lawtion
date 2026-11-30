@@ -1,0 +1,23 @@
+# Keeps the hosted demo warm before judging: pings /api/health every 10 minutes.
+# Off by default (free-plan quota). Turn on the day before judging:
+#   gh variable set KEEP_WARM --body true      (off again: gh variable delete KEEP_WARM)
+# GitHub can run schedules late, so also add a cron-job.org job for the same URL.
+# /api/health doesn't touch the database, so Neon can still sleep between visits.
+name: Keep warm
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    if: github.event_name == 'workflow_dispatch' || vars.KEEP_WARM == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: curl -fsS --max-time 60 -o /dev/null -w "%{http_code} in %{time_total}s\n" "${DEMO_URL}/api/health"
+        env:
+          DEMO_URL: ${{ vars.DEMO_URL || 'https://lawtion.vercel.app' }}

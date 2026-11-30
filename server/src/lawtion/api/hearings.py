@@ -15,6 +15,7 @@ from lawtion.domain.schemas import (
     HearingEntryOut,
     MessageRequest,
     MessageSource,
+    SharedRequest,
     TaskOwner,
 )
 from lawtion.messaging import MessageFacts, draft_client_message
@@ -79,3 +80,15 @@ async def draft_client_message_for(
         flags=draft.flags,
         source=MessageSource(draft.source),
     )
+
+
+@router.post("/{hearing_id}/shared")
+async def mark_client_update_shared(
+    hearing_id: UUID, body: SharedRequest, workspace: Workspace, session: Session
+) -> HearingEntryOut:
+    """Record that the lawyer shared the client update (called when they tap Share on
+    WhatsApp). Case history then shows it as shared. Each share is kept, with its text."""
+    hearing = await queries.mark_shared(session, workspace.id, hearing_id, body)
+    if hearing is None:
+        raise HTTPException(404, "Hearing not found")
+    return hearing

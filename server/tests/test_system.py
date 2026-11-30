@@ -24,6 +24,21 @@ def test_capabilities_with_sarvam_key() -> None:
     assert caps.translate.configured
 
 
-def test_railway_style_database_url_is_normalised() -> None:
+def test_host_style_database_url_is_normalised() -> None:
     s = Settings(env="test", database_url="postgres://u:p@h:5432/db")
     assert s.database_url == "postgresql+asyncpg://u:p@h:5432/db"
+
+
+def test_neon_database_url_works_with_asyncpg() -> None:
+    s = Settings(
+        env="test",
+        database_url="postgresql://u:p@ep-x.aws.neon.tech/db?sslmode=require&channel_binding=require",
+    )
+    assert s.database_url == "postgresql+asyncpg://u:p@ep-x.aws.neon.tech/db?ssl=require"
+
+
+def test_neon_direct_url_is_preferred(monkeypatch) -> None:
+    monkeypatch.delenv("LAWTION_DATABASE_URL", raising=False)
+    monkeypatch.setenv("DATABASE_URL", "postgres://u:p@pooler.neon.tech/db")
+    monkeypatch.setenv("DATABASE_URL_UNPOOLED", "postgres://u:p@direct.neon.tech/db")
+    assert Settings(env="test").database_url == "postgresql+asyncpg://u:p@direct.neon.tech/db"

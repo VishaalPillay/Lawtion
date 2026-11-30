@@ -541,6 +541,76 @@
         }
       }
     },
+    "/api/hearings/{hearing_id}/shared": {
+      "post": {
+        "tags": [
+          "hearings"
+        ],
+        "summary": "Mark Client Update Shared",
+        "description": "Record that the lawyer shared the client update (called when they tap Share on\nWhatsApp). Case history then shows it as shared. Each share is kept, with its text.",
+        "operationId": "mark_client_update_shared_api_hearings__hearing_id__shared_post",
+        "parameters": [
+          {
+            "name": "hearing_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Hearing Id"
+            }
+          },
+          {
+            "name": "lawtion_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lawtion Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SharedRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HearingEntryOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/tasks": {
       "get": {
         "tags": [
@@ -2482,6 +2552,42 @@
           "disposed"
         ],
         "title": "Outcome"
+      },
+      "SharedRequest": {
+        "properties": {
+          "language": {
+            "$ref": "#/components/schemas/Language"
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Body"
+          },
+          "gloss_en": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 4000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gloss En"
+          },
+          "source": {
+            "$ref": "#/components/schemas/MessageSource",
+            "default": "template"
+          }
+        },
+        "type": "object",
+        "required": [
+          "language",
+          "body"
+        ],
+        "title": "SharedRequest",
+        "description": "The lawyer tapped Share on WhatsApp: the message as it was shared, for the record."
       },
       "SttResult": {
         "properties": {

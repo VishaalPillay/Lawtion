@@ -22,6 +22,7 @@ from lawtion.domain.schemas import (
     ConfirmedHearing,
     HearingEntryOut,
     Language,
+    SharedRequest,
     TaskOut,
     TaskOwner,
     TaskStatus,
@@ -313,6 +314,28 @@ async def get_hearing(
     case = case_result.unique().scalar_one()
     shared = hearing.id in await _shared_hearing_ids(session, workspace_id)
     return hearing_out(hearing, case, shared=shared), case_summary(case)
+
+
+async def mark_shared(
+    session: AsyncSession, workspace_id: UUID, hearing_id: UUID, data: SharedRequest
+) -> HearingEntryOut | None:
+    """Record that the lawyer shared this hearing's client update (they send it, not us)."""
+    found = await get_hearing(session, workspace_id, hearing_id)
+    if found is None:
+        return None
+    session.add(
+        ClientMessage(
+            workspace_id=workspace_id,
+            hearing_entry_id=hearing_id,
+            language=data.language,
+            body=data.body,
+            gloss_en=data.gloss_en,
+            source=data.source.value,
+            shared_at=datetime.now(UTC),
+        )
+    )
+    await session.commit()
+    return found[0].model_copy(update={"client_update_shared": True})
 
 
 # --- tasks -------------------------------------------------------------------------------
