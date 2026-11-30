@@ -204,6 +204,7 @@ def groq(settings: Settings, new_client: Callable[[Settings], TestClient]) -> Te
 
 def test_ws_on_groq_needs_consent(groq: TestClient) -> None:
     groq.post("/api/session/demo")
+    groq.patch("/api/workspace", json={"ai_consent": False})
     with groq.websocket_connect("/ws/stt?lang=en-IN") as ws:
         assert ws.receive_json() == {"type": "error", "message": "AI consent not given"}
         with pytest.raises(WebSocketDisconnect):

@@ -111,6 +111,7 @@ def voiced(
     monkeypatch.setattr("lawtion.api.speech.get_tts", lambda s: FakeTts())
     c = new_client(groq_settings())
     assert c.post("/api/session/demo").status_code == 200
+    c.patch("/api/workspace", json={"ai_consent": False})
     return c
 
 
