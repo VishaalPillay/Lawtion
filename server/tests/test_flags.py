@@ -42,8 +42,10 @@ def test_draft_sends_warnings_with_fields() -> None:
         {"field": "next_date", "text": "Year not said for the next date: assumed 2027."},
         {"field": None, "text": "AI check unavailable."},
     ]
-    # Sent back in a correction request, the read-only list is ignored and rebuilt.
-    assert HearingDraft.model_validate(body).warnings == d.warnings
+    # Sent back in a correction request, the list is rebuilt from flags, not trusted.
+    body["warnings"] = [{"field": "outcome", "text": "stale"}]
+    again = HearingDraft.model_validate(body).model_dump(mode="json")
+    assert again["warnings"] == d.model_dump(mode="json")["warnings"]
 
 
 @pytest.mark.parametrize("path", FIXTURES, ids=[p.stem for p in FIXTURES])
@@ -52,5 +54,5 @@ def test_every_fixture_warning_is_placed(path: Path) -> None:
     d = extract_rules(
         case["transcript"], today=case["today"], language=Language(case["input_language"])
     )
-    for w in d.warnings:
-        assert w.field is not None, w.text
+    for w in d.model_dump(mode="json")["warnings"]:
+        assert w["field"] is not None, w["text"]

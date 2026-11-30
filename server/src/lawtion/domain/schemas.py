@@ -9,7 +9,7 @@ from datetime import date, datetime
 from enum import StrEnum
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, JsonValue, computed_field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_serializer, model_validator
 
 from lawtion.domain.flags import DraftField, flag_field
 
@@ -106,9 +106,14 @@ class HearingDraft(BaseModel):
     extraction_source: ExtractionSource = ExtractionSource.rules
     flags: list[str] = Field(default_factory=list, description="Human-readable review warnings.")
 
-    @computed_field(description="`flags` with the field each one is about. Read-only.")
-    @property
-    def warnings(self) -> list[DraftFlag]:
+    warnings: list[DraftFlag] = Field(
+        default_factory=list,
+        description="`flags` with the field each one is about. Filled by the server from "
+        "`flags` when sending; ignored when sent back.",
+    )
+
+    @field_serializer("warnings")
+    def _warnings_from_flags(self, _sent: list[DraftFlag]) -> list[DraftFlag]:
         return [DraftFlag(field=flag_field(f), text=f) for f in self.flags]
 
 

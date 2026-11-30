@@ -628,7 +628,7 @@ export interface components {
          * @description A spoken or typed correction to a draft the lawyer is reviewing. Stateless.
          */
         CorrectRequest: {
-            draft: components["schemas"]["HearingDraft-Input"];
+            draft: components["schemas"]["HearingDraft"];
             /** Utterance */
             utterance: string;
             /**
@@ -654,7 +654,7 @@ export interface components {
         };
         /** CorrectionResult */
         CorrectionResult: {
-            draft: components["schemas"]["HearingDraft-Output"];
+            draft: components["schemas"]["HearingDraft"];
             /**
              * Changed
              * @description Field names that changed.
@@ -816,37 +816,7 @@ export interface components {
          * HearingDraft
          * @description Unsaved result of understanding one spoken update. Never persisted as-is.
          */
-        "HearingDraft-Input": {
-            /** Transcript */
-            transcript: string;
-            /** @default en */
-            input_language: components["schemas"]["Language"];
-            /**
-             * Hearing Date
-             * Format: date
-             */
-            hearing_date: string;
-            case_match?: components["schemas"]["CaseMatch"];
-            outcome?: components["schemas"]["Extracted_Outcome_"];
-            next_date?: components["schemas"]["Extracted_date_"];
-            next_purpose?: components["schemas"]["Extracted_str_"];
-            /** Directions */
-            directions?: components["schemas"]["Extracted_str_"][];
-            /** Tasks */
-            tasks?: components["schemas"]["DraftTask"][];
-            /** @default rules */
-            extraction_source: components["schemas"]["ExtractionSource"];
-            /**
-             * Flags
-             * @description Human-readable review warnings.
-             */
-            flags?: string[];
-        };
-        /**
-         * HearingDraft
-         * @description Unsaved result of understanding one spoken update. Never persisted as-is.
-         */
-        "HearingDraft-Output": {
+        HearingDraft: {
             /** Transcript */
             transcript: string;
             /** @default en */
@@ -873,9 +843,9 @@ export interface components {
             flags?: string[];
             /**
              * Warnings
-             * @description `flags` with the field each one is about. Read-only.
+             * @description `flags` with the field each one is about. Filled by the server from `flags` when sending; ignored when sent back.
              */
-            readonly warnings: components["schemas"]["DraftFlag"][];
+            warnings?: components["schemas"]["DraftFlag"][];
         };
         /**
          * HearingEntryOut
@@ -1128,7 +1098,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HearingDraft-Output"];
+                    "application/json": components["schemas"]["HearingDraft"];
                 };
             };
             /** @description Validation Error */
