@@ -231,3 +231,7 @@ web/dev-dist/
 *.tsbuildinfo
 # The Python template above ignores every lib/ folder; the web app's lib/ is source code.
 !web/src/lib/
+
+# Playwright
+web/test-results/
+web/playwright-report/

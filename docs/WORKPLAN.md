@@ -52,7 +52,8 @@ Then:
 
 **C status (2026-11-29, merged to `main`):**
 - Done: items 1–5. Postgres storage behind every P0 route, demo sessions seeded in court days, the intelligence wired into the routes (extract, correct with the AI fallback, messages, STT, workspace and consent), and the web app connected to the API.
-- Not yet: deploy (6), Playwright e2e (7), item numbers on the cause list, recording that an update was shared, and one combined diary endpoint.
+- Playwright e2e (7) done: `web/e2e`, run by CI's `e2e` job on Pixel 7 and iPhone 14 viewports (Chromium; WebKit can't fake a mic, so iOS still needs a device test). The fake mic plays `e2e/fixtures/adjourned.wav` through the real AudioWorklet; the test plays the `/ws/stt` server side, so no key is needed. `E2E_LIVE_STT=1` runs the same flow against a real STT key. Run locally: `pnpm build && pnpm e2e` (Postgres up, `PW_CHANNEL=chrome` to use the installed Chrome).
+- Not yet: deploy (6), item numbers on the cause list, recording that an update was shared, and one combined diary endpoint.
 
 ## A: Voice & PWA client (Member 2)
 
