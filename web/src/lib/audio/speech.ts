@@ -22,6 +22,26 @@ export const SPEECH_LANGS: { value: SpeechLang; label: string }[] = [
   { value: "mix", label: "Tanglish" },
 ];
 
+const LANG_KEY = "lawtion.speechLang.v1";
+
+/** The language the lawyer last spoke in, remembered per device. Tanglish by default. */
+export function savedSpeechLang(): SpeechLang {
+  try {
+    const v = window.localStorage.getItem(LANG_KEY);
+    return v === "en" || v === "ta" || v === "mix" ? v : "mix";
+  } catch {
+    return "mix";
+  }
+}
+
+export function saveSpeechLang(lang: SpeechLang) {
+  try {
+    window.localStorage.setItem(LANG_KEY, lang);
+  } catch {
+    // per-device convenience only
+  }
+}
+
 export type SpeechErrorKind = "permission" | "network" | "no-speech" | "other";
 
 export interface SpeechEvents {

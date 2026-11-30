@@ -1,5 +1,6 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import type { HearingDraft } from "@/lib/api/client";
 import { ConfirmCard } from "./ConfirmCard";
 import { withChosenCase } from "./draft";
 import { SAMPLE_DRAFT } from "./sampleDraft";
@@ -102,5 +103,74 @@ describe("ConfirmCard", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Confirm and save" }));
     expect(onConfirm).toHaveBeenCalledWith(expect.objectContaining({ case_id: "case-9" }));
+  });
+
+  it("applies a typed correction, highlights what changed, and still waits for the tap", async () => {
+    const onConfirm = vi.fn();
+    const onCorrect = vi.fn(async (draft: HearingDraft, utterance: string) => ({
+      understood: true,
+      changed: ["next_date"],
+      draft: {
+        ...draft,
+        next_date: { value: "2026-12-07", status: "ok" as const, evidence: utterance },
+      },
+    }));
+    render(
+      <ConfirmCard
+        draft={SAMPLE_DRAFT}
+        engine="none"
+        onCorrect={onCorrect}
+        onConfirm={onConfirm}
+        onStartOver={noop}
+        onDiscard={noop}
+      />,
+    );
+    // No voice on this phone: the mic button opens typing.
+    fireEvent.click(screen.getByRole("button", { name: "Type a correction" }));
+    fireEvent.change(screen.getByLabelText("Type the fix"), {
+      target: { value: "no, next date is Monday" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+
+    expect(await screen.findByText("Amended")).toBeInTheDocument();
+    expect(onCorrect).toHaveBeenCalledWith(
+      expect.objectContaining({ transcript: SAMPLE_DRAFT.transcript }),
+      "no, next date is Monday",
+    );
+    expect(screen.getByText("7")).toBeInTheDocument();
+    expect(screen.getByText(/changed by your correction/)).toBeInTheDocument();
+    expect(onConfirm).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Confirm and save" }));
+    expect(onConfirm).toHaveBeenCalledWith(
+      expect.objectContaining({
+        next_date: "2026-12-07",
+        corrections: [expect.objectContaining({ field: "next_date", to: "2026-12-07" })],
+      }),
+    );
+  });
+
+  it("says so and changes nothing when the correction isn't understood", async () => {
+    render(
+      <ConfirmCard
+        draft={SAMPLE_DRAFT}
+        onCorrect={async (draft) => ({
+          understood: false,
+          changed: [],
+          draft,
+          message: "Didn't catch which field to change. Tap the field to edit it.",
+        })}
+        onConfirm={noop}
+        onStartOver={noop}
+        onDiscard={noop}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Type a correction" }));
+    fireEvent.change(screen.getByLabelText("Type the fix"), { target: { value: "hmm" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+    await waitFor(() =>
+      expect(screen.getByRole("alert")).toHaveTextContent("Nothing on the card changed."),
+    );
+    expect(screen.getByText("18")).toBeInTheDocument();
   });
 });

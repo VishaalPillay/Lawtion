@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
+  applyCorrection,
   caseConflict,
   longDate,
   reviewReducer,
   saveBlockers,
   toConfirmed,
+  toDraft,
   toReview,
   withChosenCase,
 } from "./draft";
@@ -132,5 +134,113 @@ describe("recording from a hearing on Today", () => {
     expect(d.caseMatch.caseId).toBe("case-1");
     expect(d.caseMatch.candidates.map((c) => c.case_id)).toEqual(["case-1", "case-2"]);
     expect(caseConflict(draft, chosen.id)).toBeNull();
+  });
+});
+
+describe("applying a spoken correction", () => {
+  it("applies only the fields the server says changed, and highlights them", () => {
+    const d = base();
+    const sent = toDraft(d);
+    const next = applyCorrection(d, sent, {
+      understood: true,
+      changed: ["next_date"],
+      draft: {
+        ...sent,
+        next_date: { value: "2026-12-07", status: "ok", evidence: "no, next date is Monday" },
+        // The server's copy differs here too, but it didn't list it: the card must not move.
+        next_purpose: { value: "Arguments", status: "ok", evidence: "x" },
+      },
+    });
+    expect(next.nextDate).toEqual({
+      value: "2026-12-07",
+      status: "ok",
+      evidence: "no, next date is Monday",
+      note: null,
+    });
+    expect(next.purpose).toEqual(d.purpose);
+    expect(next.amended).toEqual(["nextDate"]);
+    expect(next.corrections).toEqual([
+      expect.objectContaining({ field: "next_date", from: "2027-01-18", to: "2026-12-07" }),
+    ]);
+    expect(saveBlockers(next)).toEqual([]);
+  });
+
+  it("leaves the draft alone when the correction wasn't understood", () => {
+    const d = base();
+    const sent = toDraft(d);
+    const next = applyCorrection(d, sent, {
+      understood: false,
+      changed: [],
+      draft: sent,
+      message: "Didn't catch which field to change. Tap the field to edit it.",
+    });
+    expect(next).toBe(d);
+  });
+
+  it("adds and removes tasks by difference, keeping the rest and their ids", () => {
+    const d = base();
+    const sent = toDraft(d);
+    const [receipts, cross] = d.tasks;
+    const kept = sent.tasks?.[1];
+    if (!kept) throw new Error("sample draft has two tasks");
+    const next = applyCorrection(d, sent, {
+      understood: true,
+      changed: ["tasks"],
+      draft: {
+        ...sent,
+        tasks: [
+          kept,
+          {
+            owner: { value: "client", status: "ok", evidence: "client to bring the sale deed" },
+            description: "Bring the sale deed",
+            evidence: "client to bring the sale deed",
+          },
+        ],
+      },
+    });
+    expect(next.tasks.map((t) => t.description)).toEqual([
+      "Prepare the cross-examination",
+      "Bring the sale deed",
+    ]);
+    expect(next.tasks[0]?.id).toBe(cross?.id);
+    expect(next.tasks.some((t) => t.id === receipts?.id)).toBe(false);
+    expect(next.amended).toEqual([`task:${next.tasks[1]?.id}`]);
+    expect(next.corrections.map((c) => [c.from, c.to])).toEqual([
+      [{ owner: "client", description: "Bring the rent receipts" }, null],
+      [null, { owner: "client", description: "Bring the sale deed" }],
+    ]);
+  });
+
+  it("keeps a tap edit made while the correction was on its way", () => {
+    const d = base();
+    const sent = toDraft(d);
+    const tapped = reviewReducer(d, {
+      type: "addTask",
+      description: "Call the clerk",
+      owner: "lawyer",
+    });
+    const next = applyCorrection(tapped, sent, {
+      understood: true,
+      changed: ["outcome"],
+      draft: { ...sent, outcome: { value: "heard", status: "ok", evidence: "it was heard" } },
+    });
+    expect(next.outcome.value).toBe("heard");
+    expect(next.tasks.map((t) => t.description)).toContain("Call the clerk");
+  });
+
+  it("takes the highlighter off at the next tap edit", () => {
+    const d = base();
+    const sent = toDraft(d);
+    const voiced = reviewReducer(d, {
+      type: "voice",
+      sent,
+      result: {
+        understood: true,
+        changed: ["outcome"],
+        draft: { ...sent, outcome: { value: "heard", status: "ok", evidence: "heard" } },
+      },
+    });
+    expect(voiced.amended).toEqual(["outcome"]);
+    expect(reviewReducer(voiced, { type: "purpose", value: "Orders" }).amended).toEqual([]);
   });
 });

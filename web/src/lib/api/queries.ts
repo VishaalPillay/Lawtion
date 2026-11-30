@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { forgetLocalData } from "@/lib/offline/copy";
-import { api, type Schemas } from "./client";
+import { api, type HearingDraft, type Schemas } from "./client";
 import { ok, withSession } from "./session";
 
 export function useCapabilities() {
@@ -34,6 +34,23 @@ export function useExtractDraft() {
       // Never hand the confirm card an empty draft: a 5xx with no body has no `error` either.
       if (!response.ok || !data)
         throw new Error("Could not reach LAWTION to understand the update");
+      return data;
+    },
+  });
+}
+
+/**
+ * A spoken or typed correction on the confirm card: POST /api/drafts/correct. Stateless: the
+ * server returns a corrected copy and the fields it changed, and nothing is saved.
+ */
+export function useCorrectDraft() {
+  return useMutation({
+    mutationFn: async ({ draft, utterance }: { draft: HearingDraft; utterance: string }) => {
+      const today = new Date().toLocaleDateString("en-CA"); // YYYY-MM-DD, device-local
+      const { data, response } = await api.POST("/api/drafts/correct", {
+        body: { draft, utterance, today },
+      });
+      if (!response.ok || !data) throw new Error("Could not reach LAWTION to make the change");
       return data;
     },
   });

@@ -1,11 +1,15 @@
 import { format, parseISO } from "date-fns";
 import { ChevronLeft, ChevronRight, CircleAlert, Plus, X } from "lucide-react";
 import { type ReactNode, useReducer, useState } from "react";
+import { Scribble } from "@/components/law/Scribble";
 import { FrostedPill, PrimaryButton, SecondaryButton } from "@/components/ui/PillButton";
 import { Sheet } from "@/components/ui/Sheet";
 import type { HearingDraft } from "@/lib/api/client";
+import type { Engine } from "@/lib/audio/speech";
 import { cn } from "@/lib/utils";
 import {
+  CHANGED_LABELS,
+  type CorrectionResult,
   caseConflict,
   type FieldStatus,
   longDate,
@@ -18,10 +22,12 @@ import {
   selectedCase,
   type TaskOwner,
   toConfirmed,
+  toDraft,
   toReview,
 } from "./draft";
 import { CaseEditor, DateEditor, TaskEditor, TextEditor } from "./editors";
 import { FieldStatusBadge } from "./FieldStatusBadge";
+import { type FixReply, VoiceFix } from "./VoiceFix";
 
 export type ConfirmedHearing = ReturnType<typeof toConfirmed>;
 
@@ -45,6 +51,25 @@ interface ConfirmCardProps {
   saveError?: string | null;
   /** The case the lawyer tapped on Today before recording, if any. */
   tappedCaseId?: string;
+  /** How this phone can listen, for the correction mic. "none" means type the fix. */
+  engine?: Engine;
+  /** POST /api/drafts/correct. Without it the card has no correction mic. */
+  onCorrect?: (draft: HearingDraft, utterance: string) => Promise<CorrectionResult>;
+}
+
+/** Highlighter swiped under a value the lawyer's spoken correction just changed. */
+function Amended({ on, children }: { on: boolean; children: ReactNode }) {
+  if (!on) return <>{children}</>;
+  return (
+    <span className="relative">
+      <span
+        aria-hidden="true"
+        className="absolute inset-x-[-4px] bottom-0.5 h-[55%] -rotate-[0.6deg] -skew-x-12 rounded-[2px] bg-highlight/85"
+      />
+      <span className="relative">{children}</span>
+      <span className="sr-only"> (changed by your correction)</span>
+    </span>
+  );
 }
 
 /** A diary line: value on top, what it is underneath, its state on the right. Tap to fix. */
@@ -55,6 +80,7 @@ function Row({
   statusLabel,
   onClick,
   muted,
+  amended = false,
 }: {
   title: ReactNode;
   meta: ReactNode;
@@ -62,6 +88,7 @@ function Row({
   statusLabel?: string;
   onClick: () => void;
   muted?: boolean;
+  amended?: boolean;
 }) {
   return (
     <li className="border-t border-line">
@@ -71,7 +98,9 @@ function Row({
         className="flex min-h-16 w-full items-center gap-3 py-3 text-left"
       >
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className={cn("text-lg font-medium", muted && "text-ink-dim")}>{title}</span>
+          <span className={cn("text-lg font-medium", muted && "text-ink-dim")}>
+            <Amended on={amended}>{title}</Amended>
+          </span>
           <span className="text-[15px] leading-[1.45] font-medium text-ink-dim">{meta}</span>
         </span>
         {status && <FieldStatusBadge status={status} label={statusLabel} />}
@@ -96,10 +125,21 @@ function AddRow({ label, onClick }: { label: string; onClick: () => void }) {
   );
 }
 
-function SectionTitle({ children, status }: { children: ReactNode; status?: FieldStatus }) {
+function SectionTitle({
+  children,
+  status,
+  amended = false,
+}: {
+  children: ReactNode;
+  status?: FieldStatus;
+  amended?: boolean;
+}) {
   return (
     <div className="mb-2 flex items-center justify-between gap-3">
-      <h2 className="text-[21px] leading-[1.2] font-display">{children}</h2>
+      <h2 className="flex items-baseline gap-3 text-[21px] leading-[1.2] font-display">
+        {children}
+        {amended && <Scribble className="text-[20px]">amended</Scribble>}
+      </h2>
       {status && <FieldStatusBadge status={status} />}
     </div>
   );
@@ -118,8 +158,44 @@ export function ConfirmCard({
   saving = false,
   saveError = null,
   tappedCaseId,
+  engine = "none",
+  onCorrect,
 }: ConfirmCardProps) {
   const [d, dispatch] = useReducer(reviewReducer, draft, toReview);
+  const [applying, setApplying] = useState<string | null>(null);
+  const [reply, setReply] = useState<FixReply | null>(null);
+  const amended = (key: string) => d.amended.includes(key);
+
+  /** Send the card as the lawyer sees it now, then apply only what the server changed. */
+  const correct = async (utterance: string) => {
+    if (!onCorrect) return;
+    const sent = toDraft(d);
+    setApplying(utterance);
+    setReply(null);
+    try {
+      const result = await onCorrect(sent, utterance);
+      const what = (result.understood === false ? [] : (result.changed ?? []))
+        .map((c) => CHANGED_LABELS[c])
+        .filter((c): c is string => c !== undefined);
+      if (what.length === 0) {
+        setReply({
+          kind: "unclear",
+          message:
+            result.message ?? "Didn't catch which field to change. Tap the field to edit it.",
+        });
+      } else {
+        dispatch({ type: "voice", sent, result });
+        setReply({ kind: "amended", what });
+      }
+    } catch (e) {
+      setReply({
+        kind: "failed",
+        message: e instanceof Error ? `${e.message}.` : "Could not make the change.",
+      });
+    } finally {
+      setApplying(null);
+    }
+  };
   // Worked out once, from the draft as it arrived: the lawyer's pick settles it.
   const [heardCase] = useState(() => caseConflict(draft, tappedCaseId));
   const [editing, setEditing] = useState<Editing | null>(null);
@@ -144,6 +220,16 @@ export function ConfirmCard({
     { key: "unknown", label: "Owner unclear", tasks: d.tasks.filter((t) => !t.owner.value) },
   ].filter((g) => g.tasks.length > 0);
 
+  // Never saves mid-correction: the lawyer confirms what the card shows once it settles.
+  const confirmButton = (
+    <PrimaryButton
+      disabled={blockers.length > 0 || saving || applying !== null}
+      onClick={() => onConfirm(toConfirmed(d))}
+    >
+      {saving ? "Saving…" : "Confirm and save"}
+    </PrimaryButton>
+  );
+
   const sheetTitle: Record<Editing["kind"], string> = {
     case: "Which case?",
     nextDate: "Next date",
@@ -155,7 +241,13 @@ export function ConfirmCard({
   };
 
   return (
-    <div className="mx-auto max-w-md px-6 pt-[calc(env(safe-area-inset-top)+20px)] pb-52">
+    <div
+      className={cn(
+        "mx-auto max-w-md px-6 pt-[calc(env(safe-area-inset-top)+20px)]",
+        // Room under the last row for the fixed bar, which grows with the correction slip.
+        onCorrect ? "pb-80" : "pb-52",
+      )}
+    >
       <header className="flex items-center justify-between">
         <FrostedPill onClick={onStartOver} className="border-line pl-3">
           <ChevronLeft aria-hidden="true" className="size-[18px]" />
@@ -174,7 +266,9 @@ export function ConfirmCard({
         Check the entry
       </h1>
       <p className="mt-1 text-[15px] leading-[1.45] font-medium text-ink-dim">
-        Tap anything to fix it. Nothing is saved until you confirm.
+        {onCorrect
+          ? "Tap anything to fix it, or say the fix. Nothing is saved until you confirm."
+          : "Tap anything to fix it. Nothing is saved until you confirm."}
       </p>
 
       {d.flags.length > 0 && (
@@ -192,15 +286,22 @@ export function ConfirmCard({
       <button
         type="button"
         onClick={() => setEditing({ kind: "nextDate" })}
-        className="mt-6 w-full rounded-[28px] bg-surface p-6 text-left transition-transform duration-300 ease-spring active:scale-[0.98]"
+        className="relative mt-6 w-full rounded-[28px] bg-surface p-6 text-left transition-transform duration-300 ease-spring active:scale-[0.98]"
       >
+        {amended("nextDate") && (
+          <Scribble tilt={8} className="absolute top-5 right-6">
+            amended
+          </Scribble>
+        )}
         {nextDate ? (
           <span className="flex items-end gap-4">
             <span className="text-[112px] leading-[0.82] font-display tracking-[-0.03em]">
               {format(nextDate, "d")}
             </span>
             <span className="flex flex-col pb-1 text-[21px] leading-[1.3]">
-              <span>{format(nextDate, "EEEE")}</span>
+              <span>
+                <Amended on={amended("nextDate")}>{format(nextDate, "EEEE")}</Amended>
+              </span>
               <span>
                 {format(nextDate, "MMMM")}{" "}
                 <span className={cn(yearAssumed && "rounded-md bg-caution/10 px-1 text-caution")}>
@@ -231,7 +332,9 @@ export function ConfirmCard({
       </button>
 
       <section className="mt-8">
-        <SectionTitle status={d.outcome.status}>Outcome</SectionTitle>
+        <SectionTitle status={d.outcome.status} amended={amended("outcome")}>
+          Outcome
+        </SectionTitle>
         <div role="radiogroup" aria-label="Outcome" className="grid grid-cols-2 gap-2">
           {OUTCOMES.map((o) => {
             const on = d.outcome.value === o.value;
@@ -290,6 +393,7 @@ export function ConfirmCard({
             meta="Purpose of the next hearing"
             status={d.purpose.status}
             muted={!d.purpose.value}
+            amended={amended("purpose")}
             onClick={() => setEditing({ kind: "purpose" })}
           />
         </ul>
@@ -304,6 +408,7 @@ export function ConfirmCard({
               title={x.value ?? "Unclear direction"}
               meta={x.evidence ? `You said “${x.evidence}”` : "Set by you"}
               status={x.status}
+              amended={amended(`direction:${x.id}`)}
               onClick={() => setEditing({ kind: "direction", id: x.id })}
             />
           ))}
@@ -327,6 +432,7 @@ export function ConfirmCard({
                   meta={t.evidence ? `You said “${t.evidence}”` : "Set by you"}
                   status={t.owner.status}
                   statusLabel={t.owner.value ? undefined : "Who?"}
+                  amended={amended(`task:${t.id}`)}
                   onClick={() => setEditing({ kind: "task", id: t.id })}
                 />
               ))}
@@ -373,12 +479,19 @@ export function ConfirmCard({
               {saveError} Nothing was saved; your edits are still here.
             </p>
           )}
-          <PrimaryButton
-            disabled={blockers.length > 0 || saving}
-            onClick={() => onConfirm(toConfirmed(d))}
-          >
-            {saving ? "Saving…" : "Confirm and save"}
-          </PrimaryButton>
+          {onCorrect ? (
+            <VoiceFix
+              engine={engine}
+              applying={applying}
+              reply={reply}
+              onSaid={(utterance) => void correct(utterance)}
+              onStart={() => setReply(null)}
+            >
+              {confirmButton}
+            </VoiceFix>
+          ) : (
+            confirmButton
+          )}
         </div>
       </div>
 

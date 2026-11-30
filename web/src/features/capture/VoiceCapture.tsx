@@ -9,21 +9,12 @@ import {
   SPEECH_LANGS,
   type SpeechErrorKind,
   type SpeechLang,
+  savedSpeechLang,
+  saveSpeechLang,
   startListening,
 } from "@/lib/audio/speech";
 import { tick } from "@/lib/haptics";
 import { clock, timerScene } from "./captureScene";
-
-const LANG_KEY = "lawtion.speechLang.v1";
-
-function savedLang(): SpeechLang {
-  try {
-    const v = window.localStorage.getItem(LANG_KEY);
-    return v === "en" || v === "ta" || v === "mix" ? v : "mix";
-  } catch {
-    return "mix";
-  }
-}
 
 const ERRORS: Record<SpeechErrorKind, string> = {
   permission:
@@ -65,7 +56,7 @@ export function VoiceCapture({
   onType,
   onHeard,
 }: VoiceCaptureProps) {
-  const [lang, setLang] = useState<SpeechLang>(savedLang);
+  const [lang, setLang] = useState<SpeechLang>(savedSpeechLang);
   const [listening, setListening] = useState(false);
   const [partial, setPartial] = useState("");
   const [error, setError] = useState<SpeechErrorKind | null>(null);
@@ -153,11 +144,7 @@ export function VoiceCapture({
           value={lang}
           onChange={(l) => {
             setLang(l);
-            try {
-              window.localStorage.setItem(LANG_KEY, l);
-            } catch {
-              // per-device convenience only
-            }
+            saveSpeechLang(l);
           }}
           className={listening || busy ? "pointer-events-none opacity-60" : undefined}
         />

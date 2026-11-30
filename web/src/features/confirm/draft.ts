@@ -55,7 +55,14 @@ export interface ReviewDraft {
   flags: string[];
   source: Schemas["ExtractionSource"];
   corrections: Correction[];
+  /**
+   * What the last spoken correction changed, for the highlighter on the card: "outcome",
+   * "nextDate", "purpose", "task:<id>", "direction:<id>". Cleared by the next tap edit.
+   */
+  amended: string[];
 }
+
+export type CorrectionResult = Schemas["CorrectionResult"];
 
 export const OUTCOMES: { value: Outcome; label: string }[] = [
   { value: "adjourned", label: "Adjourned" },
@@ -128,6 +135,41 @@ export function toReview(draft: HearingDraft): ReviewDraft {
     flags: draft.flags ?? [],
     source: draft.extraction_source ?? "rules",
     corrections: [],
+    amended: [],
+  };
+}
+
+/**
+ * The card's working copy back as a HearingDraft, for POST /api/drafts/correct: the server
+ * corrects what the lawyer sees now, tap edits included.
+ */
+export function toDraft(d: ReviewDraft): HearingDraft {
+  const raw = <T>(f: Field<T>) => ({
+    value: f.value,
+    status: f.status,
+    evidence: f.evidence,
+    note: f.note,
+  });
+  return {
+    transcript: d.transcript,
+    input_language: d.inputLanguage,
+    hearing_date: d.hearingDate,
+    case_match: {
+      status: d.caseMatch.status,
+      case_id: d.caseMatch.caseId,
+      candidates: d.caseMatch.candidates,
+    },
+    outcome: raw(d.outcome),
+    next_date: raw(d.nextDate),
+    next_purpose: raw(d.purpose),
+    directions: d.directions.map(raw),
+    tasks: d.tasks.map((t) => ({
+      owner: raw(t.owner),
+      description: t.description,
+      evidence: t.evidence,
+    })),
+    extraction_source: d.source,
+    flags: d.flags,
   };
 }
 
@@ -142,7 +184,8 @@ export type DraftAction =
   | { type: "removeDirection"; id: string }
   | { type: "task"; id: string; description: string; owner: TaskOwner }
   | { type: "addTask"; description: string; owner: TaskOwner }
-  | { type: "removeTask"; id: string };
+  | { type: "removeTask"; id: string }
+  | { type: "voice"; sent: HearingDraft; result: CorrectionResult };
 
 function audit(d: ReviewDraft, fieldName: string, from: unknown, to: unknown): ReviewDraft {
   return {
@@ -151,7 +194,10 @@ function audit(d: ReviewDraft, fieldName: string, from: unknown, to: unknown): R
   };
 }
 
-export function reviewReducer(d: ReviewDraft, a: DraftAction): ReviewDraft {
+export function reviewReducer(state: ReviewDraft, a: DraftAction): ReviewDraft {
+  if (a.type === "voice") return applyCorrection(state, a.sent, a.result);
+  // A tap edit is the lawyer's own: the highlighter from the last spoken fix comes off.
+  const d = state.amended.length ? { ...state, amended: [] } : state;
   switch (a.type) {
     case "case":
       return audit(
@@ -228,6 +274,103 @@ export function reviewReducer(d: ReviewDraft, a: DraftAction): ReviewDraft {
     }
   }
 }
+
+const taskKey = (t: { owner: { value?: TaskOwner | null }; description: string }) =>
+  `${t.owner.value ?? ""}|${t.description.trim().toLowerCase()}`;
+const directionKey = (x: { value?: string | null }) => (x.value ?? "").trim().toLowerCase();
+
+/** Items in `after` but not in `before`, and the other way round, counting repeats. */
+function listDiff<T>(before: T[], after: T[], key: (x: T) => string) {
+  const left = [...before];
+  const added: T[] = [];
+  for (const item of after) {
+    const i = left.findIndex((x) => key(x) === key(item));
+    if (i >= 0) left.splice(i, 1);
+    else added.push(item);
+  }
+  return { added, removed: left };
+}
+
+/** Drop the first item of `list` that matches each of `gone`. */
+function without<T, G>(list: T[], gone: G[], keyT: (x: T) => string, keyG: (x: G) => string) {
+  const out = [...list];
+  for (const g of gone) {
+    const i = out.findIndex((x) => keyT(x) === keyG(g));
+    if (i >= 0) out.splice(i, 1);
+  }
+  return out;
+}
+
+/**
+ * Apply a spoken correction from POST /api/drafts/correct. Only the fields the server lists in
+ * `changed` are touched; everything else stays exactly as the lawyer has it. Task and
+ * direction changes are worked out against the draft that was sent, so a tap edit made while
+ * the request was out is kept. Nothing is saved: the lawyer still has to tap Confirm.
+ */
+export function applyCorrection(
+  d: ReviewDraft,
+  sent: HearingDraft,
+  result: CorrectionResult,
+): ReviewDraft {
+  const changed = new Set(result.understood === false ? [] : (result.changed ?? []));
+  if (changed.size === 0) return d;
+  const next = result.draft;
+  let out: ReviewDraft = { ...d, amended: [] };
+  const amended: string[] = [];
+
+  if (changed.has("outcome")) {
+    const outcome = field(next.outcome);
+    out = audit({ ...out, outcome }, "outcome", d.outcome.value, outcome.value);
+    amended.push("outcome");
+  }
+  if (changed.has("next_date")) {
+    const nextDate = field(next.next_date);
+    out = audit({ ...out, nextDate }, "next_date", d.nextDate.value, nextDate.value);
+    amended.push("nextDate");
+  }
+  if (changed.has("next_purpose")) {
+    const purpose = field(next.next_purpose);
+    out = audit({ ...out, purpose }, "next_purpose", d.purpose.value, purpose.value);
+    amended.push("purpose");
+  }
+  if (changed.has("tasks")) {
+    const { added, removed } = listDiff(sent.tasks ?? [], next.tasks ?? [], taskKey);
+    const fresh: Task[] = added.map((t) => ({
+      id: nextId("task"),
+      owner: field(t.owner),
+      description: t.description,
+      evidence: t.evidence ?? null,
+    }));
+    const tasks = [...without(out.tasks, removed, taskKey, taskKey), ...fresh];
+    const show = (t: { owner: { value?: TaskOwner | null }; description: string }) => ({
+      owner: t.owner.value ?? null,
+      description: t.description,
+    });
+    out = { ...out, tasks };
+    for (const t of removed) out = audit(out, "tasks", show(t), null);
+    for (const t of fresh) out = audit(out, "tasks", null, show(t));
+    amended.push(...fresh.map((t) => `task:${t.id}`));
+  }
+  if (changed.has("directions")) {
+    const { added, removed } = listDiff(sent.directions ?? [], next.directions ?? [], directionKey);
+    const fresh: Direction[] = added.map((x) => ({ ...field(x), id: nextId("direction") }));
+    const directions = [...without(out.directions, removed, directionKey, directionKey), ...fresh];
+    out = { ...out, directions };
+    for (const x of removed) out = audit(out, "directions", x.value ?? null, null);
+    for (const x of fresh) out = audit(out, "directions", null, x.value);
+    amended.push(...fresh.map((x) => `direction:${x.id}`));
+  }
+  return { ...out, amended };
+}
+
+/** Plain names for what a spoken correction changed, for the card to say back. */
+export const CHANGED_LABELS: Record<string, string> = {
+  outcome: "outcome",
+  next_date: "next date",
+  next_purpose: "purpose",
+  tasks: "tasks",
+  directions: "court directions",
+};
 
 /** A disposed case or reserved orders have no next date to fix. */
 export function needsNextDate(outcome: Outcome | null) {
