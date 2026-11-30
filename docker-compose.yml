@@ -8,7 +8,10 @@ services:
       POSTGRES_PASSWORD: lawtion
       POSTGRES_DB: lawtion
     ports:
-      - "127.0.0.1:5432:5432" # for running the API on the host during development
+      # The app reaches Postgres inside Docker, so by default this gets a random free host
+      # port and never clashes with a Postgres already running on your machine. To run the API
+      # or its tests on the host, set LAWTION_DB_PORT=5432 (in .env or the shell).
+      - "127.0.0.1:${LAWTION_DB_PORT:-}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:

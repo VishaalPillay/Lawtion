@@ -239,3 +239,7 @@ web/playwright-report/
 # Vercel CLI (project link, pulled env)
 .vercel
 .env.local
+
+# Each developer's own Claude Code files (CLAUDE.md is shared; these are not)
+.claude/
+CLAUDE.local.md
