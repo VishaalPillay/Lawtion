@@ -398,6 +398,11 @@ export interface components {
             case_number: string | null;
             /** Title */
             title: string;
+            /**
+             * Item No
+             * @description Cause-list item number.
+             */
+            item_no?: number | null;
             /** Purpose */
             purpose?: string | null;
             /** Client Name */
@@ -469,6 +474,8 @@ export interface components {
             client_language: components["schemas"]["Language"];
             /** Next Date */
             next_date?: string | null;
+            /** Next Item No */
+            next_item_no?: number | null;
         };
         /**
          * CaseDetail
@@ -515,6 +522,11 @@ export interface components {
             next_date?: string | null;
             /** Next Purpose */
             next_purpose?: string | null;
+            /**
+             * Next Item No
+             * @description Item number on the cause list for the next hearing.
+             */
+            next_item_no?: number | null;
             /** @description Outcome of the most recent saved hearing. */
             last_outcome?: components["schemas"]["Outcome"] | null;
             /** History */
@@ -581,6 +593,11 @@ export interface components {
             next_date?: string | null;
             /** Next Purpose */
             next_purpose?: string | null;
+            /**
+             * Next Item No
+             * @description Item number on the cause list for the next hearing.
+             */
+            next_item_no?: number | null;
             /** @description Outcome of the most recent saved hearing. */
             last_outcome?: components["schemas"]["Outcome"] | null;
         };
@@ -625,6 +642,11 @@ export interface components {
             next_date?: string | null;
             /** Next Purpose */
             next_purpose?: string | null;
+            /**
+             * Next Item No
+             * @description Cause-list item number, if known.
+             */
+            next_item_no?: number | null;
             /** Directions */
             directions?: string[];
             /** Tasks */

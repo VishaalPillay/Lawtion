@@ -341,6 +341,7 @@ def test_briefing_groups_by_hall(demo: TestClient) -> None:
     assert body["total"] == 1
     assert body["halls"][0]["court_hall"] == "Hall 4"
     assert body["halls"][0]["hearings"][0]["case_number"] == "O.S. No. 412 of 2025"
+    assert body["halls"][0]["hearings"][0]["item_no"] == 23  # from the seed
 
 
 def test_briefing_for_a_date_and_an_empty_day(demo: TestClient) -> None:
@@ -350,6 +351,24 @@ def test_briefing_for_a_date_and_an_empty_day(demo: TestClient) -> None:
     assert body["halls"][0]["hearings"][0]["purpose"] == "Counter"
     empty = demo.get("/api/briefing", params={"date": "2030-01-01"}).json()
     assert empty == {"for_date": "2030-01-01", "total": 0, "halls": []}
+
+
+def test_cause_list_item_number_is_kept_and_replaced_on_save(demo: TestClient) -> None:
+    case = demo.get("/api/cases", params={"q": "412"}).json()[0]
+    assert case["next_item_no"] == 23
+    base = {
+        "case_id": case["id"],
+        "hearing_date": "2026-11-30",
+        "outcome": "adjourned",
+        "next_date": "2027-01-15",
+        "raw_transcript": "Ramesh versus Suresh adjourned to 15 January, item 9.",
+    }
+    assert demo.post("/api/hearings", json={**base, "next_item_no": 9}).status_code == 201
+    assert demo.get(f"/api/cases/{case['id']}").json()["next_item_no"] == 9
+    # A new date has a new cause list: an unsaid number is unknown, not the old one.
+    assert demo.post("/api/hearings", json=base).status_code == 201
+    assert demo.get(f"/api/cases/{case['id']}").json()["next_item_no"] is None
+    assert demo.post("/api/hearings", json={**base, "next_item_no": 0}).status_code == 422
 
 
 # --- contract ---
