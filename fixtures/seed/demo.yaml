@@ -6,6 +6,7 @@
 #   next_in_days: 0       the next hearing is today (the lawyer records it after court);
 #                         on a Saturday or Sunday it is the coming Monday
 #   next_in_days: N       N court days later, skipping weekends
+#   item_no: N            item number on that day's cause list
 #   history[].days_ago:   a past hearing that many days back, stepped back to the Friday
 #                         before if that lands on a weekend
 clients:
@@ -35,6 +36,7 @@ cases:
     court_hall: "Hall 4"
     client: ramesh
     next_in_days: 0
+    item_no: 23
     purpose: Evidence
     history:
       - days_ago: 21
@@ -56,6 +58,7 @@ cases:
     court_hall: "Hall 2"
     client: ramesh
     next_in_days: 3
+    item_no: 41
     purpose: Orders
   - case_number: H.M.O.P. No. 156 of 2025
     petitioner: Lakshmi Narayanan
@@ -66,6 +69,7 @@ cases:
     court_hall: "Hall 1"
     client: lakshmi
     next_in_days: 1
+    item_no: 7
     purpose: Counter
     history:
       - days_ago: 28
@@ -85,6 +89,7 @@ cases:
     court_hall: "Court 7"
     client: anita
     next_in_days: 2
+    item_no: 112
     purpose: Arguments
   - case_number: O.S. No. 977 of 2023
     petitioner: Joseph Fernandes
@@ -95,4 +100,5 @@ cases:
     court_hall: "Hall 4"
     client: joseph
     next_in_days: 4
+    item_no: 18
     purpose: Cross-examination

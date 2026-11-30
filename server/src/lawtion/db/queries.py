@@ -51,6 +51,7 @@ def case_summary(c: Case) -> CaseSummary:
         status=c.status,
         next_date=c.next_date,
         next_purpose=c.next_purpose,
+        next_item_no=c.next_item_no,
         last_outcome=c.last_outcome,
     )
 
@@ -243,6 +244,7 @@ async def add_case(session: AsyncSession, workspace_id: UUID, data: CaseCreate) 
         court_hall=data.court_hall,
         client_id=client_id,
         next_date=data.next_date,
+        next_item_no=data.next_item_no,
     )
     session.add(case)
     await session.commit()
@@ -291,6 +293,7 @@ async def save_hearing(
     session.add(hearing)
     case.next_date = data.next_date
     case.next_purpose = data.next_purpose
+    case.next_item_no = data.next_item_no
     case.last_outcome = data.outcome
     await session.commit()
     return hearing_out(hearing, case, shared=False)
