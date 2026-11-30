@@ -52,17 +52,21 @@ class GroqWhisperStt:
         *,
         model: str,
         mode: str | None = None,
+        hint: str | None = None,
         timeout: float = 15.0,
         max_retry_wait: float = 3.0,
         transport: httpx.AsyncBaseTransport | None = None,
     ) -> None:
         self._key, self._model, self._mode = api_key, model, mode
+        # The lawyer's own party names and case numbers: Whisper then spells "Saravanan",
+        # not "Sorbanon", and the case can be matched.
+        self._prompt = f"{PROMPT} {hint}" if hint else PROMPT
         self._timeout, self._max_retry_wait = timeout, max_retry_wait
         self._transport = transport
 
     async def transcribe(self, audio: bytes, *, language: Language, mime: str) -> str:
         data = {"model": self._model, "response_format": "json", "temperature": "0"}
-        data["prompt"] = PROMPT
+        data["prompt"] = self._prompt
         if self._mode != "codemix":
             data["language"] = WHISPER_LANG[language]
         ext = {"audio/wav": "wav", "audio/ogg": "ogg", "audio/mp4": "m4a"}.get(mime, "webm")

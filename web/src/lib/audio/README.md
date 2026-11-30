@@ -8,8 +8,9 @@ How the app listens (docs/ARCHITECTURE.md §3, "Voice pipeline"). Entry point: `
 | `browser` | no STT key, but the browser has Web Speech | `webSpeech.ts` (`SpeechRecognition` / `webkitSpeechRecognition`)                                     |
 | `none`    | neither                                    | Capture goes straight to typing                                                                      |
 
-`autoStop.ts` ends a recording after a 2.5 s pause following speech, after 8 s with no speech,
-or at 60 s. Typing is always one tap away on every screen.
+`autoStop.ts` ends a recording after a 4 s pause following speech, after 10 s with no speech,
+or at 2 minutes; a mic level of 0.1 or more counts as speech, so a soft voice in a corridor
+keeps it going. Typing is always one tap away on every screen.
 
 ## iOS rules (keep these)
 

@@ -12,6 +12,7 @@ from lawtion.matching.cases import (
     CaseReference,
     find_case_reference,
     match_case,
+    names_hint,
     normalise_case_number,
 )
 
@@ -20,5 +21,6 @@ __all__ = [
     "CaseReference",
     "find_case_reference",
     "match_case",
+    "names_hint",
     "normalise_case_number",
 ]

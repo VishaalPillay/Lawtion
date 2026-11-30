@@ -111,7 +111,41 @@ def _name_sim(said: str, actual: str) -> float:
     return max(fuzz.ratio(a, b), fuzz.ratio(a, first), fuzz.token_set_ratio(a, b)) / 100
 
 
-def _score(ref: CaseReference, case: CaseRecord, text: str) -> float:
+# Words that sit in party names but say little on their own ("Chennai Metro Housing"): a hit
+# on one of these never attaches a case by itself.
+GENERIC = {
+    "chennai", "madras", "metro", "housing", "builders", "limited", "private", "bank",
+    "state", "india", "union", "corporation", "municipal", "company", "board", "kumar",
+}  # fmt: skip
+_NAME_WORD = re.compile(r"[A-Za-z]{4,}")
+
+
+def _names(party: str) -> list[str]:
+    return [n.lower() for n in _NAME_WORD.findall(party)]
+
+
+def _heard(name: str, words: set[str]) -> bool:
+    """A party name in what was said, allowing for how STT misspells Indian names:
+    Saravanan as "Sarvanan", Karthik as "Karpik", "Ramesh Suresh" run into "Rameshiresh"."""
+    if name in words:
+        return True
+    for w in words:
+        # Near misses only for longer words with the same first letter: "sure" is not Suresh.
+        if (
+            len(w) >= 5
+            and w[0] == name[0]
+            and abs(len(w) - len(name)) <= 3
+            and fuzz.ratio(name, w) >= 80
+        ):
+            return True
+        if len(name) >= 5 and len(w) > len(name) and name in w:
+            return True
+    return False
+
+
+def _score(
+    ref: CaseReference, case: CaseRecord, text: str, shared: frozenset[str] = frozenset()
+) -> float:
     if ref.case_number_norm and ref.case_number_norm == normalise_case_number(case.case_number):
         return 1.0
     if ref.petitioner and ref.respondent:
@@ -128,20 +162,43 @@ def _score(ref: CaseReference, case: CaseRecord, text: str) -> float:
             _name_sim(ref.petitioner, case.petitioner), _name_sim(ref.petitioner, case.respondent)
         )
     # No explicit reference: does any distinctive party name appear in what was said?
-    words = {w.lower() for w in re.findall(r"[A-Za-z]{4,}", text)}
+    words = {w.lower() for w in _NAME_WORD.findall(text)}
 
     def said(party: str) -> list[str]:
-        return [n for n in re.findall(r"[A-Za-z]{4,}", party) if n.lower() in words]
+        return [n for n in _names(party) if _heard(n, words)]
 
     pet_hits, res_hits = said(case.petitioner), said(case.respondent)
     # A name from each side ("the Lakshmi Karthik matter") picks the case out, like
     # "Lakshmi versus Karthik" would.
     if pet_hits and res_hits:
         return 0.9
-    # One name ("the Lakshmi partition suit") is enough to offer the case in the picker, never
-    # to attach it without asking: the scores stay below MATCH_AT.
     hits = pet_hits + res_hits
+    # A name only this case has ("the Saravanan case") picks it out too. A name two cases
+    # share (Ramesh has two) or a generic word only offers the case in the picker.
+    if any(h not in shared and h not in GENERIC for h in hits):
+        return 0.88
     return min(0.8, 0.4 + 0.2 * len(hits)) if hits else 0.0
+
+
+def _shared_names(cases: Sequence[CaseRecord]) -> frozenset[str]:
+    """Names that appear in more than one of the lawyer's cases."""
+    seen: dict[str, int] = {}
+    for c in cases:
+        for n in set(_names(f"{c.petitioner} {c.respondent}")):
+            seen[n] = seen.get(n, 0) + 1
+    return frozenset(n for n, k in seen.items() if k > 1)
+
+
+def names_hint(cases: Sequence[CaseRecord], limit: int = 600) -> str:
+    """The lawyer's party names and case numbers, as a spelling hint for speech-to-text."""
+    names: list[str] = []
+    for c in cases:
+        for p in (c.petitioner, c.respondent):
+            if p and p not in names:
+                names.append(p)
+    numbers = [c.case_number for c in cases if c.case_number]
+    hint = f"Parties: {', '.join(names)}. Case numbers: {', '.join(numbers)}."
+    return hint[:limit].rsplit(",", 1)[0] + "." if len(hint) > limit else hint
 
 
 def match_case(
@@ -154,7 +211,8 @@ def match_case(
 
     ref = find_case_reference(transcript)
     text = " ".join(transcript.split())
-    scored = sorted(((_score(ref, c, text), c) for c in cases), key=lambda x: -x[0])
+    shared = _shared_names(cases)
+    scored = sorted(((_score(ref, c, text, shared), c) for c in cases), key=lambda x: -x[0])
     candidates = [
         CaseCandidate(case_id=c.id, case_number=c.case_number, title=c.title, score=round(s, 3))
         for s, c in scored[:MAX_CANDIDATES]
