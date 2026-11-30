@@ -97,6 +97,8 @@ export function startListening(
   return useStream ? listenStream(lang, events) : listenBrowser(lang, events);
 }
 
+const wordCount = (t: string) => t.split(/\s+/).filter(Boolean).length;
+
 function listenStream(lang: SpeechLang, events: SpeechEvents): Listening {
   const ctx = createAudioContext(); // inside the tap, before any await
   const auto = new AutoStop(performance.now());
@@ -127,9 +129,10 @@ function listenStream(lang: SpeechLang, events: SpeechEvents): Listening {
 
   const socket = openSttSocket(STREAM_LANG[lang], {
     onPartial: (text) => {
-      // Whisper re-reads the audio every few seconds and repeats an unchanged partial: only
-      // new words mean the lawyer is still talking (the mic level covers the rest).
-      if (text !== transcript) auto.heard(performance.now());
+      // Whisper re-reads the audio every few seconds and resends the partial, often with only
+      // punctuation or capitals changed: only more words mean the lawyer is still talking
+      // (the mic level covers the rest).
+      if (wordCount(text) > wordCount(transcript)) auto.heard(performance.now());
       transcript = text;
       events.onPartial(text);
     },
