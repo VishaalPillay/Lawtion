@@ -323,6 +323,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/speech": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Speak
+         * @description Speak one line with the server's voice. The app falls back to the phone's voice.
+         */
+        post: operations["speak_api_speech_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/stt": {
         parameters: {
             query?: never;
@@ -1002,6 +1022,16 @@ export interface components {
             source: components["schemas"]["MessageSource"];
         };
         /**
+         * SpeechRequest
+         * @description Text to read aloud with the server's voice (one line of the briefing).
+         */
+        SpeechRequest: {
+            /** Text */
+            text: string;
+            /** @default en */
+            language: components["schemas"]["Language"];
+        };
+        /**
          * SttResult
          * @description Batch speech-to-text result for POST /api/stt.
          */
@@ -1602,6 +1632,60 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
+            };
+        };
+    };
+    speak_api_speech_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                lawtion_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SpeechRequest"];
+            };
+        };
+        responses: {
+            /** @description The text spoken, as one WAV file. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "audio/wav": unknown;
+                };
+            };
+            /** @description AI consent is off: nothing is sent to a voice service. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The voice doesn't speak this language. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The voice service failed. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No voice service is set up. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

@@ -341,6 +341,13 @@ class BriefingHall(BaseModel):
     hearings: list[BriefingItem]
 
 
+class SpeechRequest(BaseModel):
+    """Text to read aloud with the server's voice (one line of the briefing)."""
+
+    text: str = Field(min_length=1, max_length=600)
+    language: Language = Language.en
+
+
 class Briefing(BaseModel):
     """What is listed on a given day, grouped by court hall. Read-only, no advice."""
 

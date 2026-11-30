@@ -14,7 +14,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 SttProviderName = Literal["sarvam", "groq", "openai", "gemini", "browser"]
 LlmProviderName = Literal["openai", "gemini", "sarvam", "groq", "none"]
-TranslatorName = Literal["sarvam", "openai", "gemini", "templates"]
+TtsProviderName = Literal["sarvam", "groq", "browser"]
+TranslatorName = Literal["sarvam", "groq", "openai", "gemini", "templates"]
 
 
 class Settings(BaseSettings):
@@ -51,10 +52,19 @@ class Settings(BaseSettings):
     stt_provider: SttProviderName = "sarvam"
     llm_provider: LlmProviderName = "openai"
     translator: TranslatorName = "sarvam"
+    tts_provider: TtsProviderName = "sarvam"
+    # Tried when the translator fails or isn't set up (e.g. sarvam first, groq as backup).
+    translate_fallback: TranslatorName | None = None
 
     # Model IDs are config, never hardcoded. Defaults are picked from our eval set.
     llm_model: str | None = None
     stt_model: str | None = None
+    # Chat model for groq/openai/gemini translation; unset: LAWTION_LLM_MODEL when the LLM
+    # provider is the same one.
+    translate_model: str | None = None
+    # Read-aloud voice. Groq (Orpheus) needs both, e.g. canopylabs/orpheus-v1-english + hannah.
+    tts_model: str | None = None
+    tts_voice: str | None = None
 
     @field_validator("database_url")
     @classmethod

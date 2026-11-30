@@ -115,3 +115,77 @@ export function readAloud(
     synth.cancel();
   };
 }
+
+/** A 0-length WAV: played inside the tap so iOS lets the same element play the voice later. */
+const SILENT_WAV =
+  "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=";
+
+/** One line spoken by the server's voice (POST /api/speech): a WAV, or an error. */
+export async function fetchSpokenLine(text: string): Promise<Blob> {
+  const res = await withSession(() =>
+    api.POST("/api/speech", { body: { text, language: "en" }, parseAs: "blob" }),
+  );
+  if (!res.response.ok || !(res.data instanceof Blob)) throw new Error("No voice");
+  return res.data;
+}
+
+/**
+ * Read the lines with the server's natural voice (Groq), one clip per line so the board can
+ * highlight what is being read. The next line is fetched while one plays. If the voice
+ * fails at any point, the rest is read with the phone's own voice: reading never just stops.
+ * Must start from a tap (iOS). Returns a function that stops reading.
+ */
+export function readAloudVoiced(
+  lines: SpokenLine[],
+  events: { onLine: (key: string) => void; onEnd: () => void },
+  speak: (text: string) => Promise<Blob> = fetchSpokenLine,
+): () => void {
+  const audio = new Audio();
+  audio.src = SILENT_WAV;
+  audio.play().catch(() => {}); // unlock playback inside the tap
+  let stopped = false;
+  let fallback: (() => void) | null = null;
+
+  const play = (blob: Blob) =>
+    new Promise<void>((resolve, reject) => {
+      const url = URL.createObjectURL(blob);
+      audio.onended = () => {
+        URL.revokeObjectURL(url);
+        resolve();
+      };
+      audio.onerror = () => {
+        URL.revokeObjectURL(url);
+        reject(new Error("playback failed"));
+      };
+      audio.src = url;
+      audio.play().catch(reject);
+    });
+
+  void (async () => {
+    let next = lines[0] ? speak(lines[0].text) : null;
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      if (!line || stopped || !next) return;
+      const current = next;
+      next = lines[i + 1] ? speak(lines[i + 1]?.text ?? "") : null;
+      next?.catch(() => {}); // a failed prefetch is handled when its turn comes
+      try {
+        const blob = await current;
+        if (stopped) return;
+        events.onLine(line.key);
+        await play(blob);
+      } catch {
+        if (stopped) return;
+        fallback = readAloud(lines.slice(i), events); // the phone's voice takes over
+        return;
+      }
+    }
+    if (!stopped) events.onEnd();
+  })();
+
+  return () => {
+    stopped = true;
+    audio.pause();
+    fallback?.();
+  };
+}

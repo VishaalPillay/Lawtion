@@ -16,6 +16,7 @@ import httpx
 
 from lawtion.domain.schemas import Language
 from lawtion.providers.base import ProviderError
+from lawtion.providers.sarvam import split_for_tts
 
 API = "https://api.groq.com/openai/v1/audio/transcriptions"
 SAMPLE_RATE = 16_000
@@ -90,3 +91,76 @@ def _retry_after(res: httpx.Response, max_wait: float) -> float | None:
     except ValueError:
         return None
     return wait if wait <= max_wait else None
+
+
+SPEECH_API = "https://api.groq.com/openai/v1/audio/speech"
+SPEECH_MAX_CHARS = 200  # Orpheus takes at most 200 characters per request
+
+
+def join_wavs(clips: list[bytes]) -> bytes:
+    """Several WAV clips with the same format -> one WAV file."""
+    if len(clips) == 1:
+        return clips[0]
+    frames: list[bytes] = []
+    params = None
+    for clip in clips:
+        with wave.open(io.BytesIO(clip), "rb") as w:
+            params = params or w.getparams()
+            frames.append(w.readframes(w.getnframes()))
+    if params is None:
+        raise ProviderError("no audio")
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as out:
+        out.setparams(params)
+        out.writeframes(b"".join(frames))
+    return buf.getvalue()
+
+
+class GroqTts:
+    """Groq text-to-speech (Canopy Labs Orpheus): a natural English voice for the briefing.
+
+    Orpheus speaks English (and Saudi Arabic), not Tamil or Hindi: other languages raise
+    ProviderError, and the app reads them with the phone's own voice.
+    """
+
+    name = "groq"
+
+    def __init__(
+        self,
+        api_key: str,
+        *,
+        model: str,
+        voice: str,
+        timeout: float = 15.0,
+        max_retry_wait: float = 3.0,
+        transport: httpx.AsyncBaseTransport | None = None,
+    ) -> None:
+        self._key, self._model, self._voice = api_key, model, voice
+        self._timeout, self._max_retry_wait, self._transport = timeout, max_retry_wait, transport
+
+    async def synthesize(self, text: str, *, language: Language) -> list[bytes]:
+        if language is not Language.en:
+            raise ProviderError("groq tts speaks English only")
+        headers = {"Authorization": f"Bearer {self._key}"}
+        clips: list[bytes] = []
+        async with httpx.AsyncClient(timeout=self._timeout, transport=self._transport) as c:
+            for chunk in split_for_tts(text, limit=SPEECH_MAX_CHARS):
+                body = {
+                    "model": self._model,
+                    "voice": self._voice,
+                    "input": chunk,
+                    "response_format": "wav",
+                }
+                try:
+                    res = await c.post(SPEECH_API, json=body, headers=headers)
+                    wait = _retry_after(res, self._max_retry_wait)
+                    if wait is not None:
+                        await asyncio.sleep(wait)
+                        res = await c.post(SPEECH_API, json=body, headers=headers)
+                    res.raise_for_status()
+                except httpx.HTTPError as e:
+                    raise ProviderError(f"groq tts failed: {type(e).__name__}") from e
+                if not res.content.startswith(b"RIFF"):
+                    raise ProviderError("groq tts returned no WAV")
+                clips.append(res.content)
+        return clips

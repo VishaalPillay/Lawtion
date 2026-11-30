@@ -6,6 +6,7 @@ import { Scribble } from "@/components/law/Scribble";
 import { PrimaryButton } from "@/components/ui/PillButton";
 import { Segmented } from "@/components/ui/Segmented";
 import { causeListDate, shortCaseNo } from "@/features/diary/format";
+import { useCapabilities, useWorkspace } from "@/lib/api/queries";
 import { cn } from "@/lib/utils";
 import {
   type Briefing,
@@ -15,6 +16,7 @@ import {
   isoDay,
   nextCourtDay,
   readAloud,
+  readAloudVoiced,
   rowKey,
   useBriefing,
 } from "./briefing";
@@ -85,16 +87,19 @@ export function BriefingView({
   which,
   onWhich,
   now,
+  voiced = false,
 }: {
   briefing: Briefing | undefined;
   which: Which;
   onWhich: (w: Which) => void;
   now: Date;
+  /** Read with the server's natural voice instead of the phone's. */
+  voiced?: boolean;
 }) {
   const next = nextCourtDay(now);
   const [reading, setReading] = useState<string | null>(null);
   const stop = useRef<(() => void) | null>(null);
-  const speech = canReadAloud();
+  const speech = voiced || canReadAloud();
 
   const halt = () => {
     stop.current?.();
@@ -110,7 +115,7 @@ export function BriefingView({
     if (!briefing) return;
     if (reading) return halt();
     // Inside the tap: iOS only speaks from a user gesture.
-    stop.current = readAloud(briefingScript(briefing), {
+    stop.current = (voiced ? readAloudVoiced : readAloud)(briefingScript(briefing), {
       onLine: setReading,
       onEnd: () => {
         stop.current = null;
@@ -225,7 +230,14 @@ export function BriefingPage() {
   const [which, setWhich] = useState<Which>("next");
   const day = which === "today" ? now : nextCourtDay(now);
   const { data } = useBriefing(isoDay(day));
-  return <BriefingView briefing={data} which={which} onWhich={setWhich} now={now} />;
+  const capabilities = useCapabilities();
+  const workspace = useWorkspace();
+  // A natural voice from the server when one is set up and the lawyer allows AI (the board
+  // names clients); otherwise the phone's own voice.
+  const voiced = Boolean(capabilities.data?.tts.configured && workspace.data?.ai_consent);
+  return (
+    <BriefingView briefing={data} which={which} onWhich={setWhich} now={now} voiced={voiced} />
+  );
 }
 
 export const briefingDayName = (now: Date) => nextName(nextCourtDay(now), now);
