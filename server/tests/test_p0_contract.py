@@ -353,6 +353,38 @@ def test_briefing_for_a_date_and_an_empty_day(demo: TestClient) -> None:
     assert empty == {"for_date": "2030-01-01", "total": 0, "halls": []}
 
 
+def test_diary_is_every_case_detail_and_task_in_one_call(demo: TestClient) -> None:
+    case = demo.get("/api/cases", params={"q": "412"}).json()[0]
+    saved = demo.post(
+        "/api/hearings",
+        json={
+            "case_id": case["id"],
+            "hearing_date": "2026-11-30",
+            "outcome": "adjourned",
+            "next_date": "2027-01-15",
+            "tasks": [{"owner": "client", "description": "Bring ID proof"}],
+            "raw_transcript": "Ramesh versus Suresh adjourned to 15 January.",
+        },
+    )
+    assert saved.status_code == 201
+    diary = demo.get("/api/diary")
+    assert diary.status_code == 200
+    body = diary.json()
+    assert body["workspace"] == demo.get("/api/workspace").json()
+    summaries = demo.get("/api/cases").json()
+    assert [c["id"] for c in body["cases"]] == [c["id"] for c in summaries]
+    for c in summaries:
+        assert (
+            next(d for d in body["cases"] if d["id"] == c["id"])
+            == demo.get(f"/api/cases/{c['id']}").json()
+        )
+    assert body["tasks"] == demo.get("/api/tasks").json()
+
+
+def test_diary_needs_a_session(client: TestClient) -> None:
+    assert client.get("/api/diary").status_code == 401
+
+
 def test_cause_list_item_number_is_kept_and_replaced_on_save(demo: TestClient) -> None:
     case = demo.get("/api/cases", params={"q": "412"}).json()[0]
     assert case["next_item_no"] == 23

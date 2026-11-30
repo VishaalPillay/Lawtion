@@ -301,6 +301,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/diary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Diary
+         * @description Workspace, every case with its hearing history and open tasks, and every task.
+         *
+         *     Same shapes as /api/workspace, /api/cases/{id} and /api/tasks, in one round trip.
+         */
+        get: operations["get_diary_api_diary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/stt": {
         parameters: {
             query?: never;
@@ -733,6 +755,18 @@ export interface components {
             name: string;
             /** Case Count */
             case_count: number;
+        };
+        /**
+         * Diary
+         * @description The whole diary in one call: the workspace, every case with its history and open
+         *     tasks (as GET /api/cases/{id} gives them), and every task. Cases soonest first.
+         */
+        Diary: {
+            workspace: components["schemas"]["WorkspaceOut"];
+            /** Cases */
+            cases: components["schemas"]["CaseDetail"][];
+            /** Tasks */
+            tasks: components["schemas"]["TaskOut"][];
         };
         /**
          * DraftField
@@ -1527,6 +1561,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Briefing"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_diary_api_diary_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                lawtion_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Diary"];
                 };
             };
             /** @description Validation Error */
