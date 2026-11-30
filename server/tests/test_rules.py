@@ -204,3 +204,15 @@ def test_part_heard_evidence_keeps_the_side() -> None:
     text = "Plaintiff side evidence part heard. Next date is 12th Feb."
     got = extract_rules(text, today=date(2026, 12, 1), language=Language.en).next_purpose
     assert got.value == "Plaintiff evidence"
+
+
+def test_diary_shorthand_owner_to_verb() -> None:
+    d = run(
+        "Adjourned to 22nd January. Opposite party to file their counter. "
+        "Client to bring the rent receipts."
+    )
+    assert [(t.owner.value, t.description) for t in d.tasks] == [
+        (TaskOwner.opposite_party, "File their counter"),
+        (TaskOwner.client, "Bring the rent receipts"),
+    ]
+    assert not run("Matter posted to 14th January.").tasks

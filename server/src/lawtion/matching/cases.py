@@ -129,10 +129,18 @@ def _score(ref: CaseReference, case: CaseRecord, text: str) -> float:
         )
     # No explicit reference: does any distinctive party name appear in what was said?
     words = {w.lower() for w in re.findall(r"[A-Za-z]{4,}", text)}
-    names = [w for w in re.findall(r"[A-Za-z]{4,}", f"{case.petitioner} {case.respondent}")]
-    hits = [n for n in names if n.lower() in words]
+
+    def said(party: str) -> list[str]:
+        return [n for n in re.findall(r"[A-Za-z]{4,}", party) if n.lower() in words]
+
+    pet_hits, res_hits = said(case.petitioner), said(case.respondent)
+    # A name from each side ("the Lakshmi Karthik matter") picks the case out, like
+    # "Lakshmi versus Karthik" would.
+    if pet_hits and res_hits:
+        return 0.9
     # One name ("the Lakshmi partition suit") is enough to offer the case in the picker, never
     # to attach it without asking: the scores stay below MATCH_AT.
+    hits = pet_hits + res_hits
     return min(0.8, 0.4 + 0.2 * len(hits)) if hits else 0.0
 
 

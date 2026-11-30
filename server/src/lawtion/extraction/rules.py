@@ -381,6 +381,13 @@ def _task(
     )
 
 
+_OWNER_TO = re.compile(
+    r"^(?:(?:also|and|then)\s+)?(?P<who>(?:the\s+|my\s+|our\s+)?\w+(?:\s+\w+){0,2}?)\s+to\s+"
+    r"(?P<act>(?!be\b|the\b|\d)[a-z]\w+\b.*)$",
+    _I,
+)
+
+
 def _clause_owners(c: str, prev: list[TaskOwner] | None) -> tuple[list[TaskOwner], str] | None:
     """(owners, action) for one clause, or None when it isn't a task."""
     m = _MODAL.search(c)
@@ -403,6 +410,10 @@ def _clause_owners(c: str, prev: list[TaskOwner] | None) -> tuple[list[TaskOwner
         return [TaskOwner.lawyer], re.sub(r"^\w+\s+to\s+", "", c, flags=_I)
     if re.match(rf"^(?:(?:also|then|and)\s+)?{IMPERATIVE_VERBS}\s+(?!on\b)", c, _I):
         return [TaskOwner.lawyer], c  # "Ask client to bring the deed." / "File memo."
+    # Diary shorthand: "Client to bring the rent receipts", "Opposite party to file counter".
+    short = _OWNER_TO.match(c)
+    if short and (owners := _owners_in(short.group("who"))):
+        return owners, short.group("act")
     if prev and re.match(r"^[a-z]", c):
         return prev, c  # "... and also file the memo of appearance"
     for owner, pat, template in CODEMIX_TASKS:
