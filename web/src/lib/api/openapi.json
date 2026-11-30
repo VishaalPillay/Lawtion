@@ -1103,6 +1103,18 @@
             "type": "string",
             "title": "Title"
           },
+          "item_no": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Item No",
+            "description": "Cause-list item number."
+          },
           "purpose": {
             "anyOf": [
               {
@@ -1327,6 +1339,19 @@
               }
             ],
             "title": "Next Date"
+          },
+          "next_item_no": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 9999.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Item No"
           }
         },
         "type": "object",
@@ -1456,6 +1481,18 @@
               }
             ],
             "title": "Next Purpose"
+          },
+          "next_item_no": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Item No",
+            "description": "Item number on the cause list for the next hearing."
           },
           "last_outcome": {
             "anyOf": [
@@ -1651,6 +1688,18 @@
             ],
             "title": "Next Purpose"
           },
+          "next_item_no": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Item No",
+            "description": "Item number on the cause list for the next hearing."
+          },
           "last_outcome": {
             "anyOf": [
               {
@@ -1753,6 +1802,20 @@
               }
             ],
             "title": "Next Purpose"
+          },
+          "next_item_no": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 9999.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Item No",
+            "description": "Cause-list item number, if known."
           },
           "directions": {
             "items": {
