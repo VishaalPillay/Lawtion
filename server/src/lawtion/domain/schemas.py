@@ -187,6 +187,9 @@ class CaseSummary(BaseModel):
         default=None, description="Date of the next listed hearing, if any."
     )
     next_purpose: str | None = None
+    next_item_no: int | None = Field(
+        default=None, description="Item number on the cause list for the next hearing."
+    )
     last_outcome: Outcome | None = Field(
         default=None, description="Outcome of the most recent saved hearing."
     )
@@ -248,6 +251,7 @@ class CaseCreate(BaseModel):
     client_phone: str | None = Field(default=None, max_length=20, description="E.164")
     client_language: Language = Language.en
     next_date: date | None = None
+    next_item_no: int | None = Field(default=None, ge=1, le=9999)
 
 
 class Correction(BaseModel):
@@ -278,6 +282,9 @@ class ConfirmedHearing(BaseModel):
     outcome: Outcome
     next_date: date | None = None
     next_purpose: str | None = Field(default=None, max_length=300)
+    next_item_no: int | None = Field(
+        default=None, ge=1, le=9999, description="Cause-list item number, if known."
+    )
     directions: list[str] = Field(default_factory=list)
     tasks: list[ConfirmedTask] = Field(default_factory=list)
     raw_transcript: str = Field(min_length=1, max_length=5000)
@@ -309,10 +316,20 @@ class ClientMessageOut(BaseModel):
     source: MessageSource = MessageSource.template
 
 
+class SharedRequest(BaseModel):
+    """The lawyer tapped Share on WhatsApp: the message as it was shared, for the record."""
+
+    language: Language
+    body: str = Field(min_length=1, max_length=4000)
+    gloss_en: str | None = Field(default=None, max_length=4000)
+    source: MessageSource = MessageSource.template
+
+
 class BriefingItem(BaseModel):
     case_id: UUID
     case_number: str | None
     title: str
+    item_no: int | None = Field(default=None, description="Cause-list item number.")
     purpose: str | None = None
     client_name: str | None = None
     open_task_count: int = 0

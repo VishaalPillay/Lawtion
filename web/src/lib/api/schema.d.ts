@@ -220,6 +220,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/hearings/{hearing_id}/shared": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mark Client Update Shared
+         * @description Record that the lawyer shared the client update (called when they tap Share on
+         *     WhatsApp). Case history then shows it as shared. Each share is kept, with its text.
+         */
+        post: operations["mark_client_update_shared_api_hearings__hearing_id__shared_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/tasks": {
         parameters: {
             query?: never;
@@ -377,6 +398,11 @@ export interface components {
             case_number: string | null;
             /** Title */
             title: string;
+            /**
+             * Item No
+             * @description Cause-list item number.
+             */
+            item_no?: number | null;
             /** Purpose */
             purpose?: string | null;
             /** Client Name */
@@ -448,6 +474,8 @@ export interface components {
             client_language: components["schemas"]["Language"];
             /** Next Date */
             next_date?: string | null;
+            /** Next Item No */
+            next_item_no?: number | null;
         };
         /**
          * CaseDetail
@@ -494,6 +522,11 @@ export interface components {
             next_date?: string | null;
             /** Next Purpose */
             next_purpose?: string | null;
+            /**
+             * Next Item No
+             * @description Item number on the cause list for the next hearing.
+             */
+            next_item_no?: number | null;
             /** @description Outcome of the most recent saved hearing. */
             last_outcome?: components["schemas"]["Outcome"] | null;
             /** History */
@@ -560,6 +593,11 @@ export interface components {
             next_date?: string | null;
             /** Next Purpose */
             next_purpose?: string | null;
+            /**
+             * Next Item No
+             * @description Item number on the cause list for the next hearing.
+             */
+            next_item_no?: number | null;
             /** @description Outcome of the most recent saved hearing. */
             last_outcome?: components["schemas"]["Outcome"] | null;
         };
@@ -604,6 +642,11 @@ export interface components {
             next_date?: string | null;
             /** Next Purpose */
             next_purpose?: string | null;
+            /**
+             * Next Item No
+             * @description Cause-list item number, if known.
+             */
+            next_item_no?: number | null;
             /** Directions */
             directions?: string[];
             /** Tasks */
@@ -911,6 +954,19 @@ export interface components {
          * @enum {string}
          */
         Outcome: "adjourned" | "heard" | "order_reserved" | "disposed";
+        /**
+         * SharedRequest
+         * @description The lawyer tapped Share on WhatsApp: the message as it was shared, for the record.
+         */
+        SharedRequest: {
+            language: components["schemas"]["Language"];
+            /** Body */
+            body: string;
+            /** Gloss En */
+            gloss_en?: string | null;
+            /** @default template */
+            source: components["schemas"]["MessageSource"];
+        };
         /**
          * SttResult
          * @description Batch speech-to-text result for POST /api/stt.
@@ -1328,6 +1384,43 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ClientMessageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mark_client_update_shared_api_hearings__hearing_id__shared_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                hearing_id: string;
+            };
+            cookie?: {
+                lawtion_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SharedRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HearingEntryOut"];
                 };
             };
             /** @description Validation Error */

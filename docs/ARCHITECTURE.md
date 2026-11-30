@@ -53,7 +53,7 @@ Constraints:
 ### Infra
 - **One app image** (multi-stage Dockerfile): Node builds the SPA, and the Python image serves it. FastAPI serves `/` (SPA), `/api/*` and `/ws/*` on **port 3000**. One origin means no CORS and keeps the PWA scope simple
 - **docker-compose.yml**: `app` + `db` (postgres:17). Defaults are built in, so it runs with no `.env`. Migrations and the seed run on start
-- **Hosted:** **Railway** (Docker deploy + managed Postgres + WebSockets + HTTPS). Use the region closest to India and keep the config portable to Fly.io
+- **Hosted:** **Vercel** (container runtime, Hobby plan) runs the same Docker image, with **Neon** Postgres from the Vercel Marketplace; HTTPS and WebSockets included. Render's free plan is the fallback (see D26)
 - **Phone testing in dev:** Vite on 5173 proxies to uvicorn on 8000. A `cloudflared` quick tunnel gives real HTTPS so the mic works on both iOS and Android
 - **GitHub Actions CI:** Biome, tsc, Vitest, Ruff, pyright, pytest, the eval (rules only, no keys), a check that the OpenAPI types are up to date, and a Docker build
 
@@ -214,7 +214,7 @@ lawtion/
 ### Workstreams
 - **A: Voice and PWA client:** capture, confirm card, diary UI, offline outbox, PWA install
 - **B: Intelligence:** extraction, grounding, matching, corrections, messaging, providers, eval
-- **C: Platform:** FastAPI app, DB and migrations, sessions, Docker, CI, Railway deploy
+- **C: Platform:** FastAPI app, DB and migrations, sessions, Docker, CI, Vercel deploy
 
 The contract between them is the OpenAPI schema and the `HearingDraft` model.
 
@@ -233,7 +233,7 @@ The contract between them is the OpenAPI schema and the `HearingDraft` model.
 | D7 | 2026-11-28 | Default LLM/STT models chosen from our eval set; model IDs in env | Evidence over vendor claims; no lock-in | Hardcoded vendor choice |
 | D8 | 2026-11-29 | TypeScript 6.x, not 7 | TS 7 (native Go compiler) has no JS API, which breaks openapi-typescript | TS 7 |
 | D9 | 2026-11-29 | Node 24 LTS in CI and Docker; pnpm 12 | jsdom and undici need Node ≥ 22.22 | Node 22 |
-| D10 | 2026-11-29 | `LAWTION_` env prefix; also accept a bare `DATABASE_URL`; host port overridable with `LAWTION_PORT` | Avoids name clashes; Railway injects `DATABASE_URL`; port 3000 is often busy on dev machines | Unprefixed env |
+| D10 | 2026-11-29 | `LAWTION_` env prefix; also accept a bare `DATABASE_URL`; host port overridable with `LAWTION_PORT` | Avoids name clashes; hosts inject `DATABASE_URL`; port 3000 is often busy on dev machines | Unprefixed env |
 | D11 | 2026-11-29 | UI follows Nikhil's Style 2 in the Calm mood: Host Grotesk replaces Inter, the concept-deck navy/gold/cream palette is retired, a WebGL glass mic is the hero, and the first-open welcome is the only Story-format screen | Calm is Style 2's mood for apps used daily and reads in corridor daylight; the glass mic ties the hero to the product's one action (speak) | Concept-deck palette; Style 2 Bold (red ground, loud, heavier for daily use); a glass cube hero |
 | D12 | 2026-11-29 | A court-desk law layer on Calm: cause-list board, hearing tickets, case shelf and files, scales of justice, notebook slips and rubber stamps, with Doto and Caveat as accent fonts | Plain Calm lists read like any to-do app; these objects come from the lawyer's own day, so the app reads as a court diary at a glance | Calm only; a black LED cause-list board (clashed with the fog ground) |
 | D13 | 2026-11-29 | Own date grammar (`extraction/dates.py`) instead of `dateparser.search_dates` | On our eval set dateparser read "of 2025" in a case number as a date and resolved "Last hearing was on 2nd December" to Dec 2027. We need every candidate with its span and context to score which one is the next date | dateparser search (kept as a dependency for now) |
@@ -249,6 +249,7 @@ The contract between them is the OpenAPI schema and the `HearingDraft` model.
 | D23 | 2026-11-29 | Client messages say "today" only when the hearing date is today in IST; otherwise they name the day, on the server and on the device | A hearing recorded the next day told the client it was "today's hearing" | Always "today" |
 | D24 | 2026-11-29 | Groq Whisper as a second STT provider; `/ws/stt` re-reads the growing buffer every 3 s instead of streaming | Whisper has no streaming API but is fast (~1 s per pass). Re-reading the whole buffer keeps words at chunk edges intact and gives Tanglish (language auto-detect) without Sarvam. Tested with synthesized speech through a real browser: ~1.3 s from stop to final, ~18 s from mic tap to confirm card | Sarvam only (no server voice without its key); fixed chunks transcribed separately (words cut at the edges) |
 | D25 | 2026-11-30 | Offline: keep the words (not audio) in the Dexie outbox and have the lawyer check each on the confirm card when back online; keep the last diary on the phone for reading; all requests `networkMode: "always"` | Voice already arrives as text from the phone's recognizer; nothing may reach the diary without confirmation, so the outbox never auto-saves. TanStack Query's default pauses requests while the browser reports offline, which left capture spinning on "Understanding…" | Queuing raw audio for `/api/stt`; background extraction or saving; TanStack's IndexedDB query persister (another dependency for one query) |
+| D26 | 2026-11-30 | Host on Vercel's container runtime (Hobby) with Neon Postgres from the Marketplace; prefer Neon's direct `DATABASE_URL_UNPOOLED` and rewrite `sslmode`/`channel_binding` for asyncpg | Free, runs the root Dockerfile unchanged, HTTPS and WebSockets work (checked: `/ws/stt` and all e2e pass on the URL); Neon's free plan doesn't expire | Railway (no free plan); Render free (sleeps after 15 min, ~1 min to wake, free Postgres deleted after 30 days): kept as the fallback |
 
 ## Sources
 - Sarvam realtime STT: https://docs.sarvam.ai/api/api-guides-tutorials/speech-to-text/realtime-api · https://docs.sarvam.ai/api-reference/speech-to-text/transcribe/realtime/ws

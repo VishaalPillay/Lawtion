@@ -7,6 +7,7 @@ The model only proposes a patch; it is checked like everything else:
 """
 
 import json
+import re
 from datetime import date
 from typing import Literal
 
@@ -28,12 +29,15 @@ from lawtion.providers.base import LlmProvider, ProviderError
 SYSTEM = """A lawyer is correcting a draft court-diary entry by voice. Turn the correction into
 ONE change. Fields: next_date (ISO yyyy-mm-dd), outcome (adjourned|heard|order_reserved|
 disposed), next_purpose (short text), add_task (owner lawyer|client|opposite_party + short
-English description), remove_task (1-based index from the list). Use only what the lawyer
+English description), set_owner (1-based task_index + the new owner), remove_task (1-based
+index; only when the lawyer asks to remove, drop or delete a task). Use only what the lawyer
 said; if the correction is unclear, return field "none". Never give legal advice."""
 
 
 class AiPatch(BaseModel):
-    field: Literal["next_date", "outcome", "next_purpose", "add_task", "remove_task", "none"]
+    field: Literal[
+        "next_date", "outcome", "next_purpose", "add_task", "set_owner", "remove_task", "none"
+    ]
     next_date: date | None = None
     outcome: Literal["adjourned", "heard", "order_reserved", "disposed"] | None = None
     text: str | None = None
@@ -41,6 +45,11 @@ class AiPatch(BaseModel):
     task_index: int | None = None
 
 
+_ASKS_REMOVE = re.compile(
+    r"\b(?:remove|delete|drop|cancel|strike|scratch|take\s+(?:out|off)|not\s+needed|no\s+need|"
+    r"can\s+go|forget|get\s+rid|not\s+(?:filing|doing|needed))\b",
+    re.IGNORECASE,
+)
 SCHEMA: dict[str, object] = AiPatch.model_json_schema()
 
 
@@ -92,7 +101,17 @@ def _apply(draft: HearingDraft, patch: AiPatch, utterance: str, today: date) -> 
             )
         )
         return ["tasks"]
-    if patch.field == "remove_task" and patch.task_index:
+    if patch.field == "set_owner" and patch.task_index and patch.owner:
+        i = patch.task_index - 1
+        if 0 <= i < len(draft.tasks):
+            draft.tasks[i].owner = Extracted(
+                value=TaskOwner(patch.owner),
+                status=FieldStatus.inferred,
+                evidence=said,
+                note="Owner changed by voice (AI-understood): check it.",
+            )
+            return ["tasks"]
+    if patch.field == "remove_task" and patch.task_index and _ASKS_REMOVE.search(utterance):
         i = patch.task_index - 1
         if 0 <= i < len(draft.tasks):
             draft.tasks.pop(i)
