@@ -139,7 +139,7 @@ Rule: **change the contract first, in its own small PR**, reviewed by the person
 
 ## Working agreement
 
-- **Branches:** `feat/<area>-<short>` from `main`. Open a PR; one teammate reviews it; CI must be green. Keep PRs small.
+- **Branches:** long-lived, one per area: `web-frontend`, `ai-voice`, `backend-api`, plus `main` (everything combined) and `platform-deploy` (what's live, fed only from `main`). Merge `main` into your branch daily; PR your branch into `main` every day or two (CI green, one teammate reviews, merge commit, never delete the branch). Details under "Git" in CLAUDE.md.
 - **Ownership:** don't edit another workstream's paths without telling the owner. Shared files (`schemas.py`, CLAUDE.md) change by PR.
 - **Data:** fictional only. Never commit real client data or API keys.
 - **Commits:** plain messages, with no `Co-Authored-By` or AI attribution lines.

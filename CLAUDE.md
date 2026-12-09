@@ -165,7 +165,17 @@ CI (`.github/workflows/ci.yml`) runs all of the above, plus `alembic check` (mig
 - **Dependencies:** add them with `uv add` / `pnpm add` so versions resolve and lock. Never hand-write versions.
 - **Approvals:** don't run `pnpm approve` for blocked install scripts without a reason.
 - **Git:**
-  - Branch from `main` as `feat/<area>-<short>`, `fix/…` or `chore/…`.
-  - Open a PR to `main`, and CI must be green.
-  - Keep PRs small and limited to one workstream where possible.
+  - **Long-lived branches, all lowercase** (CI runs on every push to them):
+
+    | Branch | What goes in it |
+    |---|---|
+    | `main` | Everything combined and tested. Each team branch merges here |
+    | `web-frontend` | The app: `web/**` |
+    | `ai-voice` | Intelligence and speech: `server/src/lawtion/{extraction,matching,corrections,messaging,speech,providers,eval}`, `fixtures/eval` |
+    | `backend-api` | API, database and infra: `server/src/lawtion/{api,db,domain,main.py,config.py}`, `server/migrations`, `fixtures/seed`, Dockerfile, compose, CI, deploy config |
+    | `platform-deploy` | **What's live.** Never commit to it directly: it only receives `main` (a PR from `main`) once `main` is green and checked |
+  - Work on your area's branch. Start each day by merging `main` into it, so it never drifts far.
+  - Merge into `main` often (every day or two) with a PR, CI green, and a merge commit. **Never tick "delete branch" when merging**: these branches stay.
+  - A change that spans areas lands in order: the contract (`schemas.py`, on `backend-api`) reaches `main` first, then the other branches pull `main` and build on it.
+  - Going live: PR `main` → `platform-deploy`. The live site is https://lawtion.vercel.app; until Vercel is connected to GitHub with `platform-deploy` as its production branch, deploy by hand with `vercel deploy --prod` from a checkout of `platform-deploy`.
   - Write plain commit messages and PR descriptions. **Never add `Co-Authored-By: Claude` or any other AI-attribution trailer.**

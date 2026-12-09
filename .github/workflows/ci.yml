@@ -3,7 +3,8 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main]
+    # main plus the long-lived team branches (see "Git" in CLAUDE.md), so every push is tested.
+    branches: [main, web-frontend, ai-voice, backend-api, platform-deploy]
 
 concurrency:
   group: ci-${{ github.ref }}
