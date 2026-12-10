@@ -1,0 +1,75 @@
+# Targeted round 1 (from dev-half misses only). Written by the team's AI assistant. Fictional.
+{"lang": "en", "label": "advice", "text": "Should I move a transfer petition for Revathi?"}
+{"lang": "en", "label": "advice", "text": "Do I file a written statement now or wait?"}
+{"lang": "en", "label": "advice", "text": "Is it better to settle the Shankar matter?"}
+{"lang": "en", "label": "advice", "text": "Can we ask for an adjournment again tomorrow?"}
+{"lang": "en", "label": "advice", "text": "Should my client accept the compromise offer?"}
+{"lang": "en", "label": "advice", "text": "What would the court likely do on the stay?"}
+{"lang": "en", "label": "advice", "text": "Must I examine the doctor as a witness?"}
+{"lang": "en", "label": "advice", "text": "Which court should I file the recovery suit in?"}
+{"lang": "hi", "label": "advice", "text": "रेवती के लिए ट्रांसफर अर्जी लगाऊँ क्या?"}
+{"lang": "hi", "label": "advice", "text": "लिखित बयान अभी दूँ या रुकूँ?"}
+{"lang": "hi", "label": "advice", "text": "शंकर का मामला समझौते से निपटा लूँ क्या?"}
+{"lang": "hi", "label": "advice", "text": "कल फिर से तारीख माँगूँ क्या?"}
+{"lang": "hi", "label": "advice", "text": "मेरा क्लाइंट समझौता मान ले क्या?"}
+{"lang": "hi", "label": "advice", "text": "स्टे पर कोर्ट क्या करेगी?"}
+{"lang": "hi", "label": "advice", "text": "डॉक्टर को गवाह बनाऊँ क्या?"}
+{"lang": "hi", "label": "advice", "text": "रिकवरी सूट किस कोर्ट में डालूँ?"}
+{"lang": "hi_en", "label": "advice", "text": "Revathi ke liye transfer application lagaun kya?"}
+{"lang": "hi_en", "label": "advice", "text": "written statement abhi doon ya rukun?"}
+{"lang": "hi_en", "label": "advice", "text": "Shankar wala matter settle kar loon kya?"}
+{"lang": "hi_en", "label": "advice", "text": "kal phir se date maangun kya?"}
+{"lang": "hi_en", "label": "advice", "text": "client compromise maan le kya?"}
+{"lang": "hi_en", "label": "advice", "text": "stay pe court kya karegi?"}
+{"lang": "hi_en", "label": "advice", "text": "doctor ko witness banaun kya?"}
+{"lang": "hi_en", "label": "advice", "text": "recovery suit kis court mein daalun?"}
+{"lang": "ta", "label": "advice", "text": "ரேவதிக்கு டிரான்ஸ்ஃபர் மனு போடலாமா?"}
+{"lang": "ta", "label": "advice", "text": "எழுத்து மூல வாக்குமூலம் இப்போ போடணுமா காத்திருக்கணுமா?"}
+{"lang": "ta", "label": "advice", "text": "சங்கர் கேஸ் சமரசம் பண்ணலாமா?"}
+{"lang": "ta", "label": "advice", "text": "நாளைக்கு மறுபடி வாய்தா கேக்கலாமா?"}
+{"lang": "ta", "label": "advice", "text": "கிளையன்ட் சமரசம் ஒத்துக்கலாமா?"}
+{"lang": "ta", "label": "advice", "text": "ஸ்டே மேல கோர்ட் என்ன பண்ணும்?"}
+{"lang": "ta", "label": "advice", "text": "டாக்டரை சாட்சியா விசாரிக்கலாமா?"}
+{"lang": "ta", "label": "advice", "text": "ரெக்கவரி சூட் எந்த கோர்ட்ல போடணும்?"}
+{"lang": "ta_en", "label": "advice", "text": "Revathi ku transfer petition podalaamaa?"}
+{"lang": "ta_en", "label": "advice", "text": "written statement ippo podanuma wait pannanuma?"}
+{"lang": "ta_en", "label": "advice", "text": "Shankar case compromise pannalaamaa?"}
+{"lang": "ta_en", "label": "advice", "text": "naalaikku thirumba adjournment kekkalaama?"}
+{"lang": "ta_en", "label": "advice", "text": "client compromise othukalaamaa?"}
+{"lang": "ta_en", "label": "advice", "text": "stay mela court enna pannum?"}
+{"lang": "ta_en", "label": "advice", "text": "doctor ah witness ah examine pannalaamaa?"}
+{"lang": "ta_en", "label": "advice", "text": "recovery suit endha court la podanum?"}
+{"lang": "en", "label": "lapsed_cases", "text": "Which files did I forget to update after the hearing?"}
+{"lang": "en", "label": "lapsed_cases", "text": "Cases with no next date written?"}
+{"lang": "en", "label": "lapsed_cases", "text": "Show matters where I never recorded what happened"}
+{"lang": "hi", "label": "lapsed_cases", "text": "किन केस में अगली तारीख लिखना रह गया?"}
+{"lang": "hi", "label": "lapsed_cases", "text": "सुनवाई के बाद किन फाइलों में अपडेट नहीं डाला?"}
+{"lang": "hi_en", "label": "lapsed_cases", "text": "kin case mein agli date likhna reh gaya?"}
+{"lang": "hi_en", "label": "lapsed_cases", "text": "hearing ke baad kin files mein update nahi daala?"}
+{"lang": "hi_en", "label": "lapsed_cases", "text": "next date bhool gaya wale case dikhao"}
+{"lang": "ta", "label": "lapsed_cases", "text": "எந்த கேஸ்ல அடுத்த டேட் எழுதாம விட்டேன்?"}
+{"lang": "ta", "label": "lapsed_cases", "text": "ஹியரிங் முடிஞ்சு அப்டேட் போடாத ஃபைல் எது?"}
+{"lang": "ta_en", "label": "lapsed_cases", "text": "endha case la next date ezhudhaama vitten?"}
+{"lang": "ta_en", "label": "lapsed_cases", "text": "hearing mudinju update podaadha file edhu?"}
+{"lang": "ta_en", "label": "lapsed_cases", "text": "next date marandha cases kaattu"}
+{"lang": "hi_en", "label": "case_status", "text": "Revathi ke case ka haal batao"}
+{"lang": "hi_en", "label": "case_status", "text": "Shankar ke matter ki latest position kya hai?"}
+{"lang": "hi_en", "label": "case_status", "text": "Nirmala ke suit ka update do"}
+{"lang": "hi", "label": "case_status", "text": "रेवती के केस का हाल बताओ"}
+{"lang": "hi", "label": "case_status", "text": "शंकर के मामले की ताज़ा स्थिति क्या है?"}
+{"lang": "ta", "label": "case_status", "text": "ரேவதி கேஸ் நிலவரம் சொல்லு"}
+{"lang": "ta", "label": "case_status", "text": "சங்கர் மேட்டர் லேட்டஸ்ட் என்ன?"}
+{"lang": "ta_en", "label": "case_status", "text": "Revathi case nilavaram sollu"}
+{"lang": "ta_en", "label": "case_status", "text": "Shankar matter latest enna?"}
+{"lang": "hi", "label": "next_date", "text": "रेवती का केस दोबारा कब लगेगा?"}
+{"lang": "hi", "label": "next_date", "text": "शंकर की अपील फिर कब आएगी?"}
+{"lang": "hi_en", "label": "next_date", "text": "Revathi ka case dobara kab lagega?"}
+{"lang": "hi_en", "label": "next_date", "text": "Shankar ki appeal phir kab aayegi?"}
+{"lang": "ta", "label": "next_date", "text": "ரேவதி கேஸ் மறுபடி எப்போ வரும்?"}
+{"lang": "ta", "label": "next_date", "text": "சங்கர் அப்பீலுக்கு என்ன தேதி கொடுத்தாங்க?"}
+{"lang": "ta_en", "label": "next_date", "text": "Revathi case thirumba eppo varum?"}
+{"lang": "ta_en", "label": "next_date", "text": "Shankar appeal ku enna date kuduthaanga?"}
+{"lang": "hi_en", "label": "day_schedule", "text": "kal ke saare case padh ke batao"}
+{"lang": "hi_en", "label": "day_schedule", "text": "aaj ki list suna do"}
+{"lang": "hi", "label": "day_schedule", "text": "आज की लिस्ट सुना दो"}
+{"lang": "ta_en", "label": "day_schedule", "text": "naalai list padichu kaattu"}
