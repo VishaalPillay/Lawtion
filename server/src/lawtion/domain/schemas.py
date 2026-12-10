@@ -7,9 +7,19 @@ then build against it.
 
 from datetime import date, datetime
 from enum import StrEnum
+from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_serializer, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    JsonValue,
+    ValidationInfo,
+    field_serializer,
+    field_validator,
+    model_validator,
+)
 
 from lawtion.domain.flags import DraftField, flag_field
 
@@ -24,9 +34,21 @@ class FieldStatus(StrEnum):
 
 
 class Language(StrEnum):
+    """The language of a client message (and of a hearing draft today)."""
+
     en = "en"
     ta = "ta"
     hi = "hi"
+
+
+class InputLanguage(StrEnum):
+    """What the lawyer speaks to the mic (D46). Separate from a client's `Language`."""
+
+    en = "en"
+    hi = "hi"
+    ta = "ta"
+    ta_en = "ta_en"  # Tanglish
+    hi_en = "hi_en"  # Hinglish
 
 
 class Outcome(StrEnum):
@@ -141,6 +163,10 @@ class Capabilities(BaseModel):
     llm: CapabilityStatus
     translate: CapabilityStatus
     tts: CapabilityStatus
+    stt_languages: dict[InputLanguage, CapabilityStatus] = Field(
+        default_factory=dict,
+        description="The speech engine serving each input language. Empty: use `stt`.",
+    )
 
 
 # --------------------------------------------------------------------------------------
@@ -393,3 +419,293 @@ class Diary(BaseModel):
     workspace: WorkspaceOut
     cases: list[CaseDetail]
     tasks: list[TaskOut]
+
+
+# --------------------------------------------------------------------------------------
+# The one mic (ARCHITECTURE §8, §9): POST /api/understand and the /ws/stt events.
+# Everything here is unsaved. Money is integer paise. Unknown values stay `missing` or
+# `ambiguous`, never guessed.
+# --------------------------------------------------------------------------------------
+
+
+class Intent(StrEnum):
+    new_case = "new_case"
+    hearing_update = "hearing_update"
+    payment = "payment"
+    question = "question"
+    unclear = "unclear"
+
+
+class UnderstandSource(StrEnum):
+    """What decided the intent."""
+
+    rules = "rules"
+    model = "model"
+    llm = "llm"
+
+
+class CaseType(StrEnum):
+    criminal = "criminal"
+    civil = "civil"
+    family = "family"
+
+
+class OurSide(StrEnum):
+    petitioner = "petitioner"
+    respondent = "respondent"
+    complainant = "complainant"
+    accused = "accused"
+    other = "other"
+
+
+class CaseStage(StrEnum):
+    """One stage list for all case types (§13.4)."""
+
+    pre_filing = "pre_filing"
+    filed = "filed"
+    notice = "notice"
+    pleadings = "pleadings"
+    evidence = "evidence"
+    arguments = "arguments"
+    orders = "orders"
+    disposed = "disposed"
+    execution = "execution"
+    appeal = "appeal"
+
+
+class FeeKind(StrEnum):
+    """No contingency kind: Bar Council rules ban success fees."""
+
+    per_appearance = "per_appearance"
+    per_stage = "per_stage"
+    fixed = "fixed"
+
+
+class ContactRole(StrEnum):
+    family = "family"
+    surety = "surety"
+    witness = "witness"
+    other = "other"
+
+
+class PaymentMethod(StrEnum):
+    cash = "cash"
+    upi = "upi"
+    bank = "bank"
+    cheque = "cheque"
+    other = "other"
+
+
+class FeeInstalmentDraft(BaseModel):
+    due_at_stage: Extracted[CaseStage] = Field(
+        default_factory=Extracted[CaseStage],
+        description="The stage it falls due at. Status ok with a null value: due now, at intake.",
+    )
+    amount_paise: Extracted[int] = Field(default_factory=Extracted[int])
+
+
+class FeeAgreementDraft(BaseModel):
+    kind: Extracted[FeeKind] = Field(default_factory=Extracted[FeeKind])
+    appearance_fee_paise: Extracted[int] = Field(default_factory=Extracted[int])
+    total_paise: Extracted[int] = Field(default_factory=Extracted[int])
+    instalments: list[FeeInstalmentDraft] = Field(default_factory=list)
+
+
+class ContactDraft(BaseModel):
+    """Someone else connected to the case: family, surety, witness."""
+
+    name: Extracted[str] = Field(default_factory=Extracted[str])
+    role: Extracted[ContactRole] = Field(default_factory=Extracted[ContactRole])
+    relation: Extracted[str] = Field(default_factory=Extracted[str])
+    phone: Extracted[str] = Field(default_factory=Extracted[str])
+
+
+class NewCaseDraft(BaseModel):
+    """Unsaved intake after meeting a client."""
+
+    transcript: str
+    input_language: InputLanguage = InputLanguage.en
+    petitioner: Extracted[str] = Field(default_factory=Extracted[str])
+    respondent: Extracted[str] = Field(default_factory=Extracted[str])
+    our_side: Extracted[OurSide] = Field(default_factory=Extracted[OurSide])
+    client_name: Extracted[str] = Field(default_factory=Extracted[str])
+    client_phone: Extracted[str] = Field(default_factory=Extracted[str], description="E.164")
+    client_language: Extracted[Language] = Field(default_factory=Extracted[Language])
+    case_type: Extracted[CaseType] = Field(default_factory=Extracted[CaseType])
+    category: Extracted[str] = Field(default_factory=Extracted[str])
+    court_name: Extracted[str] = Field(default_factory=Extracted[str])
+    court_hall: Extracted[str] = Field(default_factory=Extracted[str])
+    case_number: Extracted[str] = Field(default_factory=Extracted[str])
+    next_date: Extracted[date] = Field(default_factory=Extracted[date])
+    fee: FeeAgreementDraft = Field(default_factory=FeeAgreementDraft)
+    advance_paid_paise: Extracted[int] = Field(default_factory=Extracted[int])
+    contacts: list[ContactDraft] = Field(default_factory=list)
+
+
+class PaymentDraft(BaseModel):
+    """Unsaved "Murugan paid 2,000 by UPI". A payment belongs to one case."""
+
+    transcript: str
+    input_language: InputLanguage = InputLanguage.en
+    client_name: Extracted[str] = Field(
+        default_factory=Extracted[str], description="The name as the lawyer said it."
+    )
+    case_match: CaseMatch = Field(default_factory=CaseMatch)
+    amount_paise: Extracted[int] = Field(default_factory=Extracted[int])
+    method: Extracted[PaymentMethod] = Field(default_factory=Extracted[PaymentMethod])
+    occurred_on: Extracted[date] = Field(
+        default_factory=Extracted[date], description="Today (inferred) unless a day was said."
+    )
+    note: Extracted[str] = Field(default_factory=Extracted[str])
+
+
+class QueryType(StrEnum):
+    """The only questions the mic answers (§9). The AI never queries the database."""
+
+    day_schedule = "day_schedule"
+    next_date = "next_date"
+    case_status = "case_status"
+    money_owed = "money_owed"
+    earnings = "earnings"
+    tasks_due = "tasks_due"
+    lapsed_cases = "lapsed_cases"
+    unknown = "unknown"
+    advice = "advice"  # refused: we are not an AI lawyer
+
+
+class EarningsPeriod(StrEnum):
+    today = "today"
+    this_week = "this_week"
+    this_month = "this_month"
+    last_month = "last_month"
+    this_year = "this_year"  # Indian financial year, 1 April to 31 March
+
+
+class QuestionPlan(BaseModel):
+    """A question mapped to a fixed query and its parameters. Nothing to confirm."""
+
+    query_type: QueryType
+    day: Extracted[date] = Field(default_factory=Extracted[date])
+    name: Extracted[str] = Field(
+        default_factory=Extracted[str],
+        description="The person or case asked about, as said. Missing: all of them.",
+    )
+    case_match: CaseMatch = Field(default_factory=CaseMatch)
+    period: Extracted[EarningsPeriod] = Field(default_factory=Extracted[EarningsPeriod])
+    date_from: Extracted[date] = Field(default_factory=Extracted[date])
+    date_to: Extracted[date] = Field(default_factory=Extracted[date])
+    owner: Extracted[TaskOwner] = Field(default_factory=Extracted[TaskOwner])
+
+
+class AnswerItem(BaseModel):
+    """One diary row behind an answer."""
+
+    title: str
+    detail: str | None = None
+    case_id: UUID | None = None
+    on_date: date | None = None
+    amount_paise: int | None = None
+
+
+class Answer(BaseModel):
+    """Built only from the lawyer's own diary rows. Never stored."""
+
+    answer_text: str
+    items: list[AnswerItem] = Field(default_factory=list)
+    speech_lang: Language = Language.en
+
+
+_DRAFT_FOR: dict[Intent, type[BaseModel]] = {
+    Intent.new_case: NewCaseDraft,
+    Intent.hearing_update: HearingDraft,
+    Intent.payment: PaymentDraft,
+}
+
+
+class UnderstandChoice(BaseModel):
+    """One of the two "which did you mean?" buttons, with its card ready to show."""
+
+    intent: Intent = Field(description="new_case, hearing_update or payment.")
+    label: str
+    draft: NewCaseDraft | HearingDraft | PaymentDraft = Field(
+        description="The draft model that goes with `intent`."
+    )
+
+    @field_validator("draft", mode="before")
+    @classmethod
+    def _parse_by_intent(cls, value: object, info: ValidationInfo) -> object:
+        # The three drafts overlap, so the union alone could pick the wrong one.
+        model = _DRAFT_FOR.get(info.data["intent"]) if "intent" in info.data else None
+        return model.model_validate(value) if model and isinstance(value, dict) else value
+
+    @model_validator(mode="after")
+    def _draft_matches_intent(self) -> "UnderstandChoice":
+        model = _DRAFT_FOR.get(self.intent)
+        if model is None or not isinstance(self.draft, model):
+            raise ValueError(f"a {self.intent.value} choice cannot carry this draft")
+        return self
+
+
+class UnderstandContext(BaseModel):
+    case_id: UUID | None = Field(default=None, description="The case the mic was opened from.")
+    screen: str | None = Field(default=None, max_length=50)
+
+
+class UnderstandRequest(BaseModel):
+    transcript: str = Field(min_length=1, max_length=5000)
+    input_language: InputLanguage = InputLanguage.en
+    today: date | None = Field(
+        default=None, description="Client's local date; today in India if unset."
+    )
+    context: UnderstandContext | None = None
+
+
+class UnderstandResult(BaseModel):
+    """What the mic understood. Only the field for `intent` is filled; never saved."""
+
+    intent: Intent
+    confidence: float = Field(ge=0, le=1)
+    source: UnderstandSource = UnderstandSource.rules
+    choices: list[UnderstandChoice] = Field(
+        default_factory=list, description="Filled when `intent` is unclear."
+    )
+    new_case: NewCaseDraft | None = None
+    hearing: HearingDraft | None = None
+    payment: PaymentDraft | None = None
+    question: QuestionPlan | None = None
+    answer: Answer | None = None
+    flags: list[str] = Field(default_factory=list, description="Human-readable warnings.")
+    ai_pending: bool = Field(
+        default=False, description="An AI check is still running: a `patch` may follow."
+    )
+    timings_ms: dict[str, float] = Field(
+        default_factory=dict, description="Duration of each engine stage."
+    )
+
+
+# Server events on /ws/stt after `final` (§7.2). Not part of any HTTP route: main.py adds
+# them to the OpenAPI components so the web client gets their types.
+
+
+class PreviewEvent(BaseModel):
+    """From the text so far, before the lawyer stops. A later preview replaces it."""
+
+    type: Literal["preview"] = "preview"
+    result: UnderstandResult
+
+
+class UnderstoodEvent(BaseModel):
+    """Once, right after `final`: the same body as POST /api/understand."""
+
+    type: Literal["understood"] = "understood"
+    result: UnderstandResult
+
+
+class PatchEvent(BaseModel):
+    """At most once, when the AI check changed fields."""
+
+    type: Literal["patch"] = "patch"
+    changed: dict[str, JsonValue] = Field(
+        description="The draft's changed fields by name, with their new values."
+    )
+    result: UnderstandResult
