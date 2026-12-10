@@ -235,7 +235,9 @@ async def generate(kind: str, models: list[str], per_call: int, rounds: int) -> 
     ]
     random.Random(11).shuffle(specs)  # noqa: S311  spread labels over models and time
 
-    async def job(i: int, label: str, definition: str, lang: str, style: str) -> list[dict[str, str]]:
+    async def job(
+        i: int, label: str, definition: str, lang: str, style: str
+    ) -> list[dict[str, str]]:
         llm = llms[i % len(llms)]
         prompt = _prompt(kind, label, definition, lang, style, per_call)
         items: list[str] = []
@@ -243,7 +245,9 @@ async def generate(kind: str, models: list[str], per_call: int, rounds: int) -> 
             for attempt in range(6):
                 try:
                     raw = await llm.complete_json(system=SYSTEM, user=prompt, schema=SCHEMA)
-                    items = [_clean(x) for x in json.loads(raw).get("items", []) if isinstance(x, str)]
+                    items = [
+                        _clean(x) for x in json.loads(raw).get("items", []) if isinstance(x, str)
+                    ]
                     break
                 except (ProviderError, ValueError, AttributeError):
                     await asyncio.sleep(20 * (attempt + 1))  # tokens-per-minute limit
