@@ -269,9 +269,10 @@ def route(
         sure = p >= thresholds.sure_p and margin >= thresholds.sure_margin
         # A question goes straight to its answer only with a question cue, a sure model, or
         # advice (always refused): a fragment like "next date" gets the two buttons instead.
-        if candidates == [Intent.question] or (
-            guess is Intent.question and (sure or _asks_for_advice(view))
-        ):
+        # Advice counts only when no rule points elsewhere: "IA argue panniten, order Friday"
+        # is an update, not a request for strategy.
+        advice = _asks_for_advice(view) and not candidates
+        if candidates == [Intent.question] or (guess is Intent.question and (sure or advice)):
             return decided(Intent.question, p, UnderstandSource.model)
         if (
             guess is not Intent.question
