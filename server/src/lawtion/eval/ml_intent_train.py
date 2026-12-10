@@ -20,7 +20,6 @@ how often the mic would have to ask.
 
 import argparse
 import json
-import math
 import random
 import re
 from collections import Counter, defaultdict
@@ -60,9 +59,10 @@ def _norm(text: str) -> str:
 
 
 def load_train(kind: str) -> list[Example]:
-    path = ML_DIR / f"train_{kind}.jsonl"
+    """train_<kind>.jsonl (generated, judged) plus train_<kind>_*.jsonl (targeted rounds)."""
     rows = [
         json.loads(line)
+        for path in sorted(ML_DIR.glob(f"train_{kind}*.jsonl"))
         for line in path.read_text(encoding="utf-8").splitlines()
         if line.strip() and not line.startswith("#")
     ]
@@ -277,19 +277,16 @@ def augment(train: list[Example], seed: int = 3) -> list[Example]:
 
 
 def calibrate(model: LinearModel, dev: list[Example]) -> float:
-    """Temperature scaling: the T that minimises dev log-loss. T > 1 softens over-confident
-    scores, so fewer wrong answers pass the "sure" bar. Baked into the weights on save."""
-
+    """Temperature scaling, aimed at the router's "sure" bar rather than log-loss: the T
+    that minimises 10 x confidently-wrong + would-ask on dev (one wrong card with no question
+    costs as much as asking ten times). T > 1 softens the scores. Baked in on save."""
     best_t, best = 1.0, float("inf")
-    for t in [x / 10 for x in range(5, 41)]:
-        nll = 0.0
-        for e in dev:
-            z = [v / t for v in model.scores(e.x)]
-            m = max(z)
-            lse = m + math.log(sum(math.exp(v - m) for v in z))
-            nll += lse - z[model.classes.index(e.label)]
-        if nll < best:
-            best_t, best = t, nll
+    for t in [x / 10 for x in range(5, 31)]:
+        m = scaled(model, t)
+        s = score(lambda e, m=m: m.proba(e.x), dev)
+        cost = 10 * s.sure_wrong + s.asks
+        if cost < best:
+            best_t, best = t, cost
     return best_t
 
 
@@ -306,6 +303,8 @@ def _fit_job(args: tuple[str, list[tuple[str, str]], list[str], dict[str, float]
     name, xy, labels, kw = args
     return classifier.train(name, xy, labels, **kw)  # type: ignore[arg-type]
 
+
+CHOSEN: dict[str, float] = {"epochs": 40, "l2": 1e-4, "min_count": 2}
 
 GRID: list[dict[str, float]] = [
     {"epochs": 20, "l2": 1e-5, "min_count": 2},
@@ -360,7 +359,7 @@ def run(kind: str, compare: bool, save: bool, do_sweep: bool, aug: bool, show: b
     )
     print("  per language: " + ", ".join(f"{g} {counts[g]}" for g in LANGS))
 
-    kw: dict[str, float] = {}
+    kw: dict[str, float] = dict(CHOSEN)  # the sweep's pick on dev (2026-12-10)
     if do_sweep:
         print("  sweep on dev:")
         kw = sweep(name, train, labels, dev)
