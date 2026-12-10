@@ -55,3 +55,7 @@ def test_a_day_alone_is_inferred_and_says_so() -> None:
     (cand,) = find_dates("14 तारीख", TODAY)
     assert cand.inferred
     assert cand.notes
+
+
+def test_a_time_is_not_a_day() -> None:
+    assert read("hearing in March, 10am in court 3") == []
