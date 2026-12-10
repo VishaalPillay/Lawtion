@@ -8,10 +8,10 @@ never a crash: the caller falls back to the zero-key path.
 
 ```python
 async with provider.open(language, keyterms=names) as session:
-    await session.send(frame)          # ~100 ms of 16 kHz mono Int16 PCM, many times
-    await session.finish()             # no more audio
-    async for event in session.events():   # read alongside sending, not after it
-        ...                            # SttEvent(text, committed)
+    await session.send(frame)  # ~100 ms of 16 kHz mono Int16 PCM, many times
+    await session.finish()  # no more audio
+    async for event in session.events():  # read alongside sending, not after it
+        ...  # SttEvent(text, committed)
 ```
 
 | Rule | Meaning |
