@@ -2,13 +2,15 @@
 
 All accept `POST {base}/chat/completions` with `response_format: json_schema`
 (Gemini via its OpenAI-compatible endpoint). Plain httpx, so there is no SDK per vendor.
+The schema's name and `strict` are given per call.
 """
 
 import asyncio
 
 import httpx
 
-from lawtion.providers.base import ProviderError
+from lawtion.providers import http
+from lawtion.providers.base import KeyNotSetError, ProviderError
 
 BASE_URLS = {
     "openai": "https://api.openai.com/v1",
@@ -55,7 +57,20 @@ class OpenAICompatLlm:
             return None
         return wait if wait <= self._max_retry_wait else None
 
-    async def complete_json(self, *, system: str, user: str, schema: dict[str, object]) -> str:
+    def _supports_strict(self) -> bool:
+        """Only where the vendor documents strict mode. Gemini and Sarvam don't, and Groq
+        does for gpt-oss: asking elsewhere risks a refused request."""
+        return self.name == "openai" or (self.name == "groq" and "gpt-oss" in self.model)
+
+    async def complete_json(
+        self,
+        *,
+        system: str,
+        user: str,
+        schema: dict[str, object],
+        name: str = "hearing_extraction",
+        strict: bool = False,
+    ) -> str:
         body: dict[str, object] = {
             **self._extra,
             "model": self.model,
@@ -63,19 +78,29 @@ class OpenAICompatLlm:
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
             "response_format": {
                 "type": "json_schema",
-                "json_schema": {"name": "hearing_extraction", "schema": schema, "strict": False},
+                "json_schema": {
+                    "name": name,
+                    "schema": schema,
+                    "strict": strict and self._supports_strict(),
+                },
             },
         }
         headers = {"Authorization": f"Bearer {self._key}"}
         try:
-            async with httpx.AsyncClient(
-                timeout=self._timeout, transport=self._transport
-            ) as client:
-                res = await client.post(self._url, json=body, headers=headers)
+            async with http.client(self.name, transport=self._transport) as client:
+
+                async def post() -> httpx.Response:
+                    return await client.post(
+                        self._url, json=body, headers=headers, timeout=self._timeout
+                    )
+
+                res = await post()
                 wait = self._retry_after(res)
                 if wait is not None:
                     await asyncio.sleep(wait)
-                    res = await client.post(self._url, json=body, headers=headers)
+                    res = await post()
+            if res.status_code == 401:
+                raise KeyNotSetError(f"{self.name} rejected the key")
             res.raise_for_status()
             content = res.json()["choices"][0]["message"]["content"]
         except (httpx.HTTPError, KeyError, IndexError, ValueError) as e:

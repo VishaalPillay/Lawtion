@@ -12,7 +12,7 @@ from starlette.websockets import WebSocketDisconnect
 import lawtion.api.drafts as drafts_api
 import lawtion.api.stt as stt_api
 from lawtion.config import Settings
-from lawtion.domain.schemas import Language
+from lawtion.domain.schemas import InputLanguage, Language
 from lawtion.providers.base import ProviderError
 
 Json = dict[str, Any]
@@ -74,7 +74,9 @@ class _FakeLlm:
     def __init__(self) -> None:
         self.calls = 0
 
-    async def complete_json(self, *, system: str, user: str, schema: dict[str, object]) -> str:
+    async def complete_json(
+        self, *, system: str, user: str, schema: dict[str, object], **_: object
+    ) -> str:
         self.calls += 1
         return json.dumps(
             {
@@ -233,7 +235,6 @@ def test_stt_needs_consent_even_with_a_key(
     keyed: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     fake = _FakeStt()
-    monkeypatch.setattr(stt_api, "get_stt", lambda _s, **_kw: fake)
     monkeypatch.setattr(stt_api, "get_stt_with_fallback", lambda _s, **_kw: fake)
     c = keyed
     assert upload(c).status_code == 403  # no session
@@ -247,7 +248,6 @@ def test_stt_transcribes_with_key_and_consent(
     keyed: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     fake = _FakeStt()
-    monkeypatch.setattr(stt_api, "get_stt", lambda _s, **_kw: fake)
     monkeypatch.setattr(stt_api, "get_stt_with_fallback", lambda _s, **_kw: fake)
     c = keyed
     c.post("/api/session/demo")
@@ -262,7 +262,6 @@ def test_stt_provider_failure_is_502_and_empty_or_huge_audio_rejected(
     keyed: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     fake = _FakeStt(fail=True)
-    monkeypatch.setattr(stt_api, "get_stt", lambda _s, **_kw: fake)
     monkeypatch.setattr(stt_api, "get_stt_with_fallback", lambda _s, **_kw: fake)
     c = keyed
     c.post("/api/session/demo")
@@ -320,8 +319,9 @@ def test_ws_relays_partial_and_final(keyed: TestClient, monkeypatch: pytest.Monk
         assert ws.receive_json() == {"type": "final", "text": "adjourned to 14th January"}
         with pytest.raises(WebSocketDisconnect):
             ws.receive_json()
-    assert seen["lang"] == "ta-IN"
-    assert seen["api_key"] == "test-key"
+    assert seen["language"] is InputLanguage.ta
+    assert [e.name for e in seen["engines"]] == ["sarvam"]
+    assert "Ramesh Kumar" in seen["keyterms"]  # the demo diary's names, with consent
     assert seen["audio"] == b"\x00\x01" * 8
 
 
@@ -359,7 +359,9 @@ class _PatchLlm:
     def __init__(self) -> None:
         self.calls = 0
 
-    async def complete_json(self, *, system: str, user: str, schema: dict[str, object]) -> str:
+    async def complete_json(
+        self, *, system: str, user: str, schema: dict[str, object], **_: object
+    ) -> str:
         self.calls += 1
         return json.dumps({"field": "next_date", "next_date": "2027-01-21"})
 
@@ -368,7 +370,7 @@ def test_correct_uses_ai_only_with_consent(
     demo: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     llm = _PatchLlm()
-    monkeypatch.setattr(drafts_api, "get_llm", lambda _settings: llm)
+    monkeypatch.setattr(drafts_api, "get_live_llm", lambda _settings: llm)
     draft = demo.post("/api/drafts/extract", json={"transcript": TEXT, "today": "2026-11-28"})
     body = {
         "draft": draft.json(),

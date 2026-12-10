@@ -10,7 +10,7 @@ from lawtion.config import Settings, get_settings
 from lawtion.corrections import CorrectionResult, correct
 from lawtion.domain.schemas import CorrectRequest, ExtractRequest, HearingDraft
 from lawtion.extraction.pipeline import extract
-from lawtion.providers.factory import get_llm
+from lawtion.providers.factory import get_live_llm, get_llm
 from lawtion.understand.match import match_workspace
 
 router = APIRouter(prefix="/drafts", tags=["drafts"])
@@ -61,6 +61,6 @@ async def correct_draft(
         req.draft,
         req.utterance,
         today=req.today or date.today(),
-        llm=get_llm(settings),
+        llm=get_live_llm(settings),
         ai_consent=workspace.ai_consent if workspace else False,
     )

@@ -1,5 +1,7 @@
 """FastAPI app factory. Serves /api, (later) /ws, and the built SPA on one origin."""
 
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from typing import Any
 
 from fastapi import FastAPI
@@ -22,6 +24,7 @@ from lawtion.api import (
 from lawtion.config import get_settings
 from lawtion.domain.schemas import PatchEvent, PreviewEvent, UnderstoodEvent
 from lawtion.log import configure_logging
+from lawtion.providers import http
 from lawtion.spa import SPAStaticFiles
 
 
@@ -45,11 +48,21 @@ def _publish_socket_events(app: FastAPI) -> None:
     app.openapi = openapi
 
 
+@asynccontextmanager
+async def _lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    http.open_clients()  # one per AI vendor, reused by every request
+    try:
+        yield
+    finally:
+        await http.close_clients()
+
+
 def create_app() -> FastAPI:
     settings = get_settings()
     configure_logging(settings.env)
 
     app = FastAPI(
+        lifespan=_lifespan,
         title="LAWTION API",
         version="0.1.0",
         summary="Voice-first court diary for India's district-court lawyers.",

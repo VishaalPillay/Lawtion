@@ -6,8 +6,9 @@ values. A span that was not said, or doesn't parse, leaves the field `ambiguous`
 The caller checks the workspace's consent before calling anything here. The words sent are
 the transcript and at most five candidate case titles, never the diary.
 
-TODO: send the schema name and `strict` per call (provider work), and the fee instalments
-and other contacts of a new case.
+Sent in strict mode where the vendor supports it (`openai_compat`).
+
+TODO: the fee instalments and other contacts of a new case.
 """
 
 from collections.abc import Sequence
@@ -205,7 +206,11 @@ async def ask[T: BaseModel](
         kind = model.__name__.removeprefix("Span").lower()
         system += f"\nThe intent is already decided: fill only the {kind} fields."
     raw = await llm.complete_json(
-        system=system, user=_prompt(view, today, candidates), schema=strict_schema(model)
+        system=system,
+        user=_prompt(view, today, candidates),
+        schema=strict_schema(model),
+        name="understanding",
+        strict=True,
     )
     try:
         return model.model_validate_json(raw)

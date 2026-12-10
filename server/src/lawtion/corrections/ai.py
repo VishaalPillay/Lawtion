@@ -137,7 +137,11 @@ async def correct(
     )
     try:
         patch = AiPatch.model_validate(
-            json.loads(await llm.complete_json(system=SYSTEM, user=user, schema=SCHEMA))
+            json.loads(
+                await llm.complete_json(
+                    system=SYSTEM, user=user, schema=SCHEMA, name="voice_correction"
+                )
+            )
         )
     except (ProviderError, ValidationError, ValueError):
         return result

@@ -16,13 +16,13 @@ from pydantic import SecretStr
 from starlette.websockets import WebSocketDisconnect
 
 from lawtion.config import Settings
-from lawtion.domain.schemas import Language
+from lawtion.domain.schemas import InputLanguage, Language
 from lawtion.providers.base import ProviderError
 from lawtion.providers.factory import get_stt
 from lawtion.providers.groq import GroqWhisperStt, pcm_to_wav
 from lawtion.providers.registry import get_capabilities
-from lawtion.speech import chunked
-from lawtion.speech.chunked import BYTES_PER_SECOND, relay_chunked
+from lawtion.speech.chunked import BYTES_PER_SECOND, ChunkedStt
+from lawtion.speech.relay import relay
 
 # --- the batch provider ---------------------------------------------------------------
 
@@ -129,14 +129,23 @@ async def audio(seconds: float, *, stop: bool = True) -> AsyncIterator[bytes | s
         yield json.dumps({"type": "stop"})
 
 
-async def run(stt: FakeStt, seconds: float, **kw: Any) -> list[dict[str, Any]]:
+def chunked_engine(stt: FakeStt, every: float, name: str = "groq") -> ChunkedStt:
+    return ChunkedStt(name, lambda _mode, _hint: stt, every=every)
+
+
+async def run(
+    stt: FakeStt, seconds: float, *, every: float = 3.0, backup: FakeStt | None = None
+) -> list[dict[str, Any]]:
     out: list[dict[str, Any]] = []
 
     async def send(e: dict[str, Any]) -> None:
         out.append(e)
 
+    engines = [chunked_engine(stt, every)]
+    if backup is not None:
+        engines.append(chunked_engine(backup, 1000.0, "backup"))
     with contextlib.suppress(ProviderError):  # the error event is what we check
-        await relay_chunked(audio(seconds), send, stt=stt, lang="en-IN", **kw)
+        await relay(audio(seconds), send, engines=engines, language=InputLanguage.en)
     return out
 
 
@@ -169,18 +178,35 @@ async def test_silence_only_gives_an_empty_final_without_a_call() -> None:
     assert stt.lengths == []
 
 
-async def test_bad_lang_is_an_error() -> None:
-    out: list[dict[str, Any]] = []
+@pytest.mark.parametrize(
+    ("language", "whisper", "mode"),
+    [(InputLanguage.ta, Language.ta, None), (InputLanguage.hi_en, Language.hi, "codemix")],
+)
+async def test_chunked_session_maps_the_input_language(
+    language: InputLanguage, whisper: Language, mode: str | None
+) -> None:
+    made: list[tuple[str | None, str | None]] = []
+    heard: list[Language] = []
 
-    async def send(e: dict[str, Any]) -> None:
-        out.append(e)
+    class Recorder(FakeStt):
+        async def transcribe(self, audio: bytes, *, language: Language, mime: str) -> str:
+            heard.append(language)
+            return "ok"
 
-    await relay_chunked(audio(1), send, stt=FakeStt(["x"]), lang="fr-FR")
-    assert out[0]["type"] == "error"
+    def make(mode: str | None, hint: str | None) -> Recorder:
+        made.append((mode, hint))
+        return Recorder(["ok"])
+
+    async with ChunkedStt("groq", make).open(language, keyterms=["Saravanan"]) as session:
+        await session.send(bytes(BYTES_PER_SECOND))
+        await session.finish()
+        assert [e.text async for e in session.events()] == ["ok"]
+    assert made == [(mode, "Names and words: Saravanan.")]
+    assert heard == [whisper]
 
 
 async def test_audio_is_capped(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(chunked, "MAX_SECONDS", 1)
+    monkeypatch.setattr("lawtion.speech.relay.MAX_SECONDS", 1)
     stt = FakeStt(["capped"])
     out = await run(stt, 3.0, every=10.0)
     assert out[-1] == {"type": "final", "text": "capped"}
@@ -212,30 +238,30 @@ def test_ws_on_groq_needs_consent(groq: TestClient) -> None:
             ws.receive_json()
 
 
-def test_ws_on_groq_uses_the_chunked_relay(
+def test_ws_on_groq_uses_the_chunked_engine(
     groq: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     import lawtion.api.stt as stt_api
 
     seen: dict[str, Any] = {}
 
-    async def fake_chunked(client: Any, send: Any, *, stt: Any, lang: str, **_kw: Any) -> str:
-        seen["provider"], seen["lang"] = stt, lang
+    async def fake_relay(client: Any, send: Any, **kw: Any) -> str:
+        seen.update(kw)
         async for m in client:
             if isinstance(m, str):
                 break
         await send({"type": "final", "text": "adjourned"})
         return "adjourned"
 
-    monkeypatch.setattr(stt_api, "relay_chunked", fake_chunked)
+    monkeypatch.setattr(stt_api, "relay", fake_relay)
     groq.post("/api/session/demo")
     groq.patch("/api/workspace", json={"ai_consent": True})
     with groq.websocket_connect("/ws/stt?lang=codemix&sample_rate=16000") as ws:
         ws.send_bytes(b"\x00\x01" * 8)
         ws.send_text(json.dumps({"type": "stop"}))
         assert ws.receive_json() == {"type": "final", "text": "adjourned"}
-    assert isinstance(seen["provider"], GroqWhisperStt)
-    assert seen["lang"] == "codemix"
+    assert [type(e) for e in seen["engines"]] == [ChunkedStt]
+    assert seen["language"] is InputLanguage.ta_en
     assert groq.get("/api/capabilities").json()["stt"]["provider"] == "groq"
 
 
@@ -257,14 +283,13 @@ async def test_whisper_prompt_carries_the_diary_names() -> None:
     assert sent["prompt_has_name"]
 
 
-async def test_a_rate_limited_final_is_read_by_the_backup() -> None:
-    from lawtion.providers.base import FallbackStt
-
+async def test_a_rate_limited_final_is_read_by_the_backup_engine() -> None:
     groq = FakeStt(["Ramesh versus"], fail_from=1)  # previews work, then Groq says 429
-    sarvam = FakeStt(["Ramesh versus Suresh adjourned to 14th January"])
-    out = await run(groq, 5.0, every=2.0, final_stt=FallbackStt([groq, sarvam]))
+    backup = FakeStt(["Ramesh versus Suresh adjourned to 14th January"])
+    out = await run(groq, 5.0, every=2.0, backup=backup)
     assert out[-1] == {"type": "final", "text": "Ramesh versus Suresh adjourned to 14th January"}
-    assert len(sarvam.lengths) == 1  # the backup only reads the final
+    assert backup.lengths[-1] >= 5 * BYTES_PER_SECOND  # it heard everything from the start
+    assert len(backup.lengths) == 1
 
 
 async def test_previews_slow_down_after_12_seconds() -> None:

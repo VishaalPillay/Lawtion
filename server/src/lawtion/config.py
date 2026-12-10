@@ -12,7 +12,10 @@ from typing import Literal
 from pydantic import AliasChoices, Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-SttProviderName = Literal["sarvam", "groq", "openai", "gemini", "browser"]
+from lawtion.domain.schemas import InputLanguage
+
+SttProviderName = Literal["sarvam", "elevenlabs", "groq", "openai", "gemini", "browser"]
+STREAMING_STT = ("sarvam", "elevenlabs", "groq")  # engines the live mic can use
 LlmProviderName = Literal["openai", "gemini", "sarvam", "groq", "none"]
 TtsProviderName = Literal["sarvam", "groq", "browser"]
 TranslatorName = Literal["sarvam", "groq", "openai", "gemini", "templates"]
@@ -50,6 +53,7 @@ class Settings(BaseSettings):
     # A second Groq key (ideally another account: limits are per account), tried when the
     # first is rate-limited or fails.
     groq_api_key_backup: SecretStr | None = None
+    elevenlabs_api_key: SecretStr | None = None
 
     # Which provider to use per capability when its key is present.
     stt_provider: SttProviderName = "sarvam"
@@ -58,8 +62,16 @@ class Settings(BaseSettings):
     tts_provider: TtsProviderName = "sarvam"
     # Tried when the translator fails or isn't set up (e.g. sarvam first, groq as backup).
     translate_fallback: TranslatorName | None = None
-    # Batch STT tried when the main one fails (e.g. Groq rate-limited -> Sarvam).
+    # STT tried when the main one fails (e.g. Groq rate-limited -> Sarvam).
     stt_fallback: SttProviderName | None = None
+    # Live engine per input language, e.g. "ta_en:sarvam,hi_en:elevenlabs". A language not
+    # listed uses stt_provider; stt_provider then stt_fallback back up a listed one.
+    stt_route: str | None = None
+    # A second LLM vendor, tried when the main one fails. Needs its key and model.
+    llm_fallback: LlmProviderName | None = None
+    llm_fallback_model: str | None = None
+    # The mic's LLM deadline, main and backup together (D51).
+    llm_timeout_s: float = Field(default=2.0, gt=0, le=30)
 
     # When the intent model counts as sure (ARCHITECTURE §8.1). Used once the model exists.
     router_sure_p: float = Field(default=0.85, ge=0, le=1)
@@ -68,7 +80,11 @@ class Settings(BaseSettings):
 
     # Model IDs are config, never hardcoded. Defaults are picked from our eval set.
     llm_model: str | None = None
+    # One model per speech engine; stt_model is the fallback for stt_provider's own (D52).
     stt_model: str | None = None
+    sarvam_stt_model: str | None = None
+    groq_stt_model: str | None = None
+    elevenlabs_stt_model: str | None = None
     # Chat model for groq/openai/gemini translation; unset: LAWTION_LLM_MODEL when the LLM
     # provider is the same one.
     translate_model: str | None = None
@@ -101,11 +117,45 @@ class Settings(BaseSettings):
         "gemini_api_key",
         "groq_api_key",
         "groq_api_key_backup",
+        "elevenlabs_api_key",
+        "stt_fallback",
+        "stt_route",
+        "llm_fallback",
+        "llm_fallback_model",
+        "llm_model",
+        "stt_model",
+        "sarvam_stt_model",
+        "groq_stt_model",
+        "elevenlabs_stt_model",
         mode="before",
     )
     @classmethod
     def _blank_is_none(cls, v: object) -> object:
         return None if v == "" else v
+
+    @field_validator("stt_route")
+    @classmethod
+    def _check_stt_route(cls, v: str | None) -> str | None:
+        if v is not None:
+            parse_stt_route(v)  # a typo fails at start-up, not at the first mic tap
+        return v
+
+    def stt_routes(self) -> dict[InputLanguage, str]:
+        return parse_stt_route(self.stt_route) if self.stt_route else {}
+
+
+def parse_stt_route(spec: str) -> dict[InputLanguage, str]:
+    """ "en:sarvam, ta_en:groq" -> {en: "sarvam", ta_en: "groq"}."""
+    routes: dict[InputLanguage, str] = {}
+    for part in filter(None, (p.strip() for p in spec.split(","))):
+        language, _, engine = (piece.strip() for piece in part.partition(":"))
+        if language not in InputLanguage or engine not in STREAMING_STT:
+            raise ValueError(
+                f"LAWTION_STT_ROUTE: bad entry {part!r}; use language:engine with languages "
+                f"{', '.join(InputLanguage)} and engines {', '.join(STREAMING_STT)}"
+            )
+        routes[InputLanguage(language)] = engine
+    return routes
 
 
 @lru_cache

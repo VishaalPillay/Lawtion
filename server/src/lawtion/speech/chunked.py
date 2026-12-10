@@ -1,100 +1,112 @@
-"""`WS /ws/stt` for a batch-only STT provider (Groq Whisper): same protocol as `relay.py`.
-
-    client -> binary Int16 LE mono PCM, 16 kHz       buffered here, never stored
-    client -> text   {"type":"stop"}
-    server -> text   {"type":"partial","text"}       the whole transcript so far
-    server -> text   {"type":"final","text"}         exactly once
-    server -> text   {"type":"error","message"}      only if nothing was heard
+"""`StreamingSttProvider` over a batch-only recogniser (Groq Whisper), the last fallback.
 
 Every `every` seconds of new audio, the whole buffer is transcribed again and sent as a
 partial (re-transcribing keeps words at chunk edges intact). After the first 12 s the gap
-doubles, so a long update doesn't spend the provider's per-minute limit on previews. On stop,
-one last pass gives the final, through `final_stt` (a backup provider) when one is given.
-A short update (~10 s) costs 3-4 calls; a minute about 13.
+doubles, so a long update doesn't spend the provider's per-minute limit on previews. At the
+end, one last pass gives the committed text. A short update (~10 s) costs 3-4 calls; a minute
+about 13. Audio is held in memory only.
 """
 
 import asyncio
 import contextlib
-import json
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable, Sequence
+from contextlib import asynccontextmanager
 
-from lawtion.providers.base import ProviderError, SttProvider
+from lawtion.domain.schemas import InputLanguage, Language
+from lawtion.providers.base import ProviderError, SttEvent, SttProvider, SttSession
 from lawtion.providers.groq import SAMPLE_RATE, pcm_to_wav
-from lawtion.speech.relay import Send, parse_lang
 
 BYTES_PER_SECOND = SAMPLE_RATE * 2  # Int16 mono
-MAX_SECONDS = 150  # past the web client's own 120 s cap: never buffer without bound
+HINT_CHARS = 600
+
+# (mode, spelling hint) -> the batch recogniser for one session
+MakeStt = Callable[[str | None, str | None], SttProvider]
+
+_LANGS: dict[InputLanguage, tuple[Language, str | None]] = {
+    InputLanguage.en: (Language.en, None),
+    InputLanguage.hi: (Language.hi, None),
+    InputLanguage.ta: (Language.ta, None),
+    InputLanguage.ta_en: (Language.ta, "codemix"),
+    InputLanguage.hi_en: (Language.hi, "codemix"),
+}
 
 
-def _is_stop(message: str) -> bool:
-    try:
-        return json.loads(message).get("type") == "stop"
-    except (ValueError, AttributeError):
-        return False
+def spelling_hint(keyterms: Sequence[str]) -> str | None:
+    """Whisper takes no keyterms, but follows the spelling of its prompt."""
+    kept: list[str] = []
+    for term in keyterms:
+        if len(", ".join([*kept, term])) > HINT_CHARS:
+            break
+        kept.append(term)
+    return f"Names and words: {', '.join(kept)}." if kept else None
 
 
-async def relay_chunked(
-    client: AsyncIterator[bytes | str],
-    send: Send,
-    *,
-    stt: SttProvider,
-    lang: str,
-    every: float = 3.0,
-    final_stt: SttProvider | None = None,
-) -> str:
-    """Run one streaming session over a batch provider. Ends with exactly one final or one
-    error event. Returns the final transcript (not logged: it may contain client details)."""
-    try:
-        language, _mode = parse_lang(lang)
-    except ValueError as e:
-        await send({"type": "error", "message": str(e)})
-        return ""
+class _ChunkedSession:
+    def __init__(self, stt: SttProvider, language: Language, every: float) -> None:
+        self._stt, self._language = stt, language
+        self._pcm = bytearray()
+        self._heard = ""
+        self._step = int(every * BYTES_PER_SECOND)
+        self._next_at = self._step
+        self._partial: asyncio.Task[None] | None = None
+        self._out: asyncio.Queue[SttEvent | ProviderError | None] = asyncio.Queue()
 
-    pcm = bytearray()
-    heard = ""
-    step = int(every * BYTES_PER_SECOND)
-    next_at = step
-
-    async def transcribe(provider: SttProvider = stt) -> str:
-        return await provider.transcribe(
-            pcm_to_wav(bytes(pcm)), language=language, mime="audio/wav"
+    async def _transcribe(self) -> str:
+        return await self._stt.transcribe(
+            pcm_to_wav(bytes(self._pcm)), language=self._language, mime="audio/wav"
         )
 
-    partial: asyncio.Task[None] | None = None
+    async def _preview(self) -> None:
+        with contextlib.suppress(ProviderError):  # the final pass decides
+            text = await self._transcribe()
+            if text and len(text) >= len(self._heard) // 2:  # ignore a shorter, worse re-read
+                self._heard = text
+                self._out.put_nowait(SttEvent(text, committed=False))
 
-    async def update() -> None:
-        nonlocal heard
-        with contextlib.suppress(ProviderError):
-            text = await transcribe()
-            if text and len(text) >= len(heard) // 2:  # ignore a shorter, worse re-read
-                heard = text
-                await send({"type": "partial", "text": heard})
+    async def send(self, pcm16: bytes) -> None:
+        self._pcm.extend(pcm16)
+        size = len(self._pcm)
+        if size >= self._next_at and (self._partial is None or self._partial.done()):
+            slow = size >= 12 * BYTES_PER_SECOND  # past 12 s: a preview every 6 s
+            self._next_at = size + (2 * self._step if slow else self._step)
+            self._partial = asyncio.create_task(self._preview())
 
-    async for msg in client:
-        if isinstance(msg, str):
-            if _is_stop(msg):
-                break
-            continue
-        pcm.extend(msg)
-        if len(pcm) > MAX_SECONDS * BYTES_PER_SECOND:
-            break
-        if len(pcm) >= next_at and (partial is None or partial.done()):
-            slow = len(pcm) >= 12 * BYTES_PER_SECOND  # past 12 s: a preview every 6 s
-            next_at = len(pcm) + (2 * step if slow else step)
-            partial = asyncio.create_task(update())
+    async def finish(self) -> None:
+        if self._partial is not None:
+            await self._partial  # its partial goes out before the final, never after
+        if len(self._pcm) >= BYTES_PER_SECOND // 4:  # under 0.25 s: nothing was said
+            try:
+                final = await self._transcribe()
+            except ProviderError as e:
+                self._out.put_nowait(e)
+                return
+            self._out.put_nowait(SttEvent(final or self._heard, committed=True))
+        self._out.put_nowait(None)
 
-    if partial is not None:
-        await partial  # its partial goes out before the final, never after
-    if len(pcm) < BYTES_PER_SECOND // 4:  # under 0.25 s: nothing was said
-        await send({"type": "final", "text": heard})
-        return heard
-    try:
-        final = await transcribe(final_stt or stt)
-    except ProviderError:
-        if heard:
-            await send({"type": "final", "text": heard})  # keep what was heard
-            return heard
-        await send({"type": "error", "message": "Live transcription unavailable"})
-        raise
-    await send({"type": "final", "text": final or heard})
-    return final or heard
+    async def events(self) -> AsyncIterator[SttEvent]:
+        while (item := await self._out.get()) is not None:
+            if isinstance(item, ProviderError):
+                raise item
+            yield item
+
+    def close(self) -> None:
+        if self._partial is not None:
+            self._partial.cancel()
+
+
+class ChunkedStt:
+    def __init__(self, name: str, make: MakeStt, *, every: float = 3.0) -> None:
+        self.name, self._make, self._every = name, make, every
+
+    @asynccontextmanager
+    async def open(
+        self, language: InputLanguage, *, keyterms: Sequence[str] = ()
+    ) -> AsyncIterator[SttSession]:
+        whisper_language, mode = _LANGS[language]
+        session = _ChunkedSession(
+            self._make(mode, spelling_hint(keyterms)), whisper_language, self._every
+        )
+        try:
+            yield session
+        finally:
+            session.close()

@@ -54,7 +54,9 @@ class FakeLlm:
         self.replies = list(replies) or ["{}"]
         self.schemas: list[dict[str, object]] = []
 
-    async def complete_json(self, *, system: str, user: str, schema: dict[str, object]) -> str:
+    async def complete_json(
+        self, *, system: str, user: str, schema: dict[str, object], **_: object
+    ) -> str:
         self.schemas.append(schema)
         reply = self.replies[0] if len(self.replies) == 1 else self.replies.pop(0)
         if isinstance(reply, Exception):
@@ -64,12 +66,12 @@ class FakeLlm:
 
 @pytest.fixture(autouse=True)
 def _no_real_llm(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr("lawtion.api.understand.get_llm", lambda _s: None)
+    monkeypatch.setattr("lawtion.api.understand.get_live_llm", lambda _s: None)
     monkeypatch.setattr("lawtion.api.drafts.get_llm", lambda _s: None)
 
 
 def use_llm(monkeypatch: pytest.MonkeyPatch, fake: FakeLlm) -> FakeLlm:
-    monkeypatch.setattr("lawtion.api.understand.get_llm", lambda _s: fake)
+    monkeypatch.setattr("lawtion.api.understand.get_live_llm", lambda _s: fake)
     return fake
 
 

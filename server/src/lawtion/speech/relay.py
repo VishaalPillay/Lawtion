@@ -1,113 +1,54 @@
-"""`WS /ws/stt` relay: browser PCM -> Sarvam realtime -> transcript events back.
+"""`WS /ws/stt` relay: browser PCM -> a `StreamingSttProvider` -> transcript events back.
 
-Matches the protocol workstream A's client speaks (web/src/lib/audio/README.md):
+Matches the protocol the web client speaks (web/src/lib/audio/README.md):
 
-    connect   /ws/stt?lang=en-IN|ta-IN|codemix&sample_rate=16000
+    connect   /ws/stt?lang=en|hi|ta|ta_en|hi_en&sample_rate=16000   (or en-IN|ta-IN|codemix)
     client -> binary Int16 LE mono PCM, 16 kHz, ~100 ms per frame
     client -> text   {"type":"stop"}            no more audio after it
     server -> text   {"type":"partial","text"}  the WHOLE transcript so far, any number of times
-    server -> text   {"type":"final","text"}    exactly once, then the server closes
-    server -> text   {"type":"error","message"} then close
+    server -> text   {"type":"final","text"}    exactly once
+    server -> text   {"type":"error","message"} only if nothing was heard
 
-Sarvam emits one `transcript.final` per VAD segment, so we keep the committed segments and
-always send the full text. The route (workstream C) only adapts its socket to `relay()`:
-
-    async def ws_stt(ws: WebSocket, lang: str = "en-IN"):
-        await ws.accept()
-        async def incoming():
-            while True:
-                m = await ws.receive()
-                if m["type"] == "websocket.disconnect":
-                    return
-                yield m.get("bytes") or m.get("text") or b""
-        await relay(incoming(), ws.send_json, api_key=..., lang=lang, model=settings.stt_model)
-        await ws.close()
-
-The API key never reaches the browser and audio is never stored.
+The engines are tried in order. The audio is kept in memory while the session runs, so when
+one fails the next hears it from the start; it is never stored or logged, and the vendors'
+keys never reach the browser.
 """
 
 import asyncio
+import contextlib
 import json
-from collections.abc import AsyncIterator, Awaitable, Callable
-from contextlib import AbstractAsyncContextManager
-from typing import Any, Protocol
+from collections.abc import AsyncIterator, Awaitable, Callable, Sequence
+from typing import Any
 
-from lawtion.domain.schemas import Language
-from lawtion.providers.base import ProviderError
-from lawtion.providers.sarvam import audio_frame, realtime_url
+import structlog
+
+from lawtion.domain.schemas import InputLanguage
+from lawtion.providers.base import ProviderError, StreamingSttProvider, Transcript
+
+log = structlog.get_logger()
 
 ClientEvent = dict[str, Any]
 Send = Callable[[ClientEvent], Awaitable[None]]
 
-# Client `lang` -> (our language, Sarvam mode). "codemix" is Tanglish: Tamil + English.
-CLIENT_LANGS: dict[str, tuple[Language, str | None]] = {
-    "en-IN": (Language.en, None),
-    "ta-IN": (Language.ta, None),
-    "hi-IN": (Language.hi, None),
-    "codemix": (Language.ta, "codemix"),
-    # The five input languages (§7.2). A client using these also gets `understood`/`patch`.
-    "en": (Language.en, None),
-    "ta": (Language.ta, None),
-    "hi": (Language.hi, None),
-    "ta_en": (Language.ta, "codemix"),
-    "hi_en": (Language.hi, "codemix"),
+SAMPLE_RATE = 16_000
+MAX_SECONDS = 150  # past the web client's own 120 s cap: never buffer without bound
+FINISH_TIMEOUT_S = 10.0  # after the last frame, an engine that hasn't finished has failed
+
+# Client `lang` -> input language. The three older values stay accepted (§7.2).
+CLIENT_LANGS: dict[str, InputLanguage] = {
+    "en-IN": InputLanguage.en,
+    "ta-IN": InputLanguage.ta,
+    "hi-IN": InputLanguage.hi,
+    "codemix": InputLanguage.ta_en,
+    # The five input languages. A client using these also gets `understood`/`patch`.
+    **{language.value: language for language in InputLanguage},
 }
 
 
-def parse_lang(lang: str) -> tuple[Language, str | None]:
+def parse_lang(lang: str) -> InputLanguage:
     if lang not in CLIENT_LANGS:
         raise ValueError(f"unsupported lang {lang!r}; use one of {', '.join(CLIENT_LANGS)}")
     return CLIENT_LANGS[lang]
-
-
-class TranscriptAccumulator:
-    """Sarvam's per-segment events -> the client's cumulative partials and one final."""
-
-    def __init__(self) -> None:
-        self.committed: list[str] = []
-        self.current = ""
-        self.error: str | None = None
-
-    @property
-    def text(self) -> str:
-        return " ".join(p for p in [*self.committed, self.current] if p).strip()
-
-    def on_upstream(self, raw: str | bytes) -> ClientEvent | None:
-        try:
-            msg = json.loads(raw)
-        except ValueError:
-            return None
-        kind = msg.get("event") or msg.get("type")
-        text = str(msg.get("text") or "").strip()
-        if kind == "transcript.partial":
-            self.current = text
-            return {"type": "partial", "text": self.text}
-        if kind == "transcript.final":
-            if text:
-                self.committed.append(text)
-            self.current = ""
-            return {"type": "partial", "text": self.text}
-        if kind == "error":
-            self.error = str(msg.get("message") or "speech service error")
-            return {"type": "error", "message": self.error}
-        return None
-
-    def final(self) -> ClientEvent:
-        return {"type": "final", "text": self.text}
-
-
-class Upstream(Protocol):
-    async def send(self, message: str) -> None: ...
-    def __aiter__(self) -> AsyncIterator[str | bytes]: ...
-
-
-Connect = Callable[[str, dict[str, str]], AbstractAsyncContextManager[Upstream]]
-
-
-def _sarvam_connect(url: str, headers: dict[str, str]) -> AbstractAsyncContextManager[Upstream]:
-    from websockets.asyncio.client import connect
-
-    return connect(url, additional_headers=headers, open_timeout=5)  # type: ignore[return-value]
 
 
 def _is_stop(message: str) -> bool:
@@ -117,56 +58,118 @@ def _is_stop(message: str) -> bool:
         return False
 
 
+class _Audio:
+    """The client's frames, in order, readable from the start by each engine tried."""
+
+    def __init__(self) -> None:
+        self._frames: list[bytes] = []
+        self._done = False
+        self._more = asyncio.Event()
+
+    async def fill(self, client: AsyncIterator[bytes | str]) -> None:
+        size = 0
+        try:
+            async for message in client:
+                if isinstance(message, str):
+                    if _is_stop(message):
+                        break
+                    continue
+                if message:
+                    self._frames.append(message)
+                    self._more.set()
+                    size += len(message)
+                    if size > MAX_SECONDS * SAMPLE_RATE * 2:
+                        break
+        finally:
+            self._done = True
+            self._more.set()
+
+    async def frames(self) -> AsyncIterator[bytes]:
+        sent = 0
+        while True:
+            while sent < len(self._frames):
+                yield self._frames[sent]
+                sent += 1
+            if self._done:
+                return
+            self._more.clear()
+            await self._more.wait()
+
+
+async def _session(
+    engine: StreamingSttProvider,
+    audio: _Audio,
+    send: Send,
+    heard: Transcript,
+    language: InputLanguage,
+    keyterms: Sequence[str],
+) -> None:
+    """One engine, from the first frame to its last text. Raises `ProviderError`."""
+    finished = False
+    loop = asyncio.get_running_loop()
+    try:
+        async with (
+            engine.open(language, keyterms=keyterms) as session,
+            asyncio.timeout(None) as deadline,
+        ):
+
+            async def speak() -> None:
+                nonlocal finished
+                async for frame in audio.frames():
+                    await session.send(frame)
+                finished = True
+                deadline.reschedule(loop.time() + FINISH_TIMEOUT_S)
+                await session.finish()
+
+            async def listen() -> None:
+                async for event in session.events():
+                    text = heard.add(event)
+                    await send({"type": "partial", "text": text})
+
+            async with asyncio.TaskGroup() as tasks:
+                speaking = tasks.create_task(speak())
+                tasks.create_task(listen()).add_done_callback(lambda _: speaking.cancel())
+    except BaseExceptionGroup as group:  # one task failed and the other was cancelled
+        raise group.exceptions[0] from None
+    except TimeoutError as e:
+        raise ProviderError(f"{engine.name} didn't finish in time") from e
+    if not finished:
+        raise ProviderError(f"{engine.name} stopped before the audio ended")
+
+
 async def relay(
     client: AsyncIterator[bytes | str],
     send: Send,
     *,
-    api_key: str,
-    lang: str,
-    model: str | None = None,
-    connect: Connect = _sarvam_connect,
+    engines: Sequence[StreamingSttProvider],
+    language: InputLanguage,
+    keyterms: Sequence[str] = (),
 ) -> str:
-    """Run one streaming session. Always ends with exactly one final or one error event.
-    Returns the final transcript (not logged: it may contain client details)."""
+    """Run one streaming session. Ends with exactly one final or one error event. Returns the
+    final transcript (not logged: it may contain client details)."""
+    audio = _Audio()
+    filling = asyncio.create_task(audio.fill(client))
+    best = ""  # the most a failed engine heard, kept rather than lost
+    failure = ProviderError("no speech engine")
     try:
-        language, mode = parse_lang(lang)
-    except ValueError as e:
-        await send({"type": "error", "message": str(e)})
-        return ""
-
-    acc = TranscriptAccumulator()
-    url = realtime_url(language, model=model, mode=mode)
-    try:
-        async with connect(url, {"api-subscription-key": api_key}) as upstream:
-
-            async def pump_audio() -> None:
-                async for msg in client:
-                    if isinstance(msg, bytes):
-                        if msg:
-                            await upstream.send(audio_frame(msg))
-                    elif _is_stop(msg):
-                        break
-                # Graceful end: Sarvam flushes the last segment, sends its finals, then closes.
-                await upstream.send(json.dumps({"event": "end"}))
-
-            sender = asyncio.create_task(pump_audio())
+        for engine in engines:
+            heard = Transcript()
             try:
-                async for raw in upstream:
-                    event = acc.on_upstream(raw)
-                    if event:
-                        await send(event)
-                    if acc.error:
-                        return ""
-            finally:
-                sender.cancel()
-    except ProviderError:
-        raise
-    except Exception as e:  # network, handshake, bad key: the client falls back to typing
-        if acc.text:
-            await send(acc.final())  # keep what was heard rather than losing it
-            return acc.text
-        await send({"type": "error", "message": "Live transcription unavailable"})
-        raise ProviderError(f"sarvam realtime failed: {type(e).__name__}") from e
-
-    await send(acc.final())
-    return acc.text
+                await _session(engine, audio, send, heard, language, keyterms)
+            except ProviderError as e:
+                log.warning("stt_engine_failed", engine=engine.name, error=str(e))
+                failure = e
+                best = max(best, heard.text, key=len)
+                continue
+            text = heard.text or best
+            await send({"type": "final", "text": text})
+            return text
+    finally:
+        filling.cancel()
+        with contextlib.suppress(asyncio.CancelledError, Exception):
+            await filling
+    if best:
+        await send({"type": "final", "text": best})
+        return best
+    await send({"type": "error", "message": failure.client_message})
+    raise failure

@@ -1,51 +1,77 @@
-"""`/ws/stt` relay against the protocol in web/src/lib/audio/README.md (fake Sarvam socket)."""
+"""`/ws/stt` relay against the protocol in web/src/lib/audio/README.md: failing over between
+engines, and what the Sarvam adapter asks for. The adapter contract is in
+`test_stt_contract.py`."""
 
 import asyncio
 import itertools
 import json
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Sequence
 from contextlib import asynccontextmanager
 from typing import Any
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
-from lawtion.providers.base import ProviderError
-from lawtion.speech.relay import TranscriptAccumulator, parse_lang, relay
+from lawtion.domain.schemas import InputLanguage
+from lawtion.providers.base import KeyNotSetError, ProviderError, SttEvent, SttSession
+from lawtion.providers.sarvam import SarvamStreamingStt, realtime_url
+from lawtion.speech.relay import parse_lang, relay
+
+STOP = '{"type":"stop"}'
+FRAME = b"\x00" * 3200
 
 
-class FakeSarvam:
-    """Records what the relay sends; replays scripted Sarvam events once audio has ended."""
+class FakeEngine:
+    """An engine that hears `partials` as the frames arrive, then `final`; or fails."""
 
-    def __init__(self, events: list[dict[str, Any]]) -> None:
-        self.events = events
-        self.sent: list[dict[str, Any]] = []
-        self.url = ""
-        self.headers: dict[str, str] = {}
-        self._ended = asyncio.Event()
+    def __init__(
+        self,
+        name: str = "fake",
+        *,
+        partials: Sequence[str] = (),
+        final: str = "",
+        fail_open: ProviderError | None = None,
+        fail_send: bool = False,
+        fail_finish: bool = False,
+        hang: bool = False,
+    ) -> None:
+        self.name, self.partials, self.final = name, list(partials), final
+        self.fail_open, self.fail_send = fail_open, fail_send
+        self.fail_finish, self.hang = fail_finish, hang
+        self.frames: list[bytes] = []
+        self.finished = False
 
-    async def send(self, message: str) -> None:
-        msg = json.loads(message)
-        self.sent.append(msg)
-        if msg.get("event") == "end":
-            self._ended.set()
-
-    def __aiter__(self) -> AsyncIterator[str]:
-        return self._events()
-
-    async def _events(self) -> AsyncIterator[str]:
-        for e in self.events:
-            if e.get("_after_end"):
-                await self._ended.wait()
-            yield json.dumps({k: v for k, v in e.items() if k != "_after_end"})
-
-
-def connector(fake: FakeSarvam):
     @asynccontextmanager
-    async def connect(url: str, headers: dict[str, str]):
-        fake.url, fake.headers = url, headers
-        yield fake
+    async def open(
+        self, language: InputLanguage, *, keyterms: Sequence[str] = ()
+    ) -> AsyncIterator[SttSession]:
+        if self.fail_open:
+            raise self.fail_open
+        engine, queue = self, asyncio.Queue[SttEvent | ProviderError | None]()
 
-    return connect
+        class Session:
+            async def send(self, pcm16: bytes) -> None:
+                if engine.fail_send:
+                    raise ProviderError("send failed")
+                engine.frames.append(pcm16)
+                if len(engine.frames) <= len(engine.partials):
+                    queue.put_nowait(SttEvent(engine.partials[len(engine.frames) - 1], False))
+
+            async def finish(self) -> None:
+                engine.finished = True
+                if engine.fail_finish:
+                    queue.put_nowait(ProviderError("down"))
+                elif not engine.hang:
+                    queue.put_nowait(SttEvent(engine.final, True))
+                    queue.put_nowait(None)
+
+            async def events(self) -> AsyncIterator[SttEvent]:
+                while (item := await queue.get()) is not None:
+                    if isinstance(item, ProviderError):
+                        raise item
+                    yield item
+
+        yield Session()
 
 
 async def client_messages(*msgs: bytes | str) -> AsyncIterator[bytes | str]:
@@ -55,96 +81,145 @@ async def client_messages(*msgs: bytes | str) -> AsyncIterator[bytes | str]:
 
 
 async def run(
-    fake: FakeSarvam, lang: str = "en-IN", msgs: tuple[bytes | str, ...] | None = None
+    *engines: FakeEngine, msgs: tuple[bytes | str, ...] = (FRAME, FRAME, STOP)
 ) -> tuple[list[dict[str, Any]], str]:
     out: list[dict[str, Any]] = []
 
     async def send(e: dict[str, Any]) -> None:
         out.append(e)
 
-    stream = msgs if msgs is not None else (b"\x00" * 3200, b"\x01" * 3200, '{"type":"stop"}')
-    text = await relay(
-        client_messages(*stream), send, api_key="secret", lang=lang, connect=connector(fake)
-    )
+    async with asyncio.timeout(2):
+        text = await relay(client_messages(*msgs), send, engines=engines, language=InputLanguage.en)
     return out, text
 
 
-SEGMENTS = [
-    {"event": "session.begin"},
-    {"event": "transcript.partial", "text": "Ramesh versus"},
-    {"event": "transcript.final", "text": "Ramesh versus Suresh."},
-    {"event": "transcript.partial", "text": "adjourned to", "_after_end": True},
-    {"event": "transcript.final", "text": "adjourned to 14th January."},
-    {"event": "session.end"},
-]
-
-
 async def test_partials_are_cumulative_and_one_final() -> None:
-    fake = FakeSarvam(SEGMENTS)
-    out, text = await run(fake)
+    engine = FakeEngine(partials=["Ramesh", "Ramesh versus"], final="Ramesh versus Suresh.")
+    out, text = await run(engine)
     partials = [e["text"] for e in out if e["type"] == "partial"]
-    assert partials[-1] == "Ramesh versus Suresh. adjourned to 14th January."
     assert all(b.startswith(a) for a, b in itertools.pairwise(partials))
-    finals = [e for e in out if e["type"] == "final"]
-    assert finals == [{"type": "final", "text": "Ramesh versus Suresh. adjourned to 14th January."}]
-    assert out[-1]["type"] == "final"
-    assert text == finals[0]["text"]
+    assert out[-1] == {"type": "final", "text": "Ramesh versus Suresh."}
+    assert sum(e["type"] == "final" for e in out) == 1
+    assert text == "Ramesh versus Suresh."
 
 
-async def test_audio_forwarded_then_end_after_stop() -> None:
-    fake = FakeSarvam(SEGMENTS)
-    await run(fake, msgs=(b"\x00" * 3200, '{"type":"stop"}', b"\x02" * 3200))
-    kinds = [m["event"] for m in fake.sent]
-    assert kinds == ["audio_input", "end"]  # nothing after stop
-    assert fake.headers == {"api-subscription-key": "secret"}
+async def test_no_audio_is_taken_after_stop() -> None:
+    engine = FakeEngine(final="ok")
+    await run(engine, msgs=(FRAME, STOP, b"\x02" * 3200))
+    assert engine.frames == [FRAME]
+    assert engine.finished
+
+
+async def test_a_backup_engine_hears_everything_from_the_start() -> None:
+    first = FakeEngine("first", partials=["Ramesh"], fail_finish=True)
+    second = FakeEngine("second", final="Ramesh versus Suresh")
+    out, text = await run(first, second, msgs=(FRAME, b"\x01" * 3200, STOP))
+    assert second.frames == [FRAME, b"\x01" * 3200]
+    assert out[-1] == {"type": "final", "text": "Ramesh versus Suresh"}
+    assert text == "Ramesh versus Suresh"
 
 
 @pytest.mark.parametrize(
-    ("lang", "want_code", "want_mode"),
-    [("en-IN", "en-IN", None), ("ta-IN", "ta-IN", None), ("codemix", "ta-IN", "codemix")],
+    "broken",
+    [{"fail_open": ProviderError("no network")}, {"fail_send": True}],
+    ids=["cannot-connect", "cannot-send"],
 )
-async def test_lang_mapping(lang: str, want_code: str, want_mode: str | None) -> None:
-    fake = FakeSarvam([{"event": "session.end"}])
-    await run(fake, lang=lang)
-    assert f"language_code={want_code}" in fake.url
-    assert ("mode=codemix" in fake.url) == (want_mode == "codemix")
-    assert "sample_rate=16000" in fake.url
+async def test_an_engine_that_breaks_is_passed_over(broken: dict[str, Any]) -> None:
+    out, _ = await run(FakeEngine("broken", **broken), FakeEngine("ok", final="heard"))
+    assert out[-1] == {"type": "final", "text": "heard"}
 
 
-async def test_bad_lang_is_an_error_event() -> None:
-    out, _ = await run(FakeSarvam([]), lang="fr-FR")
-    assert out[0]["type"] == "error"
+async def test_an_engine_that_never_finishes_is_given_up(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("lawtion.speech.relay.FINISH_TIMEOUT_S", 0.05)
+    out, _ = await run(FakeEngine("stuck", hang=True), FakeEngine("ok", final="heard"))
+    assert out[-1] == {"type": "final", "text": "heard"}
 
 
-async def test_upstream_error_event_ends_without_final() -> None:
-    fake = FakeSarvam([{"event": "error", "message": "invalid_subscription_key"}])
-    out, _ = await run(fake)
-    assert [e["type"] for e in out] == ["error"]
+async def test_what_was_heard_is_kept_when_every_engine_fails() -> None:
+    out, text = await run(FakeEngine(partials=["adjourned to 14th"], fail_finish=True))
+    assert out[-1] == {"type": "final", "text": "adjourned to 14th"}
+    assert text == "adjourned to 14th"
 
 
-async def test_connection_failure_is_provider_error_with_client_error() -> None:
+@pytest.mark.parametrize(
+    ("failure", "message"),
+    [
+        (ProviderError("no network"), "Live transcription unavailable"),
+        (KeyNotSetError("rejected"), "key not set"),
+    ],
+)
+async def test_nothing_heard_is_one_error_event(failure: ProviderError, message: str) -> None:
     out: list[dict[str, Any]] = []
 
     async def send(e: dict[str, Any]) -> None:
         out.append(e)
 
-    @asynccontextmanager
-    async def broken(url: str, headers: dict[str, str]):
-        raise OSError("no network")
-        yield  # pragma: no cover
-
     with pytest.raises(ProviderError):
-        await relay(client_messages(b"\x00"), send, api_key="k", lang="en-IN", connect=broken)
-    assert out == [{"type": "error", "message": "Live transcription unavailable"}]
+        await relay(
+            client_messages(FRAME, STOP),
+            send,
+            engines=[FakeEngine(fail_open=failure)],
+            language=InputLanguage.en,
+        )
+    assert out == [{"type": "error", "message": message}]
 
 
-def test_accumulator_ignores_noise() -> None:
-    acc = TranscriptAccumulator()
-    assert acc.on_upstream("not json") is None
-    assert acc.on_upstream('{"event": "vad.speech_start"}') is None
-    assert acc.final() == {"type": "final", "text": ""}
+# --- Sarvam realtime --------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("language", "code", "mode"),
+    [
+        (InputLanguage.en, "en-IN", "transcribe"),
+        (InputLanguage.ta, "ta-IN", "transcribe"),
+        (InputLanguage.hi, "hi-IN", "transcribe"),
+        (InputLanguage.ta_en, "ta-IN", "codemix"),
+        (InputLanguage.hi_en, "hi-IN", "codemix"),
+    ],
+)
+def test_sarvam_language_and_mode(language: InputLanguage, code: str, mode: str) -> None:
+    params = parse_qs(urlsplit(realtime_url(language)).query)
+    assert (params["language_code"], params["mode"]) == ([code], [mode])
+    assert params["sample_rate"] == ["16000"]
+    assert "model" not in params  # unset: Sarvam's own default
+
+
+def test_sarvam_keyterms_are_a_json_array_for_saaras_v4_only() -> None:
+    url = realtime_url(InputLanguage.ta, keyterms=["செல்வி", "Kannan"])
+    assert json.loads(parse_qs(urlsplit(url).query)["keyterms"][0]) == ["செல்வி", "Kannan"]
+    assert "keyterms" not in realtime_url(
+        InputLanguage.ta, model="saaras:v3-realtime", keyterms=["Kannan"]
+    )
+
+
+async def test_sarvam_sends_the_key_in_a_header_and_carries_on_past_warnings() -> None:
+    seen: dict[str, str] = {}
+
+    class Socket:
+        async def send(self, message: str) -> None: ...
+
+        async def __aiter__(self) -> AsyncIterator[str]:
+            await asyncio.sleep(0.01)
+            yield json.dumps({"event": "error", "code": "chunk_too_large", "is_fatal": False})
+            yield json.dumps({"event": "transcript.final", "text": "adjourned"})
+            yield json.dumps({"event": "session.end"})
+
+    @asynccontextmanager
+    async def connect(url: str, headers: dict[str, str]) -> AsyncIterator[Socket]:
+        seen.update(headers)
+        assert "secret" not in url
+        yield Socket()
+
+    engine = SarvamStreamingStt("secret", connect=connect)
+    async with engine.open(InputLanguage.en) as session:
+        await session.finish()
+        assert [e.text async for e in session.events()] == ["adjourned"]
+    assert seen == {"api-subscription-key": "secret"}
 
 
 def test_parse_lang() -> None:
+    assert parse_lang("codemix") is InputLanguage.ta_en
+    assert parse_lang("ta-IN") is InputLanguage.ta
+    assert parse_lang("hi_en") is InputLanguage.hi_en
     with pytest.raises(ValueError, match="unsupported"):
-        parse_lang("xx")
+        parse_lang("fr-FR")

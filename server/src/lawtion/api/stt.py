@@ -1,8 +1,10 @@
 """Speech to text: batch upload and the streaming relay.
 
-Audio is never stored and never logged. Audio reaches Sarvam only when a key is set AND the
-workspace has given AI consent (DPDP). Without either, callers fall back to the browser's
-speech recognition or typing: nothing here crashes or hangs.
+Audio is never stored and never logged. Audio and diary names reach a speech vendor only when
+a key is set AND the workspace has given AI consent (DPDP). Without either, callers fall back
+to the browser's speech recognition or typing: nothing here crashes or hangs.
+
+Which engine hears which input language is a setting (`providers.factory.stt_engines`).
 
 A client that connects with an input language (`en`, `hi`, `ta`, `ta_en`, `hi_en`) also gets
 the understanding on the same socket (§7.2, D49): `understood` after `final`, then `patch`
@@ -32,11 +34,10 @@ from lawtion.domain.schemas import (
     UnderstoodEvent,
 )
 from lawtion.matching import names_hint
-from lawtion.providers.base import ProviderError
-from lawtion.providers.factory import get_stt, get_stt_with_fallback
-from lawtion.providers.registry import KEY_NOT_SET
-from lawtion.speech.chunked import relay_chunked
-from lawtion.speech.relay import CLIENT_LANGS, relay
+from lawtion.providers.base import KEY_NOT_SET, NEEDS_CONSENT, ProviderError
+from lawtion.providers.factory import get_stt_with_fallback, stt_engines
+from lawtion.speech.keyterms import session_keyterms
+from lawtion.speech.relay import parse_lang, relay
 from lawtion.understand import engine
 from lawtion.understand.context import cache
 
@@ -44,7 +45,6 @@ log = structlog.get_logger()
 router = APIRouter(tags=["speech"])
 
 MAX_AUDIO_BYTES = 10 * 1024 * 1024
-NEEDS_CONSENT = "AI consent not given"
 
 
 @router.post("/stt")
@@ -56,7 +56,7 @@ async def transcribe(
     language: Annotated[Language, Form()] = Language.en,
 ) -> SttResult:
     """Batch audio -> transcript: the fallback path and the offline outbox."""
-    if get_stt(settings) is None:
+    if get_stt_with_fallback(settings) is None:
         raise HTTPException(503, KEY_NOT_SET)
     if workspace is None or not workspace.ai_consent:
         raise HTTPException(403, NEEDS_CONSENT)
@@ -123,24 +123,22 @@ async def stt_stream(
     sample_rate: int = 16000,
     case_id: UUID | None = None,
 ) -> None:
-    """Browser PCM -> Sarvam realtime (or Groq Whisper, re-read every few seconds) ->
-    partial/final transcripts (web/src/lib/audio/README.md)."""
+    """Browser PCM -> the speech engine for `lang` -> partial/final transcripts
+    (web/src/lib/audio/README.md)."""
     await ws.accept()
-    key = settings.sarvam_api_key
-    mode = CLIENT_LANGS[lang][1] if lang in CLIENT_LANGS else None
-    batch = get_stt(settings, mode=mode)
-    use_sarvam = settings.stt_provider == "sarvam" and key is not None
-    if not use_sarvam and (settings.stt_provider != "groq" or batch is None):
+    try:
+        language = parse_lang(lang)
+    except ValueError as e:
+        return await _fail(ws, str(e))
+    engines = stt_engines(settings, language)
+    if not engines:
         return await _fail(ws, KEY_NOT_SET)
     if workspace is None or not workspace.ai_consent:
         return await _fail(ws, NEEDS_CONSENT)
     if sample_rate != 16000:
         return await _fail(ws, "Only 16 kHz audio is supported")
-    final_stt = None
-    if batch is not None:  # Whisper takes a spelling hint; Sarvam's realtime API doesn't
-        hint = await _hint(session, workspace.id)
-        batch = get_stt(settings, mode=mode, hint=hint)
-        final_stt = get_stt_with_fallback(settings, mode=mode, hint=hint)
+    context, _ = await cache.get(session, workspace.id)
+    keyterms = session_keyterms(context.cases, today=engine.today_in_india(), case_id=case_id)
 
     async def incoming() -> AsyncIterator[bytes | str]:
         while True:
@@ -163,16 +161,7 @@ async def stt_stream(
             await _preview(event["text"])
 
     try:
-        if use_sarvam and key is not None:
-            await relay(
-                incoming(),
-                send,
-                api_key=key.get_secret_value(),
-                lang=lang,
-                model=settings.stt_model,
-            )
-        elif batch is not None:  # Groq Whisper: no streaming API, re-read every few seconds
-            await relay_chunked(incoming(), send, stt=batch, lang=lang, final_stt=final_stt)
+        await relay(incoming(), send, engines=engines, language=language, keyterms=keyterms)
     except ProviderError:
         pass  # relay already told the client; it falls back to typing
     except (WebSocketDisconnect, RuntimeError):
