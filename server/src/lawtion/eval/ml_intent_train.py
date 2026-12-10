@@ -85,10 +85,11 @@ def load_holdout(kind: str) -> list[Example]:
     return out
 
 
-def load_blind(kind: str) -> list[Example]:
+def load_blind(kind: str, folder: str = "blind") -> list[Example]:
     """fixtures/eval/blind/<kind>.jsonl: a second test set, written apart from the training data
-    and never used to choose settings, the temperature or new training lines."""
-    path = ROOT / "blind" / f"{kind}.jsonl"
+    and never used to choose settings, the temperature or new training lines.
+    fixtures/eval/dev2/<kind>.jsonl (same format): the set those are chosen on."""
+    path = ROOT / folder / f"{kind}.jsonl"
     if not path.exists():
         return []
     rows = [
@@ -382,16 +383,18 @@ def run(
     holdout = load_holdout(kind)
     dev, test = split_holdout(holdout)
     blind = load_blind(kind)
+    dev2 = load_blind(kind, "dev2")
     raw = load_train(kind)
-    train = drop_near_holdout(raw, holdout + blind)
+    train = drop_near_holdout(raw, holdout + blind + dev2)
     if aug:
         train = augment(train)
     counts = Counter(e.lang for e in train)
     print(
         f"{kind}: {len(train)} training lines ({len(raw)} written, "
-        f"{len(raw) - len(drop_near_holdout(raw, holdout + blind))} dropped as near a test line"
+        f"{len(raw) - len(drop_near_holdout(raw, holdout + blind + dev2))} dropped as near "
+        "a test line"
         f"{', plus noisy copies' if aug else ''}); dev {len(dev)}, test {len(test)}, "
-        f"blind {len(blind)}"
+        f"dev2 {len(dev2)}, blind {len(blind)}"
     )
     print("  per language: " + ", ".join(f"{g} {counts[g]}" for g in LANGS))
 
@@ -400,17 +403,18 @@ def run(
         kw["min_count"] = min_count  # fewer rare features: a smaller file
     if do_sweep:
         print("  sweep on dev:")
-        kw = sweep(name, train, labels, dev)
+        kw = sweep(name, train, labels, dev2 or dev)
         print(f"  chose {kw}")
     model = fit(name, train, labels, **kw)
-    t = calibrate(model, dev)
+    t = calibrate(model, dev2 or dev)
     model = scaled(model, t)
-    print(f"  temperature {t} (from dev)")
+    print(f"  temperature {t} (from {'dev2' if dev2 else 'dev'})")
 
     def a_proba(e: Example) -> dict[str, float]:
         return model.proba(e.x)
 
-    splits = [("dev", dev), ("test", test)] + ([("blind", blind)] if blind else [])
+    splits = [("dev", dev), ("dev2", dev2), ("test", test), ("blind", blind)]
+    splits = [(n, rows) for n, rows in splits if rows]
     for split_name, rows in splits:
         scores = {"A: one model": score(a_proba, rows)}
         if compare:
