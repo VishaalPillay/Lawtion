@@ -85,6 +85,20 @@ def load_holdout(kind: str) -> list[Example]:
     return out
 
 
+def load_blind(kind: str) -> list[Example]:
+    """fixtures/eval/blind/<kind>.jsonl: a second test set, written apart from the training data
+    and never used to choose settings, the temperature or new training lines."""
+    path = ROOT / "blind" / f"{kind}.jsonl"
+    if not path.exists():
+        return []
+    rows = [
+        json.loads(line)
+        for line in path.read_text(encoding="utf-8").splitlines()
+        if line.strip() and not line.startswith("#")
+    ]
+    return [Example(r["lang"], r["label"], r["text"], _x(r["text"])) for r in rows]
+
+
 def drop_near_holdout(train: list[Example], holdout: list[Example]) -> list[Example]:
     """Keep the test honest: no training line may be (almost) a hold-out line."""
     held = [_norm(h.text) for h in holdout]
@@ -367,15 +381,17 @@ def run(
     name = "intent" if kind == "intent" else "question_type"
     holdout = load_holdout(kind)
     dev, test = split_holdout(holdout)
+    blind = load_blind(kind)
     raw = load_train(kind)
-    train = drop_near_holdout(raw, holdout)
+    train = drop_near_holdout(raw, holdout + blind)
     if aug:
         train = augment(train)
     counts = Counter(e.lang for e in train)
     print(
         f"{kind}: {len(train)} training lines ({len(raw)} written, "
-        f"{len(raw) - len(drop_near_holdout(raw, holdout))} dropped as near the hold-out"
-        f"{', plus noisy copies' if aug else ''}); dev {len(dev)}, test {len(test)}"
+        f"{len(raw) - len(drop_near_holdout(raw, holdout + blind))} dropped as near a test line"
+        f"{', plus noisy copies' if aug else ''}); dev {len(dev)}, test {len(test)}, "
+        f"blind {len(blind)}"
     )
     print("  per language: " + ", ".join(f"{g} {counts[g]}" for g in LANGS))
 
@@ -394,7 +410,8 @@ def run(
     def a_proba(e: Example) -> dict[str, float]:
         return model.proba(e.x)
 
-    for split_name, rows in (("dev", dev), ("test", test)):
+    splits = [("dev", dev), ("test", test)] + ([("blind", blind)] if blind else [])
+    for split_name, rows in splits:
         scores = {"A: one model": score(a_proba, rows)}
         if compare:
             scores["B: per lang"] = score(candidate_b(name, train, labels), rows)
@@ -419,6 +436,11 @@ def run(
             "holdout_accuracy": round(s_all.right / s_all.n, 4),
             "holdout_by_language": {g: round(r / n, 4) for g, (r, n) in s_all.by_lang.items() if n},
             "confidently_wrong": round(s_all.sure_wrong / s_all.n, 4),
+            **(
+                {"blind_accuracy": round(s_blind.right / s_blind.n, 4)}
+                if (s_blind := score(a_proba, blind)).n
+                else {}
+            ),
             "features": len(model.weights),
         }
         path = MODELS_DIR / f"{name}.json"
