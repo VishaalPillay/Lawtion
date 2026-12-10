@@ -199,6 +199,66 @@
         }
       }
     },
+    "/api/understand": {
+      "post": {
+        "tags": [
+          "understand"
+        ],
+        "summary": "Understand",
+        "description": "Transcript -> UnderstandResult. Works without a session, like /api/drafts/extract.",
+        "operationId": "understand_api_understand_post",
+        "parameters": [
+          {
+            "name": "lawtion_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lawtion Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnderstandRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnderstandResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/session/demo": {
       "post": {
         "tags": [
@@ -1172,6 +1232,91 @@
   },
   "components": {
     "schemas": {
+      "Answer": {
+        "properties": {
+          "answer_text": {
+            "type": "string",
+            "title": "Answer Text"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AnswerItem"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "speech_lang": {
+            "$ref": "#/components/schemas/Language",
+            "default": "en"
+          }
+        },
+        "type": "object",
+        "required": [
+          "answer_text"
+        ],
+        "title": "Answer",
+        "description": "Built only from the lawyer's own diary rows. Never stored."
+      },
+      "AnswerItem": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "case_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Id"
+          },
+          "on_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "On Date"
+          },
+          "amount_paise": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount Paise"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title"
+        ],
+        "title": "AnswerItem",
+        "description": "One diary row behind an answer."
+      },
       "Body_transcribe_api_stt_post": {
         "properties": {
           "audio": {
@@ -1342,6 +1487,17 @@
           },
           "tts": {
             "$ref": "#/components/schemas/CapabilityStatus"
+          },
+          "stt_languages": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/CapabilityStatus"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/InputLanguage"
+            },
+            "type": "object",
+            "title": "Stt Languages",
+            "description": "The speech engine serving each input language. Empty: use `stt`."
           }
         },
         "type": "object",
@@ -1747,6 +1903,23 @@
         ],
         "title": "CaseMatchStatus"
       },
+      "CaseStage": {
+        "type": "string",
+        "enum": [
+          "pre_filing",
+          "filed",
+          "notice",
+          "pleadings",
+          "evidence",
+          "arguments",
+          "orders",
+          "disposed",
+          "execution",
+          "appeal"
+        ],
+        "title": "CaseStage",
+        "description": "One stage list for all case types (§13.4)."
+      },
       "CaseSummary": {
         "properties": {
           "id": {
@@ -1900,6 +2073,15 @@
         ],
         "title": "CaseSummary",
         "description": "One case as shown in lists: enough for the shelf, the cause list and search results."
+      },
+      "CaseType": {
+        "type": "string",
+        "enum": [
+          "criminal",
+          "civil",
+          "family"
+        ],
+        "title": "CaseType"
       },
       "ClientMessageOut": {
         "properties": {
@@ -2059,6 +2241,35 @@
           "description"
         ],
         "title": "ConfirmedTask"
+      },
+      "ContactDraft": {
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/Extracted_str_"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Extracted_ContactRole_"
+          },
+          "relation": {
+            "$ref": "#/components/schemas/Extracted_str_"
+          },
+          "phone": {
+            "$ref": "#/components/schemas/Extracted_str_"
+          }
+        },
+        "type": "object",
+        "title": "ContactDraft",
+        "description": "Someone else connected to the case: family, surety, witness."
+      },
+      "ContactRole": {
+        "type": "string",
+        "enum": [
+          "family",
+          "surety",
+          "witness",
+          "other"
+        ],
+        "title": "ContactRole"
       },
       "CorrectRequest": {
         "properties": {
@@ -2278,6 +2489,17 @@
         ],
         "title": "DraftTask"
       },
+      "EarningsPeriod": {
+        "type": "string",
+        "enum": [
+          "today",
+          "this_week",
+          "this_month",
+          "last_month",
+          "this_year"
+        ],
+        "title": "EarningsPeriod"
+      },
       "ExtractRequest": {
         "properties": {
           "transcript": {
@@ -2323,6 +2545,314 @@
         ],
         "title": "ExtractRequest"
       },
+      "Extracted_CaseStage_": {
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CaseStage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/FieldStatus",
+            "default": "missing"
+          },
+          "evidence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence",
+            "description": "Transcript span the value came from. Required unless missing."
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note",
+            "description": "Why it is inferred/ambiguous, for the UI."
+          }
+        },
+        "type": "object",
+        "title": "Extracted[CaseStage]"
+      },
+      "Extracted_CaseType_": {
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CaseType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/FieldStatus",
+            "default": "missing"
+          },
+          "evidence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence",
+            "description": "Transcript span the value came from. Required unless missing."
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note",
+            "description": "Why it is inferred/ambiguous, for the UI."
+          }
+        },
+        "type": "object",
+        "title": "Extracted[CaseType]"
+      },
+      "Extracted_ContactRole_": {
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContactRole"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/FieldStatus",
+            "default": "missing"
+          },
+          "evidence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence",
+            "description": "Transcript span the value came from. Required unless missing."
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note",
+            "description": "Why it is inferred/ambiguous, for the UI."
+          }
+        },
+        "type": "object",
+        "title": "Extracted[ContactRole]"
+      },
+      "Extracted_EarningsPeriod_": {
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EarningsPeriod"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/FieldStatus",
+            "default": "missing"
+          },
+          "evidence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence",
+            "description": "Transcript span the value came from. Required unless missing."
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note",
+            "description": "Why it is inferred/ambiguous, for the UI."
+          }
+        },
+        "type": "object",
+        "title": "Extracted[EarningsPeriod]"
+      },
+      "Extracted_FeeKind_": {
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FeeKind"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/FieldStatus",
+            "default": "missing"
+          },
+          "evidence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence",
+            "description": "Transcript span the value came from. Required unless missing."
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note",
+            "description": "Why it is inferred/ambiguous, for the UI."
+          }
+        },
+        "type": "object",
+        "title": "Extracted[FeeKind]"
+      },
+      "Extracted_Language_": {
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Language"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/FieldStatus",
+            "default": "missing"
+          },
+          "evidence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence",
+            "description": "Transcript span the value came from. Required unless missing."
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note",
+            "description": "Why it is inferred/ambiguous, for the UI."
+          }
+        },
+        "type": "object",
+        "title": "Extracted[Language]"
+      },
+      "Extracted_OurSide_": {
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OurSide"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/FieldStatus",
+            "default": "missing"
+          },
+          "evidence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence",
+            "description": "Transcript span the value came from. Required unless missing."
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note",
+            "description": "Why it is inferred/ambiguous, for the UI."
+          }
+        },
+        "type": "object",
+        "title": "Extracted[OurSide]"
+      },
       "Extracted_Outcome_": {
         "properties": {
           "value": {
@@ -2366,6 +2896,50 @@
         },
         "type": "object",
         "title": "Extracted[Outcome]"
+      },
+      "Extracted_PaymentMethod_": {
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PaymentMethod"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/FieldStatus",
+            "default": "missing"
+          },
+          "evidence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence",
+            "description": "Transcript span the value came from. Required unless missing."
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note",
+            "description": "Why it is inferred/ambiguous, for the UI."
+          }
+        },
+        "type": "object",
+        "title": "Extracted[PaymentMethod]"
       },
       "Extracted_TaskOwner_": {
         "properties": {
@@ -2457,6 +3031,51 @@
         "type": "object",
         "title": "Extracted[date]"
       },
+      "Extracted_int_": {
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "status": {
+            "$ref": "#/components/schemas/FieldStatus",
+            "default": "missing"
+          },
+          "evidence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence",
+            "description": "Transcript span the value came from. Required unless missing."
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note",
+            "description": "Why it is inferred/ambiguous, for the UI."
+          }
+        },
+        "type": "object",
+        "title": "Extracted[int]"
+      },
       "Extracted_str_": {
         "properties": {
           "value": {
@@ -2510,6 +3129,51 @@
           "merged"
         ],
         "title": "ExtractionSource"
+      },
+      "FeeAgreementDraft": {
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/Extracted_FeeKind_"
+          },
+          "appearance_fee_paise": {
+            "$ref": "#/components/schemas/Extracted_int_"
+          },
+          "total_paise": {
+            "$ref": "#/components/schemas/Extracted_int_"
+          },
+          "instalments": {
+            "items": {
+              "$ref": "#/components/schemas/FeeInstalmentDraft"
+            },
+            "type": "array",
+            "title": "Instalments"
+          }
+        },
+        "type": "object",
+        "title": "FeeAgreementDraft"
+      },
+      "FeeInstalmentDraft": {
+        "properties": {
+          "due_at_stage": {
+            "$ref": "#/components/schemas/Extracted_CaseStage_",
+            "description": "The stage it falls due at. Status ok with a null value: due now, at intake."
+          },
+          "amount_paise": {
+            "$ref": "#/components/schemas/Extracted_int_"
+          }
+        },
+        "type": "object",
+        "title": "FeeInstalmentDraft"
+      },
+      "FeeKind": {
+        "type": "string",
+        "enum": [
+          "per_appearance",
+          "per_stage",
+          "fixed"
+        ],
+        "title": "FeeKind",
+        "description": "No contingency kind: Bar Council rules ban success fees."
       },
       "FieldStatus": {
         "type": "string",
@@ -2692,6 +3356,29 @@
         "title": "HearingEntryOut",
         "description": "A confirmed hearing as stored."
       },
+      "InputLanguage": {
+        "type": "string",
+        "enum": [
+          "en",
+          "hi",
+          "ta",
+          "ta_en",
+          "hi_en"
+        ],
+        "title": "InputLanguage",
+        "description": "What the lawyer speaks to the mic (D46). Separate from a client's `Language`."
+      },
+      "Intent": {
+        "type": "string",
+        "enum": [
+          "new_case",
+          "hearing_update",
+          "payment",
+          "question",
+          "unclear"
+        ],
+        "title": "Intent"
+      },
       "JsonValue": {},
       "Language": {
         "type": "string",
@@ -2700,7 +3387,8 @@
           "ta",
           "hi"
         ],
-        "title": "Language"
+        "title": "Language",
+        "description": "The language of a client message (and of a hearing draft today)."
       },
       "MessageRequest": {
         "properties": {
@@ -2722,6 +3410,85 @@
         ],
         "title": "MessageSource"
       },
+      "NewCaseDraft": {
+        "properties": {
+          "transcript": {
+            "type": "string",
+            "title": "Transcript"
+          },
+          "input_language": {
+            "$ref": "#/components/schemas/InputLanguage",
+            "default": "en"
+          },
+          "petitioner": {
+            "$ref": "#/components/schemas/Extracted_str_"
+          },
+          "respondent": {
+            "$ref": "#/components/schemas/Extracted_str_"
+          },
+          "our_side": {
+            "$ref": "#/components/schemas/Extracted_OurSide_"
+          },
+          "client_name": {
+            "$ref": "#/components/schemas/Extracted_str_"
+          },
+          "client_phone": {
+            "$ref": "#/components/schemas/Extracted_str_",
+            "description": "E.164"
+          },
+          "client_language": {
+            "$ref": "#/components/schemas/Extracted_Language_"
+          },
+          "case_type": {
+            "$ref": "#/components/schemas/Extracted_CaseType_"
+          },
+          "category": {
+            "$ref": "#/components/schemas/Extracted_str_"
+          },
+          "court_name": {
+            "$ref": "#/components/schemas/Extracted_str_"
+          },
+          "court_hall": {
+            "$ref": "#/components/schemas/Extracted_str_"
+          },
+          "case_number": {
+            "$ref": "#/components/schemas/Extracted_str_"
+          },
+          "next_date": {
+            "$ref": "#/components/schemas/Extracted_date_"
+          },
+          "fee": {
+            "$ref": "#/components/schemas/FeeAgreementDraft"
+          },
+          "advance_paid_paise": {
+            "$ref": "#/components/schemas/Extracted_int_"
+          },
+          "contacts": {
+            "items": {
+              "$ref": "#/components/schemas/ContactDraft"
+            },
+            "type": "array",
+            "title": "Contacts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "transcript"
+        ],
+        "title": "NewCaseDraft",
+        "description": "Unsaved intake after meeting a client."
+      },
+      "OurSide": {
+        "type": "string",
+        "enum": [
+          "petitioner",
+          "respondent",
+          "complainant",
+          "accused",
+          "other"
+        ],
+        "title": "OurSide"
+      },
       "Outcome": {
         "type": "string",
         "enum": [
@@ -2731,6 +3498,106 @@
           "disposed"
         ],
         "title": "Outcome"
+      },
+      "PaymentDraft": {
+        "properties": {
+          "transcript": {
+            "type": "string",
+            "title": "Transcript"
+          },
+          "input_language": {
+            "$ref": "#/components/schemas/InputLanguage",
+            "default": "en"
+          },
+          "client_name": {
+            "$ref": "#/components/schemas/Extracted_str_",
+            "description": "The name as the lawyer said it."
+          },
+          "case_match": {
+            "$ref": "#/components/schemas/CaseMatch"
+          },
+          "amount_paise": {
+            "$ref": "#/components/schemas/Extracted_int_"
+          },
+          "method": {
+            "$ref": "#/components/schemas/Extracted_PaymentMethod_"
+          },
+          "occurred_on": {
+            "$ref": "#/components/schemas/Extracted_date_",
+            "description": "Today (inferred) unless a day was said."
+          },
+          "note": {
+            "$ref": "#/components/schemas/Extracted_str_"
+          }
+        },
+        "type": "object",
+        "required": [
+          "transcript"
+        ],
+        "title": "PaymentDraft",
+        "description": "Unsaved \"Murugan paid 2,000 by UPI\". A payment belongs to one case."
+      },
+      "PaymentMethod": {
+        "type": "string",
+        "enum": [
+          "cash",
+          "upi",
+          "bank",
+          "cheque",
+          "other"
+        ],
+        "title": "PaymentMethod"
+      },
+      "QueryType": {
+        "type": "string",
+        "enum": [
+          "day_schedule",
+          "next_date",
+          "case_status",
+          "money_owed",
+          "earnings",
+          "tasks_due",
+          "lapsed_cases",
+          "unknown",
+          "advice"
+        ],
+        "title": "QueryType",
+        "description": "The only questions the mic answers (§9). The AI never queries the database."
+      },
+      "QuestionPlan": {
+        "properties": {
+          "query_type": {
+            "$ref": "#/components/schemas/QueryType"
+          },
+          "day": {
+            "$ref": "#/components/schemas/Extracted_date_"
+          },
+          "name": {
+            "$ref": "#/components/schemas/Extracted_str_",
+            "description": "The person or case asked about, as said. Missing: all of them."
+          },
+          "case_match": {
+            "$ref": "#/components/schemas/CaseMatch"
+          },
+          "period": {
+            "$ref": "#/components/schemas/Extracted_EarningsPeriod_"
+          },
+          "date_from": {
+            "$ref": "#/components/schemas/Extracted_date_"
+          },
+          "date_to": {
+            "$ref": "#/components/schemas/Extracted_date_"
+          },
+          "owner": {
+            "$ref": "#/components/schemas/Extracted_TaskOwner_"
+          }
+        },
+        "type": "object",
+        "required": [
+          "query_type"
+        ],
+        "title": "QuestionPlan",
+        "description": "A question mapped to a fixed query and its parameters. Nothing to confirm."
       },
       "SharedRequest": {
         "properties": {
@@ -2928,6 +3795,228 @@
         ],
         "title": "TaskStatus"
       },
+      "UnderstandChoice": {
+        "properties": {
+          "intent": {
+            "$ref": "#/components/schemas/Intent",
+            "description": "new_case, hearing_update or payment."
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "draft": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NewCaseDraft"
+              },
+              {
+                "$ref": "#/components/schemas/HearingDraft"
+              },
+              {
+                "$ref": "#/components/schemas/PaymentDraft"
+              }
+            ],
+            "title": "Draft",
+            "description": "The draft model that goes with `intent`."
+          }
+        },
+        "type": "object",
+        "required": [
+          "intent",
+          "label",
+          "draft"
+        ],
+        "title": "UnderstandChoice",
+        "description": "One of the two \"which did you mean?\" buttons, with its card ready to show."
+      },
+      "UnderstandContext": {
+        "properties": {
+          "case_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Id",
+            "description": "The case the mic was opened from."
+          },
+          "screen": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 50
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Screen"
+          }
+        },
+        "type": "object",
+        "title": "UnderstandContext"
+      },
+      "UnderstandRequest": {
+        "properties": {
+          "transcript": {
+            "type": "string",
+            "maxLength": 5000,
+            "minLength": 1,
+            "title": "Transcript"
+          },
+          "input_language": {
+            "$ref": "#/components/schemas/InputLanguage",
+            "default": "en"
+          },
+          "today": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Today",
+            "description": "Client's local date; today in India if unset."
+          },
+          "context": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UnderstandContext"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "transcript"
+        ],
+        "title": "UnderstandRequest"
+      },
+      "UnderstandResult": {
+        "properties": {
+          "intent": {
+            "$ref": "#/components/schemas/Intent"
+          },
+          "confidence": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Confidence"
+          },
+          "source": {
+            "$ref": "#/components/schemas/UnderstandSource",
+            "default": "rules"
+          },
+          "choices": {
+            "items": {
+              "$ref": "#/components/schemas/UnderstandChoice"
+            },
+            "type": "array",
+            "title": "Choices",
+            "description": "Filled when `intent` is unclear."
+          },
+          "new_case": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NewCaseDraft"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hearing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HearingDraft"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "payment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PaymentDraft"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "question": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QuestionPlan"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "answer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Answer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "flags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Flags",
+            "description": "Human-readable warnings."
+          },
+          "ai_pending": {
+            "type": "boolean",
+            "title": "Ai Pending",
+            "description": "An AI check is still running: a `patch` may follow.",
+            "default": false
+          },
+          "timings_ms": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Timings Ms",
+            "description": "Duration of each engine stage."
+          }
+        },
+        "type": "object",
+        "required": [
+          "intent",
+          "confidence"
+        ],
+        "title": "UnderstandResult",
+        "description": "What the mic understood. Only the field for `intent` is filled; never saved."
+      },
+      "UnderstandSource": {
+        "type": "string",
+        "enum": [
+          "rules",
+          "model",
+          "llm"
+        ],
+        "title": "UnderstandSource",
+        "description": "What decided the intent."
+      },
       "ValidationError": {
         "properties": {
           "loc": {
@@ -3011,6 +4100,72 @@
           "ai_consent"
         ],
         "title": "WorkspacePatch"
+      },
+      "PatchEvent": {
+        "description": "At most once, when the AI check changed fields.",
+        "properties": {
+          "type": {
+            "const": "patch",
+            "default": "patch",
+            "title": "Type",
+            "type": "string"
+          },
+          "changed": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "description": "The draft's changed fields by name, with their new values.",
+            "title": "Changed",
+            "type": "object"
+          },
+          "result": {
+            "$ref": "#/components/schemas/UnderstandResult"
+          }
+        },
+        "required": [
+          "changed",
+          "result"
+        ],
+        "title": "PatchEvent",
+        "type": "object"
+      },
+      "PreviewEvent": {
+        "description": "From the text so far, before the lawyer stops. A later preview replaces it.",
+        "properties": {
+          "type": {
+            "const": "preview",
+            "default": "preview",
+            "title": "Type",
+            "type": "string"
+          },
+          "result": {
+            "$ref": "#/components/schemas/UnderstandResult"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "title": "PreviewEvent",
+        "type": "object"
+      },
+      "UnderstoodEvent": {
+        "description": "Once, right after `final`: the same body as POST /api/understand.",
+        "properties": {
+          "type": {
+            "const": "understood",
+            "default": "understood",
+            "title": "Type",
+            "type": "string"
+          },
+          "result": {
+            "$ref": "#/components/schemas/UnderstandResult"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "title": "UnderstoodEvent",
+        "type": "object"
       }
     }
   }

@@ -110,6 +110,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/understand": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Understand
+         * @description Transcript -> UnderstandResult. Works without a session, like /api/drafts/extract.
+         */
+        post: operations["understand_api_understand_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/session/demo": {
         parameters: {
             query?: never;
@@ -392,6 +412,34 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * Answer
+         * @description Built only from the lawyer's own diary rows. Never stored.
+         */
+        Answer: {
+            /** Answer Text */
+            answer_text: string;
+            /** Items */
+            items?: components["schemas"]["AnswerItem"][];
+            /** @default en */
+            speech_lang: components["schemas"]["Language"];
+        };
+        /**
+         * AnswerItem
+         * @description One diary row behind an answer.
+         */
+        AnswerItem: {
+            /** Title */
+            title: string;
+            /** Detail */
+            detail?: string | null;
+            /** Case Id */
+            case_id?: string | null;
+            /** On Date */
+            on_date?: string | null;
+            /** Amount Paise */
+            amount_paise?: number | null;
+        };
         /** Body_transcribe_api_stt_post */
         Body_transcribe_api_stt_post: {
             /**
@@ -464,6 +512,13 @@ export interface components {
             llm: components["schemas"]["CapabilityStatus"];
             translate: components["schemas"]["CapabilityStatus"];
             tts: components["schemas"]["CapabilityStatus"];
+            /**
+             * Stt Languages
+             * @description The speech engine serving each input language. Empty: use `stt`.
+             */
+            stt_languages?: {
+                [key: string]: components["schemas"]["CapabilityStatus"];
+            };
         };
         /** CapabilityStatus */
         CapabilityStatus: {
@@ -591,6 +646,12 @@ export interface components {
          */
         CaseMatchStatus: "matched" | "ambiguous" | "none";
         /**
+         * CaseStage
+         * @description One stage list for all case types (§13.4).
+         * @enum {string}
+         */
+        CaseStage: "pre_filing" | "filed" | "notice" | "pleadings" | "evidence" | "arguments" | "orders" | "disposed" | "execution" | "appeal";
+        /**
          * CaseSummary
          * @description One case as shown in lists: enough for the shelf, the cause list and search results.
          */
@@ -643,6 +704,11 @@ export interface components {
             /** @description Outcome of the most recent saved hearing. */
             last_outcome?: components["schemas"]["Outcome"] | null;
         };
+        /**
+         * CaseType
+         * @enum {string}
+         */
+        CaseType: "criminal" | "civil" | "family";
         /**
          * ClientMessageOut
          * @description A client update built only from the hearing's confirmed fields. Never sent by us.
@@ -708,6 +774,21 @@ export interface components {
             /** Description */
             description: string;
         };
+        /**
+         * ContactDraft
+         * @description Someone else connected to the case: family, surety, witness.
+         */
+        ContactDraft: {
+            name?: components["schemas"]["Extracted_str_"];
+            role?: components["schemas"]["Extracted_ContactRole_"];
+            relation?: components["schemas"]["Extracted_str_"];
+            phone?: components["schemas"]["Extracted_str_"];
+        };
+        /**
+         * ContactRole
+         * @enum {string}
+         */
+        ContactRole: "family" | "surety" | "witness" | "other";
         /**
          * CorrectRequest
          * @description A spoken or typed correction to a draft the lawyer is reviewing. Stateless.
@@ -810,6 +891,11 @@ export interface components {
             /** Evidence */
             evidence?: string | null;
         };
+        /**
+         * EarningsPeriod
+         * @enum {string}
+         */
+        EarningsPeriod: "today" | "this_week" | "this_month" | "last_month" | "this_year";
         /** ExtractRequest */
         ExtractRequest: {
             /** Transcript */
@@ -827,9 +913,137 @@ export interface components {
              */
             case_id?: string | null;
         };
+        /** Extracted[CaseStage] */
+        Extracted_CaseStage_: {
+            value?: components["schemas"]["CaseStage"] | null;
+            /** @default missing */
+            status: components["schemas"]["FieldStatus"];
+            /**
+             * Evidence
+             * @description Transcript span the value came from. Required unless missing.
+             */
+            evidence?: string | null;
+            /**
+             * Note
+             * @description Why it is inferred/ambiguous, for the UI.
+             */
+            note?: string | null;
+        };
+        /** Extracted[CaseType] */
+        Extracted_CaseType_: {
+            value?: components["schemas"]["CaseType"] | null;
+            /** @default missing */
+            status: components["schemas"]["FieldStatus"];
+            /**
+             * Evidence
+             * @description Transcript span the value came from. Required unless missing.
+             */
+            evidence?: string | null;
+            /**
+             * Note
+             * @description Why it is inferred/ambiguous, for the UI.
+             */
+            note?: string | null;
+        };
+        /** Extracted[ContactRole] */
+        Extracted_ContactRole_: {
+            value?: components["schemas"]["ContactRole"] | null;
+            /** @default missing */
+            status: components["schemas"]["FieldStatus"];
+            /**
+             * Evidence
+             * @description Transcript span the value came from. Required unless missing.
+             */
+            evidence?: string | null;
+            /**
+             * Note
+             * @description Why it is inferred/ambiguous, for the UI.
+             */
+            note?: string | null;
+        };
+        /** Extracted[EarningsPeriod] */
+        Extracted_EarningsPeriod_: {
+            value?: components["schemas"]["EarningsPeriod"] | null;
+            /** @default missing */
+            status: components["schemas"]["FieldStatus"];
+            /**
+             * Evidence
+             * @description Transcript span the value came from. Required unless missing.
+             */
+            evidence?: string | null;
+            /**
+             * Note
+             * @description Why it is inferred/ambiguous, for the UI.
+             */
+            note?: string | null;
+        };
+        /** Extracted[FeeKind] */
+        Extracted_FeeKind_: {
+            value?: components["schemas"]["FeeKind"] | null;
+            /** @default missing */
+            status: components["schemas"]["FieldStatus"];
+            /**
+             * Evidence
+             * @description Transcript span the value came from. Required unless missing.
+             */
+            evidence?: string | null;
+            /**
+             * Note
+             * @description Why it is inferred/ambiguous, for the UI.
+             */
+            note?: string | null;
+        };
+        /** Extracted[Language] */
+        Extracted_Language_: {
+            value?: components["schemas"]["Language"] | null;
+            /** @default missing */
+            status: components["schemas"]["FieldStatus"];
+            /**
+             * Evidence
+             * @description Transcript span the value came from. Required unless missing.
+             */
+            evidence?: string | null;
+            /**
+             * Note
+             * @description Why it is inferred/ambiguous, for the UI.
+             */
+            note?: string | null;
+        };
+        /** Extracted[OurSide] */
+        Extracted_OurSide_: {
+            value?: components["schemas"]["OurSide"] | null;
+            /** @default missing */
+            status: components["schemas"]["FieldStatus"];
+            /**
+             * Evidence
+             * @description Transcript span the value came from. Required unless missing.
+             */
+            evidence?: string | null;
+            /**
+             * Note
+             * @description Why it is inferred/ambiguous, for the UI.
+             */
+            note?: string | null;
+        };
         /** Extracted[Outcome] */
         Extracted_Outcome_: {
             value?: components["schemas"]["Outcome"] | null;
+            /** @default missing */
+            status: components["schemas"]["FieldStatus"];
+            /**
+             * Evidence
+             * @description Transcript span the value came from. Required unless missing.
+             */
+            evidence?: string | null;
+            /**
+             * Note
+             * @description Why it is inferred/ambiguous, for the UI.
+             */
+            note?: string | null;
+        };
+        /** Extracted[PaymentMethod] */
+        Extracted_PaymentMethod_: {
+            value?: components["schemas"]["PaymentMethod"] | null;
             /** @default missing */
             status: components["schemas"]["FieldStatus"];
             /**
@@ -876,6 +1090,23 @@ export interface components {
              */
             note?: string | null;
         };
+        /** Extracted[int] */
+        Extracted_int_: {
+            /** Value */
+            value?: number | null;
+            /** @default missing */
+            status: components["schemas"]["FieldStatus"];
+            /**
+             * Evidence
+             * @description Transcript span the value came from. Required unless missing.
+             */
+            evidence?: string | null;
+            /**
+             * Note
+             * @description Why it is inferred/ambiguous, for the UI.
+             */
+            note?: string | null;
+        };
         /** Extracted[str] */
         Extracted_str_: {
             /** Value */
@@ -898,6 +1129,26 @@ export interface components {
          * @enum {string}
          */
         ExtractionSource: "rules" | "llm" | "merged";
+        /** FeeAgreementDraft */
+        FeeAgreementDraft: {
+            kind?: components["schemas"]["Extracted_FeeKind_"];
+            appearance_fee_paise?: components["schemas"]["Extracted_int_"];
+            total_paise?: components["schemas"]["Extracted_int_"];
+            /** Instalments */
+            instalments?: components["schemas"]["FeeInstalmentDraft"][];
+        };
+        /** FeeInstalmentDraft */
+        FeeInstalmentDraft: {
+            /** @description The stage it falls due at. Status ok with a null value: due now, at intake. */
+            due_at_stage?: components["schemas"]["Extracted_CaseStage_"];
+            amount_paise?: components["schemas"]["Extracted_int_"];
+        };
+        /**
+         * FeeKind
+         * @description No contingency kind: Bar Council rules ban success fees.
+         * @enum {string}
+         */
+        FeeKind: "per_appearance" | "per_stage" | "fixed";
         /**
          * FieldStatus
          * @description How much we trust an extracted value. Drives the confirm-card colours.
@@ -988,9 +1239,21 @@ export interface components {
              */
             client_update_shared: boolean;
         };
+        /**
+         * InputLanguage
+         * @description What the lawyer speaks to the mic (D46). Separate from a client's `Language`.
+         * @enum {string}
+         */
+        InputLanguage: "en" | "hi" | "ta" | "ta_en" | "hi_en";
+        /**
+         * Intent
+         * @enum {string}
+         */
+        Intent: "new_case" | "hearing_update" | "payment" | "question" | "unclear";
         JsonValue: unknown;
         /**
          * Language
+         * @description The language of a client message (and of a hearing draft today).
          * @enum {string}
          */
         Language: "en" | "ta" | "hi";
@@ -1004,10 +1267,86 @@ export interface components {
          */
         MessageSource: "template" | "translated";
         /**
+         * NewCaseDraft
+         * @description Unsaved intake after meeting a client.
+         */
+        NewCaseDraft: {
+            /** Transcript */
+            transcript: string;
+            /** @default en */
+            input_language: components["schemas"]["InputLanguage"];
+            petitioner?: components["schemas"]["Extracted_str_"];
+            respondent?: components["schemas"]["Extracted_str_"];
+            our_side?: components["schemas"]["Extracted_OurSide_"];
+            client_name?: components["schemas"]["Extracted_str_"];
+            /** @description E.164 */
+            client_phone?: components["schemas"]["Extracted_str_"];
+            client_language?: components["schemas"]["Extracted_Language_"];
+            case_type?: components["schemas"]["Extracted_CaseType_"];
+            category?: components["schemas"]["Extracted_str_"];
+            court_name?: components["schemas"]["Extracted_str_"];
+            court_hall?: components["schemas"]["Extracted_str_"];
+            case_number?: components["schemas"]["Extracted_str_"];
+            next_date?: components["schemas"]["Extracted_date_"];
+            fee?: components["schemas"]["FeeAgreementDraft"];
+            advance_paid_paise?: components["schemas"]["Extracted_int_"];
+            /** Contacts */
+            contacts?: components["schemas"]["ContactDraft"][];
+        };
+        /**
+         * OurSide
+         * @enum {string}
+         */
+        OurSide: "petitioner" | "respondent" | "complainant" | "accused" | "other";
+        /**
          * Outcome
          * @enum {string}
          */
         Outcome: "adjourned" | "heard" | "order_reserved" | "disposed";
+        /**
+         * PaymentDraft
+         * @description Unsaved "Murugan paid 2,000 by UPI". A payment belongs to one case.
+         */
+        PaymentDraft: {
+            /** Transcript */
+            transcript: string;
+            /** @default en */
+            input_language: components["schemas"]["InputLanguage"];
+            /** @description The name as the lawyer said it. */
+            client_name?: components["schemas"]["Extracted_str_"];
+            case_match?: components["schemas"]["CaseMatch"];
+            amount_paise?: components["schemas"]["Extracted_int_"];
+            method?: components["schemas"]["Extracted_PaymentMethod_"];
+            /** @description Today (inferred) unless a day was said. */
+            occurred_on?: components["schemas"]["Extracted_date_"];
+            note?: components["schemas"]["Extracted_str_"];
+        };
+        /**
+         * PaymentMethod
+         * @enum {string}
+         */
+        PaymentMethod: "cash" | "upi" | "bank" | "cheque" | "other";
+        /**
+         * QueryType
+         * @description The only questions the mic answers (§9). The AI never queries the database.
+         * @enum {string}
+         */
+        QueryType: "day_schedule" | "next_date" | "case_status" | "money_owed" | "earnings" | "tasks_due" | "lapsed_cases" | "unknown" | "advice";
+        /**
+         * QuestionPlan
+         * @description A question mapped to a fixed query and its parameters. Nothing to confirm.
+         */
+        QuestionPlan: {
+            query_type: components["schemas"]["QueryType"];
+            day?: components["schemas"]["Extracted_date_"];
+            /** @description The person or case asked about, as said. Missing: all of them. */
+            name?: components["schemas"]["Extracted_str_"];
+            case_match?: components["schemas"]["CaseMatch"];
+            period?: components["schemas"]["Extracted_EarningsPeriod_"];
+            date_from?: components["schemas"]["Extracted_date_"];
+            date_to?: components["schemas"]["Extracted_date_"];
+            owner?: components["schemas"]["Extracted_TaskOwner_"];
+        };
         /**
          * SharedRequest
          * @description The lawyer tapped Share on WhatsApp: the message as it was shared, for the record.
@@ -1086,6 +1425,89 @@ export interface components {
          * @enum {string}
          */
         TaskStatus: "open" | "done";
+        /**
+         * UnderstandChoice
+         * @description One of the two "which did you mean?" buttons, with its card ready to show.
+         */
+        UnderstandChoice: {
+            /** @description new_case, hearing_update or payment. */
+            intent: components["schemas"]["Intent"];
+            /** Label */
+            label: string;
+            /**
+             * Draft
+             * @description The draft model that goes with `intent`.
+             */
+            draft: components["schemas"]["NewCaseDraft"] | components["schemas"]["HearingDraft"] | components["schemas"]["PaymentDraft"];
+        };
+        /** UnderstandContext */
+        UnderstandContext: {
+            /**
+             * Case Id
+             * @description The case the mic was opened from.
+             */
+            case_id?: string | null;
+            /** Screen */
+            screen?: string | null;
+        };
+        /** UnderstandRequest */
+        UnderstandRequest: {
+            /** Transcript */
+            transcript: string;
+            /** @default en */
+            input_language: components["schemas"]["InputLanguage"];
+            /**
+             * Today
+             * @description Client's local date; today in India if unset.
+             */
+            today?: string | null;
+            context?: components["schemas"]["UnderstandContext"] | null;
+        };
+        /**
+         * UnderstandResult
+         * @description What the mic understood. Only the field for `intent` is filled; never saved.
+         */
+        UnderstandResult: {
+            intent: components["schemas"]["Intent"];
+            /** Confidence */
+            confidence: number;
+            /** @default rules */
+            source: components["schemas"]["UnderstandSource"];
+            /**
+             * Choices
+             * @description Filled when `intent` is unclear.
+             */
+            choices?: components["schemas"]["UnderstandChoice"][];
+            new_case?: components["schemas"]["NewCaseDraft"] | null;
+            hearing?: components["schemas"]["HearingDraft"] | null;
+            payment?: components["schemas"]["PaymentDraft"] | null;
+            question?: components["schemas"]["QuestionPlan"] | null;
+            answer?: components["schemas"]["Answer"] | null;
+            /**
+             * Flags
+             * @description Human-readable warnings.
+             */
+            flags?: string[];
+            /**
+             * Ai Pending
+             * @description An AI check is still running: a `patch` may follow.
+             * @default false
+             */
+            ai_pending: boolean;
+            /**
+             * Timings Ms
+             * @description Duration of each engine stage.
+             */
+            timings_ms?: {
+                [key: string]: number;
+            };
+        };
+        /**
+         * UnderstandSource
+         * @description What decided the intent.
+         * @enum {string}
+         */
+        UnderstandSource: "rules" | "model" | "llm";
         /** ValidationError */
         ValidationError: {
             /** Location */
@@ -1123,6 +1545,52 @@ export interface components {
         WorkspacePatch: {
             /** Ai Consent */
             ai_consent: boolean;
+        };
+        /**
+         * PatchEvent
+         * @description At most once, when the AI check changed fields.
+         */
+        PatchEvent: {
+            /**
+             * Type
+             * @default patch
+             * @constant
+             */
+            type: "patch";
+            /**
+             * Changed
+             * @description The draft's changed fields by name, with their new values.
+             */
+            changed: {
+                [key: string]: components["schemas"]["JsonValue"];
+            };
+            result: components["schemas"]["UnderstandResult"];
+        };
+        /**
+         * PreviewEvent
+         * @description From the text so far, before the lawyer stops. A later preview replaces it.
+         */
+        PreviewEvent: {
+            /**
+             * Type
+             * @default preview
+             * @constant
+             */
+            type: "preview";
+            result: components["schemas"]["UnderstandResult"];
+        };
+        /**
+         * UnderstoodEvent
+         * @description Once, right after `final`: the same body as POST /api/understand.
+         */
+        UnderstoodEvent: {
+            /**
+             * Type
+             * @default understood
+             * @constant
+             */
+            type: "understood";
+            result: components["schemas"]["UnderstandResult"];
         };
     };
     responses: never;
@@ -1254,6 +1722,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CorrectionResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    understand_api_understand_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                lawtion_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UnderstandRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnderstandResult"];
                 };
             };
             /** @description Validation Error */

@@ -1,6 +1,9 @@
 """FastAPI app factory. Serves /api, (later) /ws, and the built SPA on one origin."""
 
+from typing import Any
+
 from fastapi import FastAPI
+from pydantic.json_schema import models_json_schema
 
 from lawtion.api import (
     briefing,
@@ -13,11 +16,33 @@ from lawtion.api import (
     stt,
     system,
     tasks,
+    understand,
     workspace,
 )
 from lawtion.config import get_settings
+from lawtion.domain.schemas import PatchEvent, PreviewEvent, UnderstoodEvent
 from lawtion.log import configure_logging
 from lawtion.spa import SPAStaticFiles
+
+
+def _publish_socket_events(app: FastAPI) -> None:
+    """WebSocket messages aren't part of OpenAPI: add their models to the components, so
+    `pnpm gen:api` types them for the web client."""
+    build = app.openapi
+
+    def openapi() -> dict[str, Any]:
+        if app.openapi_schema:
+            return app.openapi_schema
+        schema = build()
+        _, extra = models_json_schema(
+            [(m, "serialization") for m in (PreviewEvent, UnderstoodEvent, PatchEvent)],
+            ref_template="#/components/schemas/{model}",
+        )
+        for name, definition in extra["$defs"].items():
+            schema["components"]["schemas"].setdefault(name, definition)
+        return schema
+
+    app.openapi = openapi
 
 
 def create_app() -> FastAPI:
@@ -33,6 +58,7 @@ def create_app() -> FastAPI:
     )
     app.include_router(system.router, prefix="/api")
     app.include_router(drafts.router, prefix="/api")
+    app.include_router(understand.router, prefix="/api")
     app.include_router(session.router, prefix="/api")
     app.include_router(cases.router, prefix="/api")
     app.include_router(hearings.router, prefix="/api")
@@ -43,6 +69,7 @@ def create_app() -> FastAPI:
     app.include_router(stt.router, prefix="/api")
     app.include_router(workspace.router, prefix="/api")
     app.include_router(stt.ws_router, prefix="/ws")
+    _publish_socket_events(app)
 
     # Mounted last so /api and /ws routes win.
     if settings.static_dir and settings.static_dir.is_dir():

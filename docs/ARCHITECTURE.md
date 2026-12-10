@@ -467,7 +467,7 @@ server →  text:   {"type":"preview","result":UnderstandResult}   after ~1.0–
 server →  text:   {"type":"understood","result":UnderstandResult} once, right after "final" (same body as POST /api/understand)
 server →  text:   {"type":"patch","changed":{…},"result":UnderstandResult} at most once, when the LLM ran and changed fields
 ```
-The old `lang` values (`en-IN`, `ta-IN`, `codemix`) stay accepted and map to `en`, `ta`, `ta_en`. The server closes after `understood`, or after `patch` when an LLM call is in flight (≤ 2 s). `POST /api/understand` stays for typing, the browser engine and the outbox. The client's last-partial fallback drops from 4 s to 1.5 s, and tap-to-stop is the visible fast path; auto-stop keeps its 4 s pause.
+The old `lang` values (`en-IN`, `ta-IN`, `codemix`) stay accepted and map to `en`, `ta`, `ta_en`, but a client that connects with them gets only `partial`, `final` and `error`: `preview`, `understood` and `patch` go to clients using the new values (D49), so today's app never pays for two LLM calls per update. The event models are in the contract (`PreviewEvent`, `UnderstoodEvent`, `PatchEvent`) [BUILT]. The server closes after `understood`, or after `patch` when an LLM call is in flight (≤ 2 s). `POST /api/understand` stays for typing, the browser engine and the outbox. The client's last-partial fallback drops from 4 s to 1.5 s, and tap-to-stop is the visible fast path; auto-stop keeps its 4 s pause.
 
 ### 7.3 iOS rules (keep these)
 - Start listening synchronously in the tap handler (AudioContext and recognizer inside the user gesture).
@@ -480,7 +480,10 @@ The old `lang` values (`en-IN`, `ta-IN`, `codemix`) stay accepted and map to `en
 - **Routing:** `LAWTION_STT_ROUTE` maps each input language to an engine, e.g. `en:elevenlabs,hi:sarvam,ta:sarvam,ta_en:sarvam,hi_en:elevenlabs`; unset → `LAWTION_STT_PROVIDER` for all. `LAWTION_STT_FALLBACK` names the engine tried when the routed one fails. The key is the language the lawyer picked, never per-utterance auto-detect.
 - **Keyterms per session** (only with consent, as they are names): the case the mic was opened from, today's and the next court day's parties, recently active clients, court words (vakalat, HMOP, OS, CC, Crl MP, 498A, adjourned); trimmed to each vendor's limit (Scribe realtime ≤ 100 terms, Saaras ≤ 50).
 - **Choosing:** the team tests both engines by speaking into the running app (locally, `docker compose up` or the dev servers) in all five input languages: pure English, pure Hindi, pure Tamil, Tanglish, Hinglish. The deciding question is "was the card right with zero edits?", then names, dates, amounts and phone numbers. If quality is close, prefer Sarvam (India-based; ElevenLabs logs requests by default and zero retention is enterprise-only). No recorded test set and no parallel "run both and merge".
-- **Unknown until tested:** the script Scribe writes for Tanglish/Hinglish; whether Saaras keyterms work on its realtime socket. The engine must handle native script whatever comes back (§8.7).
+- **Checked on Sarvam's docs (2026-12-10), realtime socket `wss://api.sarvam.ai/speech-to-text-realtime/ws`:**
+  - Keyterms **work on the realtime socket**: a JSON array in the `keyterms` query parameter, at most 50 terms of 64 characters each, `saaras:v4` only (its default model).
+  - `mode` (so `codemix`) applies to **final transcripts only**; partials are always plain transcription, so a Tanglish or Hinglish preview may be written differently from the final.
+- **Unknown until tested:** the script Scribe writes for Tanglish/Hinglish; whether Saaras realtime returns numbers as digits (its docs show this only for non-realtime examples). The engine must handle native script whatever comes back (§8.7).
 
 ---
 
@@ -503,6 +506,7 @@ Decision:
   layers disagree / both unsure                                    → intent = "unclear", ask with 2 buttons
 ```
 - **"Sure"** = rules and the intent model agree, the model's probability ≥ 0.85, and its margin over the second intent ≥ 0.3. With a key + consent, anything less goes to the LLM. With no key, p ≥ 0.6 and no rule conflict is accepted with a "Recorded as payment, change?" header; below that, `unclear`. Thresholds are tuned on the hold-out so a confidently wrong route stays ≤ 1%.
+- **Until the intent model is trained** (D50), rules alone decide: a payment needs a money cue **and** an amount; a leading question word means a question; hearing cues outrank money cues ("client to bring 2,000 for the clerk" is an update). One clear rule cue counts as sure; conflicting cues, or none, are `unclear` (the LLM first, with a key and consent).
 - **`unclear`** returns `choices` = the top two intents, each labelled with what its card would hold ("Payment ₹2,000 from Murugan" / "Update to Murugan v Selvam"), and **both drafts precomputed**, so a tap shows the card with no second request. A question never needs the buttons: if the top intent is a question, answer it.
 - **Field-level LLM trigger** (D18, extended): also call the LLM when a field the intent requires is missing or ambiguous (update: next date or outcome; payment: amount or client; new case: client name).
 - The intent classifier is trained like the existing ones (D17, D19): LLM-generated, judge-checked, fictional examples; a hand-written hold-out never trained on (§8.8).
@@ -531,6 +535,8 @@ transcript
   → case matching (matching/cases.py): case-number normalisation + party fuzzy match; several candidates when unsure
   → HearingDraft
 ```
+**D47 is not followed here yet:** this LLM call returns an ISO date and its own task wording, checked by grounding, not verbatim spans parsed by our normalisers. In `/api/understand` it stays as it is while the router is sure, so the draft matches `/api/drafts/extract`; when the router is unsure, the one span-based call (§8.7) covers intent and fields. Moving the hearing path to spans needs an `--ai` eval comparison first.
+
 Date rules: full date with weekday and year; an inferred year → `inferred`; a Sunday next date → flagged; "today" in client messages only when the hearing date is today in IST (D23).
 
 ### 8.4 Progressive card [NEXT]
@@ -580,7 +586,7 @@ One package, `server/src/lawtion/understand/`, used by `POST /api/understand`, t
 - Prompt: a static system prefix (an administrative diary assistant; never advice, predictions or strategy; questions are classified, never answered; copy spans verbatim in their original script; null when not said; never compute dates or amounts), six short few-shot examples across the five languages (one per intent, plus unclear and advice), then today's IST date, the original transcript, the Latin view and the candidates. Never the whole diary.
 - Main Groq GPT-OSS with `reasoning_effort: low`; backup Gemini 3.5 Flash-Lite with minimal thinking (D37).
 
-**Context cache.** In-process, keyed by `workspace_id`, invalidated in-process on every confirmed write and by a 10-minute TTL; it replaces the `queries.case_records` call that today runs on every extract and every STT session. When the database work lands, a `workspace.data_version` counter (bumped in every confirmed-write transaction) makes it correct across several app instances.
+**Context cache.** In-process, keyed by `workspace_id`, invalidated in-process on every confirmed write and by a 10-minute TTL; when matching finds no confident case, the context is reloaded once and matched again (D53), so a case saved on another instance is still found; it replaces the `queries.case_records` call that today runs on every extract and every STT session. When the database work lands, a `workspace.data_version` counter (bumped in every confirmed-write transaction) makes it correct across several app instances.
 
 **Speed rules.** Run the engine on the STT socket (D45); speculative preview after ~1.0–1.2 s of silence (Saaras VAD / Scribe commits), with at most one speculative LLM call, reused when the final text matches; one shared httpx client per provider; open the provider STT socket at mic tap; the 2 s LLM timeout.
 
@@ -809,13 +815,13 @@ erDiagram
 
 ## 14. API
 
-FastAPI → OpenAPI → `pnpm gen:api` → typed client in `web/src/lib/api/`. Generated files are never hand-edited; CI fails on drift. Every `/api` route except `session/demo`, `capabilities`, `health*` and `drafts/extract` needs the session cookie (401 without). AI-backed routes answer **503 "key not set"** without a key and **403 "AI consent not given"** without consent.
+FastAPI → OpenAPI → `pnpm gen:api` → typed client in `web/src/lib/api/`. Generated files are never hand-edited; CI fails on drift. Every `/api` route except `session/demo`, `capabilities`, `health*`, `drafts/extract` and `understand` needs the session cookie (401 without). AI-backed routes answer **503 "key not set"** without a key and **403 "AI consent not given"** without consent.
 
 ### 14.1 Endpoints today [BUILT]
 | Method | Path | Purpose |
 |---|---|---|
 | GET | `/api/health`, `/api/health/ready` | Liveness; readiness (DB reachable) |
-| GET | `/api/capabilities` | Which providers are configured (`stt`, `llm`, `translate`, `tts`) → "key not set" UI |
+| GET | `/api/capabilities` | Which providers are configured (`stt`, `llm`, `translate`, `tts`) → "key not set" UI. `stt_languages` (engine per input language) is in the contract, empty until STT routing is built |
 | POST | `/api/session/demo` | Create a demo workspace seeded from `fixtures/seed/demo.yaml`, set the httpOnly `lawtion_session` cookie |
 | GET, PATCH, DELETE | `/api/workspace` | The workspace; set `ai_consent`; delete everything (DPDP) |
 | GET | `/api/diary` | The whole diary (workspace, cases with history, tasks) in one call |
@@ -823,6 +829,7 @@ FastAPI → OpenAPI → `pnpm gen:api` → typed client in `web/src/lib/api/`. G
 | GET | `/api/cases/{id}` | Case detail: history, open tasks |
 | POST | `/api/drafts/extract` | `{transcript, input_language, today?, case_id?}` → `HearingDraft`; works with no session (rules only) |
 | POST | `/api/drafts/correct` | `{draft, utterance, today?}` → updated draft + `changed` fields |
+| POST | `/api/understand` | **Contract only:** `{transcript, input_language, today?, context?}` → `UnderstandResult`. Answers `unclear` with a flag until the engine (§8.7) is built |
 | POST | `/api/hearings` | Confirm and save a hearing (`ConfirmedHearing`, with corrections audit) |
 | POST | `/api/hearings/{id}/message` | `{language}` → `ClientMessageOut` (body, gloss_en, flags, source) |
 | POST | `/api/hearings/{id}/shared` | Record that the lawyer shared it |
@@ -835,7 +842,7 @@ FastAPI → OpenAPI → `pnpm gen:api` → typed client in `web/src/lib/api/`. G
 ### 14.2 Endpoints for the next version [NEXT]
 | Method | Path | Purpose |
 |---|---|---|
-| POST | `/api/understand` | `{transcript, input_language, today?, context?}` → `UnderstandResult` = `{intent: new_case \| hearing_update \| payment \| question \| unclear, confidence, choices?, new_case?: NewCaseDraft, hearing?: HearingDraft, payment?: PaymentDraft, answer?: Answer}`. Never writes |
+| POST | `/api/understand` (the engine) | `{transcript, input_language, today?, context?}` → `UnderstandResult` = `{intent: new_case \| hearing_update \| payment \| question \| unclear, confidence, source, choices?, new_case?: NewCaseDraft, hearing?: HearingDraft, payment?: PaymentDraft, question?: QuestionPlan, answer?: Answer, flags, ai_pending, timings_ms}`. Never writes |
 | POST | `/api/cases` (extended) | `CaseIntake` with optional case number, case type, our side, client, contacts, fee agreement, advance payment, `action_id` |
 | PATCH | `/api/cases/{id}` | Add the case number later, change stage, edit parties/court; `action_id` |
 | POST | `/api/hearings` (extended) | adds `action_id`, `appeared`, stage change |
@@ -973,7 +980,8 @@ No `.env`, no keys. The `app` container migrates (`alembic upgrade head`) and se
 | `LAWTION_ELEVENLABS_API_KEY` | unset | ElevenLabs Scribe (STT) | [NEXT] |
 | `LAWTION_STT_ROUTE` | unset → `LAWTION_STT_PROVIDER` for every language | Engine per input language, e.g. `en:elevenlabs,ta:sarvam,ta_en:sarvam,hi:sarvam,hi_en:elevenlabs` | [NEXT] |
 | `LAWTION_LLM_FALLBACK`, `LAWTION_LLM_FALLBACK_MODEL` | unset | Backup LLM provider and model (e.g. `gemini` + a Flash-Lite model ID) | [NEXT] |
-| `LAWTION_LLM_TIMEOUT_S` | `2.0` | Hard timeout for the live LLM call | [NEXT] |
+| `LAWTION_LLM_TIMEOUT_S` | `2.0` | Hard timeout for the LLM in `/api/understand` and voice corrections, backup included (D51) | [NEXT] |
+| `LAWTION_SARVAM_STT_MODEL`, `LAWTION_GROQ_STT_MODEL`, `LAWTION_ELEVENLABS_STT_MODEL` | unset | Model per STT engine; `LAWTION_STT_MODEL` is the fallback for `LAWTION_STT_PROVIDER` (D52) | [NEXT] |
 | `LAWTION_STT_PROVIDER` | `sarvam` | `sarvam`/`groq`/`openai`/`gemini`/`browser` (+ `elevenlabs` [NEXT]) | [BUILT] |
 | `LAWTION_LLM_PROVIDER` | `openai` | `openai`/`gemini`/`sarvam`/`groq`/`none` | [BUILT] |
 | `LAWTION_TRANSLATOR`, `LAWTION_TRANSLATE_FALLBACK` | `sarvam` / unset | Translation and its backup | [BUILT] |
@@ -1062,6 +1070,11 @@ Never lower eval accuracy without saying so in the PR.
 | D46 | 2026-12-10 | Five input languages (`en`, `hi`, `ta`, `ta_en`, `hi_en`); the STT transcript is the record; rules, models and matching run on a deterministic Latin transliteration with an alignment map; never translate before extracting | One feature space for all five languages; evidence spans stay true; works with no key | Translate to English first (rewrites numbers, breaks evidence, needs a key); relying on one vendor's translit mode |
 | D47 | 2026-12-10 | "The LLM points, our code parses": the LLM returns verbatim spans for dates, amounts, phone numbers, case numbers and names (or a candidate index); our normalisers compute every value | Makes invented numbers impossible by construction, not just caught afterwards | LLM returns ISO dates, paise and digits, checked after |
 | D48 | 2026-12-10 | New local models (intent, question type) are the same plain-Python logistic regression as D17, on the Latin view; no transformer models in the image for the final | Under 5 ms, ~0.5 MB each, no new runtime; the gain from MuRIL/IndicBERT on short text doesn't justify ~250 MB and days of work | MuRIL/IndicBERT exported to ONNX; a slot tagger |
+| D49 | 2026-12-10 | `/ws/stt` sends `preview`, `understood` and `patch` only to clients that connect with the new `lang` values | Today's app calls `/api/drafts/extract` after the final; running the engine for it too would cost two LLM calls per update | An opt-in query parameter; sending the events to everyone |
+| D50 | 2026-12-10 | Until the intent model is trained, temporary router rules decide (§8.1) | §8.1's "sure" needs the model, which would otherwise make every zero-key request `unclear` | Wait for the model; call the LLM for every utterance |
+| D51 | 2026-12-10 | LLM timeouts per call site: 2 s for `/api/understand` and voice corrections, the Gemini backup inside the same 2 s; `/api/drafts/extract` and translation keep their longer timeout | The mic must answer fast; slower calls that succeed today shouldn't start failing | One 2 s timeout everywhere |
+| D52 | 2026-12-10 | One model variable per STT engine, with `LAWTION_STT_MODEL` as the fallback for `LAWTION_STT_PROVIDER` | With an engine per language, one shared variable would send a Whisper model name to Sarvam | One shared `LAWTION_STT_MODEL` |
+| D53 | 2026-12-10 | When matching finds no confident case, reload the workspace context once and rematch | The cache is per instance; this finds a newly saved case without a database change | A `data_version` column now (needs a migration) |
 
 ### Proposed (not yet signed off: hosting, database, money, sessions, push and UPI; discuss before building on them)
 | # | Date | Proposal | Why | Alternatives considered |
