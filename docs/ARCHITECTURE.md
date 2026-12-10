@@ -618,7 +618,7 @@ Training data follows D19: ~400 generated, judge-checked fictional examples per 
 | dev2 | `fixtures/eval/dev2/` | 300 / 270 lines; the trainer sets the temperature and sweeps on it |
 | Blind | `fixtures/eval/blind/` | 250 / 225 lines; only ever measured, never used to choose anything |
 | Blind2 | `fixtures/eval/blind2/` | 200 / 180 lines by a different writer, heavy on court jargon ("stood over", "PW1 cross", "batta"). Its round-4 misses were read once, and round 10 was written in that style, so it is **no longer fully blind**: read its gain as "the jargon style is learnt", not as a clean score |
-| Blind3 | `fixtures/eval/blind3/` | 200 / 180 lines, a realistic mix; only totals are ever looked at, never single lines |
+| Blind3 | `fixtures/eval/blind3/` | 200 / 180 lines, a realistic mix. Meant as totals only, but a comparison script printed a handful of its changed lines during round 12, and one pattern from them ("what to bring next time") went into round 13 (which was then rejected). Treat it as **mostly blind** |
 | Advice stress | `fixtures/eval/blind/advice.jsonl` | 37 predictions and strategy questions in five languages; `tests/test_advice_refused.py` fails the build unless every one is routed to the question path and refused |
 
 - **Retrain:** `cd server && uv run lawtion-ml-intent-train --kind intent --augment --min-count 5` and `--kind question --augment --min-count 3`. It drops training lines close to any test or tuning line, adds speech-to-text-like noisy copies of Latin-script lines, sets the temperature on dev2, reports dev, dev2, test and blind, checks that all hearing fixtures still route as updates, and saves the JSON with its scores in `meta`. Then run `lawtion-eval --set intent`, `--set question`, plain `lawtion-eval` (hearing) and `pytest`.
@@ -638,6 +638,19 @@ Training data follows D19: ~400 generated, judge-checked fictional examples per 
 | 12 | 360 question | Tamil and Tanglish question types with the hard contrasts (a case vs a day, what happened vs what will happen, the time of day as unknown); all 360 agreed blind. A small gain (+2 lines net over the five sets: +1 hold-out, +2 blind2, −1 blind3); Tamil type in the engine stays 93%, where most misses are the router asking, not the model |
 
 Also new in round 3: a word-count band in the model input (`route.length_mark`), chosen on dev2 over the alternatives. **Fixed in round 5:** the bands were written with digits (`xlen1x`), and the classifier turns every digit into one number token, so 1, 2 and 3 words were the same feature and the 4–6 band added the word "to" to every line; the bands are now letters only (`xlenonex` … `xlenmanyx`). That fix alone gave most of round 5's gain. **Targets still open:** Tamil question type 93%; Tamil intent 95% (target 94% met, 97% overall met); the bare fragment "next date" (handled by the router change in §8.1 where merged).
+
+**Keeping it honest (overfitting guard).** Every set a person or helper has read lines of drifts towards being training data. The rules from round 5 on:
+- Single lines are only ever read from the hold-out dev half, dev2 and the training files. blind and blind2 lines have been read (blind2 a lot), so they are tuning sets in practice now.
+- New training lines are written from a description of a confusion (e.g. "the time of day vs the schedule"), never by copying or paraphrasing a test line, and are checked with fuzz ratio < 90 against every test line (the trainer drops anything closer).
+- A round ships only if the engine eval on the hold-out does not drop and the clean sets do not drop; a gain on a set whose lines were read does not count on its own.
+- Rejected rounds are recorded below, not silently dropped.
+
+| Round | Result | Kept? |
+|---|---|---|
+| 10 (question part) | +/− 1–2 lines per set, no net gain | Dropped |
+| 11 | fixed the one Tamil advice stress line; no set worse | Kept |
+| 12 | +2 lines net, engine type 273 → 274 | Kept |
+| 13 (time of day, what to bring) | engine type 274 → 271, hold-out −2; the blind3 gain came from a pattern read off blind3 | **Rejected** |
 
 **Learning from use, privacy-safe:** confirmed writes record the router's intent, confidence, source (rules/model/llm), whether the lawyer overrode it, the STT engine and stage durations. Only **counts** are used (e.g. "Hinglish payments often misrouted"); developers turn them into new fictional test lines by hand. Real transcripts never go into `fixtures/` or training.
 
