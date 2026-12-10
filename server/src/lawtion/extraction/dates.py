@@ -55,7 +55,8 @@ def _alt(words: list[str]) -> str:
 
 _MONTH = rf"(?P<month>{_alt(list(MONTHS))})\.?"
 _ORD = _alt(list(ORDINALS))
-_DAY = rf"(?:(?P<dnum>\d{{1,2}})(?!\d)(?:\s*(?:st|nd|rd|th))?|(?P<dword>{_ORD}))"
+# Day suffixes: English st/nd/rd/th; Tamil -aam/-am ("14ஆம்", "14aam").
+_DAY = rf"(?:(?P<dnum>\d{{1,2}})(?!\d)(?:\s*(?:st|nd|rd|th)|aam|am|ஆம்|ம்)?|(?P<dword>{_ORD}))"
 _YEAR = r"(?:,?\s*(?P<year>(?:19|20)\d{2})(?!\d))?"
 _WD = _alt(list(WEEKDAYS))
 _NUM = rf"(?:\d{{1,2}}|{_alt(list(NUMBER_WORDS))})"
@@ -89,7 +90,23 @@ PATTERNS: list[tuple[str, re.Pattern[str]]] = [
         ),
     ),
     ("month_day", re.compile(rf"{_L}{_MONTH}\s+(?:the\s+)?{_DAY}{_R}{_YEAR}", _FLAGS)),
-    ("tomorrow", re.compile(rf"{_L}(?:(?P<dat>day\s+after\s+)?tomorrow|nalaikku|நாளை){_R}", _FLAGS)),
+    (
+        "tomorrow",
+        re.compile(
+            rf"{_L}(?:(?P<dat>day\s+after\s+)?tomorrow|naalaikku|naalaiku|nalaikku|naalai|nalai"
+            rf"|நாளைக்கு|நாளை){_R}",
+            _FLAGS,
+        ),
+    ),
+    (
+        # Tamil "the day after tomorrow". Hindi kal / parson are left alone on purpose: each
+        # means a day before or after today, so they stay unread (flagged), never guessed.
+        "tomorrow",
+        re.compile(
+            rf"{_L}(?P<dat>naalannikku|naalanniki|நாளன்னிக்கு|naalai\s+marunaal|நாளை\s+மறுநாள்){_R}",
+            _FLAGS,
+        ),
+    ),
     (
         "weekday",
         re.compile(
@@ -103,7 +120,17 @@ PATTERNS: list[tuple[str, re.Pattern[str]]] = [
         re.compile(
             rf"{_L}(?P<prep>by|after|in|within|for)\s+(?:(?:another|a\s+further|further)\s+)?"
             rf"(?:(?P<n>{_NUM})\s+(?P<unit>days?|weeks?|months?)|(?P<fort>a\s+fortnight))"
-            rf"|{_L}(?P<nextweek>next\s+week){_R}",
+            rf"|{_L}(?P<nextweek>next\s+week|atutta\s+vaaram|adutha\s+vaaram|அடுத்த\s+வாரம்"
+            rf"|agale\s+haphte|agle\s+hafte|agle\s+hafta|अगले\s+हफ्ते|अगले\s+हफ़्ते){_R}",
+            _FLAGS,
+        ),
+    ),
+    (
+        # "14 तारीख", "14ஆம் தேதி", "14 tareekh": a day with no month, said as a date.
+        "day_only",
+        re.compile(
+            r"(?<![\w])(?P<dnum>\d{1,2})\s*(?:aam|am|ஆம்|ம்)?\s*"
+            r"(?:taariikh|tareekh|tarikh|tarik|तारीख|teti|tethi|தேதி)",
             _FLAGS,
         ),
     ),

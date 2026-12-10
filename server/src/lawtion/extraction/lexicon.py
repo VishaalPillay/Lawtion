@@ -22,12 +22,48 @@ MONTHS: dict[str, int] = {
     "जनवरी": 1, "फरवरी": 2, "फ़रवरी": 2, "मार्च": 3, "अप्रैल": 4, "मई": 5, "जून": 6,
     "जुलाई": 7, "अगस्त": 8, "सितंबर": 9, "सितम्बर": 9, "अक्टूबर": 10, "नवंबर": 11,
     "नवम्बर": 11, "दिसंबर": 12, "दिसम्बर": 12,
+    # The Latin analysis view of the two scripts (what `analysis_view` writes) and common
+    # typed spellings. Not "me" / "mai" for May: they are ordinary words ("me", "I/in").
+    "janavari": 1, "janavarii": 1, "janvari": 1, "pipravari": 2, "pibravari": 2,
+    "pharavarii": 2, "faravarii": 2, "farvari": 2, "maars": 3, "maarch": 3, "epral": 4,
+    "aprail": 4, "maii": 5, "juun": 6, "joon": 6, "juulai": 7, "julaai": 7, "julaaii": 7,
+    "julai": 7, "aakast": 8, "agast": 8, "aagast": 8, "septampar": 9, "sitanbar": 9,
+    "sitambar": 9, "aktopar": 10, "aktuubar": 10, "aktubar": 10, "navampar": 11,
+    "navanbar": 11, "navambar": 11, "tisampar": 12, "disanbar": 12, "disambar": 12,
 }  # fmt: skip
 
 # Full names only: "sat", "sun", "mon" are ordinary words too often.
+# Tamil: Velli (Friday, also "silver"), Sani (Saturday, also "Saturn") and Puthan
+# (Wednesday, close to "puthu", new) count only with kizhamai ("day").
+_TA_DAYS = {
+    0: ["திங்கள்", "திங்கட்கிழமை", "திங்கள்கிழமை", "tingkal", "tingal", "thingal",
+        "tingkatkizhamai", "thingatkizhamai", "tingkal kizhamai", "thingal kizhamai"],
+    1: ["செவ்வாய்", "செவ்வாய்க்கிழமை", "sevvaay", "sevvaai", "sevvaaykkizhamai",
+        "sevvaay kizhamai", "sevvaai kizhamai"],
+    2: ["புதன்கிழமை", "putankizhamai", "putan kizhamai", "puthan kizhamai", "budhan kizhamai"],
+    3: ["வியாழன்", "வியாழக்கிழமை", "viyaazhan", "viyazhan", "vyazhan", "viyalan",
+        "viyaazhakkizhamai", "viyaazhan kizhamai", "viyazhan kizhamai"],
+    4: ["வெள்ளிக்கிழமை", "vellikkizhamai", "velli kizhamai"],
+    5: ["சனிக்கிழமை", "sanikkizhamai", "sani kizhamai"],
+    6: ["ஞாயிறு", "ஞாயிற்றுக்கிழமை", "nyaayiru", "nyayiru", "gnayiru", "nyaayirrukkizhamai",
+        "nyaayiru kizhamai", "gnayiru kizhamai"],
+}  # fmt: skip
+_HI_DAYS = {
+    0: ["सोमवार", "somavaar", "somvaar", "somvar"],
+    1: ["मंगलवार", "mangalavaar", "mangalvaar", "mangalvar"],
+    2: ["बुधवार", "budhavaar", "budhvaar", "budhvar"],
+    3: ["गुरुवार", "बृहस्पतिवार", "guruvaar", "guruvar", "brihaspativaar"],
+    4: ["शुक्रवार", "shukravaar", "shukravar"],
+    5: ["शनिवार", "shanivaar", "shanivar"],
+    6: ["रविवार", "इतवार", "ravivaar", "ravivar", "itavaar", "itvaar"],
+}  # fmt: skip
+
 WEEKDAYS: dict[str, int] = {
     "monday": 0, "tuesday": 1, "wednesday": 2, "thursday": 3, "friday": 4, "saturday": 5,
     "sunday": 6,
+    **{w: d for table in (_TA_DAYS, _HI_DAYS) for d, ws in table.items() for w in ws},
+    # the Latin view sometimes keeps the final vowel ("सोमवार," -> "somavaara,")
+    **{w + "a": d for d, ws in _HI_DAYS.items() for w in ws if w.endswith("vaar")},
 }  # fmt: skip
 
 _ORDINAL_WORDS = [
