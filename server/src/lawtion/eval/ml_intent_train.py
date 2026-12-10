@@ -411,13 +411,13 @@ def run(
     print("  per language: " + ", ".join(f"{g} {counts[g]}" for g in LANGS))
 
     kw: dict[str, float] = dict(CHOSEN)  # the sweep's pick on dev (2026-12-10)
-    if seed is not None:
-        kw["seed"] = seed  # to see how much a score moves from the random order alone
     if min_count:
         kw["min_count"] = min_count  # fewer rare features: a smaller file
     if do_sweep:
         print("  sweep on dev:")
         kw = sweep(name, train, labels, dev2 or dev)
+    if seed is not None:
+        kw["seed"] = seed  # to see how much a score moves from the random order alone
         print(f"  chose {kw}")
     model = fit(name, train, labels, **kw)
     t = calibrate(model, dev2 or dev)
@@ -476,9 +476,12 @@ def main() -> None:
     p.add_argument("--min-count", type=int, default=0, help="drop rarer features")
     p.add_argument("--no-save", action="store_true")
     p.add_argument(
-        "--seed", type=int, help="another random order (check score noise; use --no-save)"
+        "--seed", type=int, help="another random order, to see score noise (never saves)"
     )
     a = p.parse_args()
+    if a.seed is not None and not a.no_save:
+        print("--seed is for measuring noise: the shipped models are not overwritten.")
+        a.no_save = True
     for kind in ("intent", "question") if a.kind == "both" else (a.kind,):
         run(kind, a.compare, not a.no_save, a.sweep, a.augment, a.show_misses, a.min_count, a.seed)
 
