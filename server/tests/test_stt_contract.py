@@ -84,7 +84,7 @@ class SarvamWire:
 
 
 class ElevenLabsWire:
-    """From the API reference; check it against the real socket when building the adapter."""
+    """From the official SDK (2.82.0); recheck against the real socket."""
 
     max_terms, max_term_chars = elevenlabs.KEYTERMS_MAX, elevenlabs.KEYTERM_CHARS
     server_closes_after_finish = False  # there is no end message
@@ -125,12 +125,7 @@ class ElevenLabsWire:
 
 WIRES = [
     pytest.param(SarvamWire(), id="sarvam"),
-    pytest.param(
-        ElevenLabsWire(),
-        id="elevenlabs",
-        # strict: once the adapter works these pass, and the mark must come off.
-        marks=pytest.mark.xfail(raises=NotImplementedError, strict=True, reason="a stub"),
-    ),
+    pytest.param(ElevenLabsWire(), id="elevenlabs"),
 ]
 
 

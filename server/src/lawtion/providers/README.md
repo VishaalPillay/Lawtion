@@ -37,21 +37,13 @@ keyterms. The tests are the same for every vendor.
 uv run pytest tests/test_stt_contract.py -v
 ```
 
-### Finishing ElevenLabs (`elevenlabs.py`)
+### Trying ElevenLabs (`elevenlabs.py`) on a real voice
 
-The stub, its registry entry, its settings and `ElevenLabsWire` already exist. The tests for
-it are marked "expected to fail" (strict), so they flag themselves once it works.
-
-1. Read the TODOs at the top of `elevenlabs.py`, then check them against the current API
-   reference. `ElevenLabsWire` was written from the reference, not from a real socket: if the
-   vendor differs, fix the wire and the adapter together.
-2. Write `open()` and its session. `SarvamStreamingStt` in `sarvam.py` is the model; take the
-   socket through the `connect` argument so the test can fake it.
-3. Set `ready = True` and remove the `xfail` mark in the test.
-4. Try it for real: in `.env` set `LAWTION_ELEVENLABS_API_KEY`,
-   `LAWTION_ELEVENLABS_STT_MODEL=scribe_v3_live` and e.g.
-   `LAWTION_STT_ROUTE=ta_en:elevenlabs`. `GET /api/capabilities` shows which engine serves
-   each language.
+The adapter passes the contract test on a fake socket written from the official SDK. If the
+real socket differs, fix `ElevenLabsWire` and the adapter together. To try it, in `.env` set
+`LAWTION_ELEVENLABS_API_KEY` (the key needs the Speech to Text permission),
+`LAWTION_ELEVENLABS_STT_MODEL=scribe_v3_live` and e.g. `LAWTION_STT_ROUTE=ta_en:elevenlabs`.
+`GET /api/capabilities` shows which engine serves each language.
 
 ## Adding another vendor
 
