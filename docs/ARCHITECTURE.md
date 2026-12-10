@@ -495,7 +495,7 @@ The old `lang` values (`en-IN`, `ta-IN`, `codemix`) stay accepted and map to `en
 
 ## 8. The mic pipeline: understanding
 
-### 8.1 Router [BUILT] with rules + the intent model (D35, D50)
+### 8.1 Router [BUILT] with temporary rules (D35, D50); intent model [NEXT]
 One entry point, `POST /api/understand {transcript, input_language, today?, context?: {case_id?, screen?}}` (and the same engine behind the `/ws/stt` `preview`/`understood` events). `input_language` is one of five: `en`, `hi`, `ta`, `ta_en` (Tanglish), `hi_en` (Hinglish); it is separate from a client's message language (`en`/`ta`/`hi`).
 
 ```
@@ -512,7 +512,7 @@ Decision:
   layers disagree / both unsure                                    → intent = "unclear", ask with 2 buttons
 ```
 - **"Sure"** = rules and the intent model agree, the model's probability ≥ 0.85, and its margin over the second intent ≥ 0.3. With a key + consent, anything less goes to the LLM. With no key, p ≥ 0.6 and no rule conflict is accepted with a "Recorded as payment, change?" header; below that, `unclear`. Thresholds are tuned on the hold-out so a confidently wrong route stays ≤ 1%.
-- **Without `extraction/models/intent.json`** (D50), rules alone decide: a payment needs a money cue **and** an amount; a leading question word means a question; hearing cues, including duty phrases ("client to bring", "directed to pay"), outrank money cues ("client to bring 2,000 for the clerk" is an update). A "new case" cue is a new case even with a next date; with an outcome word too, it is `unclear`. One clear rule cue counts as sure; conflicting cues, or none, are `unclear` (the LLM first, with a key and consent).
+- **Until the intent model is trained** (D50), rules alone decide: a payment needs a money cue **and** an amount; a leading question word means a question; hearing cues, including duty phrases ("client to bring", "directed to pay"), outrank money cues ("client to bring 2,000 for the clerk" is an update). A "new case" cue is a new case even with a next date; with an outcome word too, it is `unclear`. One clear rule cue counts as sure; conflicting cues, or none, are `unclear` (the LLM first, with a key and consent).
 - **`unclear`** returns `choices` = the top two intents, each labelled with what its card would hold ("Payment ₹2,000 from Murugan" / "Update to Murugan v Selvam"), and **both drafts precomputed**, so a tap shows the card with no second request. A question never needs the buttons: if the top intent is a question, answer it.
 - **Field-level LLM trigger** (D18, extended): also call the LLM when a field the intent requires is missing or ambiguous (update: next date or outcome; payment: amount or client; new case: client name).
 - The intent classifier is trained like the existing ones (D17, D19): LLM-generated, judge-checked, fictional examples; a hand-written hold-out never trained on (§8.8).
@@ -525,7 +525,7 @@ Decision:
 | | | **+** `appeared` (bool, default true), stage change, summary | [NEXT] |
 | new_case | `NewCaseDraft` | petitioner, respondent, our_side, client name, client phone, client language, case_type (+ inferred), category, court_name, court_hall, case_number (optional), next_date (optional), fee agreement (kind, amounts, instalments by stage), advance paid, contacts[] (name, role, relation, phone) | AI fill [BUILT] (not instalments or contacts); rules [NEXT]: without a key every field is `missing` |
 | payment | `PaymentDraft` | client/case match, amount (paise), method (cash/upi/bank/cheque/other), date (default today), note | Case match and AI fill [BUILT]; rules [NEXT]: without a key the fields are `missing` |
-| question | `QuestionPlan` | query type + parameters (§9); not a draft, nothing to confirm | English keyword rules, question-type model and AI fill [BUILT] |
+| question | `QuestionPlan` | query type + parameters (§9); not a draft, nothing to confirm | English keyword rules and AI fill [BUILT]; question-type model [NEXT] |
 
 Amounts, dates and phone numbers are parsed by our own normalisers (§8.7), never by the LLM.
 
@@ -598,18 +598,16 @@ One package, `server/src/lawtion/understand/`, used by `POST /api/understand`, t
 
 **Speed rules.** Run the engine on the STT socket (D45); speculative preview after ~1.0–1.2 s of silence (Saaras VAD / Scribe commits), with at most one speculative LLM call, reused when the final text matches; one shared httpx client per provider; open the provider STT socket at mic tap; the 2 s LLM timeout.
 
-### 8.8 Local models (D48): intent and question type [BUILT]
+### 8.8 Local models [NEXT] (D48)
 | Model | Status | How | Target on hand-written hold-out |
 |---|---|---|---|
-| Intent (new_case, hearing_update, payment, question, other) | [BUILT] 2026-12-10: 94% in the engine (en 96, hi 91, ta 91, ta_en 94, hi_en 98), wrong card 2.4%, asks 3.4% on the 413-line hold-out; all 25 hearing fixtures still route as updates | Same plain-Python logistic regression as `classifier.py` (char 3–4-grams, words, bigrams) on the Latin view, plus cue features: has amount, has date, has phone, question word, "new case/vakalat" | ≥ 97% overall, ≥ 94% in each of the five languages; confidently wrong ≤ 1%; ask rate ≤ 6% |
-| Question type (§9 types incl. `advice`, `unknown`) | [BUILT] 2026-12-10: type 85% in the engine (89% if `MODEL_MIN_P` were 0.4), `advice` refused 32/32 on the 282-line hold-out | Same; slots come from rules; the advice rule always wins over the model; below p 0.6 the rules decide | ≥ 95%; `advice` caught 100% on an adversarial set |
+| Intent (new_case, hearing_update, payment, question, other) | Train now | Same plain-Python logistic regression as `classifier.py` (char 3–4-grams, words, bigrams) on the Latin view, plus cue features: has amount, has date, has phone, question word, "new case/vakalat" | ≥ 97% overall, ≥ 94% in each of the five languages; confidently wrong ≤ 1%; ask rate ≤ 6% |
+| Question type (§9 types incl. `advice`, `unknown`) | Train now; slot [BUILT] in `understand/extract/question.py` | Same; slots come from rules; the advice rule always wins over the model; below p 0.6 the rules decide | ≥ 95%; `advice` caught 100% on an adversarial set |
 | Case type | Later | Keyword rules first (bail, FIR, 498A, NI Act → criminal; divorce, maintenance, custody, DV → family; suit, injunction, partition, recovery, rent → civil); a model only for descriptive phrasing; always `inferred` until confirmed | ≥ 90%; 498A/DV always flagged |
 | Outcome, task owner | Keep | Retrain on the Latin view with Tamil and Hindi examples | ≥ 85% (today) |
 | Slot tagger, MuRIL/IndicBERT | Not for the final | ~250 MB more in the image, days of work, small gain on short text | Revisit only if intent stays < 95% |
 
 Training data follows D19: ~400 generated, judge-checked fictional examples per intent per language (~10k), fictional names from a Tamil/Hindi/English list, with hard negatives ("client to bring 2,000 for the clerk" is an update; "Did Murugan pay?" is a question; "new date for Murugan" is an update). Hold-out: **hand-written**, 40 per intent per language, never trained on. Every model trains on the Latin view, so one feature space covers all five languages. Shipped models stay ~0.5 MB JSON each.
-
-**How they were made (2026-12-10):** `lawtion-ml-intent-datagen` and `lawtion-ml-intent-train` (`eval/`). Training lines (~11k intent, ~4.6k question, `fixtures/eval/ml/train_*.jsonl`) were written by AI helpers from patterns, then the intent lines were labelled blind by Groq models and kept only where both agreed (93%); the question lines' check ran out of time. Targeted rounds (`train_*_r*.jsonl`) came from mistakes on the **dev** half of the hold-out only; the **test** half was used for the reported numbers. Speech-to-text-like noisy copies are added for the Latin-script languages; temperature is set on dev. Compared and rejected: one model per language (−3 points) and a word/letter vote (much less sure). The hold-out (`fixtures/eval/intent/holdout.jsonl`, `question/holdout.jsonl`) was written by the team's AI assistant apart from the training data, **not by hand**; its Tamil and Hindi need a native speaker's check. Targets not yet met: intent 97% (hi and ta at 91%), wrong card ≤ 1%, question type 95%.
 
 **Learning from use, privacy-safe:** confirmed writes record the router's intent, confidence, source (rules/model/llm), whether the lawyer overrode it, the STT engine and stage durations. Only **counts** are used (e.g. "Hinglish payments often misrouted"); developers turn them into new fictional test lines by hand. Real transcripts never go into `fixtures/` or training.
 
