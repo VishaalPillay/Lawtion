@@ -127,7 +127,8 @@ def candidate_b(name: str, train: list[Example], labels: Sequence[str]) -> Proba
         for lang in LANGS
         if any(e.lang == lang for e in train)
     }
-    return lambda e: per[e.lang].proba(e.x)
+    everyone = fit(name, train, labels)  # a language with no lines of its own
+    return lambda e: (per[e.lang] if e.lang in per else everyone).proba(e.x)
 
 
 def candidate_c(name: str, train: list[Example], labels: Sequence[str]) -> Proba:
