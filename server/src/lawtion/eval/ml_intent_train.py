@@ -384,7 +384,7 @@ def run(
     dev, test = split_holdout(holdout)
     blind = load_blind(kind)
     dev2 = load_blind(kind, "dev2")
-    others = {f: load_blind(kind, f) for f in ("blind2", "blind3")}  # other writers' styles
+    others = {f: load_blind(kind, f) for f in ("blind2", "blind3", "blind4")}  # other writers; blind4: totals only
     held = holdout + blind + dev2 + [e for rows in others.values() for e in rows]
     raw = load_train(kind)
     train = drop_near_holdout(raw, held)
