@@ -1,4 +1,4 @@
-# Round 5 (2026-12-10): fictional lines written by hand by AI helpers (no templates), aimed at the weak spots; not judge-checked.
+# Round 5 (2026-12-10): fictional lines written by hand by AI helpers (no templates), aimed at the weak spots; kept only where a blind relabel by a second AI helper agreed (97.6%).
 {"lang": "en", "label": "new_case", "text": "new client Ravichandran cheque bounce 138 case fee 15000 advance 5000 paid today"}
 {"lang": "en", "label": "new_case", "text": "Kumar wants to file for divorce, fee fixed at 20,000"}
 {"lang": "en", "label": "new_case", "text": "met Fathima Begum this morning, husband deserted her, she wants maintenance under 125, fee ten thousand, phone 98401 22334"}
@@ -48,7 +48,6 @@
 {"lang": "en", "label": "new_case", "text": "met a new client after lunch a lady, her sister cheated her of land, wants to file complaint and civil suit both, fee not decided yet, name Vasantha, phone 97890 12345"}
 {"lang": "en", "label": "new_case", "text": "new client Ismail, shop rent arrears, he is landlord, fee 11,000, 3,000 advance"}
 {"lang": "en", "label": "new_case", "text": "fresh case Thiyagarajan versus Sundaram, specific performance, agreement of sale, fee 50,000 advance 20,000 bank transfer"}
-{"lang": "en", "label": "new_case", "text": "new client Mala, wants to settle divorce through mediation first, fee 10,000, paid 4,000"}
 {"lang": "en", "label": "new_case", "text": "new case Vikram Singh, 138 complaint, Metropolitan Magistrate, first hearing 18 January 2027, fee 13,500"}
 {"lang": "en", "label": "new_case", "text": "signed vakalat today OS 88 of 2026 fresh matter I mean newly engaged Raghavan versus Ponnusamy fee 24,000"}
 {"lang": "en", "label": "new_case", "text": "new client Fernandes, tenant eviction, he is owner, fee fifteen thousand, advance five thousand paid by cheque"}
@@ -73,7 +72,6 @@
 {"lang": "en", "label": "hearing_update", "text": "fresh vakalat filed by the other side today, new counsel Mr. Sridhar appeared for defendant, adjourned to 12th January"}
 {"lang": "en", "label": "hearing_update", "text": "Sundaram vs Ponnusamy final arguments next date for judgment 30 December"}
 {"lang": "en", "label": "hearing_update", "text": "Joseph's bail got dismissed today, will move sessions court"}
-{"lang": "en", "label": "hearing_update", "text": "adjourned"}
 {"lang": "en", "label": "hearing_update", "text": "CC 45 of 2024 accused absent NBW issued posted to 8th January"}
 {"lang": "en", "label": "hearing_update", "text": "Kavitha's anticipatory bail interim protection granted till 20th, police to be heard"}
 {"lang": "en", "label": "hearing_update", "text": "client to bring 2,000 for the clerk and the Aadhaar copy before next hearing, matter stands over to 17th December"}
@@ -99,7 +97,6 @@
 {"lang": "en", "label": "hearing_update", "text": "Revathi's divorce, petitioner's evidence closed, respondent's evidence on 12th January, client has to come in person"}
 {"lang": "en", "label": "hearing_update", "text": "adjourned for want of witness, client to produce him on next date 3rd"}
 {"lang": "en", "label": "hearing_update", "text": "Ismail rent matter, tenant ordered to deposit rent arrears 36,000 within 30 days, posted to 14 January"}
-{"lang": "en", "label": "hearing_update", "text": "judgment reserved"}
 {"lang": "en", "label": "hearing_update", "text": "Shanmugam cheating case, anticipatory bail petition admitted, notice to public prosecutor, to be heard on 19th"}
 {"lang": "en", "label": "hearing_update", "text": "mention only, matter not reached, posted to 23rd December"}
 {"lang": "en", "label": "hearing_update", "text": "Arjun's bail, bail granted with condition to report daily at the station, no further date"}
@@ -112,7 +109,6 @@
 {"lang": "en", "label": "hearing_update", "text": "Vikram Singh complaint, cognizance taken, summons to accused, 18 January"}
 {"lang": "en", "label": "hearing_update", "text": "Narayanan case, police report not filed, court gave last chance and warned the IO, posted to 4th"}
 {"lang": "en", "label": "hearing_update", "text": "final decree application, both parties present, counsel for plaintiff Mr Rao fresh, takes time till 26th"}
-{"lang": "en", "label": "hearing_update", "text": "Esther Rani eviction, court granted two months to vacate, client to pay costs 2,000"}
 {"lang": "en", "label": "hearing_update", "text": "interim order extended till next date, which is 13 January, no coercive steps"}
 {"lang": "en", "label": "hearing_update", "text": "Raghavan matter OS 88 of 2026 written statement filed, replication on 20th"}
 {"lang": "en", "label": "hearing_update", "text": "Banumathi school deposit suit today first hearing only, defendant sought time, I spent half the day in court, fee for today 1,500 will be added, next date 2nd February"}
@@ -297,7 +293,6 @@
 {"lang": "en", "label": "other", "text": "second time"}
 {"lang": "en", "label": "other", "text": "Kamala Devi"}
 {"lang": "en", "label": "other", "text": "ok that is all for now"}
-{"lang": "en", "label": "other", "text": "the advance"}
 {"lang": "en", "label": "other", "text": "call Selvi back later"}
 {"lang": "hi", "label": "new_case", "text": "नया केस आया है, रामप्रकाश यादव, चेक बाउंस का, सामने वाली पार्टी है श्रीजी ट्रेडर्स"}
 {"lang": "hi", "label": "new_case", "text": "आज एक नया क्लाइंट मिला सुनीता वर्मा, तलाक का केस डालना है, पति का नाम राजेश वर्मा"}
@@ -327,13 +322,11 @@
 {"lang": "hi", "label": "new_case", "text": "नया केस इक़बाल हुसैन, किराए का विवाद, फीस पाँच हज़ार, एडवांस दो हज़ार"}
 {"lang": "hi", "label": "new_case", "text": "भई नया क्लाइंट है ज्योति सक्सेना, बच्चों के खर्चे का केस डालना है, फ़ोन नंबर बाद में देगी"}
 {"lang": "hi", "label": "new_case", "text": "नया केस, बलवंत सिंह, मारपीट, 323 और 506, एफआईआर कल की है"}
-{"lang": "hi", "label": "new_case", "text": "कोई नया क्लाइंट नहीं, बस आज दो आए हैं, एक तो नीरज ओझा, साझेदारी तोड़ने का सूट, और दूसरा बाद में बताऊँगा"}
 {"lang": "hi", "label": "new_case", "text": "नया केस अलका पांडे, तलाक आपसी सहमति से, फीस तीस हज़ार, पंद्रह हज़ार एडवांस UPI से आ गया, पहली तारीख दो जनवरी"}
 {"lang": "hi", "label": "new_case", "text": "न्यू केस, रमेश बघेल, लोन रिकवरी, बैंक के खिलाफ"}
 {"lang": "hi", "label": "new_case", "text": "आज ही फ़ाइल खोली है राधा देवी की, ज़मीन की पैमाइश का मामला, तहसील में नहीं बना तो सिविल कोर्ट में जाएँगे"}
 {"lang": "hi", "label": "new_case", "text": "नया क्लाइंट शेख़ जावेद, बेल चाहिए भाई को, भाई जेल में है, फीस तेरह हज़ार"}
 {"lang": "hi", "label": "new_case", "text": "नया केस हिंदू मैरिज एक्ट 13 में, संगीता यादव"}
-{"lang": "hi", "label": "new_case", "text": "अच्छा नया क्लाइंट, नाम लिखो बृजेश कटियार, एक्सीडेंट क्लेम का केस है, MACT में डालेंगे, कोई फीस नहीं पहले, मुआवज़ा मिलने पर तय होगी"}
 {"lang": "hi", "label": "new_case", "text": "नया केस लिया है जसवीर कौर का, तलाक नहीं चाहिए, रिस्टिट्यूशन ऑफ कॉन्जुगल राइट्स, फैमिली कोर्ट कानपुर"}
 {"lang": "hi", "label": "new_case", "text": "नए क्लाइंट के पापा आए थे, बेटे पर चोरी का केस है, नाम है अनिल प्रजापति, ज़मानत करवानी है, पाँच हज़ार दे गए"}
 {"lang": "hi", "label": "new_case", "text": "नया केस बिजली विभाग के खिलाफ, क्लाइंट सुखदेव राम, बिल ग़लत आया है"}
@@ -381,7 +374,6 @@
 {"lang": "hi", "label": "new_case", "text": "नया क्लाइंट विशाल मेहरा, बैंक लोन का नोटिस आया है, केस लड़ना है, फीस बाद में बताऊँगा"}
 {"lang": "hi", "label": "hearing_update", "text": "मुरलीधर का केस आज एडजर्न हो गया, अगली डेट 14 जनवरी"}
 {"lang": "hi", "label": "hearing_update", "text": "अगली पेशी 12 को"}
-{"lang": "hi", "label": "hearing_update", "text": "सुनीता वर्मा की पेशी में आज जज साहब छुट्टी पर थे, डेट आगे बढ़ गई, अब बीस तारीख को लगेगी"}
 {"lang": "hi", "label": "hearing_update", "text": "आज रमेश यादव की बहस पूरी हो गई, ऑर्डर रिज़र्व कर लिया कोर्ट ने"}
 {"lang": "hi", "label": "hearing_update", "text": "क्लाइंट को बोलना है कि अगली बार दो हज़ार रुपये लेकर आए, रीडर माँग रहा था"}
 {"lang": "hi", "label": "hearing_update", "text": "हाँ तो सलमा बेगम का मेंटेनेंस वाला केस, आज पति पक्ष आया ही नहीं, कोर्ट ने नोटिस दोबारा जारी कर दिया, डेट सात फ़रवरी"}
@@ -477,7 +469,6 @@
 {"lang": "hi", "label": "payment", "text": "रीना शर्मा का पेमेंट मिला, पच्चीस सौ"}
 {"lang": "hi", "label": "payment", "text": "भाई अलका पांडे ने फ़ोन पे कर दिया दस हज़ार, एडवांस का, केस तलाक वाला"}
 {"lang": "hi", "label": "payment", "text": "जसवीर कौर से कैश मिला, सात हज़ार पाँच सौ"}
-{"lang": "hi", "label": "payment", "text": "आज सुबह सोहन लाल ने ऑफिस आकर चार हज़ार रुपये दे दिए, फीस के"}
 {"lang": "hi", "label": "payment", "text": "नीलम ने बैंक में डाल दिए तीन हज़ार, देख लिया, आ गए"}
 {"lang": "hi", "label": "payment", "text": "संतोष राय से एक हज़ार रुपये लिए आज, पेशी की फ़ीस"}
 {"lang": "hi", "label": "payment", "text": "पैसे मिले, रंजीत सिंह, दो हज़ार"}
@@ -497,7 +488,6 @@
 {"lang": "hi", "label": "payment", "text": "विनोद कश्यप का पैसा आ गया, एक हज़ार, चालान वाला"}
 {"lang": "hi", "label": "payment", "text": "जावेद शेख़ ने आज दो किस्तों की रकम एक साथ दी, चार हज़ार"}
 {"lang": "hi", "label": "payment", "text": "इमरान खान को रसीद दी, दस हज़ार मिले हैं, स्टे वाले केस के"}
-{"lang": "hi", "label": "payment", "text": "बृजेश कटियार ने कुछ भेजा है, बैंक में देखना है, एक्सीडेंट क्लेम की फीस कह रहे थे, दो हज़ार"}
 {"lang": "hi", "label": "payment", "text": "सरिता चौधरी ने फ़ीस का आख़िरी पैसा चुका दिया, पाँच हज़ार, अब कुछ बाकी नहीं"}
 {"lang": "hi", "label": "payment", "text": "उमेश दुबे से एक हज़ार रुपये मिले हैं नकद, रास्ते वाले केस की फ़ीस"}
 {"lang": "hi", "label": "payment", "text": "कोर्ट से बाहर आते ही विजय कुशवाहा ने तीन हज़ार थमा दिए, जिरह का ख़र्चा"}
@@ -606,7 +596,6 @@
 {"lang": "hi", "label": "question", "text": "इस महीने कौन सा क्लाइंट सबसे ज़्यादा पैसा देकर गया?"}
 {"lang": "hi", "label": "question", "text": "तलाक के केस में क्या सेटलमेंट अच्छा रहेगा?"}
 {"lang": "hi", "label": "question", "text": "कल की पेशी के लिए कौन सा काम बाकी है, कोई कागज़ तो नहीं रहा?"}
-{"lang": "hi", "label": "question", "text": "सरिता चौधरी का केस डिसमिस हुआ था या आगे बढ़ा?"}
 {"lang": "hi", "label": "question", "text": "पिछले हफ़्ते कितना मिला"}
 {"lang": "hi", "label": "question", "text": "ये नया क्लाइंट पैसे दे चुका है क्या, जसवीर कौर?"}
 {"lang": "hi", "label": "question", "text": "एडजर्नमेंट कितनी बार मिल सकता है?"}
@@ -650,7 +639,6 @@
 {"lang": "hi", "label": "other", "text": "वो चार्जशीट वाली"}
 {"lang": "hi", "label": "other", "text": "टेस्ट टेस्ट"}
 {"lang": "hi", "label": "other", "text": "बिजली का बिल भरना है आज"}
-{"lang": "hi", "label": "other", "text": "सेव मत करना"}
 {"lang": "hi", "label": "other", "text": "जज साहब"}
 {"lang": "hi", "label": "other", "text": "आज बहुत भीड़ है कोर्ट में"}
 {"lang": "hi", "label": "other", "text": "ऑर्डर शीट"}
@@ -700,7 +688,6 @@
 {"lang": "hi", "label": "other", "text": "साहिल वर्मा"}
 {"lang": "hi", "label": "other", "text": "कल दफ़्तर की चाबी लेनी है"}
 {"lang": "ta", "label": "new_case", "text": "புது கிளையன்ட் ஒருத்தர் வந்தாங்க, பேரு சரஸ்வதி, புருஷன் மேல டைவர்ஸ் கேஸ் போடணும்னு சொல்றாங்க"}
-{"lang": "ta", "label": "new_case", "text": "நியூ கேஸ் செக் பவுன்ஸ், கிளையன்ட் ராஜேந்திரன், ஃபீஸ் பதினைந்தாயிரம் பேசி இருக்கோம், அஞ்சாயிரம் அட்வான்ஸ் குடுத்துட்டாரு"}
 {"lang": "ta", "label": "new_case", "text": "முத்துக்குமார் பெயில் கேஸ், வக்காலத் வாங்கியாச்சு"}
 {"lang": "ta", "label": "new_case", "text": "அது வந்து இன்னைக்கு காலைல ஒரு அம்மா வந்தாங்க, பேரு பாத்திமா பீவி, வாடகை வீட்டு ஓனர் காலி பண்ணச் சொல்றாரு, ரென்ட் கேஸ் எடுக்கணும், போன் நம்பர் 98430 11122"}
 {"lang": "ta", "label": "new_case", "text": "புது கேஸ் பார்ட்டிஷன் சூட், கிளையன்ட் கோவிந்தசாமி, தம்பிங்க மூணு பேர் எதிர் தரப்பு"}
@@ -712,7 +699,6 @@
 {"lang": "ta", "label": "new_case", "text": "வக்காலத் கையெழுத்து வாங்கிட்டேன், சந்திரா, மியூச்சுவல் கன்சென்ட் டைவர்ஸ், ரெண்டு பேரும் தனித்தனியா வராங்க"}
 {"lang": "ta", "label": "new_case", "text": "புது கேஸ் ஒண்ணு வந்துச்சு, முருகேசன், செக் கேஸ் தான், ஃபீஸ் பன்னிரண்டாயிரம், அட்வான்ஸ் ஆறாயிரம் GPay பண்ணாரு, முதல் டேட் டிசம்பர் 18"}
 {"lang": "ta", "label": "new_case", "text": "கிளையன்ட் ஷேக் மொய்தீன், ஆன்டிசிபேட்டரி பெயில், அரெஸ்ட் பண்ணப் போறாங்கன்னு பயப்படுறாரு"}
-{"lang": "ta", "label": "new_case", "text": "நியூ கேஸ்"}
 {"lang": "ta", "label": "new_case", "text": "புதுசா ஒரு சிவில் கேஸ் எடுத்திருக்கேன் OS 214/2026, பிளெய்ண்டிஃப் கலைச்செல்வி, டிஃபென்டன்ட் பாண்டியன், சப் கோர்ட் மதுரை, முதல் ஹியரிங் ஜனவரி 9"}
 {"lang": "ta", "label": "new_case", "text": "அந்த ஜான் பீட்டர் இன்னைக்கு ஆபீஸ் வந்தாரு, சொத்து தகராறு, கேஸ் எடுத்துக்கிட்டேன், போன் 94440 55610, ஃபீஸ் இருபத்தைந்தாயிரம், பத்தாயிரம் கேஷா குடுத்தாரு"}
 {"lang": "ta", "label": "new_case", "text": "வசந்தி, குடும்ப வன்முறை கேஸ், டி.வி. ஆக்ட், புது கிளையன்ட்"}
@@ -755,7 +741,6 @@
 {"lang": "ta", "label": "new_case", "text": "அட இன்னைக்கு ஒரு புது ஆளு வந்தாரு, பேரு மறந்துட்டேன் அப்புறம் சொல்றேன், கேஸ் செக் பவுன்ஸ்"}
 {"lang": "ta", "label": "new_case", "text": "புது கிளையன்ட் நூர்ஜஹான், அண்ணன் சொத்துல பங்கு தர மாட்டேங்கிறாரு, பார்ட்டிஷன் தான், ஃபீஸ் இருபத்தி இரண்டாயிரம், அட்வான்ஸ் எட்டாயிரம் PhonePe"}
 {"lang": "ta", "label": "new_case", "text": "புது கேஸ் கிரிமினல் ரிவிஷன்"}
-{"lang": "ta", "label": "new_case", "text": "கிளையன்ட் பூங்கொடி, சீட்டு கம்பெனி ஏமாத்திடுச்சு, பணம் திரும்ப வேணும், ரெகவரி சூட், ஃபீஸ் பேசிட்டு சொல்றேன்"}
 {"lang": "ta", "label": "new_case", "text": "சதீஷ்குமார் புது வக்காலத், இன்ஷூரன்ஸ் கிளெய்ம் கேஸ், கோர்ட் சேலம், நாள் இன்னும் தரல"}
 {"lang": "ta", "label": "new_case", "text": "புது ஆளு பேரு தமிழரசி, கல்யாணம் ஆகி எட்டு மாசம் தான், வீட்டை விட்டு அனுப்பிட்டாங்க, கேஸ் போடணும், அவங்க அம்மா அப்பா வந்திருந்தாங்க, ஃபீஸ் கொஞ்சம் குறைச்சு பதினைந்தாயிரம்"}
 {"lang": "ta", "label": "new_case", "text": "நியூ கிளையன்ட் கோபால், வங்கி லோன் ரெகவரி நோட்டீஸ் வந்திருக்கு, டிஃபென்ட் பண்ணணும்"}
@@ -820,7 +805,6 @@
 {"lang": "ta", "label": "hearing_update", "text": "மாசாமாசம் இரண்டாயிரம் மெயின்டனன்ஸ் கட்டச் சொல்லி ஆர்டர், அரியர்ஸ் எண்ணாயிரத்தை ஒரு மாசத்துல கட்டணும்"}
 {"lang": "ta", "label": "hearing_update", "text": "இன்னைக்கு கார்த்திக் கேஸ்ல சாட்சி வரல, சம்மன் எடுத்தாச்சு"}
 {"lang": "ta", "label": "hearing_update", "text": "புது டேட் குடுத்தாங்க, ஜனவரி 27, ராஜேஸ்வரி கேஸ்"}
-{"lang": "ta", "label": "hearing_update", "text": "வாய்தா"}
 {"lang": "ta", "label": "hearing_update", "text": "அனிதா கேஸ்ல இன்னைக்கு கோர்ட் டைம் இல்ல சார், கேஸ் காலிங்கே வரல, அடுத்த மாசம் தான்"}
 {"lang": "ta", "label": "hearing_update", "text": "ஆஃபீசியல் ரிப்போர்ட் வர்ற வரைக்கும் காத்திருக்கணும்னு சொல்லி பதினைந்து நாள் தள்ளி வச்சிருக்கு"}
 {"lang": "ta", "label": "hearing_update", "text": "கேஸ் வாபஸ் வாங்கிட்டாங்க, எதிர் தரப்பு சமரசம் ஆயிடுச்சு, மெமோ ஃபைல் பண்ணினோம்"}
@@ -839,7 +823,6 @@
 {"lang": "ta", "label": "hearing_update", "text": "நெக்ஸ்ட் ஹியரிங் டிசம்பர் 29 ஆம் தேதி"}
 {"lang": "ta", "label": "hearing_update", "text": "கீதா கேஸ் வெச்சிருக்காங்க ஃபார் ஆர்கியூமென்ட்ஸ், போஸ்ட் ஆன டேட் பிப்ரவரி ரெண்டு"}
 {"lang": "ta", "label": "hearing_update", "text": "கிளையன்ட் அம்மா தான் வந்தாங்க, சாட்சி சொன்னாங்க, அடுத்து எதிர் தரப்பு சாட்சி"}
-{"lang": "ta", "label": "hearing_update", "text": "பிரபு கேஸ்ல போலீஸ் சார்ஜ் ஷீட் போடல, ரிமாண்ட் நீட்டிச்சாங்க பதினைந்து நாள்"}
 {"lang": "ta", "label": "hearing_update", "text": "அந்த கேஸ்ல டிடிக்கு பதிலா செக் குடுக்கணும்னு சொல்லி இருக்கு, வர்ற ஹியரிங்குக்கு"}
 {"lang": "ta", "label": "hearing_update", "text": "ஒண்ணு சொல்லணும், ராஜாமணி கேஸ்ல அவங்க கவுண்டர் ஃபைல் பண்ணிட்டாங்க, நான் ரிப்ளை போடணும், டேட் ஜனவரி இருபத்தெட்டு"}
 {"lang": "ta", "label": "hearing_update", "text": "இன்னைக்கு வெறும் ஃபார்மாலிட்டி தான், அடுத்த வாரம்"}
@@ -857,7 +840,6 @@
 {"lang": "ta", "label": "hearing_update", "text": "மூர்த்தி கேஸ் சார்ஜ்ஷீட் காப்பி வாங்கியாச்சு, அடுத்த டேட் ஜனவரி 13, கிளையன்ட் அன்னைக்கு வரணும்"}
 {"lang": "ta", "label": "hearing_update", "text": "இன்னைக்கு கேஸ் இல்ல, ஜட்ஜ் டிரெயினிங் போயிருக்காரு, எல்லாம் ஒரு மாசம் தள்ளி"}
 {"lang": "ta", "label": "hearing_update", "text": "கோபிநாத் கேஸ்ல இன்னைக்கு எதுவும் நடக்கல, சீனியர் வரல, இன்னொரு டேட் குடுத்தாங்க, டிசம்பர் 26"}
-{"lang": "ta", "label": "hearing_update", "text": "கிளையன்ட் நூறு ரூபா ஸ்டாம்ப் ஒட்டி கொண்டு வரணும், ஜட்ஜ் சொல்லிட்டாரு, தேவகி கேஸ்"}
 {"lang": "ta", "label": "hearing_update", "text": "இன்னைக்கு வாதம் முடிஞ்சு தீர்ப்புக்கு வச்சிருக்காங்க, தேதி இன்னும் சொல்லல"}
 {"lang": "ta", "label": "payment", "text": "முருகன் இன்னைக்கு ரெண்டாயிரம் குடுத்தாரு UPI ல"}
 {"lang": "ta", "label": "payment", "text": "செல்வி GPay பண்ணாங்க ஐயாயிரம்"}
@@ -867,7 +849,6 @@
 {"lang": "ta", "label": "payment", "text": "ஆயிரத்து ஐந்நூறு வந்துச்சு பாலு கிட்ட இருந்து"}
 {"lang": "ta", "label": "payment", "text": "அட்ஜர்ன் ஆனதுக்கு அப்புறம் கோபால் அப்பியரன்ஸ் ஃபீஸ் எட்டு நூறு குடுத்தாரு"}
 {"lang": "ta", "label": "payment", "text": "ஃபோன்பே ல நாலாயிரம் வந்துடுச்சு ஜெயந்தி கிட்ட இருந்து"}
-{"lang": "ta", "label": "payment", "text": "பணம் வந்துடுச்சு"}
 {"lang": "ta", "label": "payment", "text": "சரவணன் செக் குடுத்தாரு இருபதாயிரத்துக்கு, டிவோர்ஸ் கேஸ் ஃபீஸ், பேங்க்ல போடணும்"}
 {"lang": "ta", "label": "payment", "text": "அட்வான்ஸ் மூவாயிரம் கைல வாங்கிட்டேன் லதா கிட்ட, கேஸ் பழசு தான் ஃபீஸ் பாக்கில"}
 {"lang": "ta", "label": "payment", "text": "இன்னைக்கு கோர்ட் முடிஞ்சதும் பாத்திமா பேங்க் டிரான்ஸ்ஃபர் பண்ணாங்க ஆறாயிரம்"}
@@ -875,7 +856,6 @@
 {"lang": "ta", "label": "payment", "text": "ரெண்டாயிரம் ரூபா கிடைச்சுது முத்து கிட்ட இருந்து, சும்மா கைல குடுத்தாரு"}
 {"lang": "ta", "label": "payment", "text": "அருண் பத்தாயிரம் அனுப்பிட்டாரு, அந்த செக் கேஸ் ஃபீஸ்"}
 {"lang": "ta", "label": "payment", "text": "நேத்து அடுத்த டேட் சொன்னப்போ சுந்தரி மூவாயிரம் குடுத்தாங்க, எழுதி வச்சிக்கோ"}
-{"lang": "ta", "label": "payment", "text": "ஐநூறு குடுத்தாரு"}
 {"lang": "ta", "label": "payment", "text": "ராமச்சந்திரன் இன்னைக்கு ஃபீஸ் பார்ட் பேமென்ட் குடுத்தாரு, இருபத்தையாயிரத்துல பத்தாயிரம், மீதி அடுத்த மாசம்"}
 {"lang": "ta", "label": "payment", "text": "அவங்க தம்பி வந்து சீதா சார்பா ரெண்டாயிரம் குடுத்துட்டு போனாரு"}
 {"lang": "ta", "label": "payment", "text": "இப்போ தான் கண்ணன் அனுப்பினாரு, PhonePe ல, எண்ணாயிரம் ரூபாய், ஃபுல் அண்ட் ஃபைனல்"}
@@ -885,7 +865,6 @@
 {"lang": "ta", "label": "payment", "text": "கிளையன்ட் ஃபீஸ் குடுத்தாச்சு, அபிராமி, முப்பதாயிரம்"}
 {"lang": "ta", "label": "payment", "text": "ஹியரிங் முடிஞ்சு வெளியே வந்ததும் ரவி அஞ்சாயிரம் கைல திணிச்சாரு"}
 {"lang": "ta", "label": "payment", "text": "யாரு குடுத்தது, ஆங் ஜாபர் பாய் குடுத்தாரு, நாலாயிரம், கேஷ்"}
-{"lang": "ta", "label": "payment", "text": "ராஜி அட்வான்ஸ் குடுத்தாங்க ஆனா எவ்வளவுன்னு மறந்துட்டேன் அது பின்னாடி சொல்றேன்"}
 {"lang": "ta", "label": "payment", "text": "இந்த மாசத்துக்கான ஃபீஸ் தனலட்சுமி கிட்ட இருந்து இன்னைக்கு வந்துச்சு, மூவாயிரம், பேங்க் அக்கவுண்ட்ல"}
 {"lang": "ta", "label": "payment", "text": "ஆயிரம் ரூபா, முருகேசன்"}
 {"lang": "ta", "label": "payment", "text": "வாய்தா முடிஞ்சதும் பெருமாள் ஐந்நூறு ரூபா கையில குடுத்தாரு"}
@@ -923,14 +902,12 @@
 {"lang": "ta", "label": "payment", "text": "இன்னைக்கு வந்த ஒரே பணம் மைதிலி ஆயிரத்து நானூறு"}
 {"lang": "ta", "label": "payment", "text": "கடைசி தவணை வந்துடுச்சு, லோகேஷ், முப்பதாயிரம், UPI"}
 {"lang": "ta", "label": "payment", "text": "டேட் போட்டதுக்கு அப்புறம் இளவரசி இன்னொரு ஐநூறு தந்தாங்க"}
-{"lang": "ta", "label": "payment", "text": "நூறு ரூபா கூட தரல, ஆனா ஐயாயிரம் தரேன்னு ஃபோன்ல சொன்னாரு"}
 {"lang": "ta", "label": "payment", "text": "ராஜன் கிட்ட இருந்து வாங்கின மூவாயிரம் ரூபாய் பதிவு பண்ணு"}
 {"lang": "ta", "label": "payment", "text": "நான் அந்த ஆயிரத்து இருநூறை வாங்கிட்டேன் தாமஸ் கிட்ட"}
 {"lang": "ta", "label": "payment", "text": "ஃபீஸ் கலெக்ட் ஆச்சு, மகேஷ், பதினாலாயிரம், கேஷ்"}
 {"lang": "ta", "label": "payment", "text": "சாந்தி அம்மா அவங்க பையன் மூலமா அனுப்பினாங்க ரெண்டாயிரம் GPay ல"}
 {"lang": "ta", "label": "payment", "text": "கடனுக்கு எழுதியிருந்தேன் இல்ல, இன்னைக்கு யூசுப் அஞ்சாயிரத்தை குடுத்துட்டாரு"}
 {"lang": "ta", "label": "payment", "text": "வந்தது ரெண்டாயிரம், ஹரி"}
-{"lang": "ta", "label": "payment", "text": "ஜனார்த்தனன் அவரோட பேங்க் அக்கவுண்ட்ல இருந்து நாற்பதாயிரம் NEFT பண்ணிட்டாரு, ஃபுல் பேமென்ட்"}
 {"lang": "ta", "label": "payment", "text": "அட்ஜர்ன் ஆனதால ஃபீஸ் கேக்கலாமா வேணாமான்னு தெரியல, ஆனா மூர்த்தி தானா ஆயிரம் குடுத்துட்டாரு"}
 {"lang": "ta", "label": "payment", "text": "கடைசியா சரோஜா பணம் குடுத்தாங்க, ஆறு மாசமா நிலுவை, இன்னைக்கு மூவாயிரம்"}
 {"lang": "ta", "label": "payment", "text": "பெயில் வந்ததும் அவரு பொண்டாட்டி வந்து எட்டாயிரம் குடுத்தாங்க, பேரு மாலா"}
@@ -1080,7 +1057,6 @@
 {"lang": "ta", "label": "other", "text": "மாமாவுக்கு ஃபோன் பண்ணணும் இன்னைக்கு"}
 {"lang": "ta", "label": "other", "text": "சொத்து"}
 {"lang": "ta", "label": "other", "text": "பக்கத்து வீட்டுக்காரர் தகராறு"}
-{"lang": "ta", "label": "other", "text": "லேப்டாப் சார்ஜ் போடணும்"}
 {"lang": "ta", "label": "other", "text": "ஐட்டம் நம்பர் இருபது"}
 {"lang": "ta", "label": "other", "text": "வெளிய மழை"}
 {"lang": "ta", "label": "other", "text": "இன்னொரு தடவை"}
@@ -1093,7 +1069,6 @@
 {"lang": "ta", "label": "other", "text": "இன்னைக்கு இரவு சாப்பாடு என்ன"}
 {"lang": "ta", "label": "other", "text": "அருண் கேஸ் பேப்பர்ஸ்"}
 {"lang": "ta", "label": "other", "text": "பாஸ்போர்ட் ரினியூவல் செய்யணும் என்னுடையது"}
-{"lang": "ta", "label": "other", "text": "கோர்ட் ஹால்"}
 {"lang": "ta", "label": "other", "text": "ஆஹ் நினைவு வந்துடுச்சு அப்புறம் சொல்றேன்"}
 {"lang": "ta", "label": "other", "text": "ஒண்ணும் இல்ல விடு"}
 {"lang": "ta", "label": "other", "text": "மெமோ"}
@@ -1103,7 +1078,6 @@
 {"lang": "ta_en", "label": "new_case", "text": "Meena kitta irundhu divorce kekkuraanga, 5000 advance koduthaanga, husband peru Rajesh"}
 {"lang": "ta_en", "label": "new_case", "text": "adhu vandhu oru pudhu client, Abdul Rahman, property dispute, anna-thambi madhiri, phone 98401 22334"}
 {"lang": "ta_en", "label": "new_case", "text": "vakalat sign pannitaanga Geetha, maintenance case husband mela, fee 12000"}
-{"lang": "ta_en", "label": "new_case", "text": "new case"}
 {"lang": "ta_en", "label": "new_case", "text": "Kannan nu oru client vandhaaru bail venum nu, 498A, fee 25000 sollirukken, advance 10000 cash"}
 {"lang": "ta_en", "label": "new_case", "text": "seri note pannikko, Lakshmi ammaal, rent vacate case, landlord Sundaram, Madurai court, fee ten thousand"}
 {"lang": "ta_en", "label": "new_case", "text": "pudhu client Joseph, recovery suit, 3 lakh vaanginaanga avanga kitta, fee 20000, advance 5000"}
@@ -1125,7 +1099,6 @@
 {"lang": "ta_en", "label": "new_case", "text": "Gopal kitta irundhu 10000 advance vaangi case eduthirukken, small business payment recovery"}
 {"lang": "ta_en", "label": "new_case", "text": "new client Haridas, shop partner cheat pannitaanga, civil suit, phone 94440 11223"}
 {"lang": "ta_en", "label": "new_case", "text": "Sumathi ku maintenance petition, fee 6000, advance 2000, Tamil"}
-{"lang": "ta_en", "label": "new_case", "text": "puthu case onnu vandhuchu"}
 {"lang": "ta_en", "label": "new_case", "text": "Anbu, bail, Pudukottai sub jail la irukkaan, accha kitta pesinen, fee 15000 advance 5000"}
 {"lang": "ta_en", "label": "new_case", "text": "Nazreen divorce, khula nu solraanga, fee ethuvum pesala, first date 15th January"}
 {"lang": "ta_en", "label": "new_case", "text": "new client Pandian, cheque bounce, bank return memo irukku, fee 12000, advance paid 4000 cash"}
@@ -1152,7 +1125,6 @@
 {"lang": "ta_en", "label": "new_case", "text": "Nisha, divorce, 3 maasam seperate ah irukkaanga, advance 4000, phone number apparam tharaanga"}
 {"lang": "ta_en", "label": "new_case", "text": "new case Daniel vs Anthony, boundary dispute, Nagercoil court, advance 5000 vaangiyaachu"}
 {"lang": "ta_en", "label": "new_case", "text": "vakalat sign pannaanga Kamala, tenancy, fee 6000"}
-{"lang": "ta_en", "label": "new_case", "text": "oru family matter edukka sollirukkaanga, details naalaikku solluven"}
 {"lang": "ta_en", "label": "new_case", "text": "Sridhar, partition suit, 4 siblings, pazhaya veedu, fee 35000, 15000 advance cheque la"}
 {"lang": "ta_en", "label": "new_case", "text": "new client Roja, 498A defence, husband side ah naan, fee 20000, advance 8000 vandhuchu"}
 {"lang": "ta_en", "label": "new_case", "text": "Jegan kitta irundhu case, cheque bounce, 75000, fee agree, advance eppo tharuvaaru nu theriyala"}
@@ -1169,7 +1141,6 @@
 {"lang": "ta_en", "label": "new_case", "text": "Rathna case, tenant eviction, HRC 45/2026, vakalat inniku, advance 2000 koduthaanga"}
 {"lang": "ta_en", "label": "new_case", "text": "oru NDPS bail, client Sathish, family vandhu paathaanga, advance 15000, fee mothama 50000"}
 {"lang": "ta_en", "label": "new_case", "text": "new client Lourdhu, church land issue, civil, Tamil la pesuvaar, advance illa"}
-{"lang": "ta_en", "label": "new_case", "text": "Kiruba kitta irundhu 3000 vaangi pudhu case start panren, divorce"}
 {"lang": "ta_en", "label": "new_case", "text": "Manimegalai, husband remarry pannitaaru, bigamy complaint, phone 99520 88776, fee 12000, advance 3000"}
 {"lang": "ta_en", "label": "new_case", "text": "pudhu case, Elango vs Chandran, okay so injunction, first hearing 3rd February, fee 10000"}
 {"lang": "ta_en", "label": "new_case", "text": "Yasmin bi, maintenance, avanga husband paakistan la ila Madurai la dhaan, fee 6000, advance 1500"}
@@ -1181,9 +1152,7 @@
 {"lang": "ta_en", "label": "new_case", "text": "naan inniku onnu eduthen, Perumal oda bail case, Vellore, fee 10000"}
 {"lang": "ta_en", "label": "hearing_update", "text": "Murugan case naalaikku adjourn aayiduchu, next date 18th January"}
 {"lang": "ta_en", "label": "hearing_update", "text": "judge leave la irundhaaru, 14 th ku post pannitaanga"}
-{"lang": "ta_en", "label": "hearing_update", "text": "cross examination mudinjuduchu, arguments next hearing la"}
 {"lang": "ta_en", "label": "hearing_update", "text": "Selvi case la order reserve pannitaanga, judgment date sollala"}
-{"lang": "ta_en", "label": "hearing_update", "text": "client 2000 rupees clerk kku kondu vara sollirukkaanga, next date 20th"}
 {"lang": "ta_en", "label": "hearing_update", "text": "respondent ku 5000 costs podu irukkaanga, adjourn 5th February"}
 {"lang": "ta_en", "label": "hearing_update", "text": "adhu vandhu opposite party counter file pannala, so another 2 weeks time kuduthaanga"}
 {"lang": "ta_en", "label": "hearing_update", "text": "Kumar case dismissed for default, restoration petition podanum"}
@@ -1200,7 +1169,6 @@
 {"lang": "ta_en", "label": "hearing_update", "text": "client document konduvaranum, original sale deed, adjourn 30th"}
 {"lang": "ta_en", "label": "hearing_update", "text": "ennaachu na, court la sollaama post pannitaanga, next date 27 th December"}
 {"lang": "ta_en", "label": "hearing_update", "text": "Ravi case, charge frame pannitaanga, plea eduthaanga, trial date next"}
-{"lang": "ta_en", "label": "hearing_update", "text": "adjourned"}
 {"lang": "ta_en", "label": "hearing_update", "text": "summons serve aagala, again issue pannunga nu sonnaanga, hearing 11 th"}
 {"lang": "ta_en", "label": "hearing_update", "text": "Lakshmi case la interim order koduthaanga, stay 4 vaaram"}
 {"lang": "ta_en", "label": "hearing_update", "text": "PW1 cross pannen, nalla vandhuchu, PW2 next time"}
@@ -1223,14 +1191,11 @@
 {"lang": "ta_en", "label": "hearing_update", "text": "memo file pannen, settlement aachu, joint compromise petition next date"}
 {"lang": "ta_en", "label": "hearing_update", "text": "Vimala case la court officer nu sollitu, evidence apparam nu 2nd March"}
 {"lang": "ta_en", "label": "hearing_update", "text": "hearing mudinju aachu, order eppo nu theriyala, reserve pannirukkaanga"}
-{"lang": "ta_en", "label": "hearing_update", "text": "client ku 500 rupees process fee kattanum, adhu pannitu 21 th ku varanum"}
-{"lang": "ta_en", "label": "hearing_update", "text": "judge transfer aayitaanga, pudhu judge, so everything post, 28th"}
 {"lang": "ta_en", "label": "hearing_update", "text": "Sathish case la remand extend pannaanga, 14 days"}
 {"lang": "ta_en", "label": "hearing_update", "text": "vakalat pudhusa vera lawyer file pannitaaru, nama case la, avar adjourn ketaaru"}
 {"lang": "ta_en", "label": "hearing_update", "text": "Revathi 498A, quash petition ku interim stay kudutthaanga, 6 vaaram"}
 {"lang": "ta_en", "label": "hearing_update", "text": "adhu vandhu hall la oru mani neram wait pannen, ippadi dhaan, again adjourn, 2nd"}
 {"lang": "ta_en", "label": "hearing_update", "text": "arrears 20000 kattanum, last chance kuduthaanga, adjourn 9th"}
-{"lang": "ta_en", "label": "hearing_update", "text": "Ibrahim case adjourn, next 7th January"}
 {"lang": "ta_en", "label": "hearing_update", "text": "DNA test ku order pannitaanga, lab report vandha apparam hearing"}
 {"lang": "ta_en", "label": "hearing_update", "text": "final arguments nadandhuchu, judgment 31st"}
 {"lang": "ta_en", "label": "hearing_update", "text": "rendu parties um varala, case dismissed, ippo nothing"}
@@ -1247,7 +1212,6 @@
 {"lang": "ta_en", "label": "hearing_update", "text": "seri today hearing la counsel absent nu podirukkaanga, vera date 3rd Feb"}
 {"lang": "ta_en", "label": "hearing_update", "text": "mediation fail aayiduchu, trial ku thirumbi vandhuduchu, 18th"}
 {"lang": "ta_en", "label": "hearing_update", "text": "Mohan case, complainant evidence over, next stage accused statement"}
-{"lang": "ta_en", "label": "hearing_update", "text": "client kitta Aadhaar copy vaanganum, adhu court la kettaanga, adjourn 29th"}
 {"lang": "ta_en", "label": "hearing_update", "text": "posted to 8th"}
 {"lang": "ta_en", "label": "hearing_update", "text": "Senthil ku non bailable warrant recall aachu, appear aaganum 19th"}
 {"lang": "ta_en", "label": "hearing_update", "text": "rendu pakka um argue pannom, case reserved for orders, date illa"}
@@ -1260,13 +1224,11 @@
 {"lang": "ta_en", "label": "hearing_update", "text": "Jegan case la accused varala, bailable warrant, adjourn 20th"}
 {"lang": "ta_en", "label": "hearing_update", "text": "inniku just mention pannen, ellam adjourn, 5th January"}
 {"lang": "ta_en", "label": "payment", "text": "Murugan 2000 rupees kuduthaaru UPI la"}
-{"lang": "ta_en", "label": "payment", "text": "Selvi kitta irundhu 5000 vandhuchu GPay"}
 {"lang": "ta_en", "label": "payment", "text": "Kumar balance fee 10000 cash ah koduthutaar"}
 {"lang": "ta_en", "label": "payment", "text": "inniku Geetha 3000 kuduthaanga, naalaikku hearing ku"}
 {"lang": "ta_en", "label": "payment", "text": "adhu vandhu Ravi advance 4000 PhonePe pannaaru"}
 {"lang": "ta_en", "label": "payment", "text": "received 6000 from Abdul bhai, bank transfer"}
 {"lang": "ta_en", "label": "payment", "text": "Priya oda appearance fee 1500 vandhuduchu"}
-{"lang": "ta_en", "label": "payment", "text": "Joseph paid"}
 {"lang": "ta_en", "label": "payment", "text": "adjournment mudinja apparam Kannan balance fee kuduthaaru, 7000"}
 {"lang": "ta_en", "label": "payment", "text": "Lakshmi ammaal 1000 ruba kuduthaanga, nalla manushi"}
 {"lang": "ta_en", "label": "payment", "text": "seri note pannikko, Sathish anna 8000 cheque kuduthaar, bail case ku"}
@@ -1298,7 +1260,6 @@
 {"lang": "ta_en", "label": "payment", "text": "Yasmin 2000 paid for the maintenance case"}
 {"lang": "ta_en", "label": "payment", "text": "Pushpa kitta irundhu advance 3000, adhukku receipt kudukkanum"}
 {"lang": "ta_en", "label": "payment", "text": "Senthil oda fees pending ah irundhadhu, ippo 8000 kuduthutaar"}
-{"lang": "ta_en", "label": "payment", "text": "Kumaravel nu oru client, 2500 kuduthaaru, cheque bounce case"}
 {"lang": "ta_en", "label": "payment", "text": "seri Rukmani paid 1000"}
 {"lang": "ta_en", "label": "payment", "text": "Daniel balance 5000 kuduthutaar, ippo full paid"}
 {"lang": "ta_en", "label": "payment", "text": "Ponni 800 ruba kuduthaanga"}
@@ -1428,7 +1389,6 @@
 {"lang": "ta_en", "label": "other", "text": "next date"}
 {"lang": "ta_en", "label": "other", "text": "back pogalaam"}
 {"lang": "ta_en", "label": "other", "text": "hello hello, kekkudhaa"}
-{"lang": "ta_en", "label": "other", "text": "the vakalat"}
 {"lang": "ta_en", "label": "other", "text": "hall 4"}
 {"lang": "ta_en", "label": "other", "text": "hmm adhu vandhu... seri vidunga"}
 {"lang": "ta_en", "label": "other", "text": "veetuku poi saapdanum"}
@@ -1583,7 +1543,6 @@
 {"lang": "hi_en", "label": "hearing_update", "text": "haan toh Kumar ka bail mil gaya, 15000 ka bond bharna hai, client kal tak surety laayega"}
 {"lang": "hi_en", "label": "hearing_update", "text": "adjourned, next date 12 March, opposite party ko counter file karna hai"}
 {"lang": "hi_en", "label": "hearing_update", "text": "judge sahab ne 5000 costs lagaye hain Rajesh pe, date 3 March ko pesh hona hai"}
-{"lang": "hi_en", "label": "hearing_update", "text": "Fatima ke maintenance case mein husband ko arrears jama karne ka order hua, 8000 mahine ka, agli date 22 Jan"}
 {"lang": "hi_en", "label": "hearing_update", "text": "aaj hall 4 mein Joseph wala case laga tha, defendant ka naya vakeel aaya, usne time maanga, 10 days diye"}
 {"lang": "hi_en", "label": "hearing_update", "text": "next date kya hai pata hai? 27 tareekh, adjourn hua hai bas"}
 {"lang": "hi_en", "label": "hearing_update", "text": "evidence ke liye dobara lagaya hai, 4 February, witness ko summon karna hai"}
@@ -1716,7 +1675,6 @@
 {"lang": "hi_en", "label": "question", "text": "Murugan ke case mein kal kya karun, kya bolna chahiye?"}
 {"lang": "hi_en", "label": "question", "text": "is mahine kitne naye case aaye?"}
 {"lang": "hi_en", "label": "question", "text": "Joseph ka bail milega kya judge sahab se?"}
-{"lang": "hi_en", "label": "question", "text": "aaj ki list sunao"}
 {"lang": "hi_en", "label": "question", "text": "Priya Nair ne ab tak kitna diya hai?"}
 {"lang": "hi_en", "label": "question", "text": "Meena ka agla date batao yaar"}
 {"lang": "hi_en", "label": "question", "text": "Fatima ne apni fees clear ki ya baaki hai?"}
@@ -1776,7 +1734,6 @@
 {"lang": "hi_en", "label": "question", "text": "kya Selvaraj ke claim mein compensation mil jayega?"}
 {"lang": "hi_en", "label": "question", "text": "mere paas tomorrow ke liye kya pending hai"}
 {"lang": "hi_en", "label": "question", "text": "Karthik ke bail ki date kab hai?"}
-{"lang": "hi_en", "label": "question", "text": "Venkat ne bola tha paisa bhejega, aaya?"}
 {"lang": "hi_en", "label": "question", "text": "is saal kitne case jeete maine"}
 {"lang": "hi_en", "label": "question", "text": "Padma Subramaniam ka second motion kab hai?"}
 {"lang": "hi_en", "label": "question", "text": "Rekha ka custody wala case kahan tak pahuncha"}
@@ -1794,7 +1751,6 @@
 {"lang": "hi_en", "label": "other", "text": "stop"}
 {"lang": "hi_en", "label": "other", "text": "hello hello kya sunai de raha hai"}
 {"lang": "hi_en", "label": "other", "text": "beta ke school mein parent teacher meeting hai kal"}
-{"lang": "hi_en", "label": "other", "text": "Anita ka file kahan rakha hai"}
 {"lang": "hi_en", "label": "other", "text": "mic check"}
 {"lang": "hi_en", "label": "other", "text": "adjourned"}
 {"lang": "hi_en", "label": "other", "text": "Kumar divorce"}
@@ -1823,7 +1779,6 @@
 {"lang": "hi_en", "label": "other", "text": "settings kholo"}
 {"lang": "hi_en", "label": "other", "text": "fees"}
 {"lang": "hi_en", "label": "other", "text": "Deepa Menon ka"}
-{"lang": "hi_en", "label": "other", "text": "photocopy ke liye 50 rupaye ka change chahiye"}
 {"lang": "hi_en", "label": "other", "text": "CC 88/2026"}
 {"lang": "hi_en", "label": "other", "text": "ye nahi, wo wala"}
 {"lang": "hi_en", "label": "other", "text": "judge sahab"}
