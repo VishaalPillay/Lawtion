@@ -1,16 +1,18 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { SpeechEvents } from "@/lib/audio/speech";
+import type { ListenOptions, SpeechEvents, Understanding } from "@/lib/audio/speech";
 import { VoiceCapture } from "./VoiceCapture";
 
 // A fake engine: the test plays the part of the microphone and recognizer.
 let events: SpeechEvents | null = null;
+let options: ListenOptions | undefined;
 const stop = vi.fn();
 const cancel = vi.fn();
 vi.mock("@/lib/audio/speech", async (original) => ({
   ...(await original<typeof import("@/lib/audio/speech")>()),
-  startListening: (_engine: string, _lang: string, e: SpeechEvents) => {
+  startListening: (_engine: string, _lang: string, e: SpeechEvents, o?: ListenOptions) => {
     events = e;
+    options = o;
     return { stop, cancel };
   },
 }));
@@ -46,7 +48,16 @@ describe("VoiceCapture", () => {
     fireEvent.click(screen.getByRole("button", { name: "Stop and check" }));
     expect(stop).toHaveBeenCalledOnce();
     act(() => events?.onEnd({ transcript: "Ramesh versus Suresh adjourned", reason: "tap" }));
-    expect(props.onHeard).toHaveBeenCalledWith("Ramesh versus Suresh adjourned", "mix");
+    expect(props.onHeard).toHaveBeenCalledWith("Ramesh versus Suresh adjourned", "mix", undefined);
+  });
+
+  it("asks the server to read the words, and hands its reading on with them", () => {
+    const props = renderVoice({ engine: "stream" });
+    fireEvent.click(screen.getByRole("button", { name: "Start speaking" }));
+    expect(options).toEqual({ understand: true });
+    const understanding = {} as Understanding;
+    act(() => events?.onEnd({ transcript: "Murugan paid 2000", reason: "pause", understanding }));
+    expect(props.onHeard).toHaveBeenCalledWith("Murugan paid 2000", "mix", understanding);
   });
 
   it("explains a blocked microphone in plain words and keeps typing available", () => {

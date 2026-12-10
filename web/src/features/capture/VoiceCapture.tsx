@@ -12,6 +12,7 @@ import {
   savedSpeechLang,
   saveSpeechLang,
   startListening,
+  type Understanding,
 } from "@/lib/audio/speech";
 import { tick } from "@/lib/haptics";
 import { clock, timerScene } from "./captureScene";
@@ -39,7 +40,8 @@ interface VoiceCaptureProps {
   problem: string | null;
   onClose: () => void;
   onType: (soFar: string) => void;
-  onHeard: (transcript: string, lang: SpeechLang) => void;
+  /** `understanding` is the server's reading from the speech socket, when it sends one. */
+  onHeard: (transcript: string, lang: SpeechLang, understanding?: Understanding) => void;
 }
 
 /**
@@ -89,25 +91,30 @@ export function VoiceCapture({
     startedAt.current = performance.now();
     setListening(true);
     tick();
-    session.current = startListening(engine, lang, {
-      onPartial: setPartial,
-      onLevel: (level) => {
-        controls.current.level = level;
+    session.current = startListening(
+      engine,
+      lang,
+      {
+        onPartial: setPartial,
+        onLevel: (level) => {
+          controls.current.level = level;
+        },
+        onEnd: ({ transcript, understanding }) => {
+          tick();
+          session.current = null;
+          controls.current.level = 0;
+          setListening(false);
+          onHeard(transcript, lang, understanding);
+        },
+        onError: (kind) => {
+          session.current = null;
+          controls.current.level = 0;
+          setListening(false);
+          setError(kind);
+        },
       },
-      onEnd: ({ transcript }) => {
-        tick();
-        session.current = null;
-        controls.current.level = 0;
-        setListening(false);
-        onHeard(transcript, lang);
-      },
-      onError: (kind) => {
-        session.current = null;
-        controls.current.level = 0;
-        setListening(false);
-        setError(kind);
-      },
-    });
+      { understand: true },
+    );
   };
 
   const tap = () => {

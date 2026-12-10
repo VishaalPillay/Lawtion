@@ -8,6 +8,13 @@ import type {
   UnderstandChoice,
 } from "@/lib/api/client";
 
+/** What the AI check changed after the card was shown (the speech socket's `patch`). */
+export interface Improved {
+  draft: HearingDraft;
+  /** The draft's field names, as the server sends them. */
+  changed: string[];
+}
+
 /**
  * The one-mic flow as an explicit state machine:
  * idle -> listening -> processing -> one result step per intent:
@@ -21,7 +28,7 @@ export type CaptureState =
   | { step: "idle" }
   | { step: "listening"; partial: string }
   | { step: "processing"; transcript: string }
-  | { step: "review"; draft: HearingDraft }
+  | { step: "review"; draft: HearingDraft; improved?: Improved }
   | { step: "correcting"; draft: HearingDraft; partial: string }
   | { step: "saving"; draft: HearingDraft }
   | { step: "share"; hearingId: string }

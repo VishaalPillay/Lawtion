@@ -6,16 +6,16 @@ import { AnswerView } from "@/features/capture/AnswerView";
 import { IntakePreview, PaymentPreview } from "@/features/capture/DraftPreview";
 import { inputLanguageOf, stepFor, stepForChoice } from "@/features/capture/intent";
 import { KeptOnPhone } from "@/features/capture/KeptOnPhone";
-import { useCaptureStore } from "@/features/capture/store";
+import { type CaptureState, useCaptureStore } from "@/features/capture/store";
 import { VoiceCapture } from "@/features/capture/VoiceCapture";
 import { WhichOne } from "@/features/capture/WhichOne";
 import { ConfirmCard, type ConfirmedHearing } from "@/features/confirm/ConfirmCard";
 import { withChosenCase } from "@/features/confirm/draft";
 import { useDiary } from "@/features/diary/diary";
 import { ClientUpdate } from "@/features/messages/ClientUpdate";
-import type { HearingDraft } from "@/lib/api/client";
+import type { HearingDraft, UnderstandResult } from "@/lib/api/client";
 import { useCapabilities, useCorrectDraft, useSaveHearing, useUnderstand } from "@/lib/api/queries";
-import { pickEngine, type SpeechLang } from "@/lib/audio/speech";
+import { type Checked, pickEngine, type SpeechLang, type Understanding } from "@/lib/audio/speech";
 import { isNetworkFailure } from "@/lib/offline/network";
 import { getQueued, queueUpdate, removeQueued } from "@/lib/offline/outbox";
 
@@ -117,20 +117,58 @@ export function CapturePage() {
     reset();
   };
 
-  const understand = async (words: string, lang: SpeechLang = "en") => {
+  /**
+   * The reading the speech socket sent, if any. A spoken answer or "which did you mean?"
+   * waits for the AI check, so nothing is read out or asked twice; any other card shows at
+   * once and the check's changes follow (`later`).
+   */
+  const fromSocket = async (
+    heard: Understanding,
+  ): Promise<{ result: UnderstandResult; later: Promise<Checked | null> | null } | null> => {
+    const first = await heard.first;
+    if (!first) return null;
+    if (!first.ai_pending) return { result: first, later: null };
+    if (first.intent === "unclear" || first.intent === "question") {
+      return { result: (await heard.last)?.result ?? first, later: null };
+    }
+    return { result: first, later: heard.last };
+  };
+
+  /**
+   * The AI check came back after a card was shown. Applied only while that card is still on
+   * screen: the hearing card marks the changes (a field the lawyer set stays theirs); the
+   * read-only new-case and payment cards are simply replaced. A hearing card is never swapped
+   * for another kind of card under the lawyer's finger.
+   */
+  const applyCheck = (shown: CaptureState, checked: Checked | null, transcript: string) => {
+    if (!checked || checked.changed.length === 0) return;
+    if (useCaptureStore.getState().state !== shown) return;
+    const { result, changed } = checked;
+    if (shown.step === "review") {
+      if (result.intent === "hearing_update" && result.hearing) {
+        set({ ...shown, improved: { draft: result.hearing, changed } });
+      }
+    } else if (shown.step === "intake" || shown.step === "payment") {
+      const next = stepFor(result, transcript, settleCase);
+      if (next.step !== "error") set(next);
+    }
+  };
+
+  const understand = async (words: string, lang: SpeechLang = "en", heard?: Understanding) => {
     const transcript = words.trim();
-    if (!transcript) return;
+    if (!transcript) return heard?.close();
     setText(transcript);
-    if (!navigator.onLine && (await keepOnPhone(transcript, lang))) return;
+    if (!navigator.onLine && (await keepOnPhone(transcript, lang))) return heard?.close();
     set({ step: "processing", transcript });
     try {
       // The tapped case is not sent as pre-selected: the server would take it without
       // reading the words. Matching runs on the words, and withChosenCase asks the lawyer
-      // when the two disagree.
-      const result = await understandWords.mutateAsync({
-        transcript,
-        language: inputLanguageOf(lang),
-      });
+      // when the two disagree. Spoken words were usually read on the speech socket already;
+      // if not, ask over HTTP.
+      const read = heard ? await fromSocket(heard) : null;
+      const result =
+        read?.result ??
+        (await understandWords.mutateAsync({ transcript, language: inputLanguageOf(lang) }));
       const next = stepFor(result, transcript, settleCase);
       // A question kept on the phone is done once it is answered: nothing to save.
       if (next.step === "answer" && fromOutbox.current) {
@@ -138,6 +176,11 @@ export function CapturePage() {
         fromOutbox.current = null;
       }
       set(next);
+      const later = read?.later;
+      if (later) {
+        const shown = useCaptureStore.getState().state;
+        void later.then((checked) => applyCheck(shown, checked, transcript));
+      }
     } catch (e) {
       // Fell over on the way (fetch couldn't connect): keep it. If the phone can't store it
       // either, the plain error below shows and the words stay on screen.
@@ -236,6 +279,7 @@ export function CapturePage() {
         draft={state.draft}
         tappedCaseId={chosen?.id}
         engine={engine}
+        improved={state.improved}
         onCorrect={(draft, utterance) => correction.mutateAsync({ draft, utterance })}
         onConfirm={(entry) => void confirmAndSave(entry)}
         saving={save.isPending}
@@ -272,7 +316,7 @@ export function CapturePage() {
           setTyping(true);
           reset();
         }}
-        onHeard={(transcript, lang) => void understand(transcript, lang)}
+        onHeard={(transcript, lang, heard) => void understand(transcript, lang, heard)}
       />
     );
   }
