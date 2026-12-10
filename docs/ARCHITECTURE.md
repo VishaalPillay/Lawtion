@@ -1,231 +1,1024 @@
-# LAWTION: Architecture & Product Design
+# LAWTION: System Design
 
-> Status: **v1, approved 2026-11-28.** This is the source of truth for the stack and design decisions. Change it by PR, and record each change in the decision log at the bottom.
+> **v2, rewritten 2026-12-10.** This is the single source of truth for what LAWTION is, how it works, the stack, the data, the APIs, who owns what and what comes next. It replaces v1 and `docs/WORKPLAN.md`.
+>
+> Change it by PR, in the same PR as the code, and record every decision in the [decision log](#20-decision-log).
 
-## Context
+## How to read this document
 
-LAWTION is a voice-first court diary for district-court lawyers in India (Scaler × Wispr "India Runs on Voice", Round 2). After a hearing, the lawyer speaks for about 10 seconds. LAWTION pulls out a structured diary entry (outcome, next date, purpose, directions, tasks with owners), the lawyer confirms it by voice or tap, it is saved, and LAWTION drafts a client update in the client's language (Tamil first, then Hindi and English) that the lawyer shares on WhatsApp. Nothing is saved or sent without the lawyer's confirmation.
+Every feature, table, endpoint and component carries a status tag:
 
-Constraints:
-- Mobile-only PWA, with Android and iOS treated equally.
-- Hackathon repo rules: `docker compose up` serves the app on port 3000, it starts with no `.env`, and the core flow works with zero API keys.
-- Available AI providers: Sarvam, OpenAI, Gemini, and Groq (added 2026-11-29, D24; the main provider since D27).
-
-## 1. Key research findings that shape the design
-
-| Finding | Design consequence |
+| Tag | Meaning |
 |---|---|
-| Web Speech API is server-based on Chrome, missing in Firefox, and **unreliable in iOS installed (standalone) PWAs** | It can't be the main speech engine if iOS gets equal treatment. It stays as the **zero-key fallback** only |
-| iOS standalone `getUserMedia` and MediaRecorder still have open WebKit bugs in 2026 (re-prompts on route change, audio-only NotAllowedError) | Capture audio ourselves with **getUserMedia → AudioWorklet (PCM 16 kHz)**. Keep a single SPA with no full reloads, acquire the mic on tap and release it after. Test on real devices from day one. Offer an "open in Safari" escape hatch |
-| **Sarvam saaras realtime STT** (`wss://api.sarvam.ai/speech-to-text-realtime/ws`) supports en-IN and ta-IN with partial results, VAD, and `codemix`/`translit` modes. It needs raw PCM | Sarvam is the **primary STT**, relayed through our backend so the key never reaches the browser. Tanglish via codemix becomes realistic |
-| Sarvam Translate is about ₹2 per 1K characters, Indic-specialised and India-hosted. Bulbul TTS is about ₹2–3 per 1K characters | Sarvam is the **primary translator** for client messages and the optional natural Tamil voice for the briefing. India hosting helps with DPDP and confidentiality |
-| OpenAI (gpt-transcribe, structured outputs), Gemini (3.5 Transcribe, JSON-schema output) and Sarvam-105B (OpenAI-compatible, `json_schema`) all support structured extraction | Use a **provider-agnostic LLM layer**. Pick the default model from **our own eval set**, not vendor claims. Model IDs live in env vars and are never hardcoded |
-| Wispr Flow has no verified public API | Don't depend on it |
-| vite-plugin-pwa is the standard for Vite apps. Neither it nor Serwist handles offline writes | Use vite-plugin-pwa (injectManifest), plus Dexie (IndexedDB) for an **offline outbox** |
+| **[BUILT]** | In `main` today, tested and running at https://lawtion.vercel.app |
+| **[NEXT]** | Agreed for the final-round version (2026-12-09 plan). Not built yet |
+| **[LATER]** | Agreed as useful, deliberately out of the final-round version |
+| **[PROPOSED]** | A technical recommendation the team has not signed off yet. See §20, "Proposed decisions" |
+
+If code and this document disagree, the code is the truth for **[BUILT]**, and this document is the truth for **[NEXT]**. Fix whichever one is wrong.
+
+## Contents
+1. [The product in one page](#1-the-product-in-one-page)
+2. [Requirements and constraints](#2-requirements-and-constraints)
+3. [Feature list](#3-feature-list)
+4. [User flows](#4-user-flows)
+5. [System architecture](#5-system-architecture)
+6. [Tech stack](#6-tech-stack)
+7. [The mic pipeline: speech to text](#7-the-mic-pipeline-speech-to-text)
+8. [The mic pipeline: understanding](#8-the-mic-pipeline-understanding)
+9. [Answering questions](#9-answering-questions)
+10. [Money: your diary is your bill](#10-money-your-diary-is-your-bill)
+11. [Client messages](#11-client-messages)
+12. [Notifications and the scheduler](#12-notifications-and-the-scheduler)
+13. [Data model](#13-data-model)
+14. [API](#14-api)
+15. [Frontend](#15-frontend)
+16. [Offline](#16-offline)
+17. [Privacy and security](#17-privacy-and-security)
+18. [Deployment and operations](#18-deployment-and-operations)
+19. [Testing, eval and quality gates](#19-testing-eval-and-quality-gates)
+20. [Decision log](#20-decision-log)
+21. [Team, ownership and roadmap](#21-team-ownership-and-roadmap)
+22. [Scale, risks and what to revisit](#22-scale-risks-and-what-to-revisit)
+23. [Open questions](#23-open-questions)
+24. [Glossary](#24-glossary)
+25. [Sources](#25-sources)
 
 ---
 
-## 2. Final tech stack
+## 1. The product in one page
 
-### Frontend: `web/` (mobile-only PWA)
-- **React 19 + Vite + TypeScript (strict)**, built by **pnpm**
-- **Tailwind CSS v4 + shadcn/ui** (Radix primitives, accessible, we own the code)
-- **TanStack Router** for type-safe routes, and **TanStack Query** for server state. The last diary that loaded is kept on the phone (`lib/offline/copy.ts`) so it can be read offline; requests use `networkMode: "always"` so they fail at once with no signal instead of pausing
-- **Zustand** for the capture flow as an explicit state machine: `idle → listening → processing → review → correcting → saving → share`
-- **Dexie** for the IndexedDB outbox, which holds recordings and typed notes made offline
-- **vite-plugin-pwa** (injectManifest, Workbox) for the app-shell cache, manifest, app shortcut and update prompt
-- **openapi-typescript + openapi-fetch** for a typed API client generated from FastAPI's OpenAPI. This is the one source of truth for the contract
-- Audio: a custom **AudioWorklet** (resamples to 16 kHz PCM and computes the level meter), plus WebSocket streaming. Web Speech API is the no-key fallback
-- **date-fns** for dates. Self-hosted **Federo (headings) + Host Grotesk + Noto Sans Tamil + Noto Sans Devanagari** fonts (subsetted)
-- Quality: **Biome** (lint and format), **Vitest + Testing Library**, **Playwright** with Pixel 7 and iPhone (WebKit) profiles and a fake mic audio file
+**LAWTION, "your voice munshi"**, is a voice-first court diary for **one district-court lawyer working alone** in India, in **criminal**, **civil** (including small-business disputes) and **family** practice. It was built for the Scaler × Wispr "India Runs on Voice" hackathon (theme: livelihoods and small business) and is in the final round.
 
-### Backend: `server/` (Python)
-- **Python 3.13, uv** for packaging, **FastAPI**, **Pydantic v2**, **pydantic-settings**
-- **SQLAlchemy 2.0 (async) + asyncpg + Alembic** for migrations
-- **Postgres 17** with the **pg_trgm** extension for fuzzy party and case-number matching. Full-text search on transcripts comes later (R3 voice search)
-- Extraction: **dateparser** plus custom Indian court-phrase rules ("posted to", "stood over to", "call on", "reserved for orders"), and **rapidfuzz** for matching
-- LLM layer: **PydanticAI**, one Pydantic schema → structured output on OpenAI, Gemini, or Sarvam (OpenAI-compatible)
-- Speech and translation: the **sarvamai** SDK and httpx. The `/ws/stt` WebSocket relays to Sarvam realtime
-- Messages: **Jinja2** templates per language and **Babel** for Tamil/Hindi date and month formatting
-- **structlog** for JSON logs with no PII. Optional Sentry, enabled only when a DSN is set
-- Quality: **Ruff, pyright, pytest + pytest-asyncio**, with Postgres as a CI service
+**Why these lawyers:**
+- About 4.77 crore cases were pending in district courts at the end of 2025, roughly 88% of India's backlog.
+- Most hearings last minutes and end with a new date.
+- A solo lawyer carries roughly 50–400 open files and 5–25 hearings a day. These are research estimates, still to be checked with real lawyers.
+- Their pain is not the law. It is dates that change, clients who keep calling for updates, and chasing fees.
 
-### Infra
-- **One app image** (multi-stage Dockerfile): Node builds the SPA, and the Python image serves it. FastAPI serves `/` (SPA), `/api/*` and `/ws/*` on **port 3000**. One origin means no CORS and keeps the PWA scope simple
-- **docker-compose.yml**: `app` + `db` (postgres:17). Defaults are built in, so it runs with no `.env`. Migrations and the seed run on start. Postgres gets no fixed host port unless `LAWTION_DB_PORT` is set (D29)
-- **Hosted:** **Vercel** (container runtime, Hobby plan) runs the same Docker image, with **Neon** Postgres from the Vercel Marketplace; HTTPS and WebSockets included. Render's free plan is the fallback (see D26)
-- **Phone testing in dev:** Vite on 5173 proxies to uvicorn on 8000. A `cloudflared` quick tunnel gives real HTTPS so the mic works on both iOS and Android
-- **GitHub Actions CI:** Biome, tsc, Vitest, Ruff, pyright, pytest, the eval (rules only, no keys), a check that the OpenAPI types are up to date, and a Docker build
+**The idea: one screen, one mic.** The lawyer talks; LAWTION works out what they meant and does one of four things:
+
+| The lawyer says | LAWTION understands | What happens |
+|---|---|---|
+| "New case, Murugan against Selvam, property dispute, client speaks Tamil, fee 15,000, 5,000 paid today" | **New case** | Builds the case file, detects criminal/civil/family, records the fee agreement and the advance |
+| "Murugan case adjourned to 14th January for evidence, client to bring the sale deed" | **Hearing update** | Updates the case file, adds the appearance fee, drafts the client's message in their language |
+| "Murugan paid 2,000" | **Payment** | Records it on that case's account |
+| "What do I have tomorrow?" / "Who owes me money?" | **Question** | Answers out loud, from the diary only |
+
+If LAWTION is not sure what was meant, it asks one short question with two buttons. It never guesses.
+
+### Product guardrails (non-negotiable; also in `CLAUDE.md`)
+LAWTION is an administrative and communication assistant, **not an AI lawyer**. Never build features or prompts that:
+- give legal advice, predict outcomes or decide strategy
+- draft petitions or pleadings, or file anything with a court
+- **invent** court orders, directions, dates, parties or amounts: every extracted value must be traceable to what the lawyer said
+- **save anything without the lawyer's tap**: "automatic" means LAWTION fills the card; the lawyer taps Save
+- **send any client message automatically**: sharing is always the lawyer's own tap, from their own WhatsApp
+- put case facts (allegations, evidence) in client messages: messages carry dates, next steps, what the client must do and fees only
+
+Unknown or ambiguous values are **flagged, never guessed**. Dates are always shown in full with the weekday and year, and an inferred year is highlighted. Questions are answered **only from the diary**; "What should I argue?" gets "I can only help with your diary."
+
+### The demo for the judges (about 3 minutes, one mic throughout)
+1. A new client walks in. The lawyer speaks; the case file appears, marked as a family case, with the fee agreed.
+2. After court. The lawyer speaks the update; the case file is updated, and a Tamil message for the client is ready, with the fee line and a UPI link.
+3. That night. "What do I have tomorrow?" gets a spoken answer.
+4. "Who owes me money?" gets a spoken answer with the totals.
 
 ---
 
-## 3. System architecture
+## 2. Requirements and constraints
+
+### Functional requirements
+- **F1** Capture speech (or typing) from one mic button on any screen, in English, Tamil, Hindi or code-mixed speech (Tanglish, Hinglish).
+- **F2** Decide the intent: new case, hearing update, payment, question, or unclear (then ask).
+- **F3** For writes (new case, hearing update, payment): show a confirm card with every field, its status and its evidence; allow fixes by tap or voice; save only on the lawyer's tap.
+- **F4** For questions: answer from the lawyer's own diary, spoken and on screen.
+- **F5** Draft a client message in the client's language from confirmed fields only; the lawyer shares it on WhatsApp by tap.
+- **F6** Track fees: agreement at intake, automatic accrual per saved hearing or stage, payments by voice, balances, earnings, receipts.
+- **F7** Day view: each day's cases with a short note per case, tasks due and fees due.
+- **F8** Notify the lawyer: the evening check for hearings with no update, tomorrow's hearings, a client who must appear, tasks due, unpaid fees, dates that passed with nothing recorded.
+- **F9** Delete everything on request.
+
+### Non-functional requirements
+| Requirement | Target |
+|---|---|
+| Speed | ~2–3 s from the lawyer stopping speaking to the card or spoken answer. Mic live ≤ 300 ms after tap. Rules-only extraction ≤ 200 ms. LLM path ≤ 2.5 s p95. DB part a few tens of ms |
+| End-to-end | Mic tap to confirmed entry in about 20 s, including the speaking |
+| Zero-key | `docker compose up` on port 3000, no `.env`, no API keys: the whole core flow works (rules, classifiers, the phone's own speech recognition or typing). Key-only features show "key not set" and never crash |
+| Devices | Mobile only. Android Chrome and iOS Safari treated equally, as a tab and installed to the home screen |
+| Honesty | Every extracted value carries a status and evidence; nothing reaches the diary unconfirmed |
+| Privacy | DPDP Act 2023: no audio stored, no PII in logs, nothing to an AI provider without the workspace's consent, delete-all, fictional demo data |
+| Availability | Single always-on app instance; an outage is an inconvenience, not data loss (point-in-time recovery on the DB) **[PROPOSED]** |
+| Cost | Hosting roughly $20 a month **[PROPOSED]**; AI usage a few rupees per lawyer per day (§22) |
+
+### Constraints
+- **Team:** 3 developers (Vishaal lead, Nikhil web, Karur intelligence + platform), each working with Claude. Final round is soon: simple, proven choices beat clever ones.
+- **Stack is locked** (§6): FastAPI + Postgres + React PWA. Changing it needs a decision-log entry.
+- **Hackathon repo rules:** public repo, `docker-compose.yml` at the root, app on port 3000, starts with no `.env`, core flow with zero keys.
+- **Contract first:** API shapes and `HearingDraft` (and the new draft models) change in their own PR, then `pnpm gen:api`, then the work on top.
+
+---
+
+## 3. Feature list
+
+| # | Feature | When the lawyer uses it | What they get | Status |
+|---|---|---|---|---|
+| 1 | **One mic** on the home screen | Any time | One button for every job | Mic: [BUILT] for hearing updates. Routing to four intents: [NEXT] |
+| 2 | **Home screen = today** | Opening the app | Today's hearings with a note each, tasks due, fees due; empty on day one with only the mic | Today page: [BUILT]. Day notes + fees: [NEXT] |
+| 3 | **New case by voice** | In the chamber, right after the client agrees | A case file built from 10 s of speech: parties, client, language, type (criminal/civil/family), fee agreement, contacts. "Not filed yet" allowed | Typed form: [BUILT]. Voice intake: [NEXT] |
+| 4 | **Hearing update by voice** | Walking out of the courtroom | Outcome, next date, purpose, directions, tasks with owners; fix by tap or voice; save; short entry on the case file | [BUILT]. Appearance fee, summary, stage: [NEXT] |
+| 5 | **Client message** | After saving a hearing | A ready message in Tamil, Hindi or English, shared on WhatsApp by one tap; optional fee line with UPI link | Message: [BUILT]. Fee line + UPI: [NEXT] |
+| 6 | **Ask the diary** | Night before, corridor, a client on the phone | Spoken answers: tomorrow's cases, a case's next date, who owes me, earnings, tasks due | Briefing page with read-aloud: [BUILT]. Spoken Q&A: [NEXT] |
+| 7 | **Day view with notes** | Morning, between hearings | Per day, per case: what it is for, who must appear, papers to carry | [NEXT] |
+| 8 | **Money: your diary is your bill** | Intake, after hearings, when paid | Fees accrue from hearings; payments by voice; balances; receipts; a year total | [NEXT] |
+| 9 | **Evening check** | ~7 pm, as court ends | "You had 9 hearings today; 2 have no update." Passed dates flagged | [NEXT] |
+| 10 | **Reminders** | Evening and morning | Push notifications to the lawyer, tied to each case; one tap to message the client from one | [NEXT] |
+| 11 | **Tasks** | From hearings, ticked when done | Grouped by owner: me, client, other side | [BUILT] |
+| 12 | **Cases and case detail** | Looking something up | Search by number, party, client; history of hearings, messages shared | [BUILT]. Ledger, stage, contacts on the case page: [NEXT] |
+| 13 | **Voice corrections** | On the confirm card | "Change the date to 15th" | [BUILT] for hearings. For intake and payments: [NEXT] |
+| 14 | **Offline** | No signal in court | Words kept on the phone, checked on the card when back online; last diary readable | [BUILT]. Day-view cache: [NEXT] |
+| 15 | **Settings and privacy** | Rarely | AI consent switch, provider status, install the app, delete all | [BUILT]. Notification settings, UPI ID: [NEXT] |
+| 16 | **Demo diary** | Judges opening the URL | A fictional, seeded diary that starts on its own | [BUILT]. Seeded fees/payments: [NEXT] |
+| 17 | **Welcome / install** | First open | Story-format intro, install prompts | [BUILT] |
+| 18 | Clash handling, handing a hearing to a colleague | | | [LATER] |
+| 19 | Juniors and clerks sharing the diary | | | [LATER] |
+| 20 | Per-practice tools: custody and default-bail countdown, bail conditions, cheque-bounce countdown, summons tracking, maintenance record | | | [LATER] |
+| 21 | Real sign-in (phone OTP), court holiday calendar, Tamil read-aloud, eCourts CNR import | | | [LATER] |
+
+---
+
+## 4. User flows
+
+### 4.1 The lawyer's day (the loop the product serves)
+```mermaid
+flowchart LR
+  A[Client meeting<br/>chamber] -->|speak: new case| B[Case file]
+  B --> C[Night / morning<br/>'What do I have tomorrow?']
+  C --> D[Court day<br/>day view + notes]
+  D -->|after each hearing: speak| E[Hearing saved<br/>fee accrued]
+  E --> F[Client message<br/>shared by tap]
+  E --> G[Corridor: 'Murugan paid 2,000']
+  F --> H[Evening check<br/>push notification]
+  G --> H
+  H -->|fill gaps by voice| D
+  H --> C
+```
+
+### 4.2 The one-mic master flow **[NEXT]**
+```mermaid
+flowchart TD
+  M[Lawyer taps mic] --> S{STT available?<br/>key + consent}
+  S -- yes --> W[Stream PCM over WS /ws/stt<br/>live partials]
+  S -- no --> P{Phone recognizer?}
+  P -- yes --> WS[Web Speech API]
+  P -- no --> T[Typing]
+  W --> X[Final transcript]
+  WS --> X
+  T --> X
+  X --> R[POST /api/understand<br/>router: rules + classifier]
+  R --> U{Sure?}
+  U -- no, key + consent --> L[LLM: intent + fields<br/>one structured call]
+  U -- yes --> I
+  L --> I{Intent}
+  I -- unclear --> Q[Ask: 'New case, or an update to Murugan's case?'<br/>two buttons]
+  Q --> I
+  I -- new_case --> C1[New-case card]
+  I -- hearing_update --> C2[Hearing card]
+  I -- payment --> C3[Payment card]
+  I -- question --> A1[Answer: spoken + on screen<br/>nothing saved]
+  C1 & C2 & C3 --> FIX[Fix by tap or voice<br/>POST /api/drafts/correct]
+  FIX --> SAVE[Lawyer taps Save<br/>one transaction, action_id]
+  SAVE --> MSG[Client message offered<br/>hearing + payment receipt]
+```
+
+The rules layer fills the card in under a second. When the LLM runs, its values update the card a moment later, field by field, with disagreements flagged (§8.4).
+
+### 4.3 New case by voice **[NEXT]**
+```mermaid
+sequenceDiagram
+  actor L as Lawyer
+  participant W as PWA
+  participant S as Server
+  participant DB as Postgres
+  L->>W: tap mic, speak the case (~10 s)
+  W->>S: WS /ws/stt (PCM) → final text
+  W->>S: POST /api/understand {transcript, today}
+  S-->>W: {intent: new_case, new_case: NewCaseDraft}
+  W->>L: card: parties, client, phone, language, type (inferred), fee, advance, contacts, missing fields red
+  L->>W: fix phone by typing / "the client's number is ..."
+  L->>W: tap Save
+  W->>S: POST /api/cases {intake, action_id}
+  S->>DB: BEGIN, action_log, client, cases, case_contact, fee_agreement (+instalments), ledger payment for the advance, COMMIT
+  S-->>W: CaseDetail
+  W->>L: case file open, offer receipt for the advance
+```
+- **Case number is optional.** Intake usually happens before filing; `filed_on` and the number are added later ("Murugan case number is OS 412 of 2026").
+- **Case type** is detected from words like bail, FIR, 498A, NI Act/cheque bounce → criminal; divorce, maintenance, custody, DV → family; suit, injunction, partition, recovery, rent → civil. Shown as **inferred** until the lawyer confirms. Family matters with a criminal side (498A, DV) are flagged for the lawyer to choose.
+- **Phone numbers and amounts** are the hardest things for speech engines: the card highlights them, and typing is one tap away.
+
+### 4.4 Hearing update **[BUILT]**, with fees and stage **[NEXT]**
+```mermaid
+sequenceDiagram
+  actor L as Lawyer
+  participant W as PWA
+  participant S as Server
+  participant DB as Postgres
+  L->>W: speak the update
+  W->>S: POST /api/understand (today: /api/drafts/extract)
+  S->>S: rules → classifiers → LLM if unsure → grounding → merge → case match
+  S-->>W: HearingDraft (fields with status + evidence, case candidates, flags)
+  W->>L: confirm card, "₹1,500 added to the bill" (untick on a boycott day)
+  L->>W: fixes, then Save
+  W->>S: POST /api/hearings {confirmed, action_id, appeared}
+  S->>DB: BEGIN, action_log, lock case, hearing + tasks, appearance_fee, stage instalments, next_date forward-only, COMMIT
+  S-->>W: HearingEntryOut
+  W->>S: POST /api/hearings/{id}/message {language}
+  S-->>W: message + English gloss (+ fee line, UPI link)
+  L->>W: Share on WhatsApp (wa.me) → POST /api/hearings/{id}/shared
+```
+- If the lawyer tapped one case on Today but spoke about another, the card asks which and blocks saving until they pick **[BUILT]**.
+- Save is blocked while the next date is ambiguous, unless the outcome is disposed or reserved **[BUILT]**.
+
+### 4.5 Payment **[NEXT]**
+```mermaid
+flowchart LR
+  A["'Murugan paid 2,000 by UPI'"] --> B[Router: payment]
+  B --> C[Match client → open cases]
+  C -->|one case| D[Payment card: client, case, ₹2,000, UPI, today]
+  C -->|several| E[Ask which case]
+  E --> D
+  C -->|same amount in last 24 h| W[Warn: already recorded at 11:05?]
+  W --> D
+  D -->|Save| F[ledger: payment -2,00,000 paise<br/>receipt no. 17]
+  F --> G[Offer receipt message to the client]
+```
+
+### 4.6 Question **[NEXT]**
+```mermaid
+sequenceDiagram
+  actor L as Lawyer
+  participant W as PWA
+  participant S as Server
+  participant DB as Postgres
+  L->>W: "What do I have tomorrow?"
+  W->>S: POST /api/understand
+  S->>S: router → question, map to QueryType day_schedule(date = next court day)
+  S->>DB: fixed, workspace-scoped query
+  DB-->>S: rows
+  S->>S: answer from template (LLM may only rephrase the rows)
+  S-->>W: {answer_text, items[], speech_lang}
+  W->>L: speaks it (Groq / Sarvam voice, else phone voice) and shows it
+```
+Questions write nothing and are never logged with their transcript.
+
+### 4.7 Evening check and reminders **[NEXT]**
+```mermaid
+sequenceDiagram
+  participant T as Scheduler tick (every 60 s, in the app)
+  participant DB as Postgres
+  participant P as Push service (FCM / APNs web push)
+  actor L as Lawyer's phone
+  T->>DB: pg_try_advisory_lock, workspaces whose local time passed evening_check_at
+  T->>DB: INSERT notification (dedup_key evening_check:2026-12-10) ON CONFLICT DO NOTHING
+  T->>DB: claim due rows FOR UPDATE SKIP LOCKED
+  T->>P: web push (VAPID), text without client names
+  P-->>L: "2 hearings today have no update"
+  L->>L: tap → app opens on the day view → speak the missing updates
+```
+
+### 4.8 Offline **[BUILT]**
+```mermaid
+flowchart LR
+  A[No signal] --> B[Speak or type]
+  B --> C[Words kept in Dexie outbox<br/>'Kept on this phone']
+  C --> D[Today: 'N waiting on this phone']
+  D -->|online again, Check now| E[Confirm card as usual]
+  E -->|Save| F[Leaves the outbox]
+```
+Nothing is extracted or saved in the background. iOS has no Background Sync, so the app checks the outbox on open and on the `online` event.
+
+---
+
+## 5. System architecture
+
+### 5.1 Components
+```mermaid
+flowchart TB
+  subgraph Phone["Phone: PWA (React 19), Android + iOS"]
+    UI[Screens: Home/Day, Capture, Confirm card,<br/>Cases, Tasks, Money, Settings]
+    AUD[lib/audio: getUserMedia → AudioWorklet 16 kHz PCM<br/>Web Speech fallback, typing]
+    OFF[lib/offline: Dexie outbox + diary copy]
+    SW[Service worker: app shell, update prompt,<br/>push handler NEXT]
+  end
+  subgraph Server["Server: one FastAPI app on :3000 (Docker)"]
+    SPA[spa.py: serves the built SPA]
+    API[api/: REST routes + WS /ws/stt]
+    SPEECH[speech/ + providers/: STT relay, chunked Whisper]
+    ROUTER[router/ NEXT: intent decision]
+    EXT[extraction/: rules → classifiers → LLM → grounding → merge]
+    MATCH[matching/: case + name matching]
+    CORR[corrections/: voice fixes]
+    ASK[answers/ NEXT: fixed query types → answer]
+    MONEY[money/ NEXT: agreements, accrual, ledger, receipts]
+    MSGS[messaging/: templates, translation, gloss, fee line]
+    BRIEF[briefing/: next court day by hall]
+    SCHED[scheduler/ NEXT: tick, notifications, web push, demo sweep]
+    DBL[db/: SQLAlchemy models, queries, seed]
+  end
+  subgraph Ext["External (all optional, behind key + consent)"]
+    SARVAM[Sarvam: Saaras STT, Translate, Bulbul TTS, Sarvam-105B]
+    GROQ[Groq: Whisper STT, GPT-OSS LLM, Orpheus TTS]
+    ALT[OpenAI / Gemini: alternates]
+    PUSH[Web push services]
+  end
+  PG[(Postgres 17 + pg_trgm)]
+  UI --> API
+  AUD -->|WS /ws/stt| API
+  SW -.-> PUSH
+  API --> SPEECH --> SARVAM & GROQ
+  API --> ROUTER --> EXT --> MATCH
+  ROUTER --> ASK
+  EXT -->|when unsure| GROQ & SARVAM & ALT
+  API --> CORR & MONEY & MSGS & BRIEF
+  MSGS --> SARVAM & GROQ
+  SCHED --> PUSH
+  DBL --> PG
+  API --> DBL
+  SCHED --> DBL
+```
+
+### 5.2 Runtime topology
+| | Today **[BUILT]** | Target **[PROPOSED]** (D38) |
+|---|---|---|
+| App | Vercel container runtime (Hobby), US East, sleeps when idle (kept warm by a cron job) | Railway, Singapore region, always on, auto-deploy from `platform-deploy` |
+| Database | Neon Postgres (free), us-east-1, over the public internet | Railway managed Postgres in the same project and region, private network, point-in-time recovery |
+| Scheduler | none | In-process asyncio loop in the app (D39) |
+| Local / judges | `docker compose up`: `app` + `db` (postgres:17) | unchanged |
+
+One origin serves the SPA, `/api/*` and `/ws/*`, so there is no CORS and the PWA scope stays simple (D6).
+
+### 5.3 Core principles
+1. **Field-level honesty.** Every extracted value is `Extracted[T] = {value, status: ok | inferred | ambiguous | missing, evidence, note}`. A grounding check marks any LLM value not traceable to the transcript as ambiguous.
+2. **Rules first, AI second.** Rules and small trained classifiers always run and work alone. The LLM runs only when they are unsure, only with a key **and** consent, and its result is merged field by field; disagreement is flagged, not silently resolved.
+3. **Stateless until confirmation.** `/api/understand`, `/api/drafts/*` never write. Only confirmed actions persist, each in one transaction, each with its audit record.
+4. **Providers behind interfaces** (`SttProvider`, `LlmProvider`, `Translator`, `TtsProvider`), chosen by env. Model IDs come from env, never code.
+5. **Multi-tenant from day one.** Every row carries `workspace_id`; every query is scoped by the workspace resolved from the session, never by an id the client sends.
+6. **Client messages only from confirmed fields.** Template first, translation second, English gloss for the lawyer.
+7. **Fixed actions, not an open-ended agent.** The mic does one of four known things; the AI never runs free-form database queries (D35).
+
+---
+
+## 6. Tech stack
+
+### 6.1 Frontend: `web/` [BUILT]
+| Concern | Choice |
+|---|---|
+| Framework | React 19, Vite, TypeScript strict (stay on TS 6.x: TS 7 breaks openapi-typescript, D8) |
+| Styling | Tailwind CSS v4, shadcn/ui; Nikhil's Style 2 Calm + the court-desk law layer (D11, D12, D20) |
+| Routing / server state | TanStack Router; TanStack Query with `networkMode: "always"` |
+| Local state | Zustand (capture state machine) |
+| On-device storage | Dexie (IndexedDB): outbox + last diary copy |
+| PWA | vite-plugin-pwa (injectManifest, Workbox), `registerType: "prompt"` |
+| API client | openapi-typescript + openapi-fetch, generated into `web/src/lib/api/` (never hand-edited) |
+| Audio | getUserMedia → AudioWorklet (16 kHz Int16 PCM + level) → WebSocket; Web Speech API fallback |
+| Hero visual | WebGL glass mic (`components/glass/`) with a plain fallback |
+| Fonts | Self-hosted Federo, Host Grotesk, Noto Sans Tamil, Noto Sans Devanagari, Doto, Caveat |
+| Quality | Biome, Vitest + Testing Library, Playwright (Pixel 7 + iPhone 14 viewports, fake mic) |
+| Toolchain | Node 24 LTS (`.nvmrc`), pnpm 12 |
+| Planned additions **[NEXT]** | Web Push subscription in the service worker; `speechSynthesis` fallback for spoken answers |
+
+### 6.2 Backend: `server/` [BUILT]
+| Concern | Choice |
+|---|---|
+| Language / packaging | Python 3.13, uv |
+| Web | FastAPI, uvicorn (`--proxy-headers`), Pydantic v2, pydantic-settings (`LAWTION_` prefix) |
+| Database access | SQLAlchemy 2 async + asyncpg, Alembic |
+| Extraction | Own date grammar (`extraction/dates.py`, D13), court-phrase lexicon, rapidfuzz, two logistic-regression classifiers shipped as JSON (D17) |
+| LLM client | One httpx OpenAI-compatible client (`providers/openai_compat.py`, D14) with `response_format: json_schema` |
+| Speech / translation / TTS | httpx clients in `providers/sarvam.py`, `providers/groq.py`; `websockets` for the Sarvam realtime relay |
+| Messages | Jinja2 templates per language, Babel date formatting |
+| Logging | structlog (JSON in prod), never transcripts or client PII |
+| Quality | Ruff (lint + format), pyright, pytest + pytest-asyncio on real Postgres |
+| Planned additions **[NEXT]** | `pywebpush` (VAPID web push); no other new runtime services (D39) |
+
+### 6.3 Database [BUILT], hosting [PROPOSED]
+Postgres 17 with `pg_trgm`. Add `pg_stat_statements` **[PROPOSED]**. No Redis, no queue, no second database (D39). Details in §13.
+
+### 6.4 AI and speech providers
+
+All optional. Each needs its key **and** the workspace's AI consent; without them the zero-key path runs.
+
+| Capability | Main | Backup | No key |
+|---|---|---|---|
+| Speech to text | Today **[BUILT]**: Groq Whisper large-v3-turbo with the diary's party names as a prompt (D27). **[NEXT]** (D36): **Sarvam Saaras v4** realtime and **ElevenLabs Scribe v3 Live**, both behind one `StreamingSttProvider` interface with the diary's names as keyterms; which engine serves which input language is a setting (`LAWTION_STT_ROUTE`), chosen by testing with our own voices | The other engine, then Groq Whisper | Phone's Web Speech API, else typing |
+| Intent + extraction LLM (only when rules are unsure) | **[NEXT]** (D37): Groq **GPT-OSS** (120B, or 20B if our eval shows it within 1 point), strict `json_schema` | **Gemini 3.5 Flash-Lite** (a different vendor). Sarvam-105B is too slow for the live path: offline jobs only (checking Tamil/Hindi training data, translation backup) | Rules + classifiers only |
+| Voice corrections | Rule grammar | LLM (same as above) | Rule grammar |
+| Translation (client messages) | Sarvam Translate **[BUILT]** | Groq LLM (must keep the target script and every number) **[BUILT]** | Templates + phrase lexicon; unknown lines stay English and are flagged |
+| Spoken answers / briefing | English: Groq Orpheus **[BUILT]**. Tamil/Hindi: Sarvam Bulbul **[NEXT]** | Phone's `speechSynthesis` | Phone's voice |
+| Alternates | OpenAI, Gemini (LLM and STT) via the same interfaces | | |
+
+Rules for every provider:
+- Model IDs live in env (`LAWTION_LLM_MODEL`, `LAWTION_STT_MODEL`, …), picked from **our own eval**, not vendor claims (D7).
+- A second Groq key (`LAWTION_GROQ_API_KEY_BACKUP`) is tried on rate limits.
+- Keep HTTP connections to providers open: one shared httpx client per provider, created at startup and closed at shutdown **[NEXT]**. Today `OpenAICompatLlm` opens a new client (and TLS handshake, 100–300 ms) on every call.
+- The live LLM call has a **2 s hard timeout** (today 8 s), one retry only on a fast 429, then the backup provider; on a miss the rules card stands with the flag "AI check unavailable" **[NEXT]**.
+- Adding or swapping a provider means one adapter file plus a line in the registry and `.env.example`; nothing else changes.
+
+### 6.5 Infra
+| Concern | Choice |
+|---|---|
+| Image | One multi-stage Dockerfile: Node builds the SPA, `python:3.13-slim` serves SPA + API + WS on `$PORT` (3000); runs as a non-root user; `scripts/start.sh` runs `alembic upgrade head` then uvicorn |
+| Local | `docker-compose.yml`: `app` + `db` (postgres:17); no fixed DB host port unless `LAWTION_DB_PORT` (D29) |
+| Hosting | §18 |
+| CI | GitHub Actions `ci.yml`: Biome, tsc, Vitest, Ruff, pyright, pytest, the eval (rules only), `alembic check`, contract drift on `web/src/lib/api/`, Playwright e2e, Docker build. `keep-warm.yml` for the Vercel era |
+| Phone testing in dev | Vite on 5173 proxies `/api` and `/ws` to uvicorn on 8000; `cloudflared tunnel --url http://localhost:5173` for HTTPS |
+
+---
+
+## 7. The mic pipeline: speech to text
+
+### 7.1 Engines [BUILT]
+| Engine | When | Pieces |
+|---|---|---|
+| `stream` | `/api/capabilities` says STT is configured (key + consent) | `mic.ts` (getUserMedia → `pcm-worklet.ts`) → `sttSocket.ts` (`WS /ws/stt`) |
+| `browser` | No STT, but the browser has Web Speech | `webSpeech.ts` |
+| `none` | Neither | Capture goes straight to typing |
+
+- `autoStop.ts` ends a recording after a 4 s pause following speech, after 10 s with no speech, or at 2 minutes. A mic level ≥ 0.1 counts as speech.
+- If the stream fails before any words, the recording continues with the `browser` engine.
+- **Server side:** Sarvam realtime relay (`speech/relay.py`), or Groq Whisper re-reading the growing buffer every 3 s for live partials, slowing to every 6 s after 12 s on the free tier (`speech/chunked.py`, D24, D27). A final pass on stop; Sarvam batch as the final's backup.
+- Measured: ~1.3 s from stop to final transcript; ~18 s from mic tap to confirm card including speaking (D24).
+
+### 7.2 `WS /ws/stt` protocol [BUILT]
+```
+connect   /ws/stt?lang=en-IN|ta-IN|codemix&sample_rate=16000
+client →  binary: Int16 little-endian mono PCM, 16 kHz, 100 ms (1,600 samples) per frame
+client →  text:   {"type":"stop"} once, when the lawyer stops; no audio after it
+server →  text:   {"type":"partial","text":"…"}   the whole transcript so far, any number of times
+server →  text:   {"type":"final","text":"…"}     exactly once, then the server closes
+server →  text:   {"type":"error","message":"…"}  then close ("key not set", "AI consent not given", …)
+```
+The client queues audio until the socket opens and keeps the last partial if no final arrives within 4 s.
+
+**[NEXT] protocol additions** (D45; one round trip fewer, and the card can appear before auto-stop fires):
+```
+connect   /ws/stt?lang=en|hi|ta|ta_en|hi_en&sample_rate=16000&case_id=<optional>
+server →  text:   {"type":"preview","result":UnderstandResult}   after ~1.0–1.2 s of silence, from the text so far; replaced by any later preview
+server →  text:   {"type":"understood","result":UnderstandResult} once, right after "final" (same body as POST /api/understand)
+server →  text:   {"type":"patch","changed":{…},"result":UnderstandResult} at most once, when the LLM ran and changed fields
+```
+The old `lang` values (`en-IN`, `ta-IN`, `codemix`) stay accepted and map to `en`, `ta`, `ta_en`. The server closes after `understood`, or after `patch` when an LLM call is in flight (≤ 2 s). `POST /api/understand` stays for typing, the browser engine and the outbox. The client's last-partial fallback drops from 4 s to 1.5 s, and tap-to-stop is the visible fast path; auto-stop keeps its 4 s pause.
+
+### 7.3 iOS rules (keep these)
+- Start listening synchronously in the tap handler (AudioContext and recognizer inside the user gesture).
+- Hold the mic only while recording; never do a full page reload (it drops mic permission in standalone mode).
+- The worklet output goes through a muted gain so every browser keeps pulling it.
+- Real-device checks every week: Android Chrome, iOS in the Safari tab and installed.
+
+### 7.4 STT engines and choosing between them [NEXT] (D36)
+- **Interface:** `StreamingSttProvider` (open a session for an input language with keyterms → send PCM frames → receive partials and committed text → finish → final text), next to the existing batch `SttProvider`. Adapters: `sarvam` (Saaras v4 realtime; `transcribe` mode for pure Tamil/Hindi, `codemix` for Tanglish/Hinglish, non-verbatim so numbers come back as digits), `elevenlabs` (Scribe v3 Live; `pcm_16000`, `keyterms`, VAD commits; the API key stays on the server, which relays), `groq` (today's Whisper re-read, kept as the last fallback).
+- **Routing:** `LAWTION_STT_ROUTE` maps each input language to an engine, e.g. `en:elevenlabs,hi:sarvam,ta:sarvam,ta_en:sarvam,hi_en:elevenlabs`; unset → `LAWTION_STT_PROVIDER` for all. `LAWTION_STT_FALLBACK` names the engine tried when the routed one fails. The key is the language the lawyer picked, never per-utterance auto-detect.
+- **Keyterms per session** (only with consent, as they are names): the case the mic was opened from, today's and the next court day's parties, recently active clients, court words (vakalat, HMOP, OS, CC, Crl MP, 498A, adjourned); trimmed to each vendor's limit (Scribe realtime ≤ 100 terms, Saaras ≤ 50).
+- **Choosing:** the team tests both engines by speaking into the running app (locally, `docker compose up` or the dev servers) in all five input languages: pure English, pure Hindi, pure Tamil, Tanglish, Hinglish. The deciding question is "was the card right with zero edits?", then names, dates, amounts and phone numbers. If quality is close, prefer Sarvam (India-based; ElevenLabs logs requests by default and zero retention is enterprise-only). No recorded test set and no parallel "run both and merge".
+- **Unknown until tested:** the script Scribe writes for Tanglish/Hinglish; whether Saaras keyterms work on its realtime socket. The engine must handle native script whatever comes back (§8.7).
+
+---
+
+## 8. The mic pipeline: understanding
+
+### 8.1 Router [NEXT] (D35)
+One entry point, `POST /api/understand {transcript, input_language, today?, context?: {case_id?, screen?}}` (and the same engine behind the `/ws/stt` `preview`/`understood` events). `input_language` is one of five: `en`, `hi`, `ta`, `ta_en` (Tanglish), `hi_en` (Hinglish); it is separate from a client's message language (`en`/`ta`/`hi`).
 
 ```
-PHONE (PWA, Android + iOS)
- ├─ Capture: getUserMedia → AudioWorklet (16k PCM) ──WS /ws/stt──┐
- │            └─ no key: Web Speech API (en-IN / ta-IN) → text    │
- │            └─ offline: WAV/text → Dexie outbox → sync later    │
- ├─ Confirm card (fields + flags + transcript)                    │
- ├─ Diary / Cases / Tasks / Briefing (TanStack Query, cached)     │
- └─ Share: wa.me deep link / Web Share API (never auto-sent)      │
-                                                                  ▼
-SERVER (FastAPI, :3000)
- ├─ speech/      STT providers: Sarvam realtime | Sarvam batch | OpenAI | Gemini
- ├─ extraction/  rules (always) + LLM (if key) → merge → grounding check
- ├─ matching/    case number normalise + party fuzzy (pg_trgm/rapidfuzz)
- ├─ corrections/ rule grammar → LLM fallback → JSON-patch on draft (P1)
- ├─ messaging/   facts → template (ta/hi/en) → Sarvam translate (if key) → gloss
- ├─ briefing/    upcoming hearings grouped by court hall
- ├─ providers/   registry: reads env, exposes /api/capabilities ("key not set")
- └─ db/          Postgres (workspaces, clients, cases, hearings, tasks, messages)
+Layer 1, always on, < 5 ms:  rules + a small intent classifier
+  "new case / new client / vakalat / file a case" + party words      → new_case
+  "paid / received / gave / ₹ / rupees / advance" + an amount         → payment
+  "what / when / who / how much / do I have / tell me / list"         → question
+  outcome or next-date words (adjourned, posted to, next date, …)     → hearing_update
+  context.case_id set (mic opened from a case) biases to hearing_update / payment
+Layer 2, only when layer 1 is unsure, key + consent:
+  one LLM call → {intent, confidence, payload for that intent}  (json_schema)
+Decision:
+  layers agree, or layer 1 sure                                    → that intent
+  layers disagree / both unsure                                    → intent = "unclear", ask with 2 buttons
 ```
+- **"Sure"** = rules and the intent model agree, the model's probability ≥ 0.85, and its margin over the second intent ≥ 0.3. With a key + consent, anything less goes to the LLM. With no key, p ≥ 0.6 and no rule conflict is accepted with a "Recorded as payment, change?" header; below that, `unclear`. Thresholds are tuned on the hold-out so a confidently wrong route stays ≤ 1%.
+- **`unclear`** returns `choices` = the top two intents, each labelled with what its card would hold ("Payment ₹2,000 from Murugan" / "Update to Murugan v Selvam"), and **both drafts precomputed**, so a tap shows the card with no second request. A question never needs the buttons: if the top intent is a question, answer it.
+- **Field-level LLM trigger** (D18, extended): also call the LLM when a field the intent requires is missing or ambiguous (update: next date or outcome; payment: amount or client; new case: client name).
+- The intent classifier is trained like the existing ones (D17, D19): LLM-generated, judge-checked, fictional examples; a hand-written hold-out never trained on (§8.8).
+- **Why not an agent loop:** an agent makes 3–6 AI calls in a row (5–15 s), is harder to predict, harder to keep honest, costs more and needs a key. The mic only ever does four things.
 
-### Core principles
-1. **Never invent anything.** Every extracted field is a `Field[T] = {value, status: ok|inferred|ambiguous|missing, evidence: transcript span, note}`. A **grounding check** rejects any LLM date, party or direction that doesn't trace back to the transcript, and marks it ambiguous instead.
-2. **Rules always run, and the LLM adds to them.** The rule extractor gives a usable result with zero keys. When a key is set, the LLM result is merged field by field. If the two disagree, the field is flagged instead of one silently winning.
-3. **Nothing is persisted before confirmation.** Extraction and correction are stateless and return a `HearingDraft`. Only `POST /api/hearings` writes to the database, and it stores the correction history for audit.
-4. **Dates are dangerous.** The full date is always shown with the weekday and year. If the year is inferred, the field is `inferred` and highlighted. Confirmation is blocked while `next_date` is ambiguous, unless the outcome is disposed or reserved.
-5. **Providers sit behind interfaces** (`SttProvider`, `LlmProvider`, `Translator`, `TtsProvider`) and are chosen by env. Swapping vendors means no code changes.
+### 8.2 Extraction per intent
+| Intent | Draft model | Fields (each `Extracted[T]` unless noted) | Status |
+|---|---|---|---|
+| hearing_update | `HearingDraft` | case_match, outcome, next_date, next_purpose, directions[], tasks[] (owner + description + evidence), flags, warnings | [BUILT] |
+| | | **+** `appeared` (bool, default true), stage change, summary | [NEXT] |
+| new_case | `NewCaseDraft` | petitioner, respondent, our_side, client name, client phone, client language, case_type (+ inferred), category, court_name, court_hall, case_number (optional), next_date (optional), fee agreement (kind, amounts, instalments by stage), advance paid, contacts[] (name, role, relation, phone) | [NEXT] |
+| payment | `PaymentDraft` | client/case match, amount (paise), method (cash/upi/bank/cheque/other), date (default today), note | [NEXT] |
+| question | `QuestionPlan` | query type + parameters (§9); not a draft, nothing to confirm | [NEXT] |
 
-### Voice pipeline (capture → transcript)
-- When Sarvam is configured, the browser streams PCM over `/ws/stt`. The server relays it to Sarvam realtime (en-IN, ta-IN, or codemix), and live partial transcripts are drawn on screen. If the stream fails, the same audio is uploaded to the batch STT endpoint.
-- With only a Groq key (`LAWTION_STT_PROVIDER=groq`, `LAWTION_STT_MODEL=whisper-large-v3-turbo`), `/ws/stt` buffers the same PCM and re-transcribes it with Groq Whisper every 3 s for live partials, then once more on stop for the final (`speech/chunked.py`). Same protocol, same consent check; batch `/api/stt` uses Whisper too.
-- With no key, it uses Web Speech API where available (Android Chrome, the iOS Safari tab). Otherwise the typing fallback appears, and it is always reachable.
-- Offline, the update is kept on the phone in the Dexie outbox (`lib/offline/outbox.ts`): the words, since voice arrives as text from the phone's recognizer; recording raw audio for `/api/stt` later is not built. Capture shows "Kept on this phone." Today shows "N updates waiting on this phone", and once online **Check now** opens the first on the confirm card. Nothing is extracted or saved in the background: each one still goes through the lawyer's confirmation, then leaves the outbox (as it does when discarded). iOS has no Background Sync, so the app looks at the outbox on open and on `online` everywhere. Dexie loads only when the outbox is used, to keep the first-load JS under budget.
+Amounts, dates and phone numbers are parsed by our own normalisers (§8.7), never by the LLM.
 
-### Client message pipeline
-1. Build canonical facts **only from confirmed fields**: outcome, next date, purpose, and client-owned tasks.
-2. Render a checked template in the target language. Babel formats the dates (for example "15 ஜனவரி 2027").
-3. Free-text client tasks: with a Sarvam key, translate them. With no key, use a phrase lexicon for common items (documents, receipts, ID proof, appear in person, fees). Anything else stays in English and is flagged.
-4. Show the regional text with an English gloss below it (as in PDF Figure 5). A validator checks that the date and names in the output match the facts.
-5. The lawyer edits it if needed, then taps "Share on WhatsApp", which opens `wa.me/<E.164>?text=…` or the Web Share API sheet. It is never sent automatically.
+### 8.3 Hearing extraction pipeline [BUILT]
+```
+transcript
+  → rules (extraction/rules.py): date grammar, court-phrase lexicon, outcome/purpose keywords, task-owner cues; every value with evidence
+  → classifiers (classifier.py, combine.py): outcome, task owner; agree → ok, disagree → amber
+     a model-only task is kept only if its clause could be a duty (D22)
+  → LLM when unsure (llm_policy="when_unsure", D18), key + consent (D15)
+  → grounding (grounding.py): LLM values not in the transcript → ambiguous
+  → merge (merge.py): field by field, disagreement flagged
+  → case matching (matching/cases.py): case-number normalisation + party fuzzy match; several candidates when unsure
+  → HearingDraft
+```
+Date rules: full date with weekday and year; an inferred year → `inferred`; a Sunday next date → flagged; "today" in client messages only when the hearing date is today in IST (D23).
+
+### 8.4 Progressive card [NEXT]
+The rules result is returned first and shown at once. When the LLM is called, its result arrives about a second later as the `patch` event on the WS and updates only the fields it changes (over plain HTTP, `POST /api/understand` simply returns once, with the LLM merged in, within its 2 s timeout), with the same highlight as voice corrections. The lawyer never waits on a spinner.
+
+### 8.5 Voice corrections [BUILT]
+`POST /api/drafts/correct {draft, utterance}` → rule grammar first ("change the date to 15th", "change owner to client", "task 2 is for them"), then the LLM with consent. A new date must be one the lawyer said. The app applies only the fields in `changed`; Undo restores the card; every change goes into the audit trail. **[NEXT]**: the same for `NewCaseDraft` and `PaymentDraft`.
+
+### 8.6 Name matching [BUILT] → improved [NEXT]
+Today: case-number normalisation, token-prefix search, then `pg_trgm` word similarity; rapidfuzz in Python. **[NEXT]** one shared normaliser for client names, parties and contacts:
+- lowercase; strip honorifics (Mr, Mrs, Smt, Shri, Thiru, Tmt, -ji)
+- collapse repeated letters; map variants: th→t, dh→d, sh/zh→s/l, aa/ee/oo→a/i/u, w→v, ph→f, ks→x, final y↔i
+- remove spaces inside initials ("R. K." → "rk")
+- Tamil or Devanagari script → Latin first, then the same rules
+- Query: `word_similarity(q_norm, search_text) ≥ 0.45`, top 3; if the top two are close, ask ("Selvi Murugan or Selvi Raj?")
+- a phonetic key that collapses the pairs Tamil script can't tell apart: k/g, c/ch/s, t/d, p/b, th/t, dh/d
+- runs on the Latin analysis view (§8.7). Today `matching/cases.py` only reads Latin letters (`_NAME_WORD = [A-Za-z]{4,}`), so names said in Tamil or Devanagari script never match except through "எதிர்"
+
+### 8.7 The understanding engine [NEXT] (D35, D45–D48)
+One package, `server/src/lawtion/understand/`, used by `POST /api/understand`, the `/ws/stt` events and voice corrections. The existing `extraction/`, `matching/` and `corrections/` modules are reused inside it, not replaced.
+
+| # | Stage | What runs | Budget |
+|---|---|---|---|
+| 0 | Context | `WorkspaceContext` from an in-memory cache: cases (id, number, parties, title, client, status, stage, type, next date, hall), people (clients, contacts, normalised names, phonetic keys, language), today's and the next court day's listed cases, fee agreements. Loaded when the WS opens; at 400 cases it is well under 1 MB | 0 ms hit / 10–40 ms miss |
+| 1 | Clean up | Script detection per token; a **Latin analysis view** (Tamil and Devanagari tokens transliterated, with an alignment map back to the original); number words → digits; fillers stripped | < 5 ms |
+| 2 | Route | Rule cue scores + intent classifier + context priors (§8.1) | < 5 ms |
+| 3 | Extract | Per-intent rule extractors: today's hearing pipeline, plus `NewCaseDraft`, `PaymentDraft`, `QuestionPlan`; question-type classifier; case-type rules | < 30 ms |
+| 4 | Match | Shared name normaliser over the cached context; today's listed cases get a small prior | < 5 ms |
+| 5 | Decide | Sure → return now. Unsure + key + consent → stage 6 (the rules card already sent on the WS). Unsure, no key → `unclear` | < 1 ms |
+| 6 | LLM, only when unsure | One strict structured call (below) → spans parsed by our normalisers → grounding on both views → field-by-field merge | 0.6–1.5 s, 2 s hard timeout |
+| 7 | Answer | Fixed workspace-scoped query → template in en/ta/hi (§9) | 5–30 ms |
+
+**Expected timing** (estimates until stage timings are logged): card on screen ~0.4–0.8 s after the lawyer stops; LLM patch by ~1.3–2.2 s. Each stage's duration is logged (durations only, no text).
+
+**Languages (D46).** The transcript of record is what the STT returned; the lawyer sees it and evidence points into it. Rules, classifiers and matching run on the Latin analysis view; evidence spans map back to the original for display; grounding accepts a span found in either view. **Never translate before extracting**: translation rewrites numbers and dates, breaks evidence spans, adds time and needs a key. Transliteration is deterministic (a small pure-Python library or a ~300-entry table for the two scripts), no model. The lexicon gains the Latin-view forms of Tamil and Hindi cues: outcome and next-date words, owners (client: kattchikkaarar; opposite party: ethir tharappu), payment verbs (kuduthaar, diya, received, advance), question words (enna, eppo, yaar, evvalavu / kya, kab, kaun, kitna), versus (ethir/எதிர், banaam/बनाम).
+
+**Normalisers** (deterministic Python, zero-key):
+- **Dates** (extend `extraction/dates.py`; DD/MM always): Tamil naalai/naalaikku/நாளை, naalanniki, adutha vaaram/maasam, weekdays Thingal…Nyayiru (+ kizhamai); Hindi agle hafte/mahine, Somvar…Ravivar. Hindi **kal/parson** mean both yesterday and tomorrow: resolved only by a tense cue ("kal rakha hai" → future), otherwise **ambiguous**. "next Monday" keeps today's rule plus the Sunday flag; an unsaid year is inferred.
+- **Amounts → integer paise:** digits with Indian grouping, ₹/Rs; "1.5 lakh", "one and a half lakh", "15k"; Hindi sau, hazaar, lakh, crore, dedh (×1.5), dhai (×2.5), saade (+0.5), paune (−0.25); Tamil onnu…pathu, nooru, aayiram/ஆயிரம், latcham, arai. A bare number with no money cue is not an amount; a payment needs a money verb or a ₹/rupees cue.
+- **Phone numbers:** digit runs incl. spoken "double nine", "triple five", "zero"/"oh", Tamil and Hindi digits; strip +91/91/0; must be 10 digits starting 6–9 → E.164; anything else is `ambiguous` and highlighted.
+- **Case numbers:** today's `normalise_case_number`, plus spoken "slash"/"of" and lettered types (HMOP, OS, CC, Crl MP).
+
+**The LLM call (D47: "the LLM points, our code parses").**
+- One call returns `{intent, intent_evidence, confidence: high|medium|low, hearing?, new_case?, payment?, question?: {query_type, params}}`; only the chosen branch is filled. When the router is already sure and only fields are missing, send that intent's smaller schema instead.
+- For dates, amounts, phone numbers and case numbers the LLM returns **only the verbatim span**; our normalisers compute the value. A span not found in the transcript, or that doesn't parse, makes the field `ambiguous`. Names are spans too; the LLM may pick one of the **≤ 5 candidates** we send (by index), never write a name of its own.
+- Groq strict mode: every property in `required`, optional values as nullable unions, `additionalProperties: false`; no streaming or tools with structured outputs. `openai_compat.py` must take the schema name and `strict` per call (today: `strict: False`, name hardcoded `hearing_extraction`).
+- Prompt: a static system prefix (an administrative diary assistant; never advice, predictions or strategy; questions are classified, never answered; copy spans verbatim in their original script; null when not said; never compute dates or amounts), six short few-shot examples across the five languages (one per intent, plus unclear and advice), then today's IST date, the original transcript, the Latin view and the candidates. Never the whole diary.
+- Main Groq GPT-OSS with `reasoning_effort: low`; backup Gemini 3.5 Flash-Lite with minimal thinking (D37).
+
+**Context cache.** In-process, keyed by `workspace_id`, invalidated in-process on every confirmed write and by a 10-minute TTL; it replaces the `queries.case_records` call that today runs on every extract and every STT session. When the database work lands, a `workspace.data_version` counter (bumped in every confirmed-write transaction) makes it correct across several app instances.
+
+**Speed rules.** Run the engine on the STT socket (D45); speculative preview after ~1.0–1.2 s of silence (Saaras VAD / Scribe commits), with at most one speculative LLM call, reused when the final text matches; one shared httpx client per provider; open the provider STT socket at mic tap; the 2 s LLM timeout.
+
+### 8.8 Local models [NEXT] (D48)
+| Model | Status | How | Target on hand-written hold-out |
+|---|---|---|---|
+| Intent (new_case, hearing_update, payment, question, other) | Train now | Same plain-Python logistic regression as `classifier.py` (char 3–4-grams, words, bigrams) on the Latin view, plus cue features: has amount, has date, has phone, question word, "new case/vakalat" | ≥ 97% overall, ≥ 94% in each of the five languages; confidently wrong ≤ 1%; ask rate ≤ 6% |
+| Question type (§9 types incl. `advice`, `unknown`) | Train now | Same; slots come from rules | ≥ 95%; `advice` caught 100% on an adversarial set |
+| Case type | Later | Keyword rules first (bail, FIR, 498A, NI Act → criminal; divorce, maintenance, custody, DV → family; suit, injunction, partition, recovery, rent → civil); a model only for descriptive phrasing; always `inferred` until confirmed | ≥ 90%; 498A/DV always flagged |
+| Outcome, task owner | Keep | Retrain on the Latin view with Tamil and Hindi examples | ≥ 85% (today) |
+| Slot tagger, MuRIL/IndicBERT | Not for the final | ~250 MB more in the image, days of work, small gain on short text | Revisit only if intent stays < 95% |
+
+Training data follows D19: ~400 generated, judge-checked fictional examples per intent per language (~10k), fictional names from a Tamil/Hindi/English list, with hard negatives ("client to bring 2,000 for the clerk" is an update; "Did Murugan pay?" is a question; "new date for Murugan" is an update). Hold-out: **hand-written**, 40 per intent per language, never trained on. Every model trains on the Latin view, so one feature space covers all five languages. Shipped models stay ~0.5 MB JSON each.
+
+**Learning from use, privacy-safe:** confirmed writes record the router's intent, confidence, source (rules/model/llm), whether the lawyer overrode it, the STT engine and stage durations. Only **counts** are used (e.g. "Hinglish payments often misrouted"); developers turn them into new fictional test lines by hand. Real transcripts never go into `fixtures/` or training.
 
 ---
 
-## 4. Data model (Postgres)
+## 9. Answering questions
 
-Every row carries `workspace_id`. This gives multi-tenancy from day one and is ready for the R3 shared chamber diary.
+**Status: [NEXT].**
 
-- **workspace**: id, kind (`demo` | `real`), name, created_at, ai_consent (bool)
-- **client**: id, workspace_id, name, phone_e164, preferred_language (`ta` | `hi` | `en`)
-- **case**: id, workspace_id, case_number, case_number_norm (trgm index), petitioner, respondent, title, category, court_name, court_hall, client_id, status, next_date, next_purpose, last_outcome
-- **hearing_entry**: id, case_id, hearing_date, outcome (`adjourned` | `heard` | `order_reserved` | `disposed`), next_date, next_purpose, directions (text[]), raw_transcript, input_language, stt_provider, extraction_source (`rules` | `llm` | `merged`), corrections (jsonb audit), confirmed_at
-- **task**: id, case_id, hearing_entry_id, owner (`lawyer` | `client` | `opposite_party`), description, due_before, status (`open` | `done`)
-- **client_message**: id, workspace_id, hearing_entry_id, language, body, gloss_en, source (`template` | `translated`), shared_at
+The AI never queries the database. A question maps to one **fixed query type**; the server runs a workspace-scoped Python query function; the answer is built from the returned rows only.
 
-Audio is **not stored** by default; only the transcript is kept.
+| Query type | Example | Query (all `WHERE workspace_id = $ws`) | Answer template |
+|---|---|---|---|
+| `day_schedule(date)` | "What do I have tomorrow?" | active cases with `next_date = $day`, ordered by `court_hall`, `next_item_no` | "Three cases tomorrow, Friday 11 December. Hall 4: Murugan v Selvam, item 12, evidence. …" |
+| `next_date(person/case)` | "When is Selvi's next date?" | fuzzy name match (§8.6), top 3 | "Selvi v Kannan is next on Monday 14 December 2026, for arguments." Two close matches → ask |
+| `case_status(case)` | "What happened in Murugan's case?" | latest hearing + open tasks | Outcome, next date, open tasks |
+| `money_owed(all or client)` | "Who owes me money?" | `SUM(amount_paise)` per case `> 0` | "₹17,000 due from 6 clients. Most: Murugan, ₹6,000." |
+| `earnings(period)` | "How much did I earn this month?" | payments in the period (Indian financial year for "this year": 1 April–31 March) | "₹31,000 received this month from 14 payments." Totals only, no tax advice |
+| `tasks_due(date range, owner?)` | "What do I need to do this week?" | open tasks with `due_before ≤ $day` or no date, cases soon | Grouped by owner |
+| `lapsed_cases` | "Did I miss any dates?" | active cases with `next_date < today` | "2 cases have a date that passed with nothing recorded." |
+| `unknown` | anything else | none | "I can answer about your diary: dates, cases, tasks and money." |
+| `advice` (detected) | "What should I argue?" | none | "I can only help with your diary." |
 
-## 5. API surface (FastAPI → OpenAPI → generated TS client)
+- **"Today" and "tomorrow"** are computed once per request in the workspace's timezone (Asia/Kolkata), never with the server clock. "Tomorrow" means the **next court day** (`court_day()`; Sunday never; second Saturdays and holidays when the court calendar lands **[LATER]**).
+- **With a key and consent**, the LLM may rephrase the rows into natural speech; it receives only the rows and must not add facts. With no key, the templates speak.
+- **Response:** `{answer_text, items[], speech_lang}`; the phone speaks it (§6.4) and shows it. Questions are never stored.
 
+---
+
+## 10. Money: your diary is your bill
+
+**Status: [NEXT].**
+
+The lawyer never "does accounts". Fees follow from what they already say.
+
+1. **Fee agreed once, at intake**, by voice: per appearance ("1,000 per appearance"), per stage ("5,000 now, 5,000 at evidence, 5,000 at arguments"), or fixed ("15,000 for the case"). **No contingency kind exists**: Bar Council rules ban success fees, so the database cannot store one.
+2. **Every saved hearing accrues** the appearance fee (if `appeared` and the agreement is per appearance). The card shows "₹1,500 added to the bill", and the lawyer can untick it.
+3. **Reaching a stage** makes that stage's instalment due (a `stage_fee` row is written only then, so an unreached stage never shows as owed).
+4. **Payments by voice**: "Murugan paid 2,000." Gap-free receipt numbers per workspace.
+5. **Client message fee line** (optional per message): "Fee for today's appearance: ₹1,000. Pay here", with a UPI link to the **lawyer's own UPI ID**. LAWTION never touches money.
+6. **"Did Murugan pay today?"** in the evening for fees still open; one tap yes/no.
+7. **Questions**: who owes me, earnings this month/year (§9).
+8. **Polite dues reminder** drafted in the client's language; the lawyer decides whether to send.
+9. **Receipts** on WhatsApp and a **year total** (Indian financial year) for tax time. Totals only, no tax advice.
+
+### 10.1 Ledger rules
+- **Money is `bigint` paise.** Never floats or decimal rupees; formatted only in the UI.
+- **One line per rupee movement, append-only.** Charges positive (`appearance_fee`, `stage_fee`, `fixed_fee`), payments and write-offs negative, so a case balance is `SUM(amount_paise)`.
+- **Never UPDATE or DELETE a ledger row.** A mistake gets a `reversal` row; a fix is a reversal plus a new row. A trigger blocks UPDATE.
+- **Accrual happens only inside the confirmed-hearing transaction.** The scheduler only reads.
+- **No stored balance column.** Balances are computed (a few ms per lawyer); add a cached total only if profiling demands it.
+- **A payment belongs to one case.** If the client has several open cases, the card asks; never auto-split.
+- **Soft duplicate warning**: same client, same amount within 24 h → "already recorded at 11:05?" (warns, doesn't block).
+
+### 10.2 UPI link [PROPOSED] (D44)
+- Format: `upi://pay?pa=<lawyer VPA>&pn=<payee name>&am=<rupees>&cu=INR&tn=<short note>`. No gateway, no fees, no money held.
+- `upi://` links are not always tappable inside WhatsApp. So the message carries an https link to a small public page on our domain (`GET /pay/{token}`) that opens the client's UPI app or shows a QR code.
+- The page shows only the lawyer's display name and the amount: no client name, no case details. Tokens are random and expire.
+- Payment is **not** detected automatically; the lawyer records it (§10 item 4 and 6).
+
+---
+
+## 11. Client messages
+
+**Status: [BUILT]; the fee line is [NEXT].**
+
+1. Facts come **only from confirmed fields**: outcome, next date, purpose, client-owned tasks (and, **[NEXT]**, the fee line).
+2. A checked template in the target language; Babel formats dates ("15 ஜனவரி 2027"). Messages name the hearing's own day unless it was today in IST (D23).
+3. Free-text client tasks: Sarvam Translate with a key; with no key, a phrase lexicon (documents, receipts, ID proof, appear in person, fees); anything else stays in English and is flagged.
+4. Translation backup: Groq LLM, accepted only if the output is in the target script and keeps every number (D27).
+5. The regional text is shown with an English gloss; a validator checks the date and names match the facts.
+6. The lawyer edits if needed, then **Share on WhatsApp** (`wa.me/<E.164>?text=…`), **Copy**, or the Web Share sheet. Never sent automatically. Sharing calls `POST /api/hearings/{id}/shared`.
+7. On the phone, `web/src/features/messages/compose.ts` builds the same message from confirmed fields when the server's draft hasn't arrived or there's no signal.
+8. **No case facts in messages**: dates, next steps, what the client must do, fees. **[LATER]**: a discreet "please call me" mode for sensitive family and criminal cases.
+
+Languages: Tamil, Hindi, English **[BUILT]**. Malayalam, Kannada, Telugu, Marathi, Bengali **[LATER]**. A native speaker's review of the Tamil and Hindi templates is still to be done.
+
+---
+
+## 12. Notifications and the scheduler
+
+**Status: [NEXT].**
+
+### 12.1 What the lawyer is told
+| Kind | When (workspace time, defaults) | Text (no client names) | Opens |
+|---|---|---|---|
+| `evening_check` | 19:00 | "2 hearings today have no update" | Day view, today |
+| `hearing_tomorrow` | 19:00, with the evening check | "3 hearings tomorrow, first in Hall 4" | Day view, tomorrow |
+| `client_must_appear` | 19:00 the day before | "A client must appear tomorrow" | That case, with "Send reminder" (WhatsApp, by tap) |
+| `task_due` | 07:30 | "2 tasks due before tomorrow's hearings" | Tasks |
+| `fee_due` | 19:00, when a fee accrued today is unpaid | "Did your clients pay today?" | Money, today |
+| `lapsed_date` | 07:30 | "1 case has a date that passed with nothing recorded" | That case |
+
+Notifications reach **only the lawyer**. Clients hear only from the lawyer's own WhatsApp tap. Lock screens are visible to anyone holding the phone, and push services store the encrypted payload, so payloads carry counts, not names; details load when the app opens.
+
+### 12.2 How it runs (D39)
+- **Timer:** an asyncio task started in the FastAPI lifespan, ticking every 60 s. It works only while holding `pg_try_advisory_lock(<constant>)`, so a second instance can never double-send.
+- **Planner:** each tick finds workspaces whose local time has passed a reminder time and inserts `notification` rows with a `dedup_key` (e.g. `evening_check:2026-12-10`, `hearing_tomorrow:<case_id>:2026-12-11`) using `ON CONFLICT DO NOTHING`.
+- **Sender:** claims due rows with `FOR UPDATE SKIP LOCKED`, sends via web push (VAPID, `pywebpush`), marks `sent` / `failed`, deletes a subscription on HTTP 404/410.
+- **Housekeeping on the same tick:** purge sent notifications after 30 days; sweep demo workspaces older than 7 days.
+- **Demo workspaces never get notifications.**
+- **The app must stay always-on**: if the host sleeps it, reminders stop (another reason for D38).
+- **iOS:** web push works only for apps added to the home screen (iOS 16.4+). The install prompt is part of onboarding; with no subscription the app shows "notifications off".
+- **Keys:** `LAWTION_VAPID_PUBLIC_KEY`, `LAWTION_VAPID_PRIVATE_KEY`, `LAWTION_VAPID_SUBJECT`. Missing → `/api/capabilities` says "key not set" and the feature is hidden.
+
+---
+
+## 13. Data model
+
+### 13.1 Conventions
+- UUID primary keys (`gen_random_uuid()` / `uuid4`).
+- `workspace_id` on every row, `ON DELETE CASCADE` to `workspace`.
+- Enums are VARCHAR. **[NEXT]**: with real CHECK constraints (`create_constraint=True`, named constraints) — today `native_enum=False` creates **no** CHECK, so any string can be stored.
+- `date` for calendar dates, `timestamptz` for moments. Money in `bigint` paise.
+- Index order: **`workspace_id` first** in every composite index.
+
+### 13.2 Entity relationships (current + [NEXT])
+```mermaid
+erDiagram
+  workspace ||--o{ auth_session : "NEXT"
+  workspace ||--o{ client : has
+  workspace ||--o{ cases : has
+  workspace ||--o{ push_subscription : "NEXT"
+  workspace ||--o{ notification : "NEXT"
+  workspace ||--o{ action_log : "NEXT"
+  client ||--o{ cases : "primary client"
+  cases ||--o{ case_contact : "NEXT"
+  client ||--o{ case_contact : "NEXT"
+  cases ||--o{ hearing_entry : has
+  hearing_entry ||--o{ task : creates
+  cases ||--o{ task : has
+  hearing_entry ||--o{ client_message : drafts
+  cases ||--o{ fee_agreement : "NEXT"
+  fee_agreement ||--o{ fee_instalment : "NEXT"
+  cases ||--o{ ledger_entry : "NEXT"
+  hearing_entry |o--o{ ledger_entry : "NEXT accrues"
+  fee_instalment |o--o{ ledger_entry : "NEXT"
+  cases ||--o{ day_note : "NEXT"
+```
+
+### 13.3 Tables today [BUILT] (migrations `0001`–`0003`)
+| Table | Columns |
+|---|---|
+| `workspace` | id, kind (`demo`/`real`), name, ai_consent, created_at |
+| `client` | id, workspace_id, name, phone_e164, preferred_language (`en`/`ta`/`hi`), created_at |
+| `cases` | id, workspace_id, case_number, case_number_norm (GIN trgm), petitioner, respondent, title (GIN trgm), category, court_name, court_hall, client_id → client SET NULL, status (`active`), next_date, next_purpose, last_outcome, next_item_no, created_at |
+| `hearing_entry` | id, workspace_id, case_id, hearing_date, outcome (`adjourned`/`heard`/`order_reserved`/`disposed`), next_date, next_purpose, directions text[], raw_transcript, input_language, stt_provider (never written), extraction_source (`rules`/`llm`/`merged`), corrections jsonb, confirmed_at, created_at |
+| `task` | id, workspace_id, case_id, hearing_entry_id, owner (`lawyer`/`client`/`opposite_party`), description, due_before, status (`open`/`done`), created_at |
+| `client_message` | id, workspace_id, hearing_entry_id, language, body, gloss_en, source (`template`/`translated`), shared_at, created_at |
+
+`cases.next_date`, `next_purpose`, `last_outcome`, `next_item_no` are denormalised from the latest saved hearing (D16) so lists, search and the briefing need no join. Audio is never stored.
+
+### 13.4 Changes for the next version [NEXT] (from the database review, 2026-12-10)
+
+**`workspace`** (add): `timezone` (default `Asia/Kolkata`), `lawyer_name`, `upi_vpa`, `upi_payee_name`, `next_receipt_no int default 1`, `evening_check_at time default 19:00`, `morning_brief_at time default 07:30`, `notifications_on bool default false`; CHECK on `kind`.
+
+**`auth_session`** (new): id, workspace_id, `token_hash bytea UNIQUE` (SHA-256 of a random 32-byte token), created_at, last_seen_at, expires_at. The cookie carries the token, **never the workspace UUID** (today it does: §17).
+
+**`client`** (keep the name; it now means "a person"): add `name_norm` (GIN trgm), `notes`, `updated_at`.
+
+**`cases`** (change):
+- `case_number` optional at intake (API side), add `filed_on date`; `UNIQUE (workspace_id, case_number_norm) WHERE case_number_norm IS NOT NULL`.
+- `petitioner`, `respondent` nullable; `title NOT NULL`, built from what is known (e.g. "Murugan (intake)").
+- add `case_type` (`criminal`/`civil`/`family`), `case_type_status` (`ok`/`inferred`), `our_side` (`petitioner`/`respondent`/`complainant`/`accused`/`other`), `stage NOT NULL default 'pre_filing'`, `stage_changed_at`, `last_hearing_date`, `updated_at`, `search_text` (normalised parties + client + contacts + number, GIN trgm).
+- One stage list for all types: `pre_filing, filed, notice, pleadings, evidence, arguments, orders, disposed, execution, appeal` (criminal: bail→filed, charges→pleadings, trial→evidence).
+- CHECK `status IN ('active','disposed','closed')`. Keep `category` as free-text sub-type.
+
+**`case_contact`** (new): id, workspace_id, case_id → cases CASCADE, client_id → client CASCADE, role (`family`/`surety`/`witness`/`other`), relation, created_at; `UNIQUE (case_id, client_id)`. The primary client stays `cases.client_id` (who gets messages and pays).
+
+**`fee_agreement`** (new, versioned): id, workspace_id, case_id, kind (`per_appearance`/`per_stage`/`fixed`), appearance_fee_paise, total_paise, effective_from, superseded_at, action_id, created_at; `UNIQUE (case_id) WHERE superseded_at IS NULL`; CHECK fields match the kind. A change closes the old row and inserts a new one.
+
+**`fee_instalment`** (new): id, workspace_id, agreement_id → fee_agreement CASCADE, seq, due_at_stage (a stage, or NULL = at intake), amount_paise > 0; `UNIQUE (agreement_id, seq)`.
+
+**`ledger_entry`** (new, append-only): id, workspace_id, case_id, client_id → client SET NULL, kind (`appearance_fee`/`stage_fee`/`fixed_fee`/`payment`/`write_off`/`reversal`), amount_paise ≠ 0, occurred_on (IST date), recorded_at, hearing_entry_id, instalment_id, reverses_id, method (`cash`/`upi`/`bank`/`cheque`/`other`), receipt_no, note, action_id.
+- CHECK sign by kind (fees > 0; payment, write_off < 0).
+- `UNIQUE (hearing_entry_id) WHERE kind='appearance_fee'`; `UNIQUE (instalment_id) WHERE kind='stage_fee'`; `UNIQUE (reverses_id)`; `UNIQUE (workspace_id, receipt_no) WHERE receipt_no IS NOT NULL`.
+- Trigger blocks UPDATE; DELETE only via the workspace cascade.
+
+**`hearing_entry`** (add): `action_id uuid UNIQUE NOT NULL` (backfilled), `appeared bool default true`, `summary`. Drop or start writing `stt_provider`.
+
+**`task`** (add): `done_at`, `updated_at`, CHECK on status; `due_before` defaults to the hearing's next date when not said.
+
+**`day_note`** (new): id, workspace_id, case_id → cases CASCADE, day, body (≤ 500 chars), updated_at, action_id; `UNIQUE (workspace_id, case_id, day)`; upserted (versions kept in `action_log`).
+
+**`action_log`** (new; audit + idempotency for every confirmed write): `id` = the client-generated `action_id`, workspace_id, kind (`new_case`/`hearing`/`payment`/`fee_agreement`/`stage_change`/`case_edit`/`task_status`/`day_note`/`reversal`), router_intent, router_confidence, transcript, input_language, extraction_source, corrections jsonb, request_hash, result jsonb, confirmed_at. **Questions are never written here.**
+
+**`push_subscription`** (new): id, workspace_id, endpoint UNIQUE, p256dh, auth, device_label (e.g. "iPhone Safari"), created_at, last_ok_at, fail_count, disabled_at.
+
+**`notification`** (new): id, workspace_id, kind (§12.1), dedup_key, due_at, status (`pending`/`sent`/`failed`/`skipped`), attempts, sent_at, last_error (code only), payload jsonb; `UNIQUE (workspace_id, dedup_key)`; partial index `(due_at) WHERE status='pending'`.
+
+**`deletion_log`** (new): workspace_id, deleted_at. No personal data; used to re-delete after a backup restore.
+
+### 13.5 Indexes [NEXT] (replace the single-column ones)
+- `cases (workspace_id, next_date) WHERE status = 'active'`
+- `hearing_entry (workspace_id, hearing_date)`
+- `task (workspace_id, status, due_before)`
+- `ledger_entry (workspace_id, case_id) INCLUDE (amount_paise)`
+- `ledger_entry (workspace_id, occurred_on) WHERE kind = 'payment'`
+- GIN trigram on `cases.search_text` and `client.name_norm`
+
+### 13.6 Integrity rules [NEXT]
+- **Idempotency:** the phone creates `action_id = crypto.randomUUID()` when the confirm card opens (the outbox reuses it on retry). Every confirmed write: `INSERT INTO action_log … ON CONFLICT (id) DO NOTHING`; no row → it's a retry, return the stored `result` (different `request_hash` → 409).
+- **Save hearing, one transaction:** action_log → `SELECT … FOR UPDATE` the case → hearing + tasks → appearance fee (if appeared, per-appearance agreement) → stage change + due instalments → update `next_*` **only if** `hearing_date >= last_hearing_date` (a back-dated entry never moves the date backwards; today it does) → `disposed` sets status and stage → COMMIT.
+- **Payment, one transaction:** action_log → `UPDATE workspace SET next_receipt_no = next_receipt_no + 1 RETURNING …` (gap-free receipts) → ledger row.
+- **Workspace delete:** every FK cascades (or SET NULL for `client_id`); a test deletes a workspace with one row in every table and checks all are empty, with the table list from `Base.metadata`.
+
+### 13.7 Database hosting and settings [PROPOSED] (D38)
+- Railway managed Postgres, same project and Singapore region as the app, Pro plan; private URL only, no public TCP proxy; point-in-time recovery on from day one (it only covers time after it's enabled).
+- Pool (single app instance, no PgBouncer): `pool_size=5, max_overflow=5, pool_pre_ping=True, pool_recycle=1800`, `connect_args={"command_timeout": 10, "server_settings": {"application_name": "lawtion", "statement_timeout": "5000", "idle_in_transaction_session_timeout": "10000", "timezone": "UTC"}}`. If PgBouncer is ever added in transaction mode, asyncpg needs `statement_cache_size=0`.
+- Migrations take a `pg_advisory_lock` in `migrations/env.py` (start.sh migrates on every boot).
+
+---
+
+## 14. API
+
+FastAPI → OpenAPI → `pnpm gen:api` → typed client in `web/src/lib/api/`. Generated files are never hand-edited; CI fails on drift. Every `/api` route except `session/demo`, `capabilities`, `health*` and `drafts/extract` needs the session cookie (401 without). AI-backed routes answer **503 "key not set"** without a key and **403 "AI consent not given"** without consent.
+
+### 14.1 Endpoints today [BUILT]
 | Method | Path | Purpose |
 |---|---|---|
-| POST | `/api/session/demo` | Creates a sandboxed demo workspace seeded with fictional cases (httpOnly cookie). This is how judges try the hosted URL |
-| GET | `/api/capabilities` | Which providers are configured, so the UI can show "key not set" |
-| WS | `/ws/stt?lang=` | Streaming STT relay (partial and final events) |
-| POST | `/api/stt` | Batch audio → transcript (fallback path and offline outbox) |
-| POST | `/api/drafts/extract` | `{transcript, lang, today, case_id?}` → `HearingDraft` (fields + case_match candidates) |
-| POST | `/api/drafts/correct` | `{draft, utterance}` → updated draft + changed fields (P1) |
-| POST | `/api/hearings` | Confirm and save (the only write in the core flow) |
-| POST | `/api/hearings/{id}/message` | Draft a client message in a language |
-| POST | `/api/hearings/{id}/shared` | Record that the lawyer shared the update (they send it, not us) |
-| GET | `/api/diary` | The whole diary (cases, hearings, tasks) in one call |
-| GET | `/api/cases`, `/api/cases/{id}`, POST `/api/cases` | Case list and search, history, quick add |
-| GET | `/api/tasks`, PATCH `/api/tasks/{id}` | Pending tasks |
-| GET | `/api/briefing?date=` | "What do I have tomorrow?" (P2) |
-| POST | `/api/speech` | Read-aloud audio for a briefing line (needs a voice key and AI consent; otherwise the phone's own voice reads) |
-| GET, PATCH | `/api/workspace` | The workspace and its AI-consent flag |
-| DELETE | `/api/workspace` | Delete all my data (DPDP) |
+| GET | `/api/health`, `/api/health/ready` | Liveness; readiness (DB reachable) |
+| GET | `/api/capabilities` | Which providers are configured (`stt`, `llm`, `translate`, `tts`) → "key not set" UI |
+| POST | `/api/session/demo` | Create a demo workspace seeded from `fixtures/seed/demo.yaml`, set the httpOnly `lawtion_session` cookie |
+| GET, PATCH, DELETE | `/api/workspace` | The workspace; set `ai_consent`; delete everything (DPDP) |
+| GET | `/api/diary` | The whole diary (workspace, cases with history, tasks) in one call |
+| GET, POST | `/api/cases` | List/search (token prefix, then pg_trgm); quick add (number + parties required today) |
+| GET | `/api/cases/{id}` | Case detail: history, open tasks |
+| POST | `/api/drafts/extract` | `{transcript, input_language, today?, case_id?}` → `HearingDraft`; works with no session (rules only) |
+| POST | `/api/drafts/correct` | `{draft, utterance, today?}` → updated draft + `changed` fields |
+| POST | `/api/hearings` | Confirm and save a hearing (`ConfirmedHearing`, with corrections audit) |
+| POST | `/api/hearings/{id}/message` | `{language}` → `ClientMessageOut` (body, gloss_en, flags, source) |
+| POST | `/api/hearings/{id}/shared` | Record that the lawyer shared it |
+| GET, PATCH | `/api/tasks`, `/api/tasks/{id}` | Open/done tasks; tick or undo |
+| GET | `/api/briefing?date=` | The next court day's hearings grouped by hall |
+| POST | `/api/speech` | Read-aloud audio for a line (Groq Orpheus; key + consent) |
+| POST | `/api/stt` | Batch audio (multipart `audio` + `language`) → text |
+| WS | `/ws/stt` | Streaming STT (§7.2) |
 
-Auth for Round 2: anonymous demo workspaces via a session cookie. Real sign-in (Google or phone OTP) comes in R3. The schema already supports it.
+### 14.2 Endpoints for the next version [NEXT]
+| Method | Path | Purpose |
+|---|---|---|
+| POST | `/api/understand` | `{transcript, input_language, today?, context?}` → `UnderstandResult` = `{intent: new_case \| hearing_update \| payment \| question \| unclear, confidence, choices?, new_case?: NewCaseDraft, hearing?: HearingDraft, payment?: PaymentDraft, answer?: Answer}`. Never writes |
+| POST | `/api/cases` (extended) | `CaseIntake` with optional case number, case type, our side, client, contacts, fee agreement, advance payment, `action_id` |
+| PATCH | `/api/cases/{id}` | Add the case number later, change stage, edit parties/court; `action_id` |
+| POST | `/api/hearings` (extended) | adds `action_id`, `appeared`, stage change |
+| POST | `/api/payments` | `PaymentConfirmed {case_id, amount_paise, method, occurred_on, note, action_id}` → ledger row + receipt number |
+| POST | `/api/ledger/{id}/reverse` | Reverse a ledger line (`action_id`, reason) |
+| GET | `/api/cases/{id}/ledger` | The case's account: lines and balance |
+| GET | `/api/money/summary?period=` | Owed by client, received in period, financial-year total |
+| POST | `/api/payments/{id}/message` | Receipt or dues-reminder text in the client's language (shared by tap) |
+| GET | `/api/day?date=` | Day view: hearings by hall, notes, tasks due, fees due |
+| PUT | `/api/cases/{id}/notes/{day}` | Upsert a day note (`action_id`) |
+| POST, DELETE | `/api/push/subscription` | Register / remove this phone's web-push subscription |
+| GET | `/api/push/public-key` | The VAPID public key (or "key not set") |
+| PATCH | `/api/workspace` (extended) | `lawyer_name`, `upi_vpa`, `upi_payee_name`, reminder times, `notifications_on` |
+| GET | `/pay/{token}` | Public UPI page (§10.2): opens the UPI app or shows a QR; lawyer name + amount only **[PROPOSED]** |
+| POST | `/api/drafts/correct` (extended) | Also accepts `NewCaseDraft` and `PaymentDraft` |
 
----
-
-## 6. Product design (UX)
-
-### Information architecture (bottom nav, one-thumb)
-A floating Style 2 tab bar: an ink pill with **Today** · **Cases** · **Tasks** (icon-only, labelled for screen readers), and beside it the **record** button, a small glowing capsule that is always reachable. **Settings** opens from a gear on Today. Capture, the welcome and Settings hide the bar.
-
-### Screens
-0. **Welcome (first open only, `/welcome`):** a Story-format stage where the glass mic stands over the "lawtion" wordmark. Scrolling (or tapping **Open the demo diary**) straightens the mic and flies the camera into it, landing on a one-screen explainer: a stopwatch at 0:20, the spoken update in an advocate's speech bubble, the manila diary page it becomes (ADJOURNED stamp, a YEAR? sticker on the assumed year), and the guardrails as a signature with a CHECKED BY YOU seal. **Skip intro** goes straight to Today. In a browser tab it shows on every new visit (a sessionStorage flag), so the site always opens on it; installed on the home screen it shows only the first time (localStorage).
-1. **Today (home):** the full date and "Court's in session." (or "Court's out today."), with where the first hearing is. The hero is the cause list pinned on a cork notice board: other matters redacted, the lawyer's own item highlighted and circled, and the item number only ever the one in the diary (unknown shows "--"). A sticky note counts the tasks in their court and opens Tasks. Below, the week's hearings as a rail of boarding-pass tickets (Corridor → Hall, case, full date, item stub); today's carry the record button, which opens Capture with that case already chosen. Updates kept offline show as "N waiting on this phone" with **Check now**. The diary comes from `GET /api/diary` in one call, read through one hook, `useDiary()`; the demo diary is fictional, with dates kept relative to today.
-2. **Capture:** full-screen. The glass mic is the record button, bending a running timer; the voice level drives its rim light. A language switch (EN / தமிழ் / Tanglish, remembered per device), the live transcript, and "Type instead". Tap to stop, or it stops by itself after a 2.5 s pause (60 s cap). Engines: our stream to `/ws/stt` when STT is configured, else the browser's Web Speech, else typing only (`web/src/lib/audio/`, protocol in its README). Recording from a hearing on Today or a case page pre-picks the case.
-3. **Confirm card:** matched case at the top (or a "Which case?" picker when ambiguous), then outcome, next date (weekday and year), purpose, directions, and tasks grouped by owner. Amber means inferred or ambiguous; red means missing. Tap any field to edit it, or hold the mic and say "change the date to 15 January". The transcript can be expanded. Primary action: **Confirm & save**.
-4. **Client update:** recipient and preferred language (தமிழ் / हिंदी / English, defaulting to the client's), the regional message with an English gloss and an edit button, and **Share on WhatsApp** (a `wa.me` link the lawyer sends from), **Copy text**, and the Web Share sheet where the browser has one, with a "Never sent automatically" note. The message comes from `POST /api/hearings/{id}/message`; until it arrives, or with no signal, the web app's own draft stands in (`web/src/features/messages/compose.ts`), built from the confirmed fields only, with dates formatted per language by `Intl` and the lawyer's free-text lines left in English and flagged. Sharing calls `POST /api/hearings/{id}/shared`, so the case history shows it was shared.
-5. **Cases and case detail:** the files as spines on a shelf, soonest first, with the next one due pulled out and tied in red tape; below, each case as a manila folder (number on the tab, hall, item and purpose, the next date in full, the last outcome stamped on). The list sorts by next hearing, searches case numbers the way lawyers type them ("412/2025", "os 412") plus party, client, hall and category, filters to Next up (this week) or All files, and files a case (number and parties required). Case detail leads with the next hearing on a manila card as the focal date and a record button, then the client (call, update language), tasks on a notebook slip and a timeline of past hearings, each stamped with its outcome, with directions and whether the client update was shared. New cases and task ticks are saved on the server (`POST /api/cases`, `PATCH /api/tasks/{id}`); the last diary is kept on the phone for reading offline (`web/src/lib/offline/copy.ts`).
-   - **Tasks:** "Whose court is the ball in?" The scales of justice weigh open tasks as cricket balls: your court (you and your clients) against theirs (the opposite party), the heavier side dipping. A switch for Your court / Their court / Done, then each case's tasks on a torn notebook slip, soonest hearing first. Ticking one strikes it through in pen and stamps it SUSTAINED in place; the toast offers **Overrule** (undo).
-6. **Briefing (P2, `/briefing`, linked from Today):** "Tomorrow's board." The next court day's hearings (Monday after a Friday or the weekend, or today by a switch) as a typed daily board on a kraft clipboard, grouped by court hall, from `GET /api/briefing`. **Read it aloud** speaks it with Groq's voice (Orpheus, English, via `POST /api/speech`) when it's set up, else the phone's own voice (Indian English where the phone has one), swiping the hearing being read in highlighter; it starts from the tap, for iOS. Read-only, no advice: a missing purpose or client is left out, never guessed. Sarvam Bulbul for natural Tamil is not wired yet.
-7. **Settings:** AI consent toggle, capability status, delete my data (which also clears the diary copy and outbox on the phone), and **install**: Chrome's own prompt on Android, the Share → Add to Home Screen steps in a sheet on iOS, "Installed on this phone" once installed. Today shows a one-time "Put LAWTION on your home screen" card where install is possible. The default input language is remembered by the capture screen itself.
-
-### Interaction rules for the corridor
-- Touch targets ≥ 48 px. The primary actions sit in the bottom third of the screen.
-- High-contrast palette for sunlight. Haptic tick on start and stop (Android `navigator.vibrate`).
-- Two taps from the home screen to recording. The **PWA app shortcut** "Record hearing" opens straight into capture when the user long-presses the app icon.
-- Every voice action has a tap equivalent, and every AI value can be edited.
-- Performance budgets:
-  - ≤ 170 KB gzipped JS before the first interaction
-  - mic live ≤ 300 ms after tap
-  - extraction ≤ 200 ms with rules and ≤ 2.5 s p95 with the LLM
-  - mic tap → confirmed in **about 20 s**
-- Visual system: **Nikhil's Style 2, Calm mood** (https://claude.ai/artifact/HNz9K8ToiNjLwxvXibHLNv). Fog ground, Federo display type for headings (flared, serif-less, one weight; `font-display`), frosted pills, ink primary buttons with an arrow disc, glow blobs only behind glass. Colour roles live in `web/src/styles.css` (`ground`, `surface`, `ink`, `accent`, `danger`, `positive`, …), never raw hex. LAWTION adds one role Style 2 lacks: `caution` (amber) for inferred or ambiguous fields. Host Grotesk for UI text and Noto for Indic scripts.
-- Law layer on top of Calm (`web/src/components/law/`): manila, kraft and paper for files and slips, a violet `stamp` ink for outcome and day stamps, `highlight` yellow for the lawyer's own line, Doto (dot-matrix, for case numbers, cause lists and counts) and Caveat (handwritten margin notes, always decorative and hidden from screen readers). Puns stay in headings and asides; dates, errors and guardrails stay plain, and every date the lawyer acts on is shown in full.
-- Hero object: the **glass mic** (`web/src/components/glass/`), a WebGL ray-marched glass microphone that refracts the scene behind it. One per screen, always over type or glow, with a plain-text fallback when WebGL is missing. It is the welcome portal now and becomes the record button on Capture.
-
-### PWA specifics
-- Manifest with maskable icons, `display: standalone`, the fog theme colour, and a shortcut to `/capture`. Apple touch icons and splash screens. The icon is a judge's gavel whose head is the orange capsule mic (grille slots, ink bands), over a manila sound block, with violet sound waves and the glass mic's warm glow on fog, drawn in `web/public/icons/icon.svg` (rounded) and `icon-maskable.svg` (full bleed) and rendered by `web/scripts/render-icons.sh`.
-- Update-available toast: the service worker waits (`registerType: "prompt"`) and "A new version is ready" offers **Update**; never shown on the capture screen, since updating reloads the page and can drop the mic. A custom install prompt (Android) and an iOS "Add to Home Screen" guide. iPhone launch screens (`public/splash/`, the gavel-mic on fog, one per screen size, made by `web/scripts/render-icons.sh`), kept out of the precache. A haptic tick when recording starts and stops (Android).
-- iOS hardening:
-  - resume the AudioContext on the user gesture
-  - no full page reloads, so mic permission persists
-  - feature-detect, then degrade to batch upload or typing
-  - a real-device test matrix (iOS 26/27 in the Safari tab and standalone; Android 14–16 in Chrome)
+### 14.3 Contract rules
+- Change Pydantic models in `server/src/lawtion/domain/schemas.py` first, in their own PR on `backend-api`, run `pnpm gen:api`, commit the output, merge to `main`; then build on both sides.
+- `HearingDraft`, `NewCaseDraft`, `PaymentDraft` use `Extracted[T]` for every value.
+- Money crosses the API as integer paise.
+- Errors: 401 no session, 403 no consent, 404 not in this workspace, 409 `action_id` reused with a different body, 422 validation, 503 key not set.
 
 ---
 
-## 7. Accuracy: the eval harness
-- `fixtures/eval/`: 20+ hearing updates. Each holds a transcript, an optional `.wav` recorded by the team (accents, corridor noise, Tanglish) and the expected fields.
-- `uv run lawtion-eval` reports, per field, the same metrics as PDF section 13: next-date accuracy, outcome accuracy, task-owner accuracy, and corrections needed.
-- It runs with rules only in CI. With keys, it **benchmarks providers side by side** (Sarvam vs OpenAI vs Gemini for STT and extraction) so the defaults are picked on evidence.
+## 15. Frontend
 
-## 8. Privacy and safety (DPDP Act 2023)
-- Fictional seed data only for the demo.
-- Explicit consent before any data reaches an AI provider. Sarvam (India-hosted) is preferred.
-- No audio stored, no PII in logs, and a one-tap delete of the whole workspace.
-- Hard product guardrails, from PDF section 08:
-  - no legal advice
-  - no invented orders
-  - nothing sent automatically
-  - these guardrails are also written into `CLAUDE.md` so every teammate's Claude respects them.
+### 15.1 Routes [BUILT]
+| Route | Screen |
+|---|---|
+| `/` | Today (home) |
+| `/welcome` | First-open story intro |
+| `/capture` | Full-screen capture (glass mic, live transcript, language switch EN / தமிழ் / Tanglish, Type instead) → confirm card → client update |
+| `/cases`, `/cases/$caseId` | Case shelf and case detail |
+| `/tasks` | Tasks ("Whose court is the ball in?") |
+| `/briefing` | Tomorrow's board, read aloud |
+| `/settings` | AI consent, provider status, install, delete my data |
 
-## 9. Target repo layout
+**[NEXT]**: Home becomes the **day view** (today's hearings with notes, tasks due, fees due) with the big mic at the bottom; a **Money** screen (owed, received, receipts); the mic's result screen switches on `intent` (new-case card, hearing card, payment card, spoken answer, "which one?" prompt). The exact layout is workstream A's call within Style 2 Calm and the law layer.
 
+### 15.2 Feature folders (`web/src/features/`) [BUILT]
+`briefing`, `capture` (VoiceCapture, store = Zustand state machine `idle → listening → processing → review → correcting → saving → share`, KeptOnPhone), `cases` (AddCaseForm, CaseShelf, CaseFile, CaseDetailPage), `confirm` (ConfirmCard, VoiceFix, editors, `draft.ts` with `applyCorrection`), `diary` (data hook `useDiary()`, formatting), `messages` (ClientUpdate, `compose.ts`, `whatsapp.ts`), `onboarding`, `settings` (InstallApp), `tasks`, `today` (CauseListBoard, HearingTicket, WaitingSlip).
+**[NEXT]**: `router` result handling in `capture`, `intake` (new-case card), `money` (payment card, account, summary), `day` (day view + notes), `notifications` (permission + subscription).
+
+### 15.3 Libraries (`web/src/lib/`) [BUILT]
+`api/` (generated `schema.d.ts`, `client.ts`, `queries.ts`, `session.ts` auto-starts a demo session), `audio/` (mic, worklet, sttSocket, webSpeech, autoStop, speech), `offline/` (Dexie `db.ts`, `outbox.ts`, `copy.ts`, `network.ts`), `pwa/` (install, register), `haptics.ts`, `motion.ts`.
+
+### 15.4 UX rules
+- Touch targets ≥ 48 px; primary actions in the bottom third; high contrast for sunlight; haptic tick on start/stop (Android).
+- Every voice action has a tap equivalent; typing is always one tap away; every AI value is editable.
+- Dates the lawyer acts on are always in full with weekday and year; inferred values amber, missing red.
+- Budgets: ≤ 170 KB gzipped JS before first interaction; mic live ≤ 300 ms after tap.
+- The update toast never shows on the capture screen (updating reloads the page and can drop the mic).
+- Visual system: Style 2 Calm (https://claude.ai/artifact/HNz9K8ToiNjLwxvXibHLNv), colour roles in `web/src/styles.css` (never raw hex), `caution` amber for inferred/ambiguous; law layer in `components/law/`; glass mic in `components/glass/`.
+
+### 15.5 PWA
+Manifest (maskable icons, standalone, shortcut to `/capture`), Apple touch icons and launch screens, update prompt, Android install prompt and iOS "Add to Home Screen" sheet **[BUILT]**. **[NEXT]**: push handler in `sw.ts` (show the notification, open the right screen on tap), permission asked only after install on iOS.
+
+---
+
+## 16. Offline
+
+**[BUILT]**
+- Dexie outbox keeps **words, not audio** (D25). Each queued item goes through the confirm card when online; nothing is extracted or saved in the background.
+- The last diary is kept on the phone for reading (`lib/offline/copy.ts`).
+- Requests use `networkMode: "always"` so they fail at once with no signal.
+
+**[NEXT]**
+- Dexie `version(2)`: keep `outbox` (now with `action_id` and `intent`), add `diary`, `dayView` (next 7 court days), `meta` (lastSyncedAt, workspaceId).
+- Server-authoritative snapshot sync on open and on `online`; `?since=` sync using `updated_at` **[LATER]**.
+- New cases and payments are never confirmed offline; they queue as words like hearings.
+- "Delete my data" deletes the whole Dexie database, not just the outbox.
+
+---
+
+## 17. Privacy and security
+
+**DPDP Act 2023 [BUILT]**
+- Fictional demo data only; demo workspaces swept after 7 days.
+- Nothing reaches an AI provider without the workspace's `ai_consent` (D15, D16); demo workspaces start with consent on, real ones off (D28).
+- No audio stored; no PII in logs (structlog never logs transcripts or client data).
+- One-tap delete of the whole workspace (server and phone copy).
+
+**Known gap, fix before any real lawyer [NEXT]:** the `lawtion_session` cookie **is the workspace UUID** (`api/deps.py`). Anyone with it owns the diary forever; it never expires and can't be revoked. Replace with `auth_session` (random token, stored hashed, expiry, deleted on logout/delete). Real sign-in (phone OTP) **[LATER]**.
+
+**[NEXT] / [PROPOSED]**
+- **Logs:** never request bodies, transcripts, names, phones or amounts. Log only the exception class and constraint name for DB errors (asyncpg `IntegrityError` details contain values). SQLAlchemy `echo=False` in prod; Postgres `log_statement=none`.
+- **Push payloads** carry no names (§12).
+- **Encryption:** TLS, private DB network, no public DB proxy, the host's disk encryption (to confirm with Railway). No column encryption before the final (it breaks name search); later, encrypt `client.phone_e164` and transcripts with an app key.
+- **Backups vs erasure:** deleted data stays in backups for the retention window (~4 weeks). The privacy notice says "erased from backups within 30 days"; `deletion_log` lets us re-delete after a restore.
+- **Cookies:** httpOnly, `Secure`, `SameSite=Lax`; JSON-only write endpoints.
+- **Rate limits** per workspace on AI-backed routes, to protect provider quotas **[LATER]**.
+- **Providers:** Sarvam is India-hosted and preferred where quality is equal.
+
+---
+
+## 18. Deployment and operations
+
+### 18.1 Local (what the judges run) [BUILT]
 ```
-lawtion/
-├─ web/                     React PWA
-│  └─ src/{routes, features/{capture,confirm,diary,cases,tasks,briefing,messages,settings},
-│          lib/{api(generated),audio(worklet,ws),offline(dexie),pwa}, components/ui}
-├─ server/                  FastAPI (uv)
-│  └─ src/lawtion/{api, domain, extraction/{rules,llm,merge,grounding}, matching,
-│                  corrections, messaging/templates/{ta,hi,en}, speech, providers,
-│                  briefing, db/{models,migrations}, eval}
-│  └─ tests/
-├─ fixtures/{eval, seed}
-├─ docs/{ARCHITECTURE.md, WORKPLAN.md}
-├─ Dockerfile · docker-compose.yml · .env.example · CLAUDE.md
-└─ .github/workflows/ci.yml
+docker compose up --build            → http://localhost:3000   (LAWTION_PORT=3100 if 3000 is busy)
 ```
+No `.env`, no keys. The `app` container migrates (`alembic upgrade head`) and serves; demo sessions seed themselves. Postgres gets no fixed host port unless `LAWTION_DB_PORT` is set.
 
-### Workstreams
-- **A: Voice and PWA client:** capture, confirm card, diary UI, offline outbox, PWA install
-- **B: Intelligence:** extraction, grounding, matching, corrections, messaging, providers, eval
-- **C: Platform:** FastAPI app, DB and migrations, sessions, Docker, CI, Vercel deploy
+### 18.2 Hosted today [BUILT] (D26)
+- https://lawtion.vercel.app: Vercel container runtime (Hobby) builds the root Dockerfile as is (`PORT=3000` in project env); Neon Postgres (free, us-east-1) via `DATABASE_URL_UNPOOLED` (preferred; `sslmode`/`channel_binding` rewritten for asyncpg in `config.py`).
+- Redeploy by hand: `vercel deploy --prod` from a checkout of `platform-deploy` (the project isn't linked to GitHub).
+- Keep warm before judging: `gh variable set KEEP_WARM --body true` turns on `.github/workflows/keep-warm.yml`, plus a cron-job.org job on `/api/health` every 10 minutes.
+- Checked on the URL: the image runs and migrates, the zero-key flow and all e2e pass (`E2E_BASE_URL=https://lawtion.vercel.app pnpm e2e`), `/ws/stt` works.
 
-The contract between them is the OpenAPI schema and the `HearingDraft` model.
+### 18.3 Target: Railway [PROPOSED] (D38)
+| | |
+|---|---|
+| Region | Singapore (nearest to India; Railway has no India region) |
+| Plan | Pro (~$20/month incl. $20 usage); needed for DB backups and point-in-time recovery |
+| Services | `app` (root Dockerfile, always on: never enable sleeping) + managed Postgres, same project, private network |
+| Deploy | Auto-deploy from `platform-deploy` (fed only from `main`) |
+| Env | `DATABASE_URL` (private URL), `PORT=3000`, `LAWTION_ENV=prod`, provider keys, VAPID keys |
+| Why | Closer to users (US East today), no cold starts or keep-warm hacks, DB beside the app, the scheduler needs an always-on process, GitHub deploys |
+| Risks | Not free; community reports of WebSocket drops at Railway's edge (our STT sockets last 10–60 s and fall back); some India traffic reported routed to a distant edge |
+
+**Switch checklist:**
+1. Deploy to Railway Singapore; run the full e2e suite against it, including `/ws/stt`.
+2. Measure tap-to-card time from a real phone in India on both hosts.
+3. Turn on point-in-time recovery; confirm backups and encryption at rest on Railway's own pages.
+4. Point the domain; update `CLAUDE.md`, this section and the decision log; retire `keep-warm.yml`.
+
+### 18.4 Environment variables
+| Variable | Default | Purpose | Status |
+|---|---|---|---|
+| `LAWTION_PORT`, `LAWTION_DB_PORT` | 3000 / random | Host ports, docker compose only | [BUILT] |
+| `LAWTION_DATABASE_URL` (or `DATABASE_URL_UNPOOLED`, `DATABASE_URL`) | local compose URL | Postgres; `postgres://` rewritten to asyncpg | [BUILT] |
+| `LAWTION_ENV` | `dev` | `dev` / `prod` / `test` | [BUILT] |
+| `LAWTION_STATIC_DIR`, `LAWTION_SEED_PATH` | set in the image | SPA files; demo seed | [BUILT] |
+| `LAWTION_SARVAM_API_KEY`, `LAWTION_OPENAI_API_KEY`, `LAWTION_GEMINI_API_KEY`, `LAWTION_GROQ_API_KEY`, `LAWTION_GROQ_API_KEY_BACKUP` | unset | Provider keys | [BUILT] |
+| `LAWTION_ELEVENLABS_API_KEY` | unset | ElevenLabs Scribe (STT) | [NEXT] |
+| `LAWTION_STT_ROUTE` | unset → `LAWTION_STT_PROVIDER` for every language | Engine per input language, e.g. `en:elevenlabs,ta:sarvam,ta_en:sarvam,hi:sarvam,hi_en:elevenlabs` | [NEXT] |
+| `LAWTION_LLM_FALLBACK`, `LAWTION_LLM_FALLBACK_MODEL` | unset | Backup LLM provider and model (e.g. `gemini` + a Flash-Lite model ID) | [NEXT] |
+| `LAWTION_LLM_TIMEOUT_S` | `2.0` | Hard timeout for the live LLM call | [NEXT] |
+| `LAWTION_STT_PROVIDER` | `sarvam` | `sarvam`/`groq`/`openai`/`gemini`/`browser` (+ `elevenlabs` [NEXT]) | [BUILT] |
+| `LAWTION_LLM_PROVIDER` | `openai` | `openai`/`gemini`/`sarvam`/`groq`/`none` | [BUILT] |
+| `LAWTION_TRANSLATOR`, `LAWTION_TRANSLATE_FALLBACK` | `sarvam` / unset | Translation and its backup | [BUILT] |
+| `LAWTION_STT_FALLBACK` | unset | Batch STT backup | [BUILT] |
+| `LAWTION_LLM_MODEL`, `LAWTION_STT_MODEL`, `LAWTION_TRANSLATE_MODEL` | unset | Model IDs (LLM runs only with key **and** model) | [BUILT] |
+| `LAWTION_TTS_PROVIDER`, `LAWTION_TTS_MODEL`, `LAWTION_TTS_VOICE` | `sarvam` / unset | Read-aloud voice | [BUILT] |
+| `LAWTION_ROUTER_MODEL` | unset → `LAWTION_LLM_MODEL` | A smaller model just for intent, if the eval allows | [NEXT] |
+| `LAWTION_VAPID_PUBLIC_KEY`, `LAWTION_VAPID_PRIVATE_KEY`, `LAWTION_VAPID_SUBJECT` | unset | Web push; missing → "key not set" | [NEXT] |
+| `LAWTION_PUBLIC_BASE_URL` | request host | Absolute links in messages (`/pay/{token}`) | [NEXT] |
+| `LAWTION_SCHEDULER` | `on` | Turn the in-app scheduler off (tests, extra replicas) | [NEXT] |
+
+Every new variable goes into `.env.example` with a comment and a safe default.
+
+### 18.5 Observability
+- `/api/health` (liveness), `/api/health/ready` (DB) [BUILT].
+- structlog JSON logs, no PII [BUILT].
+- `pg_stat_statements` and the host's metrics panel [PROPOSED].
+- Per-request timing of STT, router, LLM, DB in logs (durations only) to track the 2–3 s target [NEXT].
 
 ---
 
-## Decision log
+## 19. Testing, eval and quality gates
 
+**Definition of done** for any change (CLAUDE.md): lint, typecheck, tests, the eval if extraction/matching/messaging/routing changed, the contract (`pnpm gen:api` no diff), the zero-key path still works, docs updated.
+
+| Layer | What | Status |
+|---|---|---|
+| Server | `uv run ruff format . && uv run ruff check . && uv run pyright && uv run pytest` (API tests on a real Postgres `lawtion_test` DB) | [BUILT] |
+| Web | `pnpm lint && pnpm typecheck && pnpm test && pnpm build` | [BUILT] |
+| E2E | Playwright `web/e2e`, Pixel 7 + iPhone 14 viewports, fake mic through the real AudioWorklet; `E2E_LIVE_STT=1` for a real key | [BUILT] |
+| Eval | `uv run lawtion-eval`: 25 fixtures, next date / outcome / task owner / task precision / purpose all 100% (rules + ML); `--ai` compares providers | [BUILT] |
+| ML hold-out | 260 hand-written updates never trained on; outcome 39% (rules) → 85% combined; retrain `uv run lawtion-ml-train` | [BUILT] |
+| Migrations in tests | Switch `tests/conftest.py` from `create_all` to `alembic upgrade head`; upgrade → downgrade → upgrade round trip | [NEXT] |
+| New eval sets (`lawtion-eval --set intent\|intake\|payment\|question\|names`, per input language; `--ai` measures what the LLM adds or breaks) | Intent: 40 × 5 intents × 5 languages, hand-written, ≥ 97% overall and ≥ 94% per language, confidently wrong ≤ 1%. Intake (100): parties/client ≥ 95%, phone exact ≥ 95%, amount exact ≥ 98%, case type ≥ 90%. Payments (80): amount exact ≥ 98%, client ≥ 95%. Questions (120 incl. 20 advice): type ≥ 95%, advice refused 100%. Normalisers: 300 unit cases at 100% (lakh, dedh, rendu aayiram, kal, next Monday on a Monday). Names (Selvi/Selvy, Lakshmi/Laxmi, Karthik/Karthick, Tamil and Devanagari script): top-1 ≥ 95%. The 4 demo sentences × 5 languages × keys/no keys: 100% in CI. Speed: rules path p95 ≤ 100 ms server-side, LLM path p95 ≤ 2 s | [NEXT] |
+| New tests | Idempotency (same `action_id` twice → one row; different body → 409); concurrent saves; back-dated hearing doesn't move `next_date`; ledger arithmetic (fee → payment → reversal → balance); instalment due exactly once; money CHECKs; full workspace delete; IST "today" at 23:30 UTC | [NEXT] |
+| STT choice | The team speaks into the running app in all five input languages with each engine (§7.4); no recorded test set | [NEXT] |
+| Devices | Weekly by hand: Android Chrome; iOS Safari tab and installed (WebKit can't fake a mic in CI) | [BUILT] |
+
+Never lower eval accuracy without saying so in the PR.
+
+---
+
+## 20. Decision log
+
+### Accepted
 | # | Date | Decision | Why | Alternatives considered |
 |---|---|---|---|---|
 | D1 | 2026-11-28 | Python FastAPI backend | Team chose it. It's strong for parsing and NLP, and leaves a path to self-hosted Indic models | Full-stack TypeScript (Hono), which would allow shared Zod schemas |
@@ -258,13 +1051,158 @@ The contract between them is the OpenAPI schema and the `HearingDraft` model.
 | D28 | 2026-11-30 | Demo diaries start with AI consent on; real workspaces start off | The demo is fictional, and with consent off a judge got the phone's speech recognition and untranslated lines | Asking for consent on first open of the demo |
 | D29 | 2026-11-30 | In `docker-compose.yml`, Postgres publishes no fixed host port unless `LAWTION_DB_PORT` is set (`127.0.0.1:${LAWTION_DB_PORT:-}:5432`; unset, Docker picks a free port). Developers set `LAWTION_DB_PORT=5432` once in `.env` | A fresh clone failed to start on a Mac that already ran Postgres on 5432 ("ports are not available"); a judge's laptop can be the same, and the app only needs the database inside Docker | A separate dev compose file (a longer command for every dev run); keeping the fixed 5432 |
 | D30 | 2026-12-09 | Long-lived branches per area (`web-frontend`, `ai-voice`, `backend-api`) merging into `main`, and `platform-deploy` as what's live, fed only from `main`; CI runs on pushes to all of them | Each person always pushes to the same branch for the final round, and the live site only gets what was tested on `main` | Short-lived `web/…`, `intel/…`, `platform/…` branches per change (fewer conflicts, but a new branch for every task) |
+| D31 | 2026-12-09 | Target user: one district-court lawyer working alone, in criminal, civil (incl. small business) and family practice; India-wide | District courts hold ~88% of the backlog; these practices have many short hearings, clients who must act or appear, and regional-language clients | All lawyers; High Court/Supreme Court; firms; teams with juniors |
+| D32 | 2026-12-09 | One screen, one mic: the mic decides between new case, hearing update, payment and question | One action to learn; the demo tells one story; voice is the product | Separate buttons/screens per job |
+| D33 | 2026-12-09 | Money model "your diary is your bill": fee agreed at intake, accrued per saved hearing or stage, payments by voice, optional UPI fee line, questions about money | Money follows from what the lawyer already says, with no "accounts" work; it is the lawyer's livelihood (the hackathon theme) | A separate expense/fee tracker the lawyer fills in |
+| D34 | 2026-12-09 | Cut from the final-round version: clashes and colleague handoff, juniors/clerks, per-practice special tools; offline and privacy hardening deferred to production-readiness | Single-lawyer scope and one clear demo story | Building all researched features |
+| D35 | 2026-12-10 | The mic runs a router with four fixed actions (rules + small models, then one LLM call only when unsure), not an open-ended agent loop | Speed (card in under a second on the rules path), predictable, honest, cheap, works with no key | Agent loop with tools (3–6 sequential AI calls, 5–15 s) |
+| D36 | 2026-12-10 | STT: Sarvam Saaras v4 realtime and ElevenLabs Scribe v3 Live behind one `StreamingSttProvider`, with the diary's names as keyterms; the engine per input language is a setting (`LAWTION_STT_ROUTE`), chosen by the team speaking into the running app in all five languages; Groq Whisper stays as the last fallback | Both are strong on Indian speech and support streaming and keyterms; a per-language setting means no single winner is needed; a 200-clip recorded test was not practical | A recorded 200-clip bake-off; running both engines at once and merging; Groq Whisper as main (D27) |
+| D37 | 2026-12-10 | LLM (only when rules are unsure): Groq GPT-OSS (120B, or 20B if within 1 point on our eval) in strict `json_schema`, backup Gemini 3.5 Flash-Lite; 2 s timeout. Sarvam-105B for offline jobs only | Groq is the fastest with constrained output; Gemini is a different failure domain; Sarvam-105B's ~2 s to first token is too slow for the live path | Sarvam-105B as backup; OpenAI small models |
+| D45 | 2026-12-10 | `/ws/stt` also returns the understanding: `preview` after ~1 s of silence, `understood` after the final, `patch` when the LLM changes fields; `POST /api/understand` for typing and the outbox | Saves a round trip; the card can be on screen before auto-stop's 4 s pause ends; the lawyer never waits on the LLM | A second HTTP request after every recording; shortening auto-stop (cut real updates early) |
+| D46 | 2026-12-10 | Five input languages (`en`, `hi`, `ta`, `ta_en`, `hi_en`); the STT transcript is the record; rules, models and matching run on a deterministic Latin transliteration with an alignment map; never translate before extracting | One feature space for all five languages; evidence spans stay true; works with no key | Translate to English first (rewrites numbers, breaks evidence, needs a key); relying on one vendor's translit mode |
+| D47 | 2026-12-10 | "The LLM points, our code parses": the LLM returns verbatim spans for dates, amounts, phone numbers, case numbers and names (or a candidate index); our normalisers compute every value | Makes invented numbers impossible by construction, not just caught afterwards | LLM returns ISO dates, paise and digits, checked after |
+| D48 | 2026-12-10 | New local models (intent, question type) are the same plain-Python logistic regression as D17, on the Latin view; no transformer models in the image for the final | Under 5 ms, ~0.5 MB each, no new runtime; the gain from MuRIL/IndicBERT on short text doesn't justify ~250 MB and days of work | MuRIL/IndicBERT exported to ONNX; a slot tagger |
 
-## Sources
+### Proposed (not yet signed off: hosting, database, money, sessions, push and UPI; discuss before building on them)
+| # | Date | Proposal | Why | Alternatives considered |
+|---|---|---|---|---|
+| D38 | 2026-12-10 | Move hosting to Railway Singapore (Pro): app always on, managed Postgres in the same project with point-in-time recovery, auto-deploy from `platform-deploy` | Today's US East hosting adds a long round trip from India per request; no cold starts; the scheduler needs an always-on process; backups | Stay on Vercel + Neon; Vercel Mumbai functions; Neon Singapore; Supabase; Render |
+| D39 | 2026-12-10 | Postgres is the only store: notification queue table + in-process scheduler tick under an advisory lock; no Redis, Celery or pg_cron | Same behaviour under `docker compose` with zero config; fewer moving parts | Redis + worker; pg_cron; a hosted cron |
+| D40 | 2026-12-10 | Money as an append-only ledger in integer paise; no stored balances; reversals instead of edits | Every rupee explainable; receipts and year totals always add up | Mutable balance columns; numeric rupees |
+| D41 | 2026-12-10 | Client-generated `action_id` on every confirmed write + `action_log` for idempotency and audit | Flaky mobile networks and the offline outbox must never save twice | Server-side dedup by content |
+| D42 | 2026-12-10 | `auth_session` with a random hashed token replaces the workspace UUID cookie | The current cookie never expires and can't be revoked | Signed JWT cookie |
+| D43 | 2026-12-10 | Web push (VAPID, `pywebpush`) for lawyer notifications; payloads without client names | No paid service; works on Android and installed iOS PWAs | A push vendor (OneSignal, FCM SDK); SMS |
+| D44 | 2026-12-10 | UPI fee line links to our own `/pay/{token}` page that opens the UPI app or shows a QR, with the lawyer's own UPI ID | `upi://` links aren't reliably tappable in WhatsApp; no gateway, no money held | A payment gateway; raw `upi://` links only |
+
+---
+
+## 21. Team, ownership and roadmap
+
+### 21.1 Workstreams
+The contract between them is the **OpenAPI schema** and the draft models (`HearingDraft`, and **[NEXT]** `NewCaseDraft`, `PaymentDraft`, `UnderstandResult`) in `server/src/lawtion/domain/schemas.py`.
+
+| | Workstream | Owner | Paths | Branch |
+|---|---|---|---|---|
+| **A** | Voice & PWA client: capture, cards, day view, money screens, offline, PWA, push on the phone | Nikhil | `web/**` | `web-frontend` |
+| **B** | Intelligence: router, extraction, grounding, matching, corrections, answers, messaging, providers, eval | Karur | `server/src/lawtion/{extraction,matching,corrections,messaging,speech,providers,eval}` (+ **[NEXT]** `router`, `answers`), `fixtures/eval` | `ai-voice` |
+| **C** | Platform & integration: API routes, contract, DB and migrations, money and scheduler plumbing, sessions, Docker, CI, deploy, e2e, seed | Karur (was Vishaal, the lead, until 2026-11-30); database design by the assigned database engineer | `server/src/lawtion/{api,db,domain,main.py,config.py}` (+ **[NEXT]** `money`, `scheduler`), `server/migrations`, infra files, `fixtures/seed` | `backend-api` |
+
+Vishaal (lead) owns product decisions and this document.
+
+### 21.2 Working agreement
+- **Branches** (D30): work on your area's branch; merge `main` into it daily; PR into `main` every day or two (CI green, one teammate reviews, merge commit, **never delete the branch**). Going live: PR `main` → `platform-deploy`.
+- **Contract first:** `schemas.py` changes land on `backend-api` → `main` first; then the other branches pull `main` and build.
+- **Ownership:** don't edit another workstream's paths without telling the owner. Shared files (`schemas.py`, `CLAUDE.md`, this document) change by PR.
+- **Data:** fictional only. Never commit real client data or keys.
+- **Commits:** title `[ Type ] brief line`; plain messages; **no `Co-Authored-By` or any AI attribution**.
+- **Sync:** a 10-minute daily check-in: what merged, what's blocked, what changes in the contract.
+
+### 21.3 History
+- **Round 2 (M0–M5, done 2026-11-30):** P0 contract, typed and voice flows on real Android and iPhone, voice corrections, case picker, offline outbox, spoken briefing, hosted on Vercel, eval 100%. Selected for the final round.
+
+### 21.4 Roadmap for the final round, in order
+| # | Step | Area | Depends on |
+|---|---|---|---|
+| 1 | Engine set-up: contract for `/api/understand` and the WS events, the `understand/` skeleton, `StreamingSttProvider` + Sarvam and ElevenLabs adapters, LLM main/backup adapters, shared clients, context cache (decisions D35–D37, D45–D48). Sign off D38–D44 after the database review | Lead | |
+| 2 | Contract PR: `UnderstandResult`, `NewCaseDraft`, `PaymentDraft`, `CaseIntake`, `PaymentConfirmed`, `Answer`, `action_id` + `appeared` on hearings, money and day-view responses; `pnpm gen:api` | C | 1 |
+| 3 | Migrations `0004` (new tables, nullable columns, indexes concurrently) and `0005` (backfill, NOT NULL, CHECKs `NOT VALID` then `VALIDATE`, case-number unique) | C + DB engineer | 2 |
+| 4 | Safe `save_hearing`: lock, forward-only next date, fee accrual, stage instalments, idempotency | C | 3 |
+| 5 | Fill the engine: normalisers, router + intent and question-type models, intake/payment/question extractors, LLM call, eval sets (§8.7, §8.8, §19) | B | 1, 2 |
+| 6 | Question query types + answers (IST-aware) + spoken answers (Groq/Sarvam/phone) | B + C | 3 |
+| 7 | Web: result screen per intent, new-case card, payment card, day view with notes, money screen | A | 2 (stubs), 4–6 (real) |
+| 8 | Seed with fees, payments, an intake case without number, a lapsed case, day notes; tests on migrations; full-delete test | C | 3–4 |
+| 9 | Railway Singapore: deploy, e2e, latency check, PITR on, switch | C | 1 |
+| 10 | `auth_session` (before any real lawyer; ideally before the demo) | C + A | 3 |
+| 11 | Push subscriptions + scheduler + evening check, then the other reminders | C + A | 3, 9 |
+| 12 | UPI fee line + `/pay/{token}` page; receipts | B + C + A | 4 |
+| 13 | Dexie v2 day-view cache, `action_id` in the outbox | A | 2 |
+| 14 | Deletion log, privacy notice text, log scrubbing | C | 3 |
+| 15 | Rehearse the 3-minute demo (§1) on a real Android and a real iPhone | All | all |
+
+Court visits (Chennai family court and a magistrate court, 15 minutes with 2–3 lawyers each) run in parallel to validate dates, fees and client-communication habits.
+
+---
+
+## 22. Scale, risks and what to revisit
+
+### 22.1 Load estimate
+- Per lawyer: 50–400 open cases, ~10k hearings and ~20k ledger rows over years; 20–40 mic presses a day.
+- Every query is scoped by workspace and indexed `workspace_id`-first, so it stays a small index scan for thousands of lawyers on one Postgres.
+- One app instance handles the hackathon and early real use; the scheduler's advisory lock and `SKIP LOCKED` already allow a second instance.
+- AI cost per lawyer (rough): ~10 minutes of speech a day ≈ 5 hours a month → about ₹150/month on Saaras v4 at ~₹30/hour, or well under a dollar on Groq Whisper turbo; LLM calls only when rules are unsure, a fraction of a rupee each.
+
+### 22.2 Risks
+| Risk | Mitigation |
+|---|---|
+| Wrong intent (e.g. a payment read as an update) | Two layers, "unclear" asks with two buttons, intent eval set, nothing saved without the card |
+| Names, phone numbers and amounts misheard | Names hint to STT, top-3 matching with "which one?", amounts and phones highlighted, typing one tap away |
+| Indian name spellings break matching | Shared normaliser (§8.6), name-variant eval fixtures |
+| Fee accrued wrongly | Accrual only inside the confirmed transaction; unique per hearing; untick "appeared"; reversals |
+| iOS web push needs home-screen install | Install prompt in onboarding; "notifications off" state |
+| Railway WebSocket edge drops | Short sockets, existing fallback to the phone's recognizer, e2e on Railway before switching |
+| Provider rate limits (Groq free tier) | Backup key, Sarvam fallback, slower previews |
+| Deleted data in backups for ~4 weeks | Notice text + `deletion_log` re-delete after restore |
+| Session cookie = workspace UUID | `auth_session` (D42) before any real lawyer |
+
+### 22.3 Revisit as it grows
+- A cached balance per case, only if money queries show up in profiling.
+- PgBouncer and more app instances when one instance is not enough.
+- Column encryption for phones and transcripts.
+- `?since=` incremental sync for the phone.
+- Court holiday calendars per state (and second Saturdays).
+- Real sign-in (phone OTP) and multi-member workspaces for chambers with juniors.
+- Self-hosted Indic STT/LLM if volume makes provider costs matter.
+
+---
+
+## 23. Open questions
+- [ ] Should the UPI fee line be on by default in client messages, or turned on per case?
+- [ ] Do Saaras v4 keyterms work on its realtime socket? What script does Scribe write for Tanglish and Hinglish, and Saaras for Tamil in each mode?
+- [ ] Does ElevenLabs' India data residency need an enterprise plan?
+- [ ] Railway: confirm on its own pages that Hobby has no backups, the storage price, and encryption at rest for volumes and backups.
+- [ ] Does Groq cache our static prompt prefix for GPT-OSS? Did its prices change on 1 Dec 2026?
+- [ ] How strict is Gemini's OpenAI-compatible `json_schema`, and its time to first token on short prompts?
+- [ ] What should the evening check time default to for district courts (19:00 assumed)?
+- [ ] Native speaker review of the Tamil and Hindi templates.
+- [ ] Court visits: how lawyers note dates today, what they missed last month, how clients hear updates, how fees are tracked.
+
+---
+
+## 24. Glossary
+| Term | Meaning |
+|---|---|
+| Cause list | The court's daily list of cases to be heard, with item numbers |
+| Court hall | The courtroom a case is listed in |
+| Next date | The date the court gives for the next hearing |
+| Adjourned | The hearing was put off to a next date |
+| Order reserved | The judge will give the order later |
+| Disposed | The case is decided or closed |
+| Vakalat / vakalatnama | The client's written authority for the lawyer to act |
+| Munshi | A lawyer's clerk; LAWTION is "your voice munshi" |
+| Surety | A person who guarantees an accused will appear (bail) |
+| Tanglish / Hinglish | Tamil-English / Hindi-English mixed speech |
+| Stage | Where a case is: pre-filing, filed, notice, pleadings, evidence, arguments, orders, disposed, execution, appeal |
+| Paise | 1/100 of a rupee; all money is stored in paise |
+| VPA | A UPI ID, e.g. `name@bank` |
+| IST | India Standard Time (Asia/Kolkata, UTC+5:30) |
+| DPDP | Digital Personal Data Protection Act, 2023 |
+| PITR | Point-in-time recovery: restoring the database to any moment in the retention window |
+| `Extracted[T]` | A value with `status`, `evidence` and `note` |
+| `action_id` | A client-generated UUID that makes a confirmed write safe to retry |
+
+---
+
+## 25. Sources
 - Sarvam realtime STT: https://docs.sarvam.ai/api/api-guides-tutorials/speech-to-text/realtime-api · https://docs.sarvam.ai/api-reference/speech-to-text/transcribe/realtime/ws
-- Sarvam pricing: https://sarvam.ai/api-pricing · Sarvam chat/structured output: https://docs.sarvam.ai/api/chat-completion/overview
-- Web Speech API support: https://textintoaudio.com/browser-support · https://bugs.webkit.org/show_bug.cgi?id=225298
-- iOS PWA mic issues: https://bugs.webkit.org/show_bug.cgi?id=319706 · https://developer.apple.com/forums/thread/797987 · https://firt.dev/notes/pwa-ios/
-- Gemini audio/transcribe: https://ai.google.dev/gemini-api/docs/transcribe · https://ai.google.dev/gemini-api/docs/models/gemini-3.5-transcribe
-- OpenAI speech models: https://developers.openai.com/api/docs/models/gpt-live-transcribe · https://costgoat.com/pricing/openai-transcription
-- PWA tooling: https://blog.logrocket.com/nextjs-16-pwa-offline-support/ · https://tooling-2ry.pages.dev/docs/categories/pwa/
+- Sarvam Saaras v4: https://www.marktechpost.com/2026/09/26/sarvam-ai-releases-saaras-v4-a-speech-to-text-model-for-all-22-indian-languages-and-global-english/ · pricing: https://docs.sarvam.ai/api/getting-started/pricing · https://www.dograh.com/hub/blogs/sarvam-ai-pricing
+- Sarvam models (30B retired): https://docs.sarvam.ai/changelog/2026/8/18 · chat/structured output: https://docs.sarvam.ai/api/chat-completion/overview
+- Groq pricing: https://plugsky.com/articles/groq-pricing · https://paywithlocus.com/guides/groq-api-pricing
+- Gemini 3.5 Flash-Lite pricing: https://www.eesel.ai/blog/gemini-3-5-flash-lite-pricing · Gemini transcribe: https://ai.google.dev/gemini-api/docs/transcribe
+- OpenAI speech models: https://developers.openai.com/api/docs/models/gpt-live-transcribe
+- Indian-language STT benchmark: https://www.businessworld.in/article/global-ai-firms-lag-indian-rivals-in-speech-recognition-benchmark-finds-593680 · WER vs CER for Tamil: https://benchmarks.speko.ai/blog/wer-vs-cer/
+- Railway: managed Postgres https://blog.railway.com/p/managed-postgres · backups https://docs.railway.com/guides/postgres-backups-restores · PITR https://docs.railway.com/volumes/point-in-time-recovery · plans https://docs.railway.com/pricing/plans · regions https://docs.railway.com/deployments/regions · app sleeping https://docs.railway.com/reference/app-sleeping · WebSocket edge reports https://station.railway.com/questions/edge-proxy-closes-all-websocket-connecti-72fd57b6 · India routing report https://station.railway.com/questions/indian-traffic-routed-to-gru1-sao-paulo-12543241
+- Neon regions: https://neon.com/docs/introduction/regions · Supabase pricing: https://supabase.com/pricing
+- District-court pendency: https://eparlib.sansad.in/bitstream/123456789/2997516/1/AU1020_lPso3F.pdf
+- Web Speech API support: https://bugs.webkit.org/show_bug.cgi?id=225298 · iOS PWA mic issues: https://bugs.webkit.org/show_bug.cgi?id=319706 · https://firt.dev/notes/pwa-ios/
 - Wispr (no public API verified): https://techcrunch.com/2026/05/09/voice-ai-in-india-is-hard-wispr-flow-is-betting-on-it-anyway/
+- Team plan doc: https://claude.ai/artifact/JEH9B6WgW8hdpEV6cea6qn

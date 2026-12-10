@@ -1,6 +1,6 @@
 # Audio capture (workstream A)
 
-How the app listens (docs/ARCHITECTURE.md §3, "Voice pipeline"). Entry point: `speech.ts`.
+How the app listens (docs/ARCHITECTURE.md §7, "The mic pipeline: speech to text"). Entry point: `speech.ts`.
 
 | Engine    | When                                       | Pieces                                                                                               |
 | --------- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------- |

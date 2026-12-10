@@ -258,4 +258,4 @@ It won't give legal advice, predict outcomes, draft pleadings, invent court orde
 
 ---
 
-<sub>Docs: [Architecture & product design](docs/ARCHITECTURE.md) · [Work plan](docs/WORKPLAN.md) · [Team conventions (CLAUDE.md)](CLAUDE.md). All demo data is fictional.</sub>
+<sub>Docs: [System design, owners & roadmap](docs/ARCHITECTURE.md) · [Team conventions (CLAUDE.md)](CLAUDE.md). All demo data is fictional.</sub>
