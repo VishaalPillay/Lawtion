@@ -1,9 +1,20 @@
 import { create } from "zustand";
-import type { HearingDraft } from "@/lib/api/client";
+import type {
+  Answer,
+  HearingDraft,
+  NewCaseDraft,
+  PaymentDraft,
+  QuestionPlan,
+  UnderstandChoice,
+} from "@/lib/api/client";
 
 /**
- * The after-hearing flow as an explicit state machine:
- * idle -> listening -> processing -> review <-> correcting -> saving -> share -> idle
+ * The one-mic flow as an explicit state machine:
+ * idle -> listening -> processing -> one result step per intent:
+ *   review (hearing update) <-> correcting -> saving -> share -> idle
+ *   intake (new case) / payment: read-only until their save routes exist
+ *   answer (question): nothing to confirm
+ *   choose (unclear): the lawyer picks, then one of the steps above
  * Only these transitions are legal; components render from `state.step`.
  */
 export type CaptureState =
@@ -14,6 +25,10 @@ export type CaptureState =
   | { step: "correcting"; draft: HearingDraft; partial: string }
   | { step: "saving"; draft: HearingDraft }
   | { step: "share"; hearingId: string }
+  | { step: "intake"; draft: NewCaseDraft }
+  | { step: "payment"; draft: PaymentDraft }
+  | { step: "answer"; transcript: string; answer: Answer; plan: QuestionPlan | null }
+  | { step: "choose"; transcript: string; choices: UnderstandChoice[] }
   | { step: "error"; message: string; transcript?: string };
 
 interface CaptureStore {
