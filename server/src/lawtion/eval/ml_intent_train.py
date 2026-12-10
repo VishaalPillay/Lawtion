@@ -384,14 +384,17 @@ def run(
     dev, test = split_holdout(holdout)
     blind = load_blind(kind)
     dev2 = load_blind(kind, "dev2")
+    others = {f: load_blind(kind, f) for f in ("blind2", "blind3")}  # other writers' styles
+    held = holdout + blind + dev2 + [e for rows in others.values() for e in rows]
     raw = load_train(kind)
-    train = drop_near_holdout(raw, holdout + blind + dev2)
+    train = drop_near_holdout(raw, held)
+    dropped = len(raw) - len(train)
     if aug:
         train = augment(train)
     counts = Counter(e.lang for e in train)
     print(
         f"{kind}: {len(train)} training lines ({len(raw)} written, "
-        f"{len(raw) - len(drop_near_holdout(raw, holdout + blind + dev2))} dropped as near "
+        f"{dropped} dropped as near "
         "a test line"
         f"{', plus noisy copies' if aug else ''}); dev {len(dev)}, test {len(test)}, "
         f"dev2 {len(dev2)}, blind {len(blind)}"
@@ -413,7 +416,7 @@ def run(
     def a_proba(e: Example) -> dict[str, float]:
         return model.proba(e.x)
 
-    splits = [("dev", dev), ("dev2", dev2), ("test", test), ("blind", blind)]
+    splits = [("dev", dev), ("dev2", dev2), ("test", test), ("blind", blind), *others.items()]
     splits = [(n, rows) for n, rows in splits if rows]
     for split_name, rows in splits:
         scores = {"A: one model": score(a_proba, rows)}
