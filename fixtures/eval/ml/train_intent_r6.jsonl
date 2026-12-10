@@ -1,7 +1,6 @@
 # Round 5 question lines, labelled question for the intent model.
 {"lang": "en", "label": "question", "text": "What all is there tomorrow?"}
 {"lang": "en", "label": "question", "text": "what do I have today"}
-{"lang": "en", "label": "question", "text": "Which matters are listed on Monday?"}
 {"lang": "en", "label": "question", "text": "tell me tomorrow's cases"}
 {"lang": "en", "label": "question", "text": "any hearing on 20th December"}
 {"lang": "en", "label": "question", "text": "hmm what is my day like today, how many cases"}
@@ -143,7 +142,6 @@
 {"lang": "en", "label": "question", "text": "all payments I got this fortnight"}
 {"lang": "en", "label": "question", "text": "Total received from clients between 1st and 15th December"}
 {"lang": "en", "label": "question", "text": "what is the total I have earned from the family cases this year"}
-{"lang": "en", "label": "question", "text": "how much have I billed and received in 2026"}
 {"lang": "en", "label": "question", "text": "my collection this month please"}
 {"lang": "en", "label": "question", "text": "kindly tell total received for the last six months"}
 {"lang": "en", "label": "question", "text": "how is business this month, how much did I take in"}
@@ -175,7 +173,6 @@
 {"lang": "en", "label": "question", "text": "Any pending vakalat or documents for new clients"}
 {"lang": "en", "label": "question", "text": "what do I need to prepare for tomorrow"}
 {"lang": "en", "label": "question", "text": "which clients have I asked to send something and not yet got"}
-{"lang": "en", "label": "question", "text": "tell me what is outstanding on Revathi's side"}
 {"lang": "en", "label": "question", "text": "what is the next step in Baskar's matter, I mean what task is noted"}
 {"lang": "en", "label": "question", "text": "how much did I take home from fees in the first week of December"}
 {"lang": "en", "label": "question", "text": "what is still to be done for Selvaraj before his date"}
@@ -426,7 +423,6 @@
 {"lang": "hi", "label": "question", "text": "कल की पेशी के लिए कौन सा काम बाकी है, कोई कागज़ तो नहीं रहा?"}
 {"lang": "hi", "label": "question", "text": "किन क्लाइंट्स को मैसेज भेजना बाकी है"}
 {"lang": "hi", "label": "question", "text": "आज रात तक कोई टास्क बचा है क्या?"}
-{"lang": "hi", "label": "question", "text": "गवाह के लिए किसने पैसे देने हैं, क्लाइंट ने?"}
 {"lang": "hi", "label": "question", "text": "मेरे पेंडिंग काम बताओ"}
 {"lang": "hi", "label": "question", "text": "सुनीता वर्मा को अगली पेशी तक क्या करना है?"}
 {"lang": "hi", "label": "question", "text": "कल से पहले कौन से कागज़ तैयार करने हैं"}
@@ -452,7 +448,6 @@
 {"lang": "hi", "label": "question", "text": "कौन से केस की डेट छूट गई है?"}
 {"lang": "hi", "label": "question", "text": "जिनकी डेट निकल गई उनका क्या हुआ, लिस्ट दिखाओ"}
 {"lang": "hi", "label": "question", "text": "किस केस में डेट के बाद कुछ लिखा नहीं गया"}
-{"lang": "hi", "label": "question", "text": "छूटी हुई तारीख़ें बताओ"}
 {"lang": "hi", "label": "question", "text": "किन केसों की अगली डेट नहीं लगी है अभी तक?"}
 {"lang": "hi", "label": "question", "text": "जिनकी पेशी हो गई पर अपडेट नहीं डाला, वो कौन से हैं"}
 {"lang": "hi", "label": "question", "text": "कौन से केस बिना अगली तारीख के पड़े हैं"}
@@ -695,7 +690,6 @@
 {"lang": "ta", "label": "question", "text": "இன்னைக்கு என்ன வேலை பாக்கி?"}
 {"lang": "ta", "label": "question", "text": "முருகன் கேஸ்ல எனக்கு என்ன செய்ய வேண்டியது இருக்கு?"}
 {"lang": "ta", "label": "question", "text": "யாருக்கு போன் பண்ணணும் நான்?"}
-{"lang": "ta", "label": "question", "text": "எதிர் தரப்பு என்ன ஃபைல் பண்ணணும்னு ஜட்ஜ் சொன்னாரு?"}
 {"lang": "ta", "label": "question", "text": "இன்னும் முடிக்காத வேலை என்ன என்ன?"}
 {"lang": "ta", "label": "question", "text": "அடுத்த ஹியரிங்குக்கு முன்னாடி செய்ய வேண்டியது என்ன என்ன?"}
 {"lang": "ta", "label": "question", "text": "செல்வி என்ன டாக்குமென்ட் கொண்டு வரணும்?"}
@@ -738,10 +732,8 @@
 {"lang": "ta", "label": "question", "text": "லேப்ஸ் ஆன கேஸ்"}
 {"lang": "ta", "label": "question", "text": "டேட் முடிஞ்சும் அடுத்த டேட் இல்லாத ஃபைல் எது?"}
 {"lang": "ta", "label": "question", "text": "நான் மறந்து விட்ட டேட் ஏதாவது இருக்கா டைரில?"}
-{"lang": "ta", "label": "question", "text": "போன மாசம் டேட் ஆகி இன்னும் அப்டேட் இல்லாதது எது"}
 {"lang": "ta", "label": "question", "text": "எந்த கேஸ் நெக்ஸ்ட் டேட் இல்லாம அநாதையா இருக்கு?"}
 {"lang": "ta", "label": "question", "text": "ரெக்கார்ட் பண்ண மறந்த ஹியரிங் ஏதாவது இருக்குதா?"}
-{"lang": "ta", "label": "question", "text": "தேதி தாண்டி போன கேஸ் லிஸ்ட்"}
 {"lang": "ta", "label": "question", "text": "ஓல்ட் டேட்ல இருக்கற கேஸ் ஏதாவது?"}
 {"lang": "ta", "label": "question", "text": "அப்டேட் பாக்கி இருக்கற ஹியரிங்ஸ் சொல்லு"}
 {"lang": "ta", "label": "question", "text": "இந்த வாரம் மிஸ் ஆன டேட் என்ன என்ன?"}
@@ -783,7 +775,6 @@
 {"lang": "ta", "label": "question", "text": "அது வந்து செல்வி ஆர்டர்க்கு அப்பீல் போனா பிரயோஜனம் இருக்குமா?"}
 {"lang": "ta", "label": "question", "text": "இந்த கேஸ்ல கவுண்டர் போடலாமா வேணாமா?"}
 {"lang": "ta", "label": "question", "text": "சமரசம் ஆக வாய்ப்பு இருக்கா?"}
-{"lang": "ta", "label": "question", "text": "ஜட்ஜ் என்ன முடிவு பண்ணுவாரு?"}
 {"lang": "ta", "label": "question", "text": "குமார் கேஸ்ல என்ன ஸ்ட்ராடஜி எடுக்கலாம்?"}
 {"lang": "ta", "label": "question", "text": "இந்த குற்றத்துக்கு எத்தனை வருஷம் தண்டனை கிடைக்கும்?"}
 {"lang": "ta", "label": "question", "text": "நாளைக்கு நாங்க என்ன ஆர்கியூ பண்ணணும்னு சொல்லு"}
@@ -954,7 +945,6 @@
 {"lang": "ta_en", "label": "question", "text": "enna evlo paisa vandhirukku ippo varaikum indha month?"}
 {"lang": "ta_en", "label": "question", "text": "December earnings enna?"}
 {"lang": "ta_en", "label": "question", "text": "indha varusham best month edhu, evlo vandhuchu?"}
-{"lang": "ta_en", "label": "question", "text": "inniku morning irundhu evlo vandhirukku?"}
 {"lang": "ta_en", "label": "question", "text": "pona vaaram collection evlo?"}
 {"lang": "ta_en", "label": "question", "text": "seri, mothama evlo fees received indha year?"}
 {"lang": "ta_en", "label": "question", "text": "pending tasks enna irukku?"}
@@ -962,22 +952,17 @@
 {"lang": "ta_en", "label": "question", "text": "enakku innum enna work baaki?"}
 {"lang": "ta_en", "label": "question", "text": "indha vaaram enna enna pannanum?"}
 {"lang": "ta_en", "label": "question", "text": "naalaikku munnaadi enna ready pannanum?"}
-{"lang": "ta_en", "label": "question", "text": "yaarukku bill anuppanum?"}
-{"lang": "ta_en", "label": "question", "text": "enna seiyanum Murali case ku?"}
 {"lang": "ta_en", "label": "question", "text": "Anitha case ku client document kondu vandhaangala?"}
 {"lang": "ta_en", "label": "question", "text": "naalaikku enna kondu pogaanum?"}
 {"lang": "ta_en", "label": "question", "text": "adhu vandhu pending ah irukkura tasks list pannu"}
 {"lang": "ta_en", "label": "question", "text": "Joseph client enna bring pannanum?"}
 {"lang": "ta_en", "label": "question", "text": "nalaikku ethavadhu pending irukka?"}
 {"lang": "ta_en", "label": "question", "text": "opposite side file pannanum nu ethavadhu irukka?"}
-{"lang": "ta_en", "label": "question", "text": "Revathi case la naan enna pannanum?"}
 {"lang": "ta_en", "label": "question", "text": "inniku to do list"}
 {"lang": "ta_en", "label": "question", "text": "yaar yaar documents kondu varanum?"}
-{"lang": "ta_en", "label": "question", "text": "Samuel ku enna sollanum, ethavadhu irukka?"}
 {"lang": "ta_en", "label": "question", "text": "vaanga vendiya papers enna?"}
 {"lang": "ta_en", "label": "question", "text": "overdue tasks irukka?"}
 {"lang": "ta_en", "label": "question", "text": "court fee kattanum nu edhavadhu irukkaa?"}
-{"lang": "ta_en", "label": "question", "text": "Kumar case ku petition draft pannanum nu irundhucha?"}
 {"lang": "ta_en", "label": "question", "text": "naalaikku hearing ku munnaadi enna mudikkanum?"}
 {"lang": "ta_en", "label": "question", "text": "Fathima client kitta enna kettirukken?"}
 {"lang": "ta_en", "label": "question", "text": "indha vaaram call pannanum nu irukkuravanga yaar?"}
@@ -1035,7 +1020,6 @@
 {"lang": "ta_en", "label": "question", "text": "Pongal eppo, January la dhaana?"}
 {"lang": "ta_en", "label": "question", "text": "nee yaaru?"}
 {"lang": "ta_en", "label": "question", "text": "adhu vandhu inniku petrol rate evlo?"}
-{"lang": "ta_en", "label": "question", "text": "Tamil Nadu la evlo districts irukku?"}
 {"lang": "ta_en", "label": "question", "text": "indha app offline la work aagumaa?"}
 {"lang": "ta_en", "label": "question", "text": "high court registry phone number enna?"}
 {"lang": "ta_en", "label": "question", "text": "cricket score enna?"}
@@ -1189,7 +1173,6 @@
 {"lang": "hi_en", "label": "question", "text": "Pradeep Joshi ne kitni fees di hai ab tak"}
 {"lang": "hi_en", "label": "question", "text": "kis client ne mujhe sabse zyada diya hai aur kiska baaki"}
 {"lang": "hi_en", "label": "question", "text": "Govind Reddy ka account kya hai, kitna dena hai usko"}
-{"lang": "hi_en", "label": "question", "text": "Priya Nair ne bola tha bhejegi, aaya kya"}
 {"lang": "hi_en", "label": "question", "text": "outstanding kitna hai total"}
 {"lang": "hi_en", "label": "question", "text": "Thomas Mathew ne 20000 ke baad aur kuch diya?"}
 {"lang": "hi_en", "label": "question", "text": "kiska fees abhi tak nahi aaya?"}
@@ -1247,7 +1230,6 @@
 {"lang": "hi_en", "label": "question", "text": "Joseph ke case mein affidavit dena tha na, kab tak?"}
 {"lang": "hi_en", "label": "question", "text": "overdue tasks kaun se hain"}
 {"lang": "hi_en", "label": "question", "text": "parso tak kya kya karna hai mujhe"}
-{"lang": "hi_en", "label": "question", "text": "Anita ke client ke upar kya baaki hai"}
 {"lang": "hi_en", "label": "question", "text": "kal court jaane se pehle kya taiyari karni hai, kuch likha hai?"}
 {"lang": "hi_en", "label": "question", "text": "kis case mein mujhe reply banana hai"}
 {"lang": "hi_en", "label": "question", "text": "pending kaam dikhao"}
@@ -1283,7 +1265,6 @@
 {"lang": "hi_en", "label": "question", "text": "lapsed cases dikhao"}
 {"lang": "hi_en", "label": "question", "text": "kahin koi date pe main gaya hi nahi tha kya, check karo"}
 {"lang": "hi_en", "label": "question", "text": "pichle mahine ke kaunse cases ki tareekh nikal gayi bina entry ke"}
-{"lang": "hi_en", "label": "question", "text": "jis case ki date gayi us pe kuch pending hai kya, wo case batao"}
 {"lang": "hi_en", "label": "question", "text": "kaunse matters mein date ke baad kuch record nahi hua"}
 {"lang": "hi_en", "label": "question", "text": "overdue hearings kaun si hain"}
 {"lang": "hi_en", "label": "question", "text": "kitne case mein mera entry baaki hai"}
