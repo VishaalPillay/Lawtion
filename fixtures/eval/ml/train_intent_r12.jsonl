@@ -1,0 +1,61 @@
+# Round 11 (2026-12-10): hand-written contrast pairs: 'will it be dismissed / allowed?' (a question, advice) next to 'it was dismissed / allowed' (a hearing update), in all five languages.
+{"lang": "en", "label": "question", "text": "will the court throw out Selvi's maintenance petition?"}
+{"lang": "en", "label": "question", "text": "is the bail going to be rejected for Arokiasamy"}
+{"lang": "en", "label": "question", "text": "do you think the IA will get allowed on Monday"}
+{"lang": "en", "label": "question", "text": "will they give us an adjournment if I ask?"}
+{"lang": "en", "label": "hearing_update", "text": "Selvi maintenance petition dismissed today, client wants to go in revision"}
+{"lang": "en", "label": "hearing_update", "text": "Arokiasamy bail rejected, will move sessions court, next week"}
+{"lang": "en", "label": "hearing_update", "text": "IA allowed in the Thangavel injunction, main suit on 14th"}
+{"lang": "en", "label": "hearing_update", "text": "adjournment granted in Bhaskar's case, posted to 3rd March"}
+{"lang": "ta", "label": "question", "text": "ஜாமீன் மனு நிராகரிக்கப்படுமா?"}
+{"lang": "ta", "label": "question", "text": "இந்த வழக்கையே தள்ளுபடி பண்ணிடுவாங்களா?"}
+{"lang": "ta", "label": "question", "text": "இடைக்கால மனு அனுமதிக்கப்படுமா?"}
+{"lang": "ta", "label": "question", "text": "தீர்ப்பு நமக்கு சாதகமா வருமா?"}
+{"lang": "ta", "label": "question", "text": "இந்த அப்பீல் ஜெயிக்குமா?"}
+{"lang": "ta", "label": "question", "text": "ஸ்டே கிடைக்குமா நாளைக்கு?"}
+{"lang": "ta", "label": "hearing_update", "text": "செல்வராஜ் ஜாமீன் மனு நிராகரிக்கப்பட்டது, மேல் கோர்ட் போகணும்"}
+{"lang": "ta", "label": "hearing_update", "text": "பாண்டியன் வழக்கு தள்ளுபடி ஆயிடுச்சு, காஸ்ட் போடல"}
+{"lang": "ta", "label": "hearing_update", "text": "இடைக்கால மனு அனுமதிச்சாங்க, அடுத்த வாய்தா மே 12"}
+{"lang": "ta", "label": "hearing_update", "text": "கமலா வழக்கில் தீர்ப்பு நமக்கு சாதகமா வந்துச்சு"}
+{"lang": "ta", "label": "hearing_update", "text": "ஸ்டே கிடைச்சுது, எதிர் தரப்பு பதில் மனு போடணும்"}
+{"lang": "ta_en", "label": "question", "text": "bail petition reject aagumaa?"}
+{"lang": "ta_en", "label": "question", "text": "Murugesan case dismiss aayidumaa"}
+{"lang": "ta_en", "label": "question", "text": "stay kedaikkumaa sir naalaikku"}
+{"lang": "ta_en", "label": "question", "text": "appeal la jeyipomaa?"}
+{"lang": "ta_en", "label": "hearing_update", "text": "Murugesan case dismiss aayiduchu, revision podanum"}
+{"lang": "ta_en", "label": "hearing_update", "text": "Velu bail reject pannitaanga, sessions ku move pannanum"}
+{"lang": "ta_en", "label": "hearing_update", "text": "stay kedachuchu, next date June 4"}
+{"lang": "ta_en", "label": "hearing_update", "text": "IA allow pannitaanga Rajam case la"}
+{"lang": "hi", "label": "question", "text": "ज़मानत की अर्ज़ी नामंज़ूर होगी क्या?"}
+{"lang": "hi", "label": "question", "text": "सुरेश का दावा खारिज तो नहीं होगा?"}
+{"lang": "hi", "label": "question", "text": "स्टे मिलेगा क्या कल?"}
+{"lang": "hi", "label": "question", "text": "अपील में हम जीतेंगे क्या?"}
+{"lang": "hi", "label": "hearing_update", "text": "सुरेश का दावा खारिज हो गया, अपील करनी है"}
+{"lang": "hi", "label": "hearing_update", "text": "रामकिशन की ज़मानत अर्ज़ी खारिज, सेशन कोर्ट जाना होगा"}
+{"lang": "hi", "label": "hearing_update", "text": "स्टे मिल गया, अगली तारीख 9 जुलाई"}
+{"lang": "hi", "label": "hearing_update", "text": "अंतरिम अर्ज़ी मंज़ूर हुई, जवाब दो हफ्ते में"}
+{"lang": "hi_en", "label": "question", "text": "bail application reject ho jayegi kya?"}
+{"lang": "hi_en", "label": "question", "text": "Suresh ka suit dismiss toh nahi hoga?"}
+{"lang": "hi_en", "label": "question", "text": "kal stay milega kya?"}
+{"lang": "hi_en", "label": "question", "text": "appeal mein jeetenge kya hum?"}
+{"lang": "hi_en", "label": "hearing_update", "text": "Suresh ka suit dismiss ho gaya, appeal file karni hai"}
+{"lang": "hi_en", "label": "hearing_update", "text": "Ramkishan ki bail reject, sessions jaana padega"}
+{"lang": "hi_en", "label": "hearing_update", "text": "stay mil gaya, agli date 9 July"}
+{"lang": "hi_en", "label": "hearing_update", "text": "IA allow ho gayi, reply do hafte mein"}
+{"lang": "ta", "label": "question", "text": "ரவி ரிவிஷன்ல என்ன பாயிண்ட் எடுக்கணும்?"}
+{"lang": "ta", "label": "question", "text": "குறுக்கு விசாரணையில என்ன கேக்கணும்?"}
+{"lang": "ta", "label": "question", "text": "சாந்தி ஜாமீன்ல ஜட்ஜ் கிட்ட என்ன சொல்லணும்?"}
+{"lang": "ta", "label": "question", "text": "எந்த செக்ஷன்ல புகார் போடணும்?"}
+{"lang": "ta", "label": "question", "text": "இந்த கேஸ்ல எந்த கோர்ட்ல ஃபைல் பண்ணணும்?"}
+{"lang": "ta", "label": "question", "text": "பதில் மனுவுல என்ன எழுதணும்?"}
+{"lang": "ta_en", "label": "question", "text": "Ravi revision la enna point edukkanum?"}
+{"lang": "ta_en", "label": "question", "text": "cross la enna kekkanum"}
+{"lang": "ta_en", "label": "question", "text": "Shanthi bail la judge kitta enna sollanum?"}
+{"lang": "ta_en", "label": "question", "text": "endha section la complaint podanum?"}
+{"lang": "hi", "label": "question", "text": "रवि की रिवीज़न में कौन सा पॉइंट उठाना चाहिए?"}
+{"lang": "hi", "label": "question", "text": "जिरह में क्या पूछना चाहिए?"}
+{"lang": "hi", "label": "question", "text": "जवाब में क्या लिखूं?"}
+{"lang": "hi_en", "label": "question", "text": "cross mein kya poochna chahiye?"}
+{"lang": "hi_en", "label": "question", "text": "kis section mein complaint daalun?"}
+{"lang": "en", "label": "question", "text": "what point should I take first in Ravi's revision?"}
+{"lang": "en", "label": "question", "text": "what do I ask the witness in cross?"}
