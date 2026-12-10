@@ -342,6 +342,24 @@ def misses(proba: Proba, examples: list[Example], limit: int = 40) -> None:
             shown += 1
 
 
+def hearing_regressions(model: LinearModel) -> None:
+    """Every hearing fixture (fixtures/eval/*.yaml) must still route as a hearing update."""
+    import yaml
+
+    from lawtion.understand.route import LinearIntentClassifier, route
+
+    clf = LinearIntentClassifier(model)
+    bad = []
+    for path in sorted(ROOT.glob("*.yaml")):
+        text = yaml.safe_load(path.read_text(encoding="utf-8"))["transcript"]
+        got = route(analysis_view(text), model=clf).intent.value
+        if got != "hearing_update":
+            bad.append(f"{path.stem} -> {got}")
+    print(f"  hearing fixtures not routed as updates: {len(bad)}")
+    for b in bad:
+        print(f"    {b}")
+
+
 def run(
     kind: str, compare: bool, save: bool, do_sweep: bool, aug: bool, show: bool, min_count: int
 ) -> None:
@@ -382,6 +400,8 @@ def run(
             scores["B: per lang"] = score(candidate_b(name, train, labels), rows)
             scores["C: vote"] = score(candidate_c(name, train, labels), rows)
         report(f"{kind} {split_name}", scores)
+    if kind == "intent":
+        hearing_regressions(model)
     if show:
         print("  dev misses:")
         misses(a_proba, dev)

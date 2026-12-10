@@ -1,0 +1,24 @@
+# Intent round 4: hearing updates with the lawyer's own follow-ups (file a vakalat, check the
+# cause list): these were read as new case / question. Fictional.
+{"lang": "en", "label": "hearing_update", "text": "Gopal versus Meera posted to the 9th, I must file a fresh vakalat as the old one is missing"}
+{"lang": "en", "label": "hearing_update", "text": "Salim's partition suit adjourned to 3rd March, need to file the vakalat for the new legal heir"}
+{"lang": "en", "label": "hearing_update", "text": "Hearing in Divya's case stood over to Monday, have to sign and file vakalat tomorrow"}
+{"lang": "en", "label": "hearing_update", "text": "Kannan versus Latha adjourned, I forgot the next date, must check the cause list in the morning"}
+{"lang": "en", "label": "hearing_update", "text": "Rajan's appeal got adjourned, I should verify the next date on the court website"}
+{"lang": "en", "label": "hearing_update", "text": "Mohan versus Geetha called, adjourned, I need to check the board tomorrow for the date"}
+{"lang": "en", "label": "hearing_update", "text": "Anand's RCOP stood over to the 18th for enquiry, vakalat for the second respondent to be filed"}
+{"lang": "en", "label": "hearing_update", "text": "Petition adjourned in Sudha's case, I have to look up the next date in the cause list"}
+{"lang": "ta_en", "label": "hearing_update", "text": "Gopal vs Meera 9th ku post, pudhu vakalat file pannanum"}
+{"lang": "ta_en", "label": "hearing_update", "text": "Salim partition suit March 3 ku adjourn, legal heir ku vakalat podanum"}
+{"lang": "ta_en", "label": "hearing_update", "text": "Kannan vs Latha adjourn aachu, next date note pannala, naalaikku cause list paakkanum"}
+{"lang": "ta_en", "label": "hearing_update", "text": "Rajan appeal adjourn, next date website la check pannanum"}
+{"lang": "hi_en", "label": "hearing_update", "text": "Gopal vs Meera 9 tareekh ko laga, naya vakalatnama file karna hai"}
+{"lang": "hi_en", "label": "hearing_update", "text": "Salim ka batwara case 3 March tak adjourn, naye waaris ka vakalatnama lagana hai"}
+{"lang": "hi_en", "label": "hearing_update", "text": "Kannan vs Lata adjourn ho gaya, agli date note nahi ki, kal cause list dekhni hai"}
+{"lang": "hi_en", "label": "hearing_update", "text": "Rajan ki appeal adjourn, agli date website pe check karni hai"}
+{"lang": "ta", "label": "hearing_update", "text": "கோபால் வர்சஸ் மீரா 9ஆம் தேதிக்கு போஸ்ட், புது வக்காலத்து ஃபைல் பண்ணணும்"}
+{"lang": "ta", "label": "hearing_update", "text": "கண்ணன் வர்சஸ் லதா அட்ஜர்ன் ஆச்சு, அடுத்த டேட் நோட் பண்ணல, நாளைக்கு காஸ் லிஸ்ட் பாக்கணும்"}
+{"lang": "ta", "label": "hearing_update", "text": "ராஜன் அப்பீல் அட்ஜர்ன், அடுத்த டேட் வெப்சைட்ல செக் பண்ணணும்"}
+{"lang": "hi", "label": "hearing_update", "text": "गोपाल बनाम मीरा 9 तारीख को लगा, नया वकालतनामा दाखिल करना है"}
+{"lang": "hi", "label": "hearing_update", "text": "कन्नन बनाम लता एडजर्न हो गया, अगली तारीख नोट नहीं की, कल कॉज़ लिस्ट देखनी है"}
+{"lang": "hi", "label": "hearing_update", "text": "राजन की अपील एडजर्न, अगली तारीख वेबसाइट पर देखनी है"}
