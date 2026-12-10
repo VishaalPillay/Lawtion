@@ -205,7 +205,7 @@
           "understand"
         ],
         "summary": "Understand",
-        "description": "Transcript -> UnderstandResult. Works without a session, like /api/drafts/extract.",
+        "description": "Transcript -> UnderstandResult. Works without a session, like /api/drafts/extract:\nrules only, no case matching and no diary to answer from.",
         "operationId": "understand_api_understand_post",
         "parameters": [
           {

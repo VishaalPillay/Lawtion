@@ -19,18 +19,15 @@ from lawtion.domain.schemas import (
 )
 
 
-def test_understand_answers_unclear_without_a_session_until_the_engine_exists(
-    client: TestClient,
-) -> None:
+def test_understand_works_without_a_session(client: TestClient) -> None:
     res = client.post("/api/understand", json={"transcript": "Murugan paid 2,000"})
     assert res.status_code == 200
     out = UnderstandResult.model_validate(res.json())
-    assert out.intent is Intent.unclear
-    assert out.confidence == 0
-    assert out.flags
-    # Nothing is read from the words yet, so nothing may be offered as if it were.
-    assert out.choices == []
-    assert (out.new_case, out.hearing, out.payment, out.answer) == (None, None, None, None)
+    assert out.intent is Intent.payment
+    # The rules don't fill the payment card yet: nothing is offered as if it were read.
+    assert out.payment is not None
+    assert out.payment.amount_paise.value is None
+    assert (out.new_case, out.hearing, out.answer) == (None, None, None)
 
 
 @pytest.mark.parametrize("language", ["en", "hi", "ta", "ta_en", "hi_en"])

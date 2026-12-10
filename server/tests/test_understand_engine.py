@@ -1,0 +1,564 @@
+"""The engine behind the one mic: parsers, router, cache, grounding, the API and the socket.
+All providers are fakes; every name and number is made up."""
+
+import json
+from collections.abc import Callable
+from datetime import date
+from pathlib import Path
+from typing import Any
+from uuid import UUID, uuid4
+
+import pytest
+import yaml
+from fastapi.testclient import TestClient
+from pydantic import SecretStr
+from sqlalchemy import event
+from sqlalchemy.ext.asyncio import AsyncEngine
+
+from lawtion.config import Settings
+from lawtion.domain.schemas import (
+    CaseSummary,
+    ExtractRequest,
+    FieldStatus,
+    InputLanguage,
+    Intent,
+    Language,
+    QueryType,
+    UnderstandRequest,
+    UnderstandResult,
+    UnderstandSource,
+)
+from lawtion.extraction.pipeline import AI_UNAVAILABLE, extract
+from lawtion.providers.base import ProviderError
+from lawtion.understand import answer, context, engine, llm
+from lawtion.understand.context import ContextCache
+from lawtion.understand.extract import question
+from lawtion.understand.match import match_workspace
+from lawtion.understand.normalise import (
+    analysis_view,
+    find_amounts,
+    find_phones,
+    parse_amount,
+)
+from lawtion.understand.route import LABELS, Thresholds, route
+
+TODAY = date(2026, 12, 10)  # a Thursday
+FIXTURES = sorted((Path(__file__).parents[2] / "fixtures" / "eval").glob("*.yaml"))
+
+
+class FakeLlm:
+    name = "fake"
+    model = "fake-1"
+
+    def __init__(self, *replies: str | Exception) -> None:
+        self.replies = list(replies) or ["{}"]
+        self.schemas: list[dict[str, object]] = []
+
+    async def complete_json(self, *, system: str, user: str, schema: dict[str, object]) -> str:
+        self.schemas.append(schema)
+        reply = self.replies[0] if len(self.replies) == 1 else self.replies.pop(0)
+        if isinstance(reply, Exception):
+            raise reply
+        return reply
+
+
+@pytest.fixture(autouse=True)
+def _no_real_llm(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("lawtion.api.understand.get_llm", lambda _s: None)
+    monkeypatch.setattr("lawtion.api.drafts.get_llm", lambda _s: None)
+
+
+def use_llm(monkeypatch: pytest.MonkeyPatch, fake: FakeLlm) -> FakeLlm:
+    monkeypatch.setattr("lawtion.api.understand.get_llm", lambda _s: fake)
+    return fake
+
+
+def demo(client: TestClient) -> TestClient:
+    assert client.post("/api/session/demo").status_code == 200
+    return client
+
+
+def understood(client: TestClient, transcript: str, **extra: Any) -> UnderstandResult:
+    body = {"transcript": transcript, "today": TODAY.isoformat(), **extra}
+    res = client.post("/api/understand", json=body)
+    assert res.status_code == 200, res.text
+    return UnderstandResult.model_validate(res.json())
+
+
+# --- The hearing path is the same as /api/drafts/extract --------------------------------
+
+
+def _fixture(path: Path) -> dict[str, Any]:
+    return yaml.safe_load(path.read_text(encoding="utf-8"))
+
+
+async def _both(path: Path, fake: FakeLlm | None) -> None:
+    case = _fixture(path)
+    language = case.get("input_language", "en")
+    expected = await extract(
+        ExtractRequest(
+            transcript=case["transcript"], input_language=Language(language), today=case["today"]
+        ),
+        llm=fake,
+        ai_consent=fake is not None,
+    )
+    result = await engine.understand(
+        UnderstandRequest(
+            transcript=case["transcript"],
+            input_language=InputLanguage(language),
+            today=case["today"],
+        ),
+        engine.Env(llm=fake, ai_consent=fake is not None),
+    )
+    assert result.intent is Intent.hearing_update
+    assert result.hearing == expected
+
+
+def test_the_eval_set_is_there() -> None:
+    assert len(FIXTURES) >= 25
+
+
+@pytest.mark.parametrize("path", FIXTURES, ids=lambda p: p.stem)
+async def test_hearing_draft_matches_extract_without_ai(path: Path) -> None:
+    await _both(path, None)
+
+
+@pytest.mark.parametrize("path", FIXTURES, ids=lambda p: p.stem)
+async def test_hearing_draft_matches_extract_with_ai(path: Path) -> None:
+    await _both(path, FakeLlm('{"outcome": "heard", "outcome_evidence": "heard"}'))
+
+
+def test_api_hearing_matches_extract_with_case_matching(client: TestClient) -> None:
+    demo(client)
+    for path in FIXTURES:
+        case = _fixture(path)
+        body = {
+            "transcript": case["transcript"],
+            "input_language": case.get("input_language", "en"),
+            "today": str(case["today"]),
+        }
+        extracted = client.post("/api/drafts/extract", json=body).json()
+        result = client.post("/api/understand", json=body).json()
+        assert result["hearing"] == extracted, path.stem
+
+
+# --- Parsers ----------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("text", "rupees"),
+    [
+        ("Murugan paid 2,000 by UPI", [2000]),
+        ("fee is one and a half lakh rupees", [150000]),
+        ("half a lakh", [50000]),
+        ("two thousand and fifty", [2050]),
+        ("advance Rs 5000", [5000]),
+        ("₹1,50,000", [150000]),
+        ("15k", [15000]),
+        ("O.S. No. 412 of 2025 in hall 4 item 12", []),
+        ("adjourned to 14th January 2027", []),
+        ("call 9876543210", []),
+    ],
+)
+def test_amounts(text: str, rupees: list[int]) -> None:
+    assert [a.paise // 100 for a in find_amounts(analysis_view(text).latin)] == rupees
+
+
+def test_an_amount_span_with_two_numbers_is_not_guessed() -> None:
+    assert parse_amount("2000 or 3000") is None
+
+
+@pytest.mark.parametrize(
+    ("text", "numbers"),
+    [
+        ("98765 43210", ["+919876543210"]),
+        ("double nine eight four zero nine five zero nine five", ["+919984095095"]),
+        ("phone +91 98400 12345", ["+919840012345"]),
+        ("12345 67890", [None]),  # said, but not a mobile number: never fixed up
+        ("hall 4 item 12", []),
+    ],
+)
+def test_phones(text: str, numbers: list[str | None]) -> None:
+    assert [p.number for p in find_phones(text)] == numbers
+
+
+def test_latin_view_points_back_to_the_original_words() -> None:
+    view = analysis_view("um ராமு எதிர் சீனு")
+    assert view.latin == "raamu etir siinu"
+    assert view.original_span(0, 5) == "ராமு"
+    assert view.said("ராமு")
+    assert view.said("raamu")
+    assert not view.said("ramesh")
+    assert analysis_view("कल १४").latin == "kal 14"
+
+
+# --- Router -----------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("text", "intent"),
+    [
+        ("Murugan paid 2,000 by UPI", Intent.payment),
+        ("What do I have tomorrow?", Intent.question),
+        ("Who owes me money?", Intent.question),
+        ("Did Murugan pay?", Intent.question),
+        ("क्या कल कोई तारीख है", Intent.question),
+        ("New client Kavitha, divorce case, advance 5,000", Intent.new_case),
+        ("Did cross examination of PW1, posted to 3rd March", Intent.hearing_update),
+        ("Tell client to bring the ration card, next date 12 January", Intent.hearing_update),
+        ("Adjourned to 14th January, client paid 2000", Intent.hearing_update),
+        ("Respondent directed to pay 5,000 maintenance", Intent.hearing_update),
+        ("Client to bring 2,000 for the clerk", Intent.hearing_update),
+        ("Murugan 2000", Intent.unclear),  # an amount with no money cue
+        ("The client paid", Intent.unclear),  # a money cue with no amount
+        ("New case. Matter adjourned to 3rd January", Intent.unclear),
+    ],
+)
+def test_rule_routing(text: str, intent: Intent) -> None:
+    assert route(analysis_view(text)).intent is intent
+
+
+def test_a_payment_mentioned_with_a_hearing_is_flagged() -> None:
+    assert route(analysis_view("Adjourned, client paid 2000")).flags
+    assert not route(analysis_view("Client to bring 2,000 rupees for the clerk")).flags
+
+
+class FakeModel:
+    def __init__(self, **proba: float) -> None:
+        self.proba = {label: proba.get(label, 0.0) for label in LABELS}
+
+    def predict_proba(self, text: str) -> dict[str, float]:
+        return self.proba
+
+
+def test_a_trained_model_must_agree_and_clear_the_thresholds() -> None:
+    view = analysis_view("Murugan paid 2,000")
+    sure = route(view, model=FakeModel(payment=0.95), ai_available=True)
+    assert (sure.intent, sure.source) == (Intent.payment, UnderstandSource.model)
+    unsure = route(view, model=FakeModel(payment=0.7, other=0.3), ai_available=True)
+    assert unsure.intent is Intent.unclear
+    accepted = route(view, model=FakeModel(payment=0.7, other=0.3))
+    assert accepted.intent is Intent.payment
+    assert accepted.flags
+    disagree = route(view, model=FakeModel(new_case=0.95))
+    assert disagree.intent is Intent.unclear
+    strict = route(view, model=FakeModel(payment=0.7), thresholds=Thresholds(accept_p=0.9))
+    assert strict.intent is Intent.unclear
+
+
+# --- Questions --------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["What should I argue tomorrow?", "Will we win the Ramesh case?", "Any strategy for bail?"],
+)
+def test_advice_is_refused(text: str) -> None:
+    assert question.query_type(analysis_view(text)) is QueryType.advice
+
+
+async def test_advice_never_reaches_the_ai() -> None:
+    fake = FakeLlm()
+    result = await engine.understand(
+        UnderstandRequest(transcript="Will we win the case?", today=TODAY),
+        engine.Env(llm=fake, ai_consent=True),
+    )
+    assert result.answer is not None
+    assert result.answer.answer_text == answer.REFUSE_ADVICE
+    assert fake.schemas == []
+
+
+def test_tomorrow_is_the_next_court_day() -> None:
+    friday = date(2026, 12, 11)
+    day = question.plan(analysis_view("What do I have tomorrow?"), friday).day
+    assert (day.value, day.status) == (date(2026, 12, 14), FieldStatus.inferred)
+
+
+def test_answers_come_from_the_diary(client: TestClient) -> None:
+    today = date.today()
+    demo(client)
+    listed = understood(client, "What do I have today?", today=today.isoformat())
+    assert listed.answer is not None
+    assert str(today.year) in listed.answer.answer_text
+
+    case = client.get("/api/cases", params={"q": "412"}).json()[0]
+    asked = understood(client, "When is the next date for Ramesh vs Suresh?")
+    assert asked.answer is not None
+    assert asked.answer.items[0].case_id == UUID(case["id"])
+
+    owed = understood(client, "Who owes me money?")
+    assert owed.answer is not None
+    assert owed.answer.answer_text == answer.NO_OWED
+
+
+def test_a_case_named_in_a_question_wins_over_the_one_on_screen(client: TestClient) -> None:
+    demo(client)
+    on_screen = client.get("/api/cases", params={"q": "412"}).json()[0]
+    named = client.get("/api/cases", params={"q": "156"}).json()[0]
+    context = {"case_id": on_screen["id"]}
+    asked = understood(client, "When is the next date for Lakshmi vs Karthik?", context=context)
+    assert asked.answer is not None
+    assert asked.answer.items[0].case_id == UUID(named["id"])
+    vague = understood(client, "When is the next date?", context=context)
+    assert vague.answer is not None
+    assert vague.answer.items[0].case_id == UUID(on_screen["id"])
+
+
+def test_without_a_session_there_is_no_diary_to_answer_from(client: TestClient) -> None:
+    result = understood(client, "What do I have today?")
+    assert result.answer is not None
+    assert result.answer.answer_text == answer.NO_DIARY
+
+
+# --- The AI points, our code parses -----------------------------------------------------
+
+
+def _payment(**spans: Any) -> str:
+    return json.dumps(spans)
+
+
+async def test_ai_spans_are_parsed_by_our_code() -> None:
+    fake = FakeLlm(
+        _payment(amount_span="2,000", client_name_span="Murugan", method="upi",
+                 method_evidence="UPI")
+    )  # fmt: skip
+    result = await engine.understand(
+        UnderstandRequest(transcript="Murugan paid 2,000 by UPI", today=TODAY),
+        engine.Env(llm=fake, ai_consent=True),
+    )
+    assert result.payment is not None
+    assert result.payment.amount_paise.value == 200_000
+    assert result.payment.client_name.value == "Murugan"
+    assert result.payment.method.status is FieldStatus.inferred
+
+
+async def test_words_that_were_not_said_become_ambiguous_not_values() -> None:
+    fake = FakeLlm(_payment(amount_span="5,000", client_name_span="Selvi"))
+    result = await engine.understand(
+        UnderstandRequest(transcript="Murugan paid 2,000 by UPI", today=TODAY),
+        engine.Env(llm=fake, ai_consent=True),
+    )
+    assert result.payment is not None
+    for field in (result.payment.amount_paise, result.payment.client_name):
+        assert (field.value, field.status) == (None, FieldStatus.ambiguous)
+
+
+async def test_no_consent_means_no_ai_call() -> None:
+    fake = FakeLlm()
+    result = await engine.understand(
+        UnderstandRequest(transcript="Murugan 2000", today=TODAY),
+        engine.Env(llm=fake, ai_consent=False),
+    )
+    assert fake.schemas == []
+    assert result.intent is Intent.unclear
+    assert not result.ai_pending
+    assert [c.intent for c in result.choices] == [Intent.hearing_update, Intent.payment]
+
+
+async def test_the_ai_decides_when_rules_cannot() -> None:
+    fake = FakeLlm(
+        json.dumps({"intent": "payment", "confidence": "high", "payment": {"amount_span": "2000"}})
+    )
+    result = await engine.understand(
+        UnderstandRequest(transcript="Murugan 2000", today=TODAY),
+        engine.Env(llm=fake, ai_consent=True),
+    )
+    assert (result.intent, result.source) == (Intent.payment, UnderstandSource.llm)
+    assert result.payment is not None
+    assert result.payment.amount_paise.value == 200_000
+    assert len(fake.schemas) == 1
+
+
+async def test_the_ai_cannot_overrule_conflicting_rules_with_a_third_intent() -> None:
+    fake = FakeLlm('{"intent": "payment", "confidence": "high"}')
+    result = await engine.understand(
+        UnderstandRequest(transcript="New case. Matter adjourned to 3rd January", today=TODAY),
+        engine.Env(llm=fake, ai_consent=True),
+    )
+    assert result.intent is Intent.unclear
+    assert len(result.choices) == 2
+
+
+async def test_an_ai_failure_keeps_the_rules_result() -> None:
+    env = engine.Env(llm=FakeLlm(ProviderError("down")), ai_consent=True)
+    req = UnderstandRequest(transcript="Murugan paid 2,000", today=TODAY)
+    first = await engine.first_pass(req, env)
+    assert first.result.ai_pending
+    assert first.refine is not None
+    refined = await first.refine()
+    assert refined.intent is Intent.payment
+    assert not refined.ai_pending
+    assert AI_UNAVAILABLE in refined.flags
+    assert engine.changed_fields(first.result, refined) == {"flags": refined.flags}
+
+
+def test_the_schema_is_strict() -> None:
+    def walk(node: Any) -> None:
+        if isinstance(node, dict):
+            if "properties" in node:
+                assert node["required"] == list(node["properties"])
+                assert node["additionalProperties"] is False
+            assert "default" not in node
+            for value in node.values():
+                walk(value)
+        elif isinstance(node, list):
+            for value in node:
+                walk(value)
+
+    walk(llm.strict_schema(llm.LlmUnderstanding))
+
+
+# --- Cache ------------------------------------------------------------------------------
+
+
+def _case(title: str, petitioner: str, respondent: str) -> CaseSummary:
+    return CaseSummary(
+        id=uuid4(),
+        case_number="O.S. No. 1 of 2026",
+        title=title,
+        petitioner=petitioner,
+        respondent=respondent,
+        status="active",
+    )
+
+
+@pytest.fixture
+def diary(monkeypatch: pytest.MonkeyPatch) -> list[CaseSummary]:
+    """The rows the cache loads, in place of the database."""
+    rows: list[CaseSummary] = []
+
+    async def search(_session: object, _workspace: UUID, _q: str | None) -> list[CaseSummary]:
+        return list(rows)
+
+    monkeypatch.setattr(context.queries, "search_cases", search)
+    return rows
+
+
+async def test_cache_holds_until_the_ttl_or_a_write(diary: list[CaseSummary]) -> None:
+    now = [0.0]
+    cache = ContextCache(ttl_s=600, clock=lambda: now[0])
+    workspace, session = uuid4(), object()
+    assert (await cache.get(session, workspace))[1] is False  # pyright: ignore[reportArgumentType]
+    diary.append(_case("Murugan vs Selvam", "Murugan", "Selvam"))
+    stale, cached = await cache.get(session, workspace)  # pyright: ignore[reportArgumentType]
+    assert cached
+    assert stale.cases == ()
+    cache.invalidate(workspace)
+    assert len((await cache.get(session, workspace))[0].cases) == 1  # pyright: ignore[reportArgumentType]
+    diary.clear()
+    now[0] = 601
+    assert (await cache.get(session, workspace))[0].cases == ()  # pyright: ignore[reportArgumentType]
+
+
+async def test_a_case_saved_elsewhere_is_found_by_one_reload(diary: list[CaseSummary]) -> None:
+    cache = ContextCache()
+    workspace, session = uuid4(), object()
+    await cache.get(session, workspace)  # pyright: ignore[reportArgumentType]
+    diary.append(_case("Murugan vs Selvam", "Murugan", "Selvam"))  # no invalidate
+    found = await match_workspace(
+        "Murugan versus Selvam adjourned",
+        session=session,  # pyright: ignore[reportArgumentType]
+        workspace_id=workspace,
+        contexts=cache,
+    )
+    assert found.case_id == diary[0].id
+
+
+def test_a_new_case_is_matched_straight_after_it_is_saved(client: TestClient) -> None:
+    demo(client)
+    said = "Velu versus Ponni adjourned to 14th January"
+    assert understood(client, said).hearing.case_match.case_id is None  # pyright: ignore[reportOptionalMemberAccess]
+    created = client.post(
+        "/api/cases",
+        json={"case_number": "O.S. No. 9 of 2026", "petitioner": "Velu", "respondent": "Ponni"},
+    )
+    assert created.status_code == 201, created.text
+    assert str(understood(client, said).hearing.case_match.case_id) == created.json()["id"]  # pyright: ignore[reportOptionalMemberAccess]
+
+
+# --- Nothing is written -----------------------------------------------------------------
+
+
+def test_understand_only_reads(client: TestClient, test_engine: AsyncEngine) -> None:
+    demo(client)
+    statements: list[str] = []
+
+    def record(_c: object, _cur: object, statement: str, *_: object) -> None:
+        statements.append(statement.lstrip().split()[0].upper())
+
+    event.listen(test_engine.sync_engine, "before_cursor_execute", record)
+    try:
+        for said in (
+            "Ramesh versus Suresh adjourned to 14th January",
+            "Murugan paid 2,000 by UPI",
+            "New client Kavitha, divorce case",
+            "What do I have tomorrow?",
+            "When is the next date for Ramesh vs Suresh?",
+            "Selvi case",
+        ):
+            understood(client, said)
+    finally:
+        event.remove(test_engine.sync_engine, "before_cursor_execute", record)
+    assert statements
+    assert set(statements) == {"SELECT"}
+
+
+# --- The socket -------------------------------------------------------------------------
+
+
+@pytest.fixture
+def voiced(
+    new_client: Callable[[Settings], TestClient],
+    settings: Settings,
+    monkeypatch: pytest.MonkeyPatch,
+) -> TestClient:
+    """A demo session whose speech relay is a fake that hears one fixed sentence."""
+
+    async def fake_relay(_incoming: object, send: Any, **_: Any) -> str:
+        await send({"type": "partial", "text": "Murugan paid"})
+        await send({"type": "final", "text": "Murugan paid 2,000 by UPI"})
+        return "Murugan paid 2,000 by UPI"
+
+    monkeypatch.setattr("lawtion.api.stt.relay", fake_relay)
+    keyed = settings.model_copy(
+        update={"stt_provider": "sarvam", "sarvam_api_key": SecretStr("test-key")}
+    )
+    return demo(new_client(keyed))
+
+
+def _events(client: TestClient, lang: str) -> list[dict[str, Any]]:
+    from starlette.websockets import WebSocketDisconnect
+
+    events: list[dict[str, Any]] = []
+    with client.websocket_connect(f"/ws/stt?lang={lang}") as ws:
+        try:
+            while True:
+                events.append(ws.receive_json())
+        except WebSocketDisconnect:
+            return events
+
+
+@pytest.mark.parametrize("lang", ["en", "ta_en", "hi_en"])
+def test_socket_sends_understood_after_final(voiced: TestClient, lang: str) -> None:
+    events = _events(voiced, lang)
+    assert [e["type"] for e in events] == ["partial", "final", "understood"]
+    result = UnderstandResult.model_validate(events[-1]["result"])
+    assert result.intent is Intent.payment
+    assert result.payment is not None
+    assert result.payment.input_language == lang
+
+
+def test_socket_sends_patch_when_the_ai_changes_fields(
+    voiced: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    use_llm(monkeypatch, FakeLlm(_payment(amount_span="2,000")))
+    events = _events(voiced, "en")
+    assert [e["type"] for e in events] == ["partial", "final", "understood", "patch"]
+    assert events[2]["result"]["ai_pending"] is True
+    assert events[3]["changed"]["amount_paise"]["value"] == 200_000
+    assert events[3]["result"]["ai_pending"] is False
+
+
+@pytest.mark.parametrize("lang", ["en-IN", "ta-IN", "codemix"])
+def test_the_old_language_values_get_transcripts_only(voiced: TestClient, lang: str) -> None:
+    assert [e["type"] for e in _events(voiced, lang)] == ["partial", "final"]

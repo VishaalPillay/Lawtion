@@ -105,7 +105,7 @@ def apply_ml(draft: HearingDraft) -> tuple[HearingDraft, bool]:
         if dec.status is FieldStatus.inferred and dec.value:
             # Evidence: the sentence the model is most sure about for this label.
             best = max(sentences, key=lambda s: outcome_model.proba(s.text)[label])
-            d.outcome = Extracted(
+            d.outcome = Extracted[Outcome](
                 value=Outcome(dec.value), status=dec.status, evidence=best.text, note=dec.note
             )
             flags = [f for f in flags if not f.startswith("Outcome not recognised")]
@@ -141,7 +141,7 @@ def apply_ml(draft: HearingDraft) -> tuple[HearingDraft, bool]:
                     desc = clause.text.rstrip(" .")
                     d.tasks.append(
                         DraftTask(
-                            owner=Extracted(
+                            owner=Extracted[TaskOwner](
                                 value=TaskOwner(dec.value),
                                 status=dec.status,
                                 evidence=clause.text,

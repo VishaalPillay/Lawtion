@@ -8,6 +8,7 @@ from fastapi import APIRouter, HTTPException, Query
 from lawtion.api.deps import Session, Workspace
 from lawtion.db import queries
 from lawtion.domain.schemas import CaseCreate, CaseDetail, CaseSummary
+from lawtion.understand.context import cache
 
 router = APIRouter(prefix="/cases", tags=["cases"])
 
@@ -37,4 +38,6 @@ async def get_case(case_id: UUID, workspace: Workspace, session: Session) -> Cas
 @router.post("", status_code=201)
 async def create_case(body: CaseCreate, workspace: Workspace, session: Session) -> CaseDetail:
     """Quick-add a case. Case number and both parties are required."""
-    return await queries.add_case(session, workspace.id, body)
+    created = await queries.add_case(session, workspace.id, body)
+    cache.invalidate(workspace.id)
+    return created

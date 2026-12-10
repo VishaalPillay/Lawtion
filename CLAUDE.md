@@ -118,10 +118,10 @@ CI (`.github/workflows/ci.yml`) runs all of the above plus `alembic check`, a co
 - Extraction: rules → two logistic-regression classifiers (outcome, task owner) → LLM when unsure → grounding → merge → case matching. Eval: 25 fixtures at 100%
 - Speech: `WS /ws/stt` (Sarvam relay or Groq Whisper re-read, diary names as a hint), `POST /api/stt`; Web Speech and typing without a key
 - Diary API on Postgres (cases, hearings, tasks, briefing, whole diary in one call, workspace consent and delete), demo session seeded from `fixtures/seed/demo.yaml`
-- **Contract for the one mic, not its behaviour:** `UnderstandRequest`/`UnderstandResult`, `NewCaseDraft`, `PaymentDraft`, `QuestionPlan`, `Answer` and the `preview`/`understood`/`patch` event types; `POST /api/understand` only answers `unclear`
+- **The one mic's engine, server side** (`understand/`, ARCHITECTURE §8.7): `POST /api/understand` and `/ws/stt` `understood`/`patch` for the new `lang` values; rule router (temporary, D50); the hearing path as above; payment and new-case cards filled only by the AI (all `missing` without a key); questions answered for a day's list and a case's next date, in English; workspace context cache. The web app does not call any of it yet
 - Web: Today, Cases, case detail, Tasks, Briefing (read aloud), Settings; offline outbox; PWA install; Playwright e2e on Pixel 7 and iPhone 14 sizes
 
-**Next (agreed, ARCHITECTURE §8 and §21):** the `understand/` engine behind `POST /api/understand` and sending the `/ws/stt` `preview`/`understood`/`patch` events; new case, payment and question intents; the five input languages; `StreamingSttProvider` with Sarvam and ElevenLabs adapters; LLM main/backup with a 2 s timeout; shared provider clients; the in-memory workspace context; new eval sets; the result screens for each intent.
+**Next (agreed, ARCHITECTURE §8 and §21):** `StreamingSttProvider` with Sarvam and ElevenLabs adapters; LLM main/backup with a 2 s timeout and strict mode; shared provider clients; rules for intake, payments and the other questions; the intent and question models; the Tamil and Hindi tables; the `preview` event; new eval sets; the result screens for each intent.
 
 **Proposed, not signed off:** Railway hosting, database changes (ledger, sessions, action log, push), web push, the UPI page (ARCHITECTURE §20).
 

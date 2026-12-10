@@ -8,10 +8,10 @@ from fastapi import APIRouter, Depends
 from lawtion.api.deps import OptionalWorkspace, Session
 from lawtion.config import Settings, get_settings
 from lawtion.corrections import CorrectionResult, correct
-from lawtion.db import queries
 from lawtion.domain.schemas import CorrectRequest, ExtractRequest, HearingDraft
 from lawtion.extraction.pipeline import extract
 from lawtion.providers.factory import get_llm
+from lawtion.understand.match import match_workspace
 
 router = APIRouter(prefix="/drafts", tags=["drafts"])
 
@@ -29,13 +29,19 @@ async def extract_draft(
     With a session, the workspace's cases are matched, and the LLM runs only if a provider is
     configured AND the workspace has given AI consent.
     """
-    cases = await queries.case_records(session, workspace.id) if workspace else []
-    return await extract(
+    draft = await extract(
         req,
-        cases=cases,
         llm=get_llm(settings),
         ai_consent=workspace.ai_consent if workspace else False,
     )
+    if workspace is not None or req.case_id is not None:
+        draft.case_match = await match_workspace(
+            req.transcript,
+            session=session,
+            workspace_id=workspace.id if workspace else None,
+            preselected=req.case_id,
+        )
+    return draft
 
 
 @router.post("/correct")

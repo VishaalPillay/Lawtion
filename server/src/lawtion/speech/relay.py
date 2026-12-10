@@ -45,6 +45,12 @@ CLIENT_LANGS: dict[str, tuple[Language, str | None]] = {
     "ta-IN": (Language.ta, None),
     "hi-IN": (Language.hi, None),
     "codemix": (Language.ta, "codemix"),
+    # The five input languages (§7.2). A client using these also gets `understood`/`patch`.
+    "en": (Language.en, None),
+    "ta": (Language.ta, None),
+    "hi": (Language.hi, None),
+    "ta_en": (Language.ta, "codemix"),
+    "hi_en": (Language.hi, "codemix"),
 }
 
 
