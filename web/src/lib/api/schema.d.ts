@@ -121,7 +121,8 @@ export interface paths {
         put?: never;
         /**
          * Understand
-         * @description Transcript -> UnderstandResult. Works without a session, like /api/drafts/extract.
+         * @description Transcript -> UnderstandResult. Works without a session, like /api/drafts/extract:
+         *     rules only, no case matching and no diary to answer from.
          */
         post: operations["understand_api_understand_post"];
         delete?: never;

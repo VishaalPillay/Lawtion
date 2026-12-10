@@ -61,6 +61,11 @@ class Settings(BaseSettings):
     # Batch STT tried when the main one fails (e.g. Groq rate-limited -> Sarvam).
     stt_fallback: SttProviderName | None = None
 
+    # When the intent model counts as sure (ARCHITECTURE §8.1). Used once the model exists.
+    router_sure_p: float = Field(default=0.85, ge=0, le=1)
+    router_sure_margin: float = Field(default=0.30, ge=0, le=1)
+    router_accept_p: float = Field(default=0.60, ge=0, le=1)  # with no key to ask the LLM
+
     # Model IDs are config, never hardcoded. Defaults are picked from our eval set.
     llm_model: str | None = None
     stt_model: str | None = None

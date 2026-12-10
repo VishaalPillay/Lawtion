@@ -25,6 +25,9 @@ log = structlog.get_logger()
 LlmPolicy = Literal["when_unsure", "always"]
 
 
+AI_UNAVAILABLE = "AI check unavailable right now: showing the rules result."
+
+
 async def extract(
     req: ExtractRequest,
     *,
@@ -39,24 +42,42 @@ async def extract(
     + classifiers left something missing or ambiguous. `"always"` is for benchmarking.
     """
     today = req.today or date.today()
-    draft = extract_rules(req.transcript, today=today, language=req.input_language)
-    draft, unsure = apply_ml(draft)
+    draft, unsure = extract_without_ai(req, today=today)
 
     if llm is not None and ai_consent and (unsure or llm_policy == "always"):
-        try:
-            ai = await extract_llm(
-                req.transcript, today=today, language=req.input_language, llm=llm
-            )
-            rules_date = draft.next_date.value
-            draft = merge(draft, ground(ai, today=today))
-            _no_ai_date_when_disposed(draft, rules_date)
-        except ProviderError as e:
-            log.warning("llm_extraction_failed", provider=llm.name, error=str(e))  # no PII
-            draft.flags.append("AI check unavailable right now: showing the rules result.")
+        draft = await refine_with_ai(draft, req, today=today, llm=llm)
 
     if cases or req.case_id:
         draft.case_match = match_case(req.transcript, cases, preselected=req.case_id)
     return draft
+
+
+def extract_without_ai(req: ExtractRequest, *, today: date) -> tuple[HearingDraft, bool]:
+    """Rules, then the trained classifiers. True when something is still unsure."""
+    return apply_ml(extract_rules(req.transcript, today=today, language=req.input_language))
+
+
+async def refine_with_ai(
+    draft: HearingDraft, req: ExtractRequest, *, today: date, llm: LlmProvider
+) -> HearingDraft:
+    """The LLM's reading merged into `draft` (a new object; `draft` is not changed). The
+    caller has already checked the workspace's consent."""
+    try:
+        ai = await extract_llm(req.transcript, today=today, language=req.input_language, llm=llm)
+    except ProviderError as e:
+        log.warning("llm_extraction_failed", provider=llm.name, error=str(e))  # no PII
+        failed = draft.model_copy(deep=True)
+        failed.flags.append(AI_UNAVAILABLE)
+        return failed
+    return combine_ai(draft, ai, today=today)
+
+
+def combine_ai(draft: HearingDraft, ai: HearingDraft, *, today: date) -> HearingDraft:
+    """Ground what the AI said in the transcript, then merge it field by field."""
+    rules_date = draft.next_date.value
+    merged = merge(draft, ground(ai, today=today))
+    _no_ai_date_when_disposed(merged, rules_date)
+    return merged
 
 
 def _no_ai_date_when_disposed(draft: HearingDraft, rules_date: date | None) -> None:

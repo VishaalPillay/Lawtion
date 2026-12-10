@@ -1,0 +1,259 @@
+"""Stage 2 (§8.1): which of the four things was meant. Rule cues, plus a slot for the
+trained intent model.
+
+## Dropping in the trained model (no engine change)
+
+1. Make examples as (`model_input(analysis_view(transcript))`, label), labels from `LABELS`.
+   Training and runtime must see exactly the same text.
+2. `lawtion.extraction.classifier.train("intent", examples, LABELS)`: the same plain-Python
+   logistic regression, on the same `classifier.features`, as the outcome and owner models.
+3. Save `model.to_json(meta)` as `extraction/models/intent.json`.
+
+The file is `{"name", "classes": [labels], "bias": [one float per class],
+"weights": {feature: [one float per class]}, "meta": {}}`. `load_intent_model()` picks it up
+at start-up and `route()` uses it through `IntentClassifier.predict_proba`; any other model
+only has to implement that method. A file with the wrong labels is ignored, with a warning.
+
+Until the file exists, the temporary rules of D50 decide.
+"""
+
+import re
+from collections.abc import Sequence
+from dataclasses import dataclass
+from datetime import date
+from typing import Protocol
+from uuid import UUID
+
+import structlog
+
+from lawtion.domain.schemas import Intent, UnderstandSource
+from lawtion.extraction import classifier
+from lawtion.extraction.dates import find_dates
+from lawtion.extraction.lexicon import NEXT_DATE_CUES, OUTCOME_PATTERNS
+from lawtion.understand.normalise import AnalysisView, find_amounts, find_phones
+
+log = structlog.get_logger()
+
+OTHER = "other"
+LABELS = ("new_case", "hearing_update", "payment", "question", OTHER)
+DRAFT_INTENTS = (Intent.hearing_update, Intent.payment, Intent.new_case)
+
+PAYMENT_ALSO = "A payment was also mentioned: record it separately."
+
+
+class IntentClassifier(Protocol):
+    def predict_proba(self, text: str) -> dict[str, float]:
+        """Probability of each of `LABELS` for `model_input(view)`. Sums to 1."""
+        ...
+
+
+@dataclass(frozen=True)
+class LinearIntentClassifier:
+    model: classifier.LinearModel
+
+    def predict_proba(self, text: str) -> dict[str, float]:
+        return self.model.proba(text)
+
+
+def load_intent_model() -> IntentClassifier | None:
+    model = classifier.load("intent")
+    if model is None:
+        return None
+    if set(model.classes) != set(LABELS):
+        log.warning("intent_model_ignored", reason="labels differ", labels=model.classes)
+        return None
+    return LinearIntentClassifier(model)
+
+
+@dataclass(frozen=True)
+class Thresholds:
+    """When the model counts as sure (§8.1). Set from the environment."""
+
+    sure_p: float = 0.85
+    sure_margin: float = 0.30
+    accept_p: float = 0.60  # with no AI to ask
+
+
+# --- Cues -------------------------------------------------------------------------------
+
+_I = re.IGNORECASE
+_OUTCOME = re.compile(
+    "|".join(p for _, patterns in OUTCOME_PATTERNS for p in patterns) + r"|otthivai|vaaydaa?", _I
+)
+_NEXT_DATE = re.compile("|".join(NEXT_DATE_CUES), _I)
+_NEW_CASE = re.compile(
+    r"\bnew\s+(?:case|client|matter)\b|\bpu(?:dhu|thu)\s+(?:case|client)\b|"
+    r"\bna(?:ya|yaa)\s+(?:case|client|maamla)\b",
+    _I,
+)
+_INTAKE_WORD = re.compile(r"\bvakalat\w*|\bfile\s+a\s+(?:new\s+)?case\b", _I)
+_MONEY = re.compile(
+    r"\b(?:paid|received|gave|given|collected|advance|rupees?|rs|kuduth\w*|koduth\w*|diya|diye)\b"
+    r"|₹|\b(?:by|through|via)\s+(?:upi|g\s?pay|cash|cheque)\b",
+    _I,
+)
+# Someone must do something: a hearing's task or direction, whatever amount it names.
+_DUTY = re.compile(
+    r"\b(?:client|opposite\s+(?:party|side)|other\s+side|respondent|petitioner|plaintiff|"
+    r"defendant|accused|i)\s+(?:(?:has|have|had|needs?|is|was|am)\s+)?"
+    r"(?:(?:directed|asked|ordered)\s+)?to\s+"
+    r"(?:bring|file|produce|pay|submit|appear|give|get|collect|prepare|serve)\b",
+    _I,
+)
+_RECEIVED = re.compile(r"\b(?:paid|received|gave|collected|kuduth\w*|koduth\w*|diya|diye)\b", _I)
+_TO_PAY = re.compile(r"\bto\s+pay\b", _I)  # a duty or a direction, not money received
+# TODO(ta, hi): more question words, and those said at the end ("... eppo?", "... kab hai?").
+_WH = re.compile(
+    r"^(?:what|when|who|whom|whose|which|where|why|how|tell\s+me|show\s+me|list|enna|eppo|"
+    r"yaar|evvalavu|kyaa?|kab|kaun|kita?n\w*)\b",
+    _I,
+)
+# "Did Murugan pay?" is a question; "Did cross examination, posted to 3rd" is an update.
+_AUX = re.compile(r"^(?:did|does|do|is|are|am|any|can|could|should|shall|will|has|have)\b", _I)
+_AUX_SUBJECT = re.compile(
+    r"^(?:did|does|do|is|are|am|can|could|should|shall|will|has|have)\s+"
+    r"(?:i|we|my|our|the|there|any|anyone|he|she|they|it|you)\b",
+    _I,
+)
+
+
+@dataclass(frozen=True)
+class Cues:
+    question: bool
+    outcome: bool
+    next_date_words: bool
+    duty: bool
+    new_case: bool
+    intake_word: bool
+    money: bool
+    received: bool
+    amount: bool
+
+
+def find_cues(view: AnalysisView) -> Cues:
+    texts = (view.original, view.latin)
+
+    def has(pattern: re.Pattern[str]) -> bool:
+        return any(pattern.search(t) for t in texts)
+
+    lead = view.latin.lstrip(" \"'")
+    outcome = has(_OUTCOME)
+    question = bool(
+        _WH.match(lead) or _AUX_SUBJECT.match(lead) or (_AUX.match(lead) and not outcome)
+    )
+    return Cues(
+        question=question,
+        outcome=outcome,
+        next_date_words=has(_NEXT_DATE),
+        duty=has(_DUTY),
+        new_case=has(_NEW_CASE),
+        intake_word=has(_INTAKE_WORD),
+        money=bool(_MONEY.search(_TO_PAY.sub(" ", view.latin))),
+        received=has(_RECEIVED),
+        amount=bool(find_amounts(view.latin)),
+    )
+
+
+def rule_candidates(cues: Cues) -> list[Intent]:
+    """The temporary rules (D50). One entry: a clear cue. Several: they conflict."""
+    if cues.question:  # a leading question word means a question
+        return [Intent.question]
+    if cues.new_case:  # intake may mention a next date or an advance, not an outcome
+        return [Intent.hearing_update, Intent.new_case] if cues.outcome else [Intent.new_case]
+    if cues.outcome or cues.next_date_words or cues.duty:  # these outrank money cues
+        return [Intent.hearing_update]
+    if cues.intake_word:
+        return [Intent.new_case]
+    if cues.money and cues.amount:  # a payment needs both
+        return [Intent.payment]
+    return []
+
+
+def model_input(view: AnalysisView) -> str:
+    """The text the intent model reads: the Latin view plus a marker per cue (§8.8)."""
+    cues = find_cues(view)
+    marks = {
+        "xhasamountx": cues.amount,
+        "xhasdatex": bool(find_dates(view.latin, date(2000, 1, 1))),
+        "xhasphonex": bool(find_phones(view.latin)),
+        "xquestionx": cues.question,
+        "xnewcasex": cues.new_case or cues.intake_word,
+    }
+    return " ".join([view.latin, *(m for m, on in marks.items() if on)])
+
+
+# --- Decision ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Route:
+    intent: Intent  # `unclear` when not decided
+    sure: bool
+    confidence: float
+    source: UnderstandSource
+    candidates: tuple[Intent, ...]  # what rules and model suggest; an LLM must agree
+    buttons: tuple[Intent, ...]  # the two to offer if it stays unclear
+    flags: tuple[str, ...] = ()
+
+
+def buttons_for(
+    candidates: Sequence[Intent], *, amount: bool, case_id: UUID | None
+) -> tuple[Intent, ...]:
+    """Two draft intents to ask between (a question is answered, never offered)."""
+    likely = (
+        (Intent.hearing_update, Intent.payment)
+        if amount or case_id
+        else (Intent.hearing_update, Intent.new_case)
+    )
+    ordered = [*(c for c in candidates if c in DRAFT_INTENTS), *likely]
+    return tuple(dict.fromkeys(ordered))[:2]
+
+
+def route(
+    view: AnalysisView,
+    *,
+    case_id: UUID | None = None,
+    model: IntentClassifier | None = None,
+    thresholds: Thresholds = Thresholds(),
+    ai_available: bool = False,
+) -> Route:
+    cues = find_cues(view)
+    candidates = rule_candidates(cues)
+    buttons = buttons_for(candidates, amount=cues.amount, case_id=case_id)
+    also_paid = cues.received and cues.amount and candidates == [Intent.hearing_update]
+    flags = (PAYMENT_ALSO,) if also_paid else ()
+
+    def decided(intent: Intent, confidence: float, source: UnderstandSource, *extra: str) -> Route:
+        return Route(intent, True, confidence, source, (intent,), buttons, tuple([*flags, *extra]))
+
+    def unclear(confidence: float, source: UnderstandSource, guesses: Sequence[Intent]) -> Route:
+        offer = buttons_for(guesses, amount=cues.amount, case_id=case_id)
+        return Route(Intent.unclear, False, confidence, source, tuple(guesses), offer, flags)
+
+    if model is None:
+        if len(candidates) == 1:
+            return decided(candidates[0], 0.9, UnderstandSource.rules)
+        return unclear(0.5 if candidates else 0.0, UnderstandSource.rules, candidates)
+
+    proba = model.predict_proba(model_input(view))
+    ranked = sorted(proba, key=lambda label: -proba[label])
+    top, p = ranked[0], proba[ranked[0]]
+    margin = p - (proba[ranked[1]] if len(ranked) > 1 else 0.0)
+    guess = None if top == OTHER else Intent(top)
+    if (
+        guess
+        and candidates == [guess]
+        and p >= thresholds.sure_p
+        and margin >= thresholds.sure_margin
+    ):
+        return decided(guess, p, UnderstandSource.model)
+    if guess and not ai_available:
+        if guess is Intent.question or candidates == [Intent.question]:
+            return decided(Intent.question, p, UnderstandSource.model)
+        if p >= thresholds.accept_p and candidates in ([], [guess]):
+            words = guess.value.replace("_", " ")
+            return decided(guess, p, UnderstandSource.model, f"Read as {words}: change if not.")
+    guesses = [*candidates]
+    if guess and guess not in guesses:
+        guesses.append(guess)
+    return unclear(p, UnderstandSource.model, guesses)

@@ -6,6 +6,7 @@ from lawtion.api.deps import SESSION_COOKIE, Session, Workspace
 from lawtion.db import queries
 from lawtion.db.models import Workspace as WorkspaceRow
 from lawtion.domain.schemas import WorkspaceOut, WorkspacePatch
+from lawtion.understand.context import cache
 
 router = APIRouter(prefix="/workspace", tags=["workspace"])
 
@@ -33,6 +34,7 @@ async def update_workspace(
 async def delete_workspace(workspace: Workspace, session: Session) -> Response:
     """Delete this workspace and everything in it, and end the session."""
     await queries.delete_workspace(session, workspace.id)
+    cache.invalidate(workspace.id)  # nothing of a deleted diary stays in memory
     response = Response(status_code=204)
     response.delete_cookie(SESSION_COOKIE, path="/")
     return response

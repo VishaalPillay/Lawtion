@@ -20,6 +20,7 @@ from lawtion.domain.schemas import (
 )
 from lawtion.messaging import MessageFacts, draft_client_message
 from lawtion.providers.factory import get_translator
+from lawtion.understand.context import cache
 
 router = APIRouter(prefix="/hearings", tags=["hearings"])
 
@@ -39,6 +40,7 @@ async def save_hearing(
     hearing = await queries.save_hearing(session, workspace.id, body)
     if hearing is None:
         raise HTTPException(404, "Case not found")
+    cache.invalidate(workspace.id)
     return hearing
 
 

@@ -123,7 +123,7 @@ Unknown or ambiguous values are **flagged, never guessed**. Dates are always sho
 
 | # | Feature | When the lawyer uses it | What they get | Status |
 |---|---|---|---|---|
-| 1 | **One mic** on the home screen | Any time | One button for every job | Mic: [BUILT] for hearing updates. Routing to four intents: [NEXT] |
+| 1 | **One mic** on the home screen | Any time | One button for every job | Mic: [BUILT] for hearing updates. Routing to four intents: [BUILT] on the server (temporary rules); the screens: [NEXT] |
 | 2 | **Home screen = today** | Opening the app | Today's hearings with a note each, tasks due, fees due; empty on day one with only the mic | Today page: [BUILT]. Day notes + fees: [NEXT] |
 | 3 | **New case by voice** | In the chamber, right after the client agrees | A case file built from 10 s of speech: parties, client, language, type (criminal/civil/family), fee agreement, contacts. "Not filed yet" allowed | Typed form: [BUILT]. Voice intake: [NEXT] |
 | 4 | **Hearing update by voice** | Walking out of the courtroom | Outcome, next date, purpose, directions, tasks with owners; fix by tap or voice; save; short entry on the case file | [BUILT]. Appearance fee, summary, stage: [NEXT] |
@@ -460,14 +460,14 @@ server →  text:   {"type":"error","message":"…"}  then close ("key not set",
 ```
 The client queues audio until the socket opens and keeps the last partial if no final arrives within 4 s.
 
-**[NEXT] protocol additions** (D45; one round trip fewer, and the card can appear before auto-stop fires):
+**Protocol additions** (D45; one round trip fewer, and the card can appear before auto-stop fires). `understood` and `patch` are [BUILT]; `preview` is [NEXT] (the hook on partials is in place); the web app does not use any of them yet:
 ```
 connect   /ws/stt?lang=en|hi|ta|ta_en|hi_en&sample_rate=16000&case_id=<optional>
 server →  text:   {"type":"preview","result":UnderstandResult}   after ~1.0–1.2 s of silence, from the text so far; replaced by any later preview
 server →  text:   {"type":"understood","result":UnderstandResult} once, right after "final" (same body as POST /api/understand)
 server →  text:   {"type":"patch","changed":{…},"result":UnderstandResult} at most once, when the LLM ran and changed fields
 ```
-The old `lang` values (`en-IN`, `ta-IN`, `codemix`) stay accepted and map to `en`, `ta`, `ta_en`, but a client that connects with them gets only `partial`, `final` and `error`: `preview`, `understood` and `patch` go to clients using the new values (D49), so today's app never pays for two LLM calls per update. The event models are in the contract (`PreviewEvent`, `UnderstoodEvent`, `PatchEvent`) [BUILT]. The server closes after `understood`, or after `patch` when an LLM call is in flight (≤ 2 s). `POST /api/understand` stays for typing, the browser engine and the outbox. The client's last-partial fallback drops from 4 s to 1.5 s, and tap-to-stop is the visible fast path; auto-stop keeps its 4 s pause.
+The old `lang` values (`en-IN`, `ta-IN`, `codemix`) stay accepted and map to `en`, `ta`, `ta_en`, but a client that connects with them gets only `partial`, `final` and `error`: `preview`, `understood` and `patch` go to clients using the new values (D49), so today's app never pays for two LLM calls per update. The event models are in the contract (`PreviewEvent`, `UnderstoodEvent`, `PatchEvent`) [BUILT]. The server closes after `understood`, or after `patch` when an LLM call is in flight (≤ 2 s once D51 is built; today the LLM client allows 8 s). `POST /api/understand` stays for typing, the browser engine and the outbox. The client's last-partial fallback drops from 4 s to 1.5 s, and tap-to-stop is the visible fast path; auto-stop keeps its 4 s pause.
 
 ### 7.3 iOS rules (keep these)
 - Start listening synchronously in the tap handler (AudioContext and recognizer inside the user gesture).
@@ -489,7 +489,7 @@ The old `lang` values (`en-IN`, `ta-IN`, `codemix`) stay accepted and map to `en
 
 ## 8. The mic pipeline: understanding
 
-### 8.1 Router [NEXT] (D35)
+### 8.1 Router [BUILT] with temporary rules (D35, D50); intent model [NEXT]
 One entry point, `POST /api/understand {transcript, input_language, today?, context?: {case_id?, screen?}}` (and the same engine behind the `/ws/stt` `preview`/`understood` events). `input_language` is one of five: `en`, `hi`, `ta`, `ta_en` (Tanglish), `hi_en` (Hinglish); it is separate from a client's message language (`en`/`ta`/`hi`).
 
 ```
@@ -506,7 +506,7 @@ Decision:
   layers disagree / both unsure                                    → intent = "unclear", ask with 2 buttons
 ```
 - **"Sure"** = rules and the intent model agree, the model's probability ≥ 0.85, and its margin over the second intent ≥ 0.3. With a key + consent, anything less goes to the LLM. With no key, p ≥ 0.6 and no rule conflict is accepted with a "Recorded as payment, change?" header; below that, `unclear`. Thresholds are tuned on the hold-out so a confidently wrong route stays ≤ 1%.
-- **Until the intent model is trained** (D50), rules alone decide: a payment needs a money cue **and** an amount; a leading question word means a question; hearing cues outrank money cues ("client to bring 2,000 for the clerk" is an update). One clear rule cue counts as sure; conflicting cues, or none, are `unclear` (the LLM first, with a key and consent).
+- **Until the intent model is trained** (D50), rules alone decide: a payment needs a money cue **and** an amount; a leading question word means a question; hearing cues, including duty phrases ("client to bring", "directed to pay"), outrank money cues ("client to bring 2,000 for the clerk" is an update). A "new case" cue is a new case even with a next date; with an outcome word too, it is `unclear`. One clear rule cue counts as sure; conflicting cues, or none, are `unclear` (the LLM first, with a key and consent).
 - **`unclear`** returns `choices` = the top two intents, each labelled with what its card would hold ("Payment ₹2,000 from Murugan" / "Update to Murugan v Selvam"), and **both drafts precomputed**, so a tap shows the card with no second request. A question never needs the buttons: if the top intent is a question, answer it.
 - **Field-level LLM trigger** (D18, extended): also call the LLM when a field the intent requires is missing or ambiguous (update: next date or outcome; payment: amount or client; new case: client name).
 - The intent classifier is trained like the existing ones (D17, D19): LLM-generated, judge-checked, fictional examples; a hand-written hold-out never trained on (§8.8).
@@ -517,9 +517,9 @@ Decision:
 |---|---|---|---|
 | hearing_update | `HearingDraft` | case_match, outcome, next_date, next_purpose, directions[], tasks[] (owner + description + evidence), flags, warnings | [BUILT] |
 | | | **+** `appeared` (bool, default true), stage change, summary | [NEXT] |
-| new_case | `NewCaseDraft` | petitioner, respondent, our_side, client name, client phone, client language, case_type (+ inferred), category, court_name, court_hall, case_number (optional), next_date (optional), fee agreement (kind, amounts, instalments by stage), advance paid, contacts[] (name, role, relation, phone) | [NEXT] |
-| payment | `PaymentDraft` | client/case match, amount (paise), method (cash/upi/bank/cheque/other), date (default today), note | [NEXT] |
-| question | `QuestionPlan` | query type + parameters (§9); not a draft, nothing to confirm | [NEXT] |
+| new_case | `NewCaseDraft` | petitioner, respondent, our_side, client name, client phone, client language, case_type (+ inferred), category, court_name, court_hall, case_number (optional), next_date (optional), fee agreement (kind, amounts, instalments by stage), advance paid, contacts[] (name, role, relation, phone) | AI fill [BUILT] (not instalments or contacts); rules [NEXT]: without a key every field is `missing` |
+| payment | `PaymentDraft` | client/case match, amount (paise), method (cash/upi/bank/cheque/other), date (default today), note | Case match and AI fill [BUILT]; rules [NEXT]: without a key the fields are `missing` |
+| question | `QuestionPlan` | query type + parameters (§9); not a draft, nothing to confirm | English keyword rules and AI fill [BUILT]; question-type model [NEXT] |
 
 Amounts, dates and phone numbers are parsed by our own normalisers (§8.7), never by the LLM.
 
@@ -539,7 +539,7 @@ transcript
 
 Date rules: full date with weekday and year; an inferred year → `inferred`; a Sunday next date → flagged; "today" in client messages only when the hearing date is today in IST (D23).
 
-### 8.4 Progressive card [NEXT]
+### 8.4 Progressive card: server [BUILT], screen [NEXT]
 The rules result is returned first and shown at once. When the LLM is called, its result arrives about a second later as the `patch` event on the WS and updates only the fields it changes (over plain HTTP, `POST /api/understand` simply returns once, with the LLM merged in, within its 2 s timeout), with the same highlight as voice corrections. The lawyer never waits on a spinner.
 
 ### 8.5 Voice corrections [BUILT]
@@ -555,8 +555,10 @@ Today: case-number normalisation, token-prefix search, then `pg_trgm` word simil
 - a phonetic key that collapses the pairs Tamil script can't tell apart: k/g, c/ch/s, t/d, p/b, th/t, dh/d
 - runs on the Latin analysis view (§8.7). Today `matching/cases.py` only reads Latin letters (`_NAME_WORD = [A-Za-z]{4,}`), so names said in Tamil or Devanagari script never match except through "எதிர்"
 
-### 8.7 The understanding engine [NEXT] (D35, D45–D48)
+### 8.7 The understanding engine: skeleton [BUILT] (D35, D45–D48)
 One package, `server/src/lawtion/understand/`, used by `POST /api/understand`, the `/ws/stt` events and voice corrections. The existing `extraction/`, `matching/` and `corrections/` modules are reused inside it, not replaced.
+
+**Built (2026-12-10):** one module per stage (`context`, `normalise`, `route`, `extract/`, `match`, `llm`, `answer`) run by `engine`, behind `POST /api/understand` and `/ws/stt`; per-stage timings; read-only. The hearing draft is the one `/api/drafts/extract` gives for the same `today` (with no `today`, the engine uses India's date, the older endpoint the server's). **Still [NEXT]:** voice corrections through the engine; people, phonetic keys and fee agreements in the context; Tamil and Hindi cue, number and date tables; number words rewritten in the Latin view (the parsers read them directly today); the shared name normaliser (matching still reads Latin letters of the original); the per-call timeout, strict mode and backup model for the LLM; `preview`. The tables below describe the target.
 
 | # | Stage | What runs | Budget |
 |---|---|---|---|
@@ -607,7 +609,7 @@ Training data follows D19: ~400 generated, judge-checked fictional examples per 
 
 ## 9. Answering questions
 
-**Status: [NEXT].**
+**Status:** `day_schedule`, `next_date`, the `unknown` reply and the `advice` refusal are [BUILT], in English. `money_owed` and `earnings` answer that money isn't recorded yet. The other query types, Tamil and Hindi templates and LLM rephrasing are [NEXT].
 
 The AI never queries the database. A question maps to one **fixed query type**; the server runs a workspace-scoped Python query function; the answer is built from the returned rows only.
 
@@ -829,7 +831,7 @@ FastAPI → OpenAPI → `pnpm gen:api` → typed client in `web/src/lib/api/`. G
 | GET | `/api/cases/{id}` | Case detail: history, open tasks |
 | POST | `/api/drafts/extract` | `{transcript, input_language, today?, case_id?}` → `HearingDraft`; works with no session (rules only) |
 | POST | `/api/drafts/correct` | `{draft, utterance, today?}` → updated draft + `changed` fields |
-| POST | `/api/understand` | **Contract only:** `{transcript, input_language, today?, context?}` → `UnderstandResult`. Answers `unclear` with a flag until the engine (§8.7) is built |
+| POST | `/api/understand` | The one mic (§8.7): `{transcript, input_language, today?, context?}` → `UnderstandResult` = `{intent: new_case \| hearing_update \| payment \| question \| unclear, confidence, source, choices?, new_case?, hearing?, payment?, question?, answer?, flags, ai_pending, timings_ms}`. Never writes; works with no session (rules only, no diary) |
 | POST | `/api/hearings` | Confirm and save a hearing (`ConfirmedHearing`, with corrections audit) |
 | POST | `/api/hearings/{id}/message` | `{language}` → `ClientMessageOut` (body, gloss_en, flags, source) |
 | POST | `/api/hearings/{id}/shared` | Record that the lawyer shared it |
@@ -837,12 +839,11 @@ FastAPI → OpenAPI → `pnpm gen:api` → typed client in `web/src/lib/api/`. G
 | GET | `/api/briefing?date=` | The next court day's hearings grouped by hall |
 | POST | `/api/speech` | Read-aloud audio for a line (Groq Orpheus; key + consent) |
 | POST | `/api/stt` | Batch audio (multipart `audio` + `language`) → text |
-| WS | `/ws/stt` | Streaming STT (§7.2) |
+| WS | `/ws/stt` | Streaming STT, then `understood`/`patch` for the new `lang` values (§7.2) |
 
 ### 14.2 Endpoints for the next version [NEXT]
 | Method | Path | Purpose |
 |---|---|---|
-| POST | `/api/understand` (the engine) | `{transcript, input_language, today?, context?}` → `UnderstandResult` = `{intent: new_case \| hearing_update \| payment \| question \| unclear, confidence, source, choices?, new_case?: NewCaseDraft, hearing?: HearingDraft, payment?: PaymentDraft, question?: QuestionPlan, answer?: Answer, flags, ai_pending, timings_ms}`. Never writes |
 | POST | `/api/cases` (extended) | `CaseIntake` with optional case number, case type, our side, client, contacts, fee agreement, advance payment, `action_id` |
 | PATCH | `/api/cases/{id}` | Add the case number later, change stage, edit parties/court; `action_id` |
 | POST | `/api/hearings` (extended) | adds `action_id`, `appeared`, stage change |
@@ -988,6 +989,7 @@ No `.env`, no keys. The `app` container migrates (`alembic upgrade head`) and se
 | `LAWTION_STT_FALLBACK` | unset | Batch STT backup | [BUILT] |
 | `LAWTION_LLM_MODEL`, `LAWTION_STT_MODEL`, `LAWTION_TRANSLATE_MODEL` | unset | Model IDs (LLM runs only with key **and** model) | [BUILT] |
 | `LAWTION_TTS_PROVIDER`, `LAWTION_TTS_MODEL`, `LAWTION_TTS_VOICE` | `sarvam` / unset | Read-aloud voice | [BUILT] |
+| `LAWTION_ROUTER_SURE_P`, `LAWTION_ROUTER_SURE_MARGIN`, `LAWTION_ROUTER_ACCEPT_P` | `0.85` / `0.30` / `0.60` | When the intent model counts as sure, and what is accepted with no key (§8.1); unused until the model is trained | [BUILT] |
 | `LAWTION_ROUTER_MODEL` | unset → `LAWTION_LLM_MODEL` | A smaller model just for intent, if the eval allows | [NEXT] |
 | `LAWTION_VAPID_PUBLIC_KEY`, `LAWTION_VAPID_PRIVATE_KEY`, `LAWTION_VAPID_SUBJECT` | unset | Web push; missing → "key not set" | [NEXT] |
 | `LAWTION_PUBLIC_BASE_URL` | request host | Absolute links in messages (`/pay/{token}`) | [NEXT] |
