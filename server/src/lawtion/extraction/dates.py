@@ -44,9 +44,12 @@ class DateCandidate:
     def inferred(self) -> bool:
         return (
             self.kind in {"day_only", "next_month", "duration", "numeric_dm"}
-            or (self.kind == "weekday" and "next" in self.text.lower())
+            or (self.kind == "weekday" and _NEXT_WORD.search(self.text) is not None)
             or (self.kind == "absolute" and not self.year_spoken)
         )
+
+
+_NEXT_WORD = re.compile(r"next|atutta|adutha|அடுத்த|agale|agle|अगले", re.IGNORECASE)
 
 
 def _alt(words: list[str]) -> str:
@@ -55,8 +58,12 @@ def _alt(words: list[str]) -> str:
 
 _MONTH = rf"(?P<month>{_alt(list(MONTHS))})\.?"
 _ORD = _alt(list(ORDINALS))
-# Day suffixes: English st/nd/rd/th; Tamil -aam ("14ஆம்", "14aam"). Not "am": "10am" is a time.
-_DAY = rf"(?:(?P<dnum>\d{{1,2}})(?!\d)(?:\s*(?:st|nd|rd|th)|aam|ஆம்|ம்)?|(?P<dword>{_ORD}))"
+# Day suffixes: English st/nd/rd/th; Tamil -aam ("14ஆம்", "14aam") and "to" (-kku: "ஜனவரி
+# 8க்கு"). Not "am": "10am" is a time.
+_DAY = (
+    rf"(?:(?P<dnum>\d{{1,2}})(?!\d)(?:\s*(?:st|nd|rd|th)|aam|ஆம்|ம்)?(?:க்கு|kku|ku)?"
+    rf"|(?P<dword>{_ORD}))"
+)
 _YEAR = r"(?:,?\s*(?P<year>(?:19|20)\d{2})(?!\d))?"
 _WD = _alt(list(WEEKDAYS))
 _NUM = rf"(?:\d{{1,2}}|{_alt(list(NUMBER_WORDS))})"
@@ -91,14 +98,6 @@ PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ),
     ("month_day", re.compile(rf"{_L}{_MONTH}\s+(?:the\s+)?{_DAY}{_R}{_YEAR}", _FLAGS)),
     (
-        "tomorrow",
-        re.compile(
-            rf"{_L}(?:(?P<dat>day\s+after\s+)?tomorrow|naalaikku|naalaiku|nalaikku|naalai|nalai"
-            rf"|நாளைக்கு|நாளை){_R}",
-            _FLAGS,
-        ),
-    ),
-    (
         # Tamil "the day after tomorrow". Hindi kal / parson are left alone on purpose: each
         # means a day before or after today, so they stay unread (flagged), never guessed.
         "tomorrow",
@@ -108,9 +107,19 @@ PATTERNS: list[tuple[str, re.Pattern[str]]] = [
         ),
     ),
     (
+        "tomorrow",
+        re.compile(
+            rf"{_L}(?:(?P<dat>day\s+after\s+)?tomorrow|naalaikku|naalaiku|nalaikku|naalai|nalai"
+            rf"|நாளைக்கு|நாளை){_R}",
+            _FLAGS,
+        ),
+    ),
+    (
         "weekday",
         re.compile(
-            rf"{_L}(?:(?P<mod>next|this|coming|upcoming|following|on)\s+)?(?P<nw>next\s+week\s+)?"
+            rf"{_L}(?:(?P<mod>next|this|coming|upcoming|following|on|atutta|adutha|அடுத்த|agale|agle"
+            rf"|अगले)\s+)?(?P<nw>(?:next\s+week|atutta\s+vaaram|adutha\s+vaaram|அடுத்த\s+வாரம்"
+            rf"|agale\s+haphte|agle\s+hafte|agle\s+hafta|अगले\s+हफ्ते|अगले\s+हफ़्ते)\s+)?"
             rf"(?P<wd>{_WD}){_R}(?P<nw2>\s+next\s+week)?",
             _FLAGS,
         ),
@@ -129,8 +138,8 @@ PATTERNS: list[tuple[str, re.Pattern[str]]] = [
         # "14 तारीख", "14ஆம் தேதி", "14 tareekh": a day with no month, said as a date.
         "day_only",
         re.compile(
-            r"(?<![\w])(?P<dnum>\d{1,2})\s*(?:aam|ஆம்|ம்)?\s*"
-            r"(?:taariikh|tareekh|tarikh|tarik|तारीख|teti|tethi|தேதி)",
+            r"(?<![\w])(?P<dnum>\d{1,2})\s*(?:aam|m|ஆம்|ம்)?\s*"
+            r"(?:taariikh|tareekh|tarikh|tarik|तारीख|teti|tethi|தேதி)(?:க்கு|kku|ku|ko)?(?![\w])",
             _FLAGS,
         ),
     ),
@@ -242,7 +251,7 @@ def _resolve(kind: str, m: re.Match[str], today: date) -> DateCandidate | None:
             monday_next_week = today + timedelta(days=7 - today.weekday())
             value = monday_next_week + timedelta(days=wd)
             notes.append("Read as that day in the coming week.")
-        elif (m.group("mod") or "").lower() == "next":
+        elif _NEXT_WORD.fullmatch(m.group("mod") or ""):
             notes.append(
                 f"'{text.strip()}' read as {value:%A %d %B %Y}; check if the week after was meant."
             )

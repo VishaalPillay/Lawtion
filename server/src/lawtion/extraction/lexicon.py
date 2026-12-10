@@ -22,6 +22,16 @@ MONTHS: dict[str, int] = {
     "जनवरी": 1, "फरवरी": 2, "फ़रवरी": 2, "मार्च": 3, "अप्रैल": 4, "मई": 5, "जून": 6,
     "जुलाई": 7, "अगस्त": 8, "सितंबर": 9, "सितम्बर": 9, "अक्टूबर": 10, "नवंबर": 11,
     "नवम्बर": 11, "दिसंबर": 12, "दिसम्बर": 12,
+}  # fmt: skip
+
+# What the trained models read as a month or weekday placeholder (`classifier.py`). Frozen
+# to the lists they were trained with: growing them changes every model's features, so do it
+# only together with a retrain of all four models.
+MODEL_MONTHS: tuple[str, ...] = tuple(MONTHS)
+MODEL_WEEKDAYS: tuple[str, ...] = ("monday", "tuesday", "wednesday", "thursday", "friday",
+                                   "saturday", "sunday")  # fmt: skip
+
+MONTHS |= {
     # The Latin analysis view of the two scripts (what `analysis_view` writes) and common
     # typed spellings. Not "me" / "mai" for May: they are ordinary words ("me", "I/in").
     "janavari": 1, "janavarii": 1, "janvari": 1, "pipravari": 2, "pibravari": 2,
@@ -33,20 +43,19 @@ MONTHS: dict[str, int] = {
 }  # fmt: skip
 
 # Full names only: "sat", "sun", "mon" are ordinary words too often.
-# Tamil: Velli (Friday, also "silver"), Sani (Saturday, also "Saturn") and Puthan
-# (Wednesday, close to "puthu", new) count only with kizhamai ("day").
+# Tamil weekdays count only with kizhamai ("day"): each bare name is also an everyday word
+# (Thingal: moon or month; Sevvaai: Mars; Puthan: Mercury; Viyaazhan: Jupiter; Velli: silver;
+# Sani: Saturn; Nyaayiru: sun).
 _TA_DAYS = {
-    0: ["திங்கள்", "திங்கட்கிழமை", "திங்கள்கிழமை", "tingkal", "tingal", "thingal",
-        "tingkatkizhamai", "thingatkizhamai", "tingkal kizhamai", "thingal kizhamai"],
-    1: ["செவ்வாய்", "செவ்வாய்க்கிழமை", "sevvaay", "sevvaai", "sevvaaykkizhamai",
-        "sevvaay kizhamai", "sevvaai kizhamai"],
+    0: ["திங்கட்கிழமை", "திங்கள்கிழமை", "tingkatkizhamai", "thingatkizhamai", "tingkalkizhamai",
+        "tingkal kizhamai", "thingal kizhamai"],
+    1: ["செவ்வாய்க்கிழமை", "sevvaaykkizhamai", "sevvaay kizhamai", "sevvaai kizhamai"],
     2: ["புதன்கிழமை", "putankizhamai", "putan kizhamai", "puthan kizhamai", "budhan kizhamai"],
-    3: ["வியாழன்", "வியாழக்கிழமை", "viyaazhan", "viyazhan", "vyazhan", "viyalan",
-        "viyaazhakkizhamai", "viyaazhan kizhamai", "viyazhan kizhamai"],
+    3: ["வியாழக்கிழமை", "viyaazhakkizhamai", "viyaazhan kizhamai", "viyazhan kizhamai",
+        "vyazhan kizhamai"],
     4: ["வெள்ளிக்கிழமை", "vellikkizhamai", "velli kizhamai"],
     5: ["சனிக்கிழமை", "sanikkizhamai", "sani kizhamai"],
-    6: ["ஞாயிறு", "ஞாயிற்றுக்கிழமை", "nyaayiru", "nyayiru", "gnayiru", "nyaayirrukkizhamai",
-        "nyaayiru kizhamai", "gnayiru kizhamai"],
+    6: ["ஞாயிற்றுக்கிழமை", "nyaayirrukkizhamai", "nyaayiru kizhamai", "gnayiru kizhamai"],
 }  # fmt: skip
 _HI_DAYS = {
     0: ["सोमवार", "somavaar", "somvaar", "somvar"],
