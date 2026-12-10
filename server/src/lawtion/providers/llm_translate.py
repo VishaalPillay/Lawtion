@@ -57,7 +57,10 @@ class LlmTranslator:
         if target not in SCRIPTS or len(text) > MAX_CHARS:
             raise ProviderError(f"{self.name} translate: unsupported request")
         raw = await self._llm.complete_json(
-            system=SYSTEM.format(lang=NAMES[target]), user=text.strip(), schema=SCHEMA
+            system=SYSTEM.format(lang=NAMES[target]),
+            user=text.strip(),
+            schema=SCHEMA,
+            name="translation",
         )
         try:
             out = str(json.loads(raw)["translation"]).strip()

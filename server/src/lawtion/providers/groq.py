@@ -15,6 +15,7 @@ import wave
 import httpx
 
 from lawtion.domain.schemas import Language
+from lawtion.providers import http
 from lawtion.providers.base import ProviderError
 from lawtion.providers.sarvam import split_for_tts
 
@@ -73,12 +74,18 @@ class GroqWhisperStt:
         files = {"file": (f"audio.{ext}", audio, mime)}
         headers = {"Authorization": f"Bearer {self._key}"}
         try:
-            async with httpx.AsyncClient(timeout=self._timeout, transport=self._transport) as c:
-                res = await c.post(API, data=data, files=files, headers=headers)
+            async with http.client("groq", transport=self._transport) as c:
+
+                async def post() -> httpx.Response:
+                    return await c.post(
+                        API, data=data, files=files, headers=headers, timeout=self._timeout
+                    )
+
+                res = await post()
                 wait = _retry_after(res, self._max_retry_wait)
                 if wait is not None:
                     await asyncio.sleep(wait)
-                    res = await c.post(API, data=data, files=files, headers=headers)
+                    res = await post()
             res.raise_for_status()
             text = res.json()["text"]
         except (httpx.HTTPError, KeyError, ValueError) as e:
@@ -152,7 +159,7 @@ class GroqTts:
             raise ProviderError("groq tts speaks English only")
         headers = {"Authorization": f"Bearer {self._key}"}
         clips: list[bytes] = []
-        async with httpx.AsyncClient(timeout=self._timeout, transport=self._transport) as c:
+        async with http.client("groq", transport=self._transport) as c:
             for chunk in split_for_tts(text, limit=SPEECH_MAX_CHARS):
                 body = {
                     "model": self._model,
@@ -161,11 +168,15 @@ class GroqTts:
                     "response_format": "wav",
                 }
                 try:
-                    res = await c.post(SPEECH_API, json=body, headers=headers)
+                    res = await c.post(
+                        SPEECH_API, json=body, headers=headers, timeout=self._timeout
+                    )
                     wait = _retry_after(res, self._max_retry_wait)
                     if wait is not None:
                         await asyncio.sleep(wait)
-                        res = await c.post(SPEECH_API, json=body, headers=headers)
+                        res = await c.post(
+                            SPEECH_API, json=body, headers=headers, timeout=self._timeout
+                        )
                     res.raise_for_status()
                 except httpx.HTTPError as e:
                     raise ProviderError(f"groq tts failed: {type(e).__name__}") from e

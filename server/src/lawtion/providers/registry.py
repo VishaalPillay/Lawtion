@@ -1,10 +1,9 @@
 """Reports which AI capabilities are usable, so the UI can show "key not set"."""
 
 from lawtion.config import Settings
-from lawtion.domain.schemas import Capabilities, CapabilityStatus
-from lawtion.providers.factory import translate_model
-
-KEY_NOT_SET = "key not set"
+from lawtion.domain.schemas import Capabilities, CapabilityStatus, InputLanguage
+from lawtion.providers.base import KEY_NOT_SET
+from lawtion.providers.factory import stt_chain, stt_engine, translate_model
 
 
 def _key_for(settings: Settings, provider: str) -> bool:
@@ -20,6 +19,19 @@ def _status(settings: Settings, provider: str, fallback: str) -> CapabilityStatu
     )
 
 
+def _stt(settings: Settings, language: InputLanguage) -> CapabilityStatus:
+    """Which engine would serve this input language, and why the ones before it can't."""
+    skipped: list[str] = []
+    for name in stt_chain(settings, language):
+        engine, why = stt_engine(settings, name)
+        if engine is not None:
+            detail = "; ".join([*skipped, f"using {name}"]) if skipped else None
+            return CapabilityStatus(provider=name, configured=True, detail=detail)
+        skipped.append(f"{name}: {why}")
+    off = "; ".join(skipped) or "server speech is off"
+    return CapabilityStatus(provider="browser", configured=False, detail=f"{off}; using browser")
+
+
 def get_capabilities(settings: Settings) -> Capabilities:
     if settings.llm_provider == "none":
         llm = CapabilityStatus(
@@ -33,14 +45,7 @@ def get_capabilities(settings: Settings) -> Capabilities:
         )
     else:
         llm = _status(settings, settings.llm_provider, "rules")
-    if settings.stt_provider == "groq" and _key_for(settings, "groq") and not settings.stt_model:
-        stt = CapabilityStatus(
-            provider="browser",
-            configured=False,
-            detail="groq: model not set (LAWTION_STT_MODEL); using browser",
-        )
-    else:
-        stt = _status(settings, settings.stt_provider, "browser")
+    stt_languages = {language: _stt(settings, language) for language in InputLanguage}
     if settings.translator == "templates":
         translate = CapabilityStatus(
             provider="templates", configured=False, detail="templates and phrase list only"
@@ -73,7 +78,8 @@ def get_capabilities(settings: Settings) -> Capabilities:
     else:
         tts = _status(settings, settings.tts_provider, "browser")
     return Capabilities(
-        stt=stt,
+        stt=stt_languages[InputLanguage.en],  # the single value older clients read
+        stt_languages=stt_languages,
         llm=llm,
         translate=translate,
         tts=tts,

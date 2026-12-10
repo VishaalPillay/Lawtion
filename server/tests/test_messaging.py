@@ -252,7 +252,9 @@ class AnswerLlm:
         self.answer = answer
         self.calls: list[str] = []
 
-    async def complete_json(self, *, system: str, user: str, schema: dict[str, object]) -> str:
+    async def complete_json(
+        self, *, system: str, user: str, schema: dict[str, object], **_: object
+    ) -> str:
         self.calls.append(system)
         return json.dumps({"translation": self.answer})
 

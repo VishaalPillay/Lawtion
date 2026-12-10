@@ -13,7 +13,7 @@ from lawtion.api.deps import OptionalWorkspace, Session
 from lawtion.config import Settings, get_settings
 from lawtion.db.models import Workspace
 from lawtion.domain.schemas import UnderstandRequest, UnderstandResult
-from lawtion.providers.factory import get_llm
+from lawtion.providers.factory import get_live_llm
 from lawtion.understand import engine
 from lawtion.understand.route import Thresholds, load_intent_model
 
@@ -28,7 +28,7 @@ def engine_env(
         session=session if workspace else None,
         workspace_id=workspace.id if workspace else None,
         ai_consent=workspace.ai_consent if workspace else False,
-        llm=get_llm(settings),
+        llm=get_live_llm(settings),
         model=load_intent_model(),
         thresholds=Thresholds(
             sure_p=settings.router_sure_p,

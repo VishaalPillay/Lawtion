@@ -395,7 +395,7 @@ One origin serves the SPA, `/api/*` and `/ws/*`, so there is no CORS and the PWA
 | Database access | SQLAlchemy 2 async + asyncpg, Alembic |
 | Extraction | Own date grammar (`extraction/dates.py`, D13), court-phrase lexicon, rapidfuzz, two logistic-regression classifiers shipped as JSON (D17) |
 | LLM client | One httpx OpenAI-compatible client (`providers/openai_compat.py`, D14) with `response_format: json_schema` |
-| Speech / translation / TTS | httpx clients in `providers/sarvam.py`, `providers/groq.py`; `websockets` for the Sarvam realtime relay |
+| Speech / translation / TTS | httpx clients in `providers/sarvam.py`, `providers/groq.py`; `websockets` for the Sarvam realtime adapter |
 | Messages | Jinja2 templates per language, Babel date formatting |
 | Logging | structlog (JSON in prod), never transcripts or client PII |
 | Quality | Ruff (lint + format), pyright, pytest + pytest-asyncio on real Postgres |
@@ -410,8 +410,8 @@ All optional. Each needs its key **and** the workspace's AI consent; without the
 
 | Capability | Main | Backup | No key |
 |---|---|---|---|
-| Speech to text | Today **[BUILT]**: Groq Whisper large-v3-turbo with the diary's party names as a prompt (D27). **[NEXT]** (D36): **Sarvam Saaras v4** realtime and **ElevenLabs Scribe v3 Live**, both behind one `StreamingSttProvider` interface with the diary's names as keyterms; which engine serves which input language is a setting (`LAWTION_STT_ROUTE`), chosen by testing with our own voices | The other engine, then Groq Whisper | Phone's Web Speech API, else typing |
-| Intent + extraction LLM (only when rules are unsure) | **[NEXT]** (D37): Groq **GPT-OSS** (120B, or 20B if our eval shows it within 1 point), strict `json_schema` | **Gemini 3.5 Flash-Lite** (a different vendor). Sarvam-105B is too slow for the live path: offline jobs only (checking Tamil/Hindi training data, translation backup) | Rules + classifiers only |
+| Speech to text | **[BUILT]** (D36): one `StreamingSttProvider` interface with the diary's names as keyterms, an engine per input language (`LAWTION_STT_ROUTE`), adapters for **Sarvam Saaras v4** realtime and Groq Whisper large-v3-turbo. **[NEXT]**: the **ElevenLabs Scribe v3 Live** adapter (a stub today) and choosing the engines by testing with our own voices | The next engine in the chain, which hears the same audio | Phone's Web Speech API, else typing |
+| Intent + extraction LLM (only when rules are unsure) | **[BUILT]** wiring (D37), model picked by env: Groq **GPT-OSS** (120B, or 20B if our eval shows it within 1 point), strict `json_schema` | **Gemini 3.5 Flash-Lite** (a different vendor), untested on a live key. Sarvam-105B is too slow for the live path: offline jobs only (checking Tamil/Hindi training data, translation backup) | Rules + classifiers only |
 | Voice corrections | Rule grammar | LLM (same as above) | Rule grammar |
 | Translation (client messages) | Sarvam Translate **[BUILT]** | Groq LLM (must keep the target script and every number) **[BUILT]** | Templates + phrase lexicon; unknown lines stay English and are flagged |
 | Spoken answers / briefing | English: Groq Orpheus **[BUILT]**. Tamil/Hindi: Sarvam Bulbul **[NEXT]** | Phone's `speechSynthesis` | Phone's voice |
@@ -420,8 +420,8 @@ All optional. Each needs its key **and** the workspace's AI consent; without the
 Rules for every provider:
 - Model IDs live in env (`LAWTION_LLM_MODEL`, `LAWTION_STT_MODEL`, …), picked from **our own eval**, not vendor claims (D7).
 - A second Groq key (`LAWTION_GROQ_API_KEY_BACKUP`) is tried on rate limits.
-- Keep HTTP connections to providers open: one shared httpx client per provider, created at startup and closed at shutdown **[NEXT]**. Today `OpenAICompatLlm` opens a new client (and TLS handshake, 100–300 ms) on every call.
-- The live LLM call has a **2 s hard timeout** (today 8 s), one retry only on a fast 429, then the backup provider; on a miss the rules card stands with the flag "AI check unavailable" **[NEXT]**.
+- Keep HTTP connections to providers open: one shared httpx client per provider, created at startup and closed at shutdown **[BUILT]** (`providers/http.py`), so a call no longer pays for a new TLS handshake (100–300 ms).
+- The live LLM call has a **2 s hard timeout** (`LAWTION_LLM_TIMEOUT_S`), one retry only on a fast 429, then the backup provider inside the same 2 s; on a miss the rules card stands with the flag "AI check unavailable" **[BUILT]** (D51, D55). Hearing extraction from `/api/drafts/extract` and translation keep 8 s.
 - Adding or swapping a provider means one adapter file plus a line in the registry and `.env.example`; nothing else changes.
 
 ### 6.5 Infra
@@ -446,7 +446,7 @@ Rules for every provider:
 
 - `autoStop.ts` ends a recording after a 4 s pause following speech, after 10 s with no speech, or at 2 minutes. A mic level ≥ 0.1 counts as speech.
 - If the stream fails before any words, the recording continues with the `browser` engine.
-- **Server side:** Sarvam realtime relay (`speech/relay.py`), or Groq Whisper re-reading the growing buffer every 3 s for live partials, slowing to every 6 s after 12 s on the free tier (`speech/chunked.py`, D24, D27). A final pass on stop; Sarvam batch as the final's backup.
+- **Server side:** `speech/relay.py` runs one `StreamingSttProvider` session (§7.4): Sarvam realtime, or Groq Whisper re-reading the growing buffer every 3 s for live partials, slowing to every 6 s after 12 s on the free tier (`speech/chunked.py`, D24, D27) with a final pass on stop. If an engine fails, the next one hears the audio from the start (D54).
 - Measured: ~1.3 s from stop to final transcript; ~18 s from mic tap to confirm card including speaking (D24).
 
 ### 7.2 `WS /ws/stt` protocol [BUILT]
@@ -467,7 +467,7 @@ server →  text:   {"type":"preview","result":UnderstandResult}   after ~1.0–
 server →  text:   {"type":"understood","result":UnderstandResult} once, right after "final" (same body as POST /api/understand)
 server →  text:   {"type":"patch","changed":{…},"result":UnderstandResult} at most once, when the LLM ran and changed fields
 ```
-The old `lang` values (`en-IN`, `ta-IN`, `codemix`) stay accepted and map to `en`, `ta`, `ta_en`, but a client that connects with them gets only `partial`, `final` and `error`: `preview`, `understood` and `patch` go to clients using the new values (D49), so today's app never pays for two LLM calls per update. The event models are in the contract (`PreviewEvent`, `UnderstoodEvent`, `PatchEvent`) [BUILT]. The server closes after `understood`, or after `patch` when an LLM call is in flight (≤ 2 s once D51 is built; today the LLM client allows 8 s). `POST /api/understand` stays for typing, the browser engine and the outbox. The client's last-partial fallback drops from 4 s to 1.5 s, and tap-to-stop is the visible fast path; auto-stop keeps its 4 s pause.
+The old `lang` values (`en-IN`, `ta-IN`, `codemix`) stay accepted and map to `en`, `ta`, `ta_en`, but a client that connects with them gets only `partial`, `final` and `error`: `preview`, `understood` and `patch` go to clients using the new values (D49), so today's app never pays for two LLM calls per update. The event models are in the contract (`PreviewEvent`, `UnderstoodEvent`, `PatchEvent`) [BUILT]. The server closes after `understood`, or after `patch` when an LLM call is in flight (≤ 2 s, D51). `POST /api/understand` stays for typing, the browser engine and the outbox. The client's last-partial fallback drops from 4 s to 1.5 s, and tap-to-stop is the visible fast path; auto-stop keeps its 4 s pause.
 
 ### 7.3 iOS rules (keep these)
 - Start listening synchronously in the tap handler (AudioContext and recognizer inside the user gesture).
@@ -475,15 +475,21 @@ The old `lang` values (`en-IN`, `ta-IN`, `codemix`) stay accepted and map to `en
 - The worklet output goes through a muted gain so every browser keeps pulling it.
 - Real-device checks every week: Android Chrome, iOS in the Safari tab and installed.
 
-### 7.4 STT engines and choosing between them [NEXT] (D36)
-- **Interface:** `StreamingSttProvider` (open a session for an input language with keyterms → send PCM frames → receive partials and committed text → finish → final text), next to the existing batch `SttProvider`. Adapters: `sarvam` (Saaras v4 realtime; `transcribe` mode for pure Tamil/Hindi, `codemix` for Tanglish/Hinglish, non-verbatim so numbers come back as digits), `elevenlabs` (Scribe v3 Live; `pcm_16000`, `keyterms`, VAD commits; the API key stays on the server, which relays), `groq` (today's Whisper re-read, kept as the last fallback).
-- **Routing:** `LAWTION_STT_ROUTE` maps each input language to an engine, e.g. `en:elevenlabs,hi:sarvam,ta:sarvam,ta_en:sarvam,hi_en:elevenlabs`; unset → `LAWTION_STT_PROVIDER` for all. `LAWTION_STT_FALLBACK` names the engine tried when the routed one fails. The key is the language the lawyer picked, never per-utterance auto-detect.
-- **Keyterms per session** (only with consent, as they are names): the case the mic was opened from, today's and the next court day's parties, recently active clients, court words (vakalat, HMOP, OS, CC, Crl MP, 498A, adjourned); trimmed to each vendor's limit (Scribe realtime ≤ 100 terms, Saaras ≤ 50).
+### 7.4 STT engines and choosing between them [BUILT], except ElevenLabs (D36)
+- **Interface:** `StreamingSttProvider` in `providers/base.py` (open a session for an input language with keyterms → send PCM frames → receive partials and committed text → finish), next to the batch `SttProvider` used by `/api/stt`. `providers/README.md` has the contract and the test every adapter must pass.
+  - `sarvam` [BUILT]: Saaras realtime; `transcribe` mode for English, Tamil and Hindi, `codemix` for Tanglish and Hinglish, never verbatim.
+  - `groq` [BUILT]: the Whisper re-read, kept as the last fallback.
+  - `elevenlabs` [NEXT]: a stub with its settings, registry entry and contract test; skipped by routing until built.
+- **Routing:** `LAWTION_STT_ROUTE` maps each input language to an engine, e.g. `en:elevenlabs,hi:sarvam,ta:sarvam,ta_en:sarvam,hi_en:elevenlabs`; a language not listed uses `LAWTION_STT_PROVIDER`. The chain tried is the routed engine, then `LAWTION_STT_PROVIDER`, then `LAWTION_STT_FALLBACK`, leaving out any without a key, model or adapter. The key is the language the lawyer picked, never per-utterance auto-detect. `/api/capabilities` shows the engine per language.
+- **Failure (D54):** the session's audio is held in memory (never stored) so the next engine hears it from the start; the client sees the transcript restart and grow again. An engine that hasn't finished 10 s after the last frame has failed. If every engine fails, the most that was heard is the final; if nothing was heard, one `error` event ("key not set" for a rejected key).
+- **Keyterms per session** (only with consent, as they are names): the case the mic was opened from, today's and the next court day's parties, court words (vakalat, HMOP, OS, CC, Crl MP, 498A, adjourned), then other cases soonest first; each adapter trims to its vendor's limit (Saaras ≤ 50; Groq takes them as a prompt of ≤ 600 characters).
 - **Choosing:** the team tests both engines by speaking into the running app (locally, `docker compose up` or the dev servers) in all five input languages: pure English, pure Hindi, pure Tamil, Tanglish, Hinglish. The deciding question is "was the card right with zero edits?", then names, dates, amounts and phone numbers. If quality is close, prefer Sarvam (India-based; ElevenLabs logs requests by default and zero retention is enterprise-only). No recorded test set and no parallel "run both and merge".
 - **Checked on Sarvam's docs (2026-12-10), realtime socket `wss://api.sarvam.ai/speech-to-text-realtime/ws`:**
   - Keyterms **work on the realtime socket**: a JSON array in the `keyterms` query parameter, at most 50 terms of 64 characters each, `saaras:v4` only (its default model).
   - `mode` (so `codemix`) applies to **final transcripts only**; partials are always plain transcription, so a Tanglish or Hinglish preview may be written differently from the final.
-- **Unknown until tested:** the script Scribe writes for Tanglish/Hinglish; whether Saaras realtime returns numbers as digits (its docs show this only for non-realtime examples). The engine must handle native script whatever comes back (§8.7).
+  - An `error` event with `is_fatal: false` (e.g. `chunk_too_large`) does not end the session.
+- **Checked on ElevenLabs' API reference (2026-12-10), for the adapter still to build:** the default model is the older `scribe_v2_realtime`, so `scribe_v3_live` must be named; the default commit strategy is `manual`; there is no end-of-audio message (the last chunk carries `commit: true`); no keyterm limit is stated.
+- **Unknown until tested:** the script Scribe writes for Tanglish/Hinglish; whether Saaras realtime returns numbers as digits (its docs show this only for non-realtime examples) and accepts replayed audio faster than real time. The engine must handle native script whatever comes back (§8.7).
 
 ---
 
@@ -558,7 +564,7 @@ Today: case-number normalisation, token-prefix search, then `pg_trgm` word simil
 ### 8.7 The understanding engine: skeleton [BUILT] (D35, D45–D48)
 One package, `server/src/lawtion/understand/`, used by `POST /api/understand`, the `/ws/stt` events and voice corrections. The existing `extraction/`, `matching/` and `corrections/` modules are reused inside it, not replaced.
 
-**Built (2026-12-10):** one module per stage (`context`, `normalise`, `route`, `extract/`, `match`, `llm`, `answer`) run by `engine`, behind `POST /api/understand` and `/ws/stt`; per-stage timings; read-only. The hearing draft is the one `/api/drafts/extract` gives for the same `today` (with no `today`, the engine uses India's date, the older endpoint the server's). **Still [NEXT]:** voice corrections through the engine; people, phonetic keys and fee agreements in the context; Tamil and Hindi cue, number and date tables; number words rewritten in the Latin view (the parsers read them directly today); the shared name normaliser (matching still reads Latin letters of the original); the per-call timeout, strict mode and backup model for the LLM; `preview`. The tables below describe the target.
+**Built (2026-12-10):** one module per stage (`context`, `normalise`, `route`, `extract/`, `match`, `llm`, `answer`) run by `engine`, behind `POST /api/understand` and `/ws/stt`; per-stage timings; read-only. The hearing draft is the one `/api/drafts/extract` gives for the same `today` (with no `today`, the engine uses India's date, the older endpoint the server's). **Still [NEXT]:** voice corrections through the engine; people, phonetic keys and fee agreements in the context; Tamil and Hindi cue, number and date tables; number words rewritten in the Latin view (the parsers read them directly today); the shared name normaliser (matching still reads Latin letters of the original); `preview`. The LLM call is sent in strict mode where the vendor supports it, with the 2 s budget and backup vendor (D51, D55). The tables below describe the target.
 
 | # | Stage | What runs | Budget |
 |---|---|---|---|
@@ -584,7 +590,7 @@ One package, `server/src/lawtion/understand/`, used by `POST /api/understand`, t
 **The LLM call (D47: "the LLM points, our code parses").**
 - One call returns `{intent, intent_evidence, confidence: high|medium|low, hearing?, new_case?, payment?, question?: {query_type, params}}`; only the chosen branch is filled. When the router is already sure and only fields are missing, send that intent's smaller schema instead.
 - For dates, amounts, phone numbers and case numbers the LLM returns **only the verbatim span**; our normalisers compute the value. A span not found in the transcript, or that doesn't parse, makes the field `ambiguous`. Names are spans too; the LLM may pick one of the **≤ 5 candidates** we send (by index), never write a name of its own.
-- Groq strict mode: every property in `required`, optional values as nullable unions, `additionalProperties: false`; no streaming or tools with structured outputs. `openai_compat.py` must take the schema name and `strict` per call (today: `strict: False`, name hardcoded `hearing_extraction`).
+- Groq strict mode: every property in `required`, optional values as nullable unions, `additionalProperties: false`; no streaming or tools with structured outputs. `openai_compat.py` takes the schema name and `strict` per call and sends `strict` only to vendors that document it (Groq GPT-OSS, OpenAI); the older hearing extraction stays non-strict.
 - Prompt: a static system prefix (an administrative diary assistant; never advice, predictions or strategy; questions are classified, never answered; copy spans verbatim in their original script; null when not said; never compute dates or amounts), six short few-shot examples across the five languages (one per intent, plus unclear and advice), then today's IST date, the original transcript, the Latin view and the candidates. Never the whole diary.
 - Main Groq GPT-OSS with `reasoning_effort: low`; backup Gemini 3.5 Flash-Lite with minimal thinking (D37).
 
@@ -823,7 +829,7 @@ FastAPI → OpenAPI → `pnpm gen:api` → typed client in `web/src/lib/api/`. G
 | Method | Path | Purpose |
 |---|---|---|
 | GET | `/api/health`, `/api/health/ready` | Liveness; readiness (DB reachable) |
-| GET | `/api/capabilities` | Which providers are configured (`stt`, `llm`, `translate`, `tts`) → "key not set" UI. `stt_languages` (engine per input language) is in the contract, empty until STT routing is built |
+| GET | `/api/capabilities` | Which providers are configured (`stt`, `llm`, `translate`, `tts`) → "key not set" UI. `stt_languages` gives the engine serving each input language, or `browser` with the reason; `stt` is the English one |
 | POST | `/api/session/demo` | Create a demo workspace seeded from `fixtures/seed/demo.yaml`, set the httpOnly `lawtion_session` cookie |
 | GET, PATCH, DELETE | `/api/workspace` | The workspace; set `ai_consent`; delete everything (DPDP) |
 | GET | `/api/diary` | The whole diary (workspace, cases with history, tasks) in one call |
@@ -978,15 +984,15 @@ No `.env`, no keys. The `app` container migrates (`alembic upgrade head`) and se
 | `LAWTION_ENV` | `dev` | `dev` / `prod` / `test` | [BUILT] |
 | `LAWTION_STATIC_DIR`, `LAWTION_SEED_PATH` | set in the image | SPA files; demo seed | [BUILT] |
 | `LAWTION_SARVAM_API_KEY`, `LAWTION_OPENAI_API_KEY`, `LAWTION_GEMINI_API_KEY`, `LAWTION_GROQ_API_KEY`, `LAWTION_GROQ_API_KEY_BACKUP` | unset | Provider keys | [BUILT] |
-| `LAWTION_ELEVENLABS_API_KEY` | unset | ElevenLabs Scribe (STT) | [NEXT] |
-| `LAWTION_STT_ROUTE` | unset → `LAWTION_STT_PROVIDER` for every language | Engine per input language, e.g. `en:elevenlabs,ta:sarvam,ta_en:sarvam,hi:sarvam,hi_en:elevenlabs` | [NEXT] |
-| `LAWTION_LLM_FALLBACK`, `LAWTION_LLM_FALLBACK_MODEL` | unset | Backup LLM provider and model (e.g. `gemini` + a Flash-Lite model ID) | [NEXT] |
-| `LAWTION_LLM_TIMEOUT_S` | `2.0` | Hard timeout for the LLM in `/api/understand` and voice corrections, backup included (D51) | [NEXT] |
-| `LAWTION_SARVAM_STT_MODEL`, `LAWTION_GROQ_STT_MODEL`, `LAWTION_ELEVENLABS_STT_MODEL` | unset | Model per STT engine; `LAWTION_STT_MODEL` is the fallback for `LAWTION_STT_PROVIDER` (D52) | [NEXT] |
-| `LAWTION_STT_PROVIDER` | `sarvam` | `sarvam`/`groq`/`openai`/`gemini`/`browser` (+ `elevenlabs` [NEXT]) | [BUILT] |
+| `LAWTION_ELEVENLABS_API_KEY` | unset | ElevenLabs Scribe (STT); does nothing until its adapter is built | [BUILT] setting, adapter [NEXT] |
+| `LAWTION_STT_ROUTE` | unset → `LAWTION_STT_PROVIDER` for every language | Engine per input language (`sarvam`/`elevenlabs`/`groq`), e.g. `ta_en:sarvam,hi_en:groq`; a bad entry stops start-up | [BUILT] |
+| `LAWTION_LLM_FALLBACK`, `LAWTION_LLM_FALLBACK_MODEL` | unset | Backup LLM provider and model (e.g. `gemini` + a Flash-Lite model ID) | [BUILT] |
+| `LAWTION_LLM_TIMEOUT_S` | `2.0` | Hard timeout for the LLM in `/api/understand` and voice corrections, backup included (D51) | [BUILT] |
+| `LAWTION_SARVAM_STT_MODEL`, `LAWTION_GROQ_STT_MODEL`, `LAWTION_ELEVENLABS_STT_MODEL` | unset | Model per STT engine; `LAWTION_STT_MODEL` is the fallback for `LAWTION_STT_PROVIDER` (D52) | [BUILT] |
+| `LAWTION_STT_PROVIDER` | `sarvam` | `sarvam`/`elevenlabs`/`groq`/`openai`/`gemini`/`browser` (the live mic uses the first three) | [BUILT] |
 | `LAWTION_LLM_PROVIDER` | `openai` | `openai`/`gemini`/`sarvam`/`groq`/`none` | [BUILT] |
 | `LAWTION_TRANSLATOR`, `LAWTION_TRANSLATE_FALLBACK` | `sarvam` / unset | Translation and its backup | [BUILT] |
-| `LAWTION_STT_FALLBACK` | unset | Batch STT backup | [BUILT] |
+| `LAWTION_STT_FALLBACK` | unset | STT tried when the others fail (live mic and `/api/stt`) | [BUILT] |
 | `LAWTION_LLM_MODEL`, `LAWTION_STT_MODEL`, `LAWTION_TRANSLATE_MODEL` | unset | Model IDs (LLM runs only with key **and** model) | [BUILT] |
 | `LAWTION_TTS_PROVIDER`, `LAWTION_TTS_MODEL`, `LAWTION_TTS_VOICE` | `sarvam` / unset | Read-aloud voice | [BUILT] |
 | `LAWTION_ROUTER_SURE_P`, `LAWTION_ROUTER_SURE_MARGIN`, `LAWTION_ROUTER_ACCEPT_P` | `0.85` / `0.30` / `0.60` | When the intent model counts as sure, and what is accepted with no key (§8.1); unused until the model is trained | [BUILT] |
@@ -1077,6 +1083,8 @@ Never lower eval accuracy without saying so in the PR.
 | D51 | 2026-12-10 | LLM timeouts per call site: 2 s for `/api/understand` and voice corrections, the Gemini backup inside the same 2 s; `/api/drafts/extract` and translation keep their longer timeout | The mic must answer fast; slower calls that succeed today shouldn't start failing | One 2 s timeout everywhere |
 | D52 | 2026-12-10 | One model variable per STT engine, with `LAWTION_STT_MODEL` as the fallback for `LAWTION_STT_PROVIDER` | With an engine per language, one shared variable would send a Whisper model name to Sarvam | One shared `LAWTION_STT_MODEL` |
 | D53 | 2026-12-10 | When matching finds no confident case, reload the workspace context once and rematch | The cache is per instance; this finds a newly saved case without a database change | A `data_version` column now (needs a migration) |
+| D54 | 2026-12-10 | A live speech engine that fails is replaced within the session: the next in the chain gets the audio from the start, held in memory only | The lawyer shouldn't have to speak twice; replaces D27's batch re-read of a failed final | Sending the error and falling back to the phone; a batch call per backup vendor |
+| D55 | 2026-12-10 | Inside the mic's 2 s, the main LLM gets 60% of the time and the backup the rest; a quick failure hands over at once | A slow main must still leave the backup time to answer | An equal split; running both at once (twice the cost and data sent) |
 
 ### Proposed (not yet signed off: hosting, database, money, sessions, push and UPI; discuss before building on them)
 | # | Date | Proposal | Why | Alternatives considered |
@@ -1172,11 +1180,12 @@ Court visits (Chennai family court and a magistrate court, 15 minutes with 2–3
 
 ## 23. Open questions
 - [ ] Should the UPI fee line be on by default in client messages, or turned on per case?
-- [ ] Do Saaras v4 keyterms work on its realtime socket? What script does Scribe write for Tanglish and Hinglish, and Saaras for Tamil in each mode?
+- [ ] What script does Scribe write for Tanglish and Hinglish, and Saaras for Tamil in each mode? (Saaras v4 keyterms do work on its realtime socket, §7.4.)
+- [ ] Does Saaras realtime accept a replayed session faster than real time (D54)? What are Scribe's keyterm limits?
 - [ ] Does ElevenLabs' India data residency need an enterprise plan?
 - [ ] Railway: confirm on its own pages that Hobby has no backups, the storage price, and encryption at rest for volumes and backups.
 - [ ] Does Groq cache our static prompt prefix for GPT-OSS? Did its prices change on 1 Dec 2026?
-- [ ] How strict is Gemini's OpenAI-compatible `json_schema`, and its time to first token on short prompts?
+- [ ] How strict is Gemini's OpenAI-compatible `json_schema`, and its time to first token on short prompts? Does 3.5 Flash-Lite accept `reasoning_effort: minimal` (documented for 3.1 Flash-Lite and 3 Flash)?
 - [ ] What should the evening check time default to for district courts (19:00 assumed)?
 - [ ] Native speaker review of the Tamil and Hindi templates.
 - [ ] Court visits: how lawyers note dates today, what they missed last month, how clients hear updates, how fees are tracked.

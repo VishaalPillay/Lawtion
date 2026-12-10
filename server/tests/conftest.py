@@ -69,8 +69,9 @@ def test_engine() -> Iterator[AsyncEngine]:
 
 @pytest.fixture
 def settings() -> Settings:
-    # No keys: the zero-key path is the one that must always work.
-    return Settings(env="test", sarvam_api_key=None, openai_api_key=None, gemini_api_key=None)
+    # No keys and no local .env: the zero-key path is the one that must always work, and a
+    # developer's real keys must never reach a test.
+    return Settings(_env_file=None, env="test")  # pyright: ignore[reportCallIssue]
 
 
 @pytest.fixture

@@ -171,7 +171,9 @@ class FakeLlm:
         self.payload = payload
         self.calls = 0
 
-    async def complete_json(self, *, system: str, user: str, schema: dict[str, object]) -> str:
+    async def complete_json(
+        self, *, system: str, user: str, schema: dict[str, object], **_: object
+    ) -> str:
         self.calls += 1
         if isinstance(self.payload, str):
             return self.payload
