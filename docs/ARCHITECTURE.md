@@ -632,7 +632,7 @@ Training data follows D19: ~400 generated, judge-checked fictional examples per 
 | 8 | 1k / 530 | native court vocabulary (ஜாமீன், வாய்தா, जमानत, पेशी …); predictions as advice |
 | 9 | 42 | "do we have a chance" as advice; "give me the update" as case status |
 
-Also new in round 3: a word-count band in the model input (`route.length_mark`), chosen on dev2 over the alternatives. **Targets still open:** Tamil question type 93%; the router change (§8.1, no key: a question needs a cue, a sure model or advice) took the blind set's wrong cards through the router from 3 to 0 and the hold-out's from 7 to 3.
+Also new in round 3: a word-count band in the model input (`route.length_mark`), chosen on dev2 over the alternatives. **Targets still open:** Tamil question type 93%. The router change in §8.1 (no key: a question needs a cue, a sure model or advice) took the blind set's wrong cards through the router from 3 to 0 and the hold-out's from 7 to 3.
 
 **Learning from use, privacy-safe:** confirmed writes record the router's intent, confidence, source (rules/model/llm), whether the lawyer overrode it, the STT engine and stage durations. Only **counts** are used (e.g. "Hinglish payments often misrouted"); developers turn them into new fictional test lines by hand. Real transcripts never go into `fixtures/` or training.
 
