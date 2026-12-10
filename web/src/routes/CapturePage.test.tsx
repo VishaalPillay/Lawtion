@@ -9,6 +9,7 @@ import {
 } from "@tanstack/react-router";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { useCaptureStore } from "@/features/capture/store";
 import { CapturePage } from "./CapturePage";
 
 // No signal: fetch can't connect, so it throws a TypeError.
@@ -16,7 +17,7 @@ const extract = vi.fn();
 vi.mock("@/lib/api/queries", async (original) => ({
   ...(await original<typeof import("@/lib/api/queries")>()),
   useCapabilities: () => ({ data: undefined }),
-  useExtractDraft: () => ({ mutateAsync: extract }),
+  useUnderstand: () => ({ mutateAsync: extract }),
 }));
 const queueUpdate = vi.fn().mockResolvedValue("kept-1");
 vi.mock("@/lib/offline/outbox", () => ({
@@ -58,7 +59,7 @@ describe("Capture with no signal", () => {
   it("keeps the words on the phone instead of losing them", async () => {
     extract.mockRejectedValue(new TypeError("Failed to fetch"));
     renderCapture();
-    fireEvent.change(await screen.findByLabelText("Hearing update"), {
+    fireEvent.change(await screen.findByLabelText("What to note or ask"), {
       target: { value: "Ramesh versus Suresh adjourned to 18 January" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Understand it" }));
@@ -71,9 +72,9 @@ describe("Capture with no signal", () => {
   });
 
   it("shows the server's error when the server answered, and keeps nothing", async () => {
-    extract.mockRejectedValue(new Error("Could not reach LAWTION to understand the update"));
+    extract.mockRejectedValue(new Error("Could not reach LAWTION to understand that"));
     renderCapture();
-    fireEvent.change(await screen.findByLabelText("Hearing update"), {
+    fireEvent.change(await screen.findByLabelText("What to note or ask"), {
       target: { value: "Ramesh versus Suresh adjourned" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Understand it" }));
@@ -84,12 +85,94 @@ describe("Capture with no signal", () => {
   it("keeps the words straight away when the phone says it's offline", async () => {
     const online = vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
     renderCapture();
-    fireEvent.change(await screen.findByLabelText("Hearing update"), {
+    fireEvent.change(await screen.findByLabelText("What to note or ask"), {
       target: { value: "Ramesh versus Suresh adjourned to 18 January" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Understand it" }));
     expect(await screen.findByRole("heading", { name: "Kept on this phone." })).toBeInTheDocument();
     expect(extract).not.toHaveBeenCalled();
     online.mockRestore();
+  });
+});
+
+describe("The one mic's result screens", () => {
+  beforeEach(() => {
+    extract.mockReset();
+    useCaptureStore.getState().reset(); // the store outlives each render
+  });
+
+  const ask = async (words: string) => {
+    renderCapture();
+    fireEvent.change(await screen.findByLabelText("What to note or ask"), {
+      target: { value: words },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Understand it" }));
+  };
+
+  it("sends typed words to the one mic as English", async () => {
+    extract.mockResolvedValue({
+      intent: "question",
+      confidence: 0.9,
+      source: "rules",
+      ai_pending: false,
+      answer: { answer_text: "Nothing is listed.", items: [], speech_lang: "en" },
+    });
+    await ask("naalaikku enna case");
+    await screen.findByRole("heading", { name: "From your diary" });
+    expect(extract).toHaveBeenCalledWith({ transcript: "naalaikku enna case", language: "en" });
+  });
+
+  it("answers a question from the diary, with the cases it names", async () => {
+    extract.mockResolvedValue({
+      intent: "question",
+      confidence: 0.9,
+      source: "rules",
+      ai_pending: false,
+      answer: {
+        answer_text: "1 case on Friday 11 December 2026: Ramesh vs Suresh (Hall 4).",
+        items: [{ title: "Ramesh vs Suresh", detail: "Hall 4", on_date: "2026-12-11" }],
+        speech_lang: "en",
+      },
+    });
+    await ask("What do I have tomorrow?");
+    expect(await screen.findByRole("region", { name: "Answer" })).toHaveTextContent(
+      "1 case on Friday 11 December 2026",
+    );
+    expect(screen.getByText("Friday, 11 December 2026 · Hall 4")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Ask something else/ })).toBeInTheDocument();
+  });
+
+  it("asks which one when unclear, then opens the picked card unsaved", async () => {
+    const draft = { transcript: "Murugan 2,000", amount_paise: { value: 200_000, status: "ok" } };
+    extract.mockResolvedValue({
+      intent: "unclear",
+      confidence: 0.4,
+      source: "rules",
+      ai_pending: false,
+      choices: [
+        { intent: "payment", label: "A payment from Murugan", draft },
+        { intent: "new_case", label: "A new case", draft: { transcript: "Murugan 2,000" } },
+      ],
+    });
+    await ask("Murugan 2,000");
+    expect(await screen.findByRole("heading", { name: "Which did you mean?" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "A payment from Murugan" }));
+    expect(await screen.findByRole("heading", { name: "Payment" })).toBeInTheDocument();
+    expect(screen.getByText("₹2,000")).toBeInTheDocument();
+    expect(screen.getByText(/Nothing has been saved/)).toBeInTheDocument();
+  });
+
+  it("shows a new case with nothing read as plainly not read, not saved", async () => {
+    extract.mockResolvedValue({
+      intent: "new_case",
+      confidence: 0.8,
+      source: "rules",
+      ai_pending: false,
+      new_case: { transcript: "New case for Murugan" },
+    });
+    await ask("New case for Murugan");
+    expect(await screen.findByRole("heading", { name: "New case" })).toBeInTheDocument();
+    expect(screen.getByText(/Couldn't read the details/)).toBeInTheDocument();
+    expect(screen.getByText("Not filed yet")).toBeInTheDocument();
   });
 });
