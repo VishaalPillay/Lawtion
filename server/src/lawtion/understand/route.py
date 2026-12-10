@@ -26,7 +26,7 @@ from uuid import UUID
 
 import structlog
 
-from lawtion.domain.schemas import Intent, UnderstandSource
+from lawtion.domain.schemas import Intent, QueryType, UnderstandSource
 from lawtion.extraction import classifier
 from lawtion.extraction.dates import find_dates
 from lawtion.extraction.lexicon import NEXT_DATE_CUES, OUTCOME_PATTERNS
@@ -204,6 +204,12 @@ class Route:
     flags: tuple[str, ...] = ()
 
 
+def _asks_for_advice(view: AnalysisView) -> bool:
+    from lawtion.understand.extract.question import query_type  # it imports this module
+
+    return query_type(view) is QueryType.advice
+
+
 def buttons_for(
     candidates: Sequence[Intent], *, amount: bool, case_id: UUID | None
 ) -> tuple[Intent, ...]:
@@ -256,9 +262,18 @@ def route(
     ):
         return decided(guess, p, UnderstandSource.model)
     if guess and not ai_available:
-        if guess is Intent.question or candidates == [Intent.question]:
+        sure = p >= thresholds.sure_p and margin >= thresholds.sure_margin
+        # A question goes straight to its answer only with a question cue, a sure model, or
+        # advice (always refused): a fragment like "next date" gets the two buttons instead.
+        if candidates == [Intent.question] or (
+            guess is Intent.question and (sure or _asks_for_advice(view))
+        ):
             return decided(Intent.question, p, UnderstandSource.model)
-        if p >= thresholds.accept_p and candidates in ([], [guess]):
+        if (
+            guess is not Intent.question
+            and p >= thresholds.accept_p
+            and candidates in ([], [guess])
+        ):
             words = guess.value.replace("_", " ")
             return decided(guess, p, UnderstandSource.model, f"Read as {words}: change if not.")
     guesses = [*candidates]
