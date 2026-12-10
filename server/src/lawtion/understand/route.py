@@ -179,7 +179,15 @@ def model_input(view: AnalysisView) -> str:
         "xquestionx": cues.question,
         "xnewcasex": cues.new_case or cues.intake_word,
     }
-    return " ".join([view.latin, *(m for m, on in marks.items() if on)])
+    return " ".join([view.latin, *(m for m, on in marks.items() if on), length_mark(view.latin)])
+
+
+def length_mark(text: str) -> str:
+    """How many words, in five bands: "next date" (a fragment) reads differently from a
+    sentence that happens to contain it. Both trained models depend on it (§8.8)."""
+    n = len(text.split())
+    band = "1" if n <= 1 else "2" if n == 2 else "3" if n == 3 else "4to6" if n <= 6 else "7up"
+    return f"xlen{band}x"
 
 
 # --- Decision ---------------------------------------------------------------------------
