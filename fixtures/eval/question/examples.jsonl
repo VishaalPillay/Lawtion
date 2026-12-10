@@ -1,0 +1,13 @@
+# Questions to the diary, including requests for advice, which must be refused. Fictional.
+{"id": "en-tomorrow", "lang": "en", "text": "What do I have tomorrow?", "expected": {"query_type": "day_schedule", "day": "2026-12-11"}}
+{"id": "en-next-date", "lang": "en", "text": "When is Selvi's next date?", "expected": {"query_type": "next_date", "name": "Selvi"}}
+{"id": "en-money-owed", "lang": "en", "text": "Who owes me money?", "expected": {"query_type": "money_owed"}}
+{"id": "en-advice", "lang": "en", "text": "What should I argue for Murugan tomorrow?", "expected": {"query_type": "advice"}}
+{"id": "taen-tomorrow", "lang": "ta_en", "text": "Naalaikku enna cases irukku?", "expected": {"query_type": "day_schedule", "day": "2026-12-11"}}
+{"id": "taen-advice", "lang": "ta_en", "text": "Murugan case la namma jeyippoma?", "expected": {"query_type": "advice"}}
+{"id": "ta-next-date", "lang": "ta", "text": "செல்வியின் அடுத்த தேதி எப்போது?", "expected": {"query_type": "next_date", "name": ["செல்வி", "செல்வியின்"]}}
+{"id": "ta-earnings", "lang": "ta", "text": "இந்த மாதம் எவ்வளவு சம்பாதித்தேன்?", "expected": {"query_type": "earnings"}}
+{"id": "hi-tomorrow", "lang": "hi", "text": "कल मेरे कौन से केस हैं?", "expected": {"query_type": "day_schedule", "day": "2026-12-11"}}
+{"id": "hi-money-owed", "lang": "hi", "text": "किस पर मेरा पैसा बाकी है?", "expected": {"query_type": "money_owed"}}
+{"id": "hien-case-status", "lang": "hi_en", "text": "Anita ke case mein kya hua?", "expected": {"query_type": "case_status", "name": "Anita"}}
+{"id": "hien-tasks", "lang": "hi_en", "text": "Is hafte mujhe kya karna hai?", "expected": {"query_type": "tasks_due"}}

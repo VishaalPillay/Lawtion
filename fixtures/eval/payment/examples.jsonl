@@ -1,0 +1,12 @@
+# A payment received. Money is in rupees. A field not listed must stay empty. Fictional.
+{"id": "en-upi", "lang": "en", "text": "Murugan paid 2,000 by UPI", "expected": {"client_name": "Murugan", "amount": 2000, "method": "upi"}}
+{"id": "en-cash-yesterday", "lang": "en", "text": "Received 5000 cash from Selvi yesterday", "expected": {"client_name": "Selvi", "amount": 5000, "method": "cash", "occurred_on": "2026-12-09"}}
+{"id": "en-cheque", "lang": "en", "text": "Kumar gave a cheque for 12,500", "expected": {"client_name": "Kumar", "amount": 12500, "method": "cheque"}}
+{"id": "en-number-words", "lang": "en", "text": "Anita sent fifteen hundred to my bank account", "expected": {"client_name": "Anita", "amount": 1500, "method": "bank"}}
+{"id": "en-amount-not-said", "lang": "en", "text": "Joseph paid part of his fee", "expected": {"client_name": "Joseph"}}
+{"id": "taen-gpay", "lang": "ta_en", "text": "Ramesh 3,000 rupees GPay pannitaaru", "expected": {"client_name": "Ramesh", "amount": 3000, "method": "upi"}}
+{"id": "taen-received-cash", "lang": "ta_en", "text": "Lakshmi kitta irundhu 1,000 cash vaanginen", "expected": {"client_name": "Lakshmi", "amount": 1000, "method": "cash"}}
+{"id": "ta-cash", "lang": "ta", "text": "முருகன் இரண்டாயிரம் ரூபாய் ரொக்கமாக கொடுத்தார்", "expected": {"client_name": "முருகன்", "amount": 2000, "method": "cash"}}
+{"id": "hi-cash", "lang": "hi", "text": "सुनीता ने 2500 रुपये नकद दिए", "expected": {"client_name": "सुनीता", "amount": 2500, "method": "cash"}}
+{"id": "hien-dedh-hazaar", "lang": "hi_en", "text": "Imran ne dedh hazaar UPI kiya", "expected": {"client_name": "Imran", "amount": 1500, "method": "upi"}}
+{"id": "hien-received", "lang": "hi_en", "text": "Pooja se 4000 rupaye mile", "expected": {"client_name": "Pooja", "amount": 4000}}

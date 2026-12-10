@@ -4,6 +4,7 @@ transcript: >-
   Rajesh vs Ganesan case la judge adjourn pannitaanga, next date January 20.
   Client kitta Aadhaar copy kondu vara sollanum.
 input_language: ta
+lang: ta_en
 today: 2026-12-03
 expected:
   case_title: Rajesh vs Ganesan
