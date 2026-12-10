@@ -653,6 +653,13 @@ Also new in round 3: a word-count band in the model input (`route.length_mark`),
 | 12 | +2 lines net, engine type 273 → 274 | Kept |
 | 13 (time of day, what to bring) | engine type 274 → 271, hold-out −2; the blind3 gain came from a pattern read off blind3 | **Rejected** |
 
+**How big is noise?** The same question data trained with five random orders (`--seed`) moves blind3 by up to 4 lines (97.2–99.4%), blind4 by 2 (95.1–96.0%), blind2 by 2 and blind by 1. **A gain of 1–3 lines on one set is noise**, so round 12's "+2" is noise, and so is part of the case against round 13. The large changes are well above it: the length-band fix (blind2 wrong cards 7 → 0) and the router change in §8.1 (blind4 88.0% → 96.4%). From now on, a round needs a gain larger than the seed spread on the clean sets to count.
+
+Also tried on 2026-12-10, no gain, not shipped:
+- Averaging the weights of the five seed models (one linear model, same speed): every set within noise; the file grows 1.6 → 2.1 MB.
+- Raising the question model's own threshold (`MODEL_MIN_P` 0.6 → 0.7–0.85, so the rules decide more): worse on every set including blind4 (94.7% → 94.2%). Below 0.85 the model is right only about half the time, but the rules are right less often.
+- Calibration check: on blind4 the "sure" band (p ≥ 0.85, margin ≥ 0.3) is right 238/242 for intent and 208/211 for question type, which supports trusting a sure model in §8.1.
+
 **Learning from use, privacy-safe:** confirmed writes record the router's intent, confidence, source (rules/model/llm), whether the lawyer overrode it, the STT engine and stage durations. Only **counts** are used (e.g. "Hinglish payments often misrouted"); developers turn them into new fictional test lines by hand. Real transcripts never go into `fixtures/` or training.
 
 ---

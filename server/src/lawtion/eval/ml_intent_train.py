@@ -376,7 +376,14 @@ def hearing_regressions(model: LinearModel) -> None:
 
 
 def run(
-    kind: str, compare: bool, save: bool, do_sweep: bool, aug: bool, show: bool, min_count: int
+    kind: str,
+    compare: bool,
+    save: bool,
+    do_sweep: bool,
+    aug: bool,
+    show: bool,
+    min_count: int,
+    seed: int | None = None,
 ) -> None:
     labels = INTENT_LABELS if kind == "intent" else QUESTION_LABELS
     name = "intent" if kind == "intent" else "question_type"
@@ -392,7 +399,7 @@ def run(
     train = drop_near_holdout(raw, held)
     dropped = len(raw) - len(train)
     if aug:
-        train = augment(train)
+        train = augment(train) if seed is None else augment(train, seed)
     counts = Counter(e.lang for e in train)
     print(
         f"{kind}: {len(train)} training lines ({len(raw)} written, "
@@ -404,6 +411,8 @@ def run(
     print("  per language: " + ", ".join(f"{g} {counts[g]}" for g in LANGS))
 
     kw: dict[str, float] = dict(CHOSEN)  # the sweep's pick on dev (2026-12-10)
+    if seed is not None:
+        kw["seed"] = seed  # to see how much a score moves from the random order alone
     if min_count:
         kw["min_count"] = min_count  # fewer rare features: a smaller file
     if do_sweep:
@@ -466,9 +475,12 @@ def main() -> None:
     p.add_argument("--show-misses", action="store_true", help="print dev mistakes")
     p.add_argument("--min-count", type=int, default=0, help="drop rarer features")
     p.add_argument("--no-save", action="store_true")
+    p.add_argument(
+        "--seed", type=int, help="another random order (check score noise; use --no-save)"
+    )
     a = p.parse_args()
     for kind in ("intent", "question") if a.kind == "both" else (a.kind,):
-        run(kind, a.compare, not a.no_save, a.sweep, a.augment, a.show_misses, a.min_count)
+        run(kind, a.compare, not a.no_save, a.sweep, a.augment, a.show_misses, a.min_count, a.seed)
 
 
 if __name__ == "__main__":
