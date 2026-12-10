@@ -342,7 +342,9 @@ def misses(proba: Proba, examples: list[Example], limit: int = 40) -> None:
             shown += 1
 
 
-def run(kind: str, compare: bool, save: bool, do_sweep: bool, aug: bool, show: bool) -> None:
+def run(
+    kind: str, compare: bool, save: bool, do_sweep: bool, aug: bool, show: bool, min_count: int
+) -> None:
     labels = INTENT_LABELS if kind == "intent" else QUESTION_LABELS
     name = "intent" if kind == "intent" else "question_type"
     holdout = load_holdout(kind)
@@ -360,6 +362,8 @@ def run(kind: str, compare: bool, save: bool, do_sweep: bool, aug: bool, show: b
     print("  per language: " + ", ".join(f"{g} {counts[g]}" for g in LANGS))
 
     kw: dict[str, float] = dict(CHOSEN)  # the sweep's pick on dev (2026-12-10)
+    if min_count:
+        kw["min_count"] = min_count  # fewer rare features: a smaller file
     if do_sweep:
         print("  sweep on dev:")
         kw = sweep(name, train, labels, dev)
@@ -409,10 +413,11 @@ def main() -> None:
     p.add_argument("--sweep", action="store_true", help="choose settings on dev")
     p.add_argument("--augment", action="store_true", help="add noisy speech-to-text copies")
     p.add_argument("--show-misses", action="store_true", help="print dev mistakes")
+    p.add_argument("--min-count", type=int, default=0, help="drop rarer features")
     p.add_argument("--no-save", action="store_true")
     a = p.parse_args()
     for kind in ("intent", "question") if a.kind == "both" else (a.kind,):
-        run(kind, a.compare, not a.no_save, a.sweep, a.augment, a.show_misses)
+        run(kind, a.compare, not a.no_save, a.sweep, a.augment, a.show_misses, a.min_count)
 
 
 if __name__ == "__main__":
