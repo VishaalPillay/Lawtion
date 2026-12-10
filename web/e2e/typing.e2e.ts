@@ -35,7 +35,11 @@ test("type an update, confirm, save, draft the client message", async ({ page })
   await expect(page.getByText(/WhatsApp opened with the message/)).toBeVisible();
   await page.goto("/cases");
   await page.getByLabel("Search cases").fill("412"); // its next date is in 2027 now
-  await page.getByText("Ramesh vs Suresh").first().click();
+  // The file cover writes the parties on two pen lines; the link carries the case's name.
+  await page
+    .getByRole("link", { name: /Ramesh vs Suresh/ })
+    .first()
+    .click();
   await expect(page.getByText("Update shared with client")).toHaveCount(2); // seeded + this one
 
   await page.goto("/tasks");
