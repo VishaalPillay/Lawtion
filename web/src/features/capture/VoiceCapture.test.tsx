@@ -44,7 +44,10 @@ describe("VoiceCapture", () => {
     fireEvent.click(screen.getByRole("button", { name: "Start speaking" }));
     expect(screen.getByRole("heading", { name: "Listening" })).toBeInTheDocument();
     act(() => events?.onPartial("Ramesh versus Suresh adjourned"));
-    expect(screen.getByText("Ramesh versus Suresh adjourned")).toBeInTheDocument();
+    // The newest word is drawn apart in ember, so read the whole of what was heard.
+    expect(screen.getByLabelText("What you said")).toHaveTextContent(
+      "Ramesh versus Suresh adjourned",
+    );
     fireEvent.click(screen.getByRole("button", { name: "Stop and check" }));
     expect(stop).toHaveBeenCalledOnce();
     act(() => events?.onEnd({ transcript: "Ramesh versus Suresh adjourned", reason: "tap" }));
