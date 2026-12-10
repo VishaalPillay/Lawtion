@@ -496,6 +496,7 @@ The old `lang` values (`en-IN`, `ta-IN`, `codemix`) stay accepted and map to `en
   - **Logging:** requests are logged by default; `enable_logging=false` (zero retention) is enterprise only, so we leave it.
   - **India data residency** (`api.in.residency.elevenlabs.io`) is **Enterprise only**, and it is a separate account with its own key. On our plan, audio is processed outside India. This is one more reason to prefer Sarvam if quality is close.
   - The API key needs the **Speech to Text** permission: a key restricted to other endpoints gets `missing_permissions`.
+  - **Tried on a key (batch API, an English TTS clip, 2026-12-10):** without keyterms, "Murugan" came back as "Morrigan"; with `Murugan` and `Selvam` as keyterms the whole line was right, and the date came back as digits ("the 14th of January"). The realtime socket is still to try.
 - **Unknown until tested on a real voice:** the script Scribe writes for Tanglish/Hinglish (with `secondary_languages=en`), whether it writes numbers as digits, and its latency to the final; whether Saaras realtime returns numbers as digits (its docs show this only for non-realtime examples) and accepts replayed audio faster than real time. The engine must handle native script whatever comes back (§8.7).
 
 ---
