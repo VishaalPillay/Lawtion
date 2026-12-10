@@ -50,6 +50,13 @@ def test_a_named_model_and_spaced_keyterms_go_in_the_url() -> None:
     assert q["keyterms"] == ["Selvi Murugan"]
 
 
+def test_multilang_mode_is_sent_for_code_mix_only_when_switched_on() -> None:
+    assert "multilang_mode" not in query(InputLanguage.ta_en)
+    assert query(InputLanguage.ta_en, multilang=True)["multilang_mode"] == ["true"]
+    assert query(InputLanguage.hi_en, multilang=True)["multilang_mode"] == ["true"]
+    assert "multilang_mode" not in query(InputLanguage.ta, multilang=True)
+
+
 class QuietSocket:
     """Answers the audio with one committed line, then never says anything again."""
 

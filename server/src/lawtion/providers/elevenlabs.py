@@ -69,7 +69,11 @@ KEY_ERRORS = {"auth_error"}
 
 
 def realtime_url(
-    language: InputLanguage, *, model: str | None = None, keyterms: Sequence[str] = ()
+    language: InputLanguage,
+    *,
+    model: str | None = None,
+    keyterms: Sequence[str] = (),
+    multilang: bool = False,
 ) -> str:
     code, others = REALTIME_LANGS[language]
     params: list[tuple[str, str]] = [
@@ -79,6 +83,8 @@ def realtime_url(
         ("language_code", code),
     ]
     params += [("secondary_languages", other) for other in others]
+    if multilang and others:  # code-mixed input languages only
+        params.append(("multilang_mode", "true"))
     terms = trim_keyterms(keyterms, count=KEYTERMS_MAX, chars=KEYTERM_CHARS)
     params += [("keyterms", term) for term in terms]
     return f"{REALTIME_WS}?{urlencode(params, quote_via=quote)}"
@@ -186,15 +192,23 @@ class ElevenLabsStreamingStt:
     ready = True
 
     def __init__(
-        self, api_key: str, *, model: str | None = None, connect: Connect = websocket_connect
+        self,
+        api_key: str,
+        *,
+        model: str | None = None,
+        multilang: bool = False,
+        connect: Connect = websocket_connect,
     ) -> None:
         self._key, self._model, self._connect = api_key, model, connect
+        self._multilang = multilang
 
     @asynccontextmanager
     async def open(
         self, language: InputLanguage, *, keyterms: Sequence[str] = ()
     ) -> AsyncIterator[SttSession]:
-        url = realtime_url(language, model=self._model, keyterms=keyterms)
+        url = realtime_url(
+            language, model=self._model, keyterms=keyterms, multilang=self._multilang
+        )
         try:
             connection = self._connect(url, {"xi-api-key": self._key})
             socket = await connection.__aenter__()
