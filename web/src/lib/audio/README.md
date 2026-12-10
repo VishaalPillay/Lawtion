@@ -21,16 +21,25 @@ keeps it going. Typing is always one tap away on every screen.
 - The worklet output goes through a muted gain to the destination so every browser keeps
   pulling it; nothing is played back.
 
-## `WS /ws/stt` protocol (proposed, for workstream B's relay to match)
+## `WS /ws/stt` protocol (server: `server/src/lawtion/api/stt.py`, `speech/relay.py`)
 
 ```
-connect   /ws/stt?lang=en-IN|ta-IN|codemix&sample_rate=16000
+connect   /ws/stt?lang=en|ta|ta_en|hi|hi_en&sample_rate=16000   (or en-IN|ta-IN|codemix)
 client →  binary: Int16 little-endian mono PCM, 16 kHz, 100 ms (1,600 samples) per frame
 client →  text:   {"type":"stop"} when the lawyer stops; no more audio after it
 server →  text:   {"type":"partial","text":"…"}   the whole transcript so far, any number of times
-server →  text:   {"type":"final","text":"…"}     exactly once, then the server closes
+server →  text:   {"type":"final","text":"…"}     exactly once
+server →  text:   {"type":"understood","result":…}  input-language values only: what the words
+                  meant, from rules (the POST /api/understand body), right after the final
+server →  text:   {"type":"patch","changed":…,"result":…}  at most once, if the AI check changed it
 server →  text:   {"type":"error","message":"…"}  then close
 ```
+
+The one mic (`VoiceCapture`) connects with an input language (`startListening(…, { understand:
+true })`) and keeps the socket open after the final: `onEnd` carries an `Understanding`
+(`first`: the rules reading, `last`: after the AI check). If no `understood` comes within 3 s
+the page asks `POST /api/understand` instead; a patch is waited for up to 5 s. Voice fixes on
+the confirm card use the older values, so the server doesn't read words it would throw away.
 
 The client queues audio until the socket opens and keeps the last partial if the final never
 arrives (4 s timeout). If the stream fails before any words come back (the relay isn't there,
