@@ -106,7 +106,7 @@ Prerequisites: Docker, Node 24 LTS (`.nvmrc`), pnpm 12 (`npm i -g pnpm@12.23.0`)
 | New migration | `cd server && uv run alembic revision --autogenerate -m "..."`, then review it |
 | Server checks | DB up, then `cd server && uv run ruff format . && uv run ruff check . && uv run pyright && uv run pytest` (API tests use their own `lawtion_test` database) |
 | Web checks | `cd web && pnpm lint && pnpm typecheck && pnpm test && pnpm build` |
-| Eval | `cd server && uv run lawtion-eval` |
+| Eval | `cd server && uv run lawtion-eval` (`--set intent\|intake\|payment\|question` for the one mic) |
 | Phone testing over HTTPS | `cloudflared tunnel --url http://localhost:5173` (the mic needs HTTPS) |
 
 CI (`.github/workflows/ci.yml`) runs all of the above plus `alembic check`, a contract-drift check on `web/src/lib/api/`, Playwright e2e and a Docker build.
@@ -119,10 +119,11 @@ CI (`.github/workflows/ci.yml`) runs all of the above plus `alembic check`, a co
 - Speech: `WS /ws/stt` over `StreamingSttProvider` (Sarvam realtime or Groq Whisper re-read, diary names as keyterms), an engine per input language (`LAWTION_STT_ROUTE`) with failover to the next, `POST /api/stt`; Web Speech and typing without a key. How to add an adapter: `server/src/lawtion/providers/README.md`
 - LLM: one client per vendor kept open, schema name and strict mode per call, a backup vendor (`LAWTION_LLM_FALLBACK`), a 2 s budget for the mic and voice corrections (D51)
 - Diary API on Postgres (cases, hearings, tasks, briefing, whole diary in one call, workspace consent and delete), demo session seeded from `fixtures/seed/demo.yaml`
-- **The one mic's engine, server side** (`understand/`, ARCHITECTURE §8.7): `POST /api/understand` and `/ws/stt` `understood`/`patch` for the new `lang` values; rule router (temporary, D50); the hearing path as above; payment and new-case cards filled only by the AI (all `missing` without a key); questions answered for a day's list and a case's next date, in English; workspace context cache. The web app does not call any of it yet
+- **The one mic's engine, server side** (`understand/`, ARCHITECTURE §8.7): `POST /api/understand` and `/ws/stt` `understood`/`patch` for the new `lang` values; rule router (temporary, D50) with drop-in slots for the trained intent and question-type models (`extraction/models/intent.json`, `question_type.json`; see the docstrings in `understand/route.py` and `understand/extract/question.py`); the hearing path as above; payment and new-case cards filled only by the AI (all `missing` without a key); questions answered for a day's list and a case's next date, in English; workspace context cache. The web app does not call any of it yet
+- Eval for the one mic: `lawtion-eval --set intent|intake|payment|question` (per input language, `--ai` compares), a few example lines each, no gates; rules alone read little of intake, payments or non-English questions yet. Format: `fixtures/eval/README.md`
 - Web: Today, Cases, case detail, Tasks, Briefing (read aloud), Settings; offline outbox; PWA install; Playwright e2e on Pixel 7 and iPhone 14 sizes
 
-**Next (agreed, ARCHITECTURE §8 and §21):** the ElevenLabs adapter (a stub today); trying Sarvam streaming, strict mode and the Gemini backup on live keys; rules for intake, payments and the other questions; the intent and question models; the Tamil and Hindi tables; the `preview` event; new eval sets; the result screens for each intent.
+**Next (agreed, ARCHITECTURE §8 and §21):** the ElevenLabs adapter (a stub today); trying Sarvam streaming, strict mode and the Gemini backup on live keys; rules for intake, payments and the other questions; the intent and question models; the Tamil and Hindi tables; the `preview` event; growing the new eval sets to their gate sizes; the result screens for each intent.
 
 **Proposed, not signed off:** Railway hosting, database changes (ledger, sessions, action log, push), web push, the UPI page (ARCHITECTURE §20).
 

@@ -4,6 +4,7 @@ transcript: >-
   Karthika versus Ramesh Babu, agli tareekh 19 January di hai, matter adjourn ho gaya.
   Client ko property tax receipt lana hai.
 input_language: hi
+lang: hi_en
 today: 2026-12-18
 expected:
   case_title: Karthika vs Ramesh Babu

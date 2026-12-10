@@ -1,0 +1,14 @@
+# Which of the four things was meant ("unclear": ask with two buttons). Fictional.
+{"id": "en-payment", "lang": "en", "text": "Murugan paid 2,000 by UPI", "intent": "payment"}
+{"id": "en-duty-with-money", "lang": "en", "text": "Client to bring 2,000 for the clerk, posted to 14th January", "intent": "hearing_update"}
+{"id": "en-asks-about-payment", "lang": "en", "text": "Did Murugan pay this month?", "intent": "question"}
+{"id": "en-new-date", "lang": "en", "text": "New date for Murugan is 20th January", "intent": "hearing_update"}
+{"id": "en-name-only", "lang": "en", "text": "Selvi file", "intent": "unclear"}
+{"id": "ta-adjourned", "lang": "ta", "text": "செல்வி வழக்கு ஜனவரி 14ஆம் தேதிக்கு ஒத்திவைக்கப்பட்டது", "intent": "hearing_update"}
+{"id": "ta-payment", "lang": "ta", "text": "முருகன் இரண்டாயிரம் ரூபாய் கொடுத்தார்", "intent": "payment"}
+{"id": "taen-intake-with-money", "lang": "ta_en", "text": "Pudhu client Kumar, divorce case, advance 5,000 rupees kuduthaar", "intent": "new_case"}
+{"id": "taen-tomorrow", "lang": "ta_en", "text": "Naalaikku enna cases irukku?", "intent": "question"}
+{"id": "hi-tomorrow", "lang": "hi", "text": "कल मेरे कौन से केस हैं?", "intent": "question"}
+{"id": "hi-intake", "lang": "hi", "text": "नया क्लाइंट सुनीता वर्मा, पति राजेश वर्मा के खिलाफ तलाक का केस", "intent": "new_case"}
+{"id": "hien-adjourned", "lang": "hi_en", "text": "Anita ka case 20 January ko adjourn ho gaya", "intent": "hearing_update"}
+{"id": "hien-payment", "lang": "hi_en", "text": "Anita ne 3000 cash diya", "intent": "payment"}
