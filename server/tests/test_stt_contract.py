@@ -96,8 +96,8 @@ class ElevenLabsWire:
 
     def audio(self, message: str) -> bytes:
         data = json.loads(message)
-        if data.get("message_type") != "input_audio_chunk":
-            return b""
+        if data.get("message_type") != "input_audio_chunk" or data.get("commit"):
+            return b""  # the final commit carries padding silence, not speech
         return base64.b64decode(data["audio_base_64"])
 
     def is_finish(self, message: str) -> bool:

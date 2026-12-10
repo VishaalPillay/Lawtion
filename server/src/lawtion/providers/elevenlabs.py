@@ -9,12 +9,16 @@ The wire, checked on the official `elevenlabs` Python SDK 2.82.0 (`realtime/scri
   enterprise customers only, so it is left at the vendor's default.
 - Client: `{"message_type": "input_audio_chunk", "audio_base_64": ..., "commit": false,
   "sample_rate": 16000}`. The SDK's own commit sends an empty chunk with `"commit": true`.
-  There is no end message and the server does not close.
+  There is no end message and the server does not close. The live contract
+  (`https://api.elevenlabs.io/speech-to-text-asyncapi.yml`) now allows 100 keyterms and
+  1,000 characters in total, at a 20% price premium; 50 of at most 20 fits both.
 - Server: `session_started`, `partial_transcript{text}`, `committed_transcript{text}`,
   `warning{warning}` (carry on), and errors as their own types (`auth_error`,
   `quota_exceeded`, `rate_limited`, `input_error`, ...), each with an `error` field.
 
-How a session ends: `finish()` sends the commit. With VAD commits on, a committed
+How a session ends: `finish()` sends the commit, with 0.3 s of silence (the server closes the
+session with `commit_throttled` if a commit has less uncommitted audio than that; after
+`finish()` that, or the socket closing, just ends the session). With VAD commits on, a committed
 transcript can also arrive just before ours, so `events()` doesn't stop at the first one:
 it stops once the socket has been quiet for `FINAL_QUIET_S` after a committed transcript, or
 for `TAIL_QUIET_S` if nothing more comes (an empty commit may get no answer). Both numbers
@@ -59,6 +63,7 @@ REALTIME_LANGS: dict[InputLanguage, tuple[str, tuple[str, ...]]] = {
 FINAL_QUIET_S = 0.3  # after a committed transcript that follows `finish()`
 TAIL_QUIET_S = 2.5  # after `finish()` with no committed transcript (below the relay's 10 s)
 _POLL_S = 0.05
+FINAL_SILENCE = bytes(2 * 16000 * 3 // 10)  # 0.3 s of 16 kHz 16-bit silence
 
 KEY_ERRORS = {"auth_error"}
 
@@ -101,7 +106,10 @@ class _ElevenLabsSession:
 
     async def finish(self) -> None:
         self._finished_at = asyncio.get_running_loop().time()
-        await self._send(audio_frame(b"", commit=True))
+        # A commit with under 0.3 s of uncommitted audio closes the session with
+        # `commit_throttled`, which is likely when VAD has just committed on a pause:
+        # the last chunk carries that much silence so the commit always counts.
+        await self._send(audio_frame(FINAL_SILENCE, commit=True))
 
     async def _send(self, message: str) -> None:
         try:
@@ -131,6 +139,10 @@ class _ElevenLabsSession:
                     raw = arrived.result()
                 except StopAsyncIteration:
                     break
+                except Exception:
+                    if self._finished_at is not None:
+                        break  # closed after the last commit: what was heard stands
+                    raise
                 last = loop.time()
                 try:
                     message: dict[str, Any] = json.loads(raw)
@@ -145,6 +157,8 @@ class _ElevenLabsSession:
                     yield SttEvent(str(message.get("text") or ""), committed=True)
                 elif kind == "warning":
                     log.warning("elevenlabs_realtime_warning")  # its text is not ours to log
+                elif kind == "commit_throttled" and self._finished_at is not None:
+                    break  # the server closes after it; nothing more is coming
                 elif "error" in message and kind != "session_started":
                     self._check(str(kind or "unknown"))
         except ProviderError:

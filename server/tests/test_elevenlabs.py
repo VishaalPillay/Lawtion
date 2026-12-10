@@ -1,6 +1,7 @@
 """ElevenLabs details the shared contract test doesn't cover: the URL and how a session ends."""
 
 import asyncio
+import base64
 import json
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -10,6 +11,7 @@ import pytest
 
 from lawtion.domain.schemas import InputLanguage
 from lawtion.providers import elevenlabs
+from lawtion.providers.base import ProviderError
 
 
 def query(language: InputLanguage, **kw: object) -> dict[str, list[str]]:
@@ -84,9 +86,65 @@ async def test_an_unanswered_commit_still_ends_the_session(
             texts.append(event.text)
             await session.finish()  # the line came before the commit; no answer follows
     assert texts == ["Next date Monday."]
-    assert socket.sent[-1] == {
-        "message_type": "input_audio_chunk",
-        "audio_base_64": "",
-        "commit": True,
-        "sample_rate": 16000,
-    }
+    last = socket.sent[-1]
+    assert (last["commit"], last["sample_rate"]) == (True, 16000)
+    assert base64.b64decode(str(last["audio_base_64"])) == bytes(9600)  # 0.3 s of silence
+
+
+class EndingSocket:
+    """One committed line, then the server's ending: a throttled commit or a broken close."""
+
+    def __init__(self, ending: str) -> None:
+        self.ending = ending
+        self.finished = asyncio.Event()
+
+    async def send(self, message: str) -> None:
+        if json.loads(message).get("commit"):
+            self.finished.set()
+
+    def __aiter__(self) -> AsyncIterator[str]:
+        return self._play()
+
+    async def _play(self) -> AsyncIterator[str]:
+        yield json.dumps({"message_type": "committed_transcript", "text": "Posted to Friday."})
+        await self.finished.wait()
+        if self.ending == "throttled":
+            yield json.dumps({"message_type": "commit_throttled", "error": "x"})
+            await asyncio.Event().wait()
+        raise ConnectionError("closed")
+
+
+@pytest.mark.parametrize("ending", ["throttled", "closed"])
+async def test_after_the_last_commit_a_throttle_or_close_just_ends(ending: str) -> None:
+    socket = EndingSocket(ending)
+
+    @asynccontextmanager
+    async def connect(url: str, headers: dict[str, str]) -> AsyncIterator[EndingSocket]:
+        yield socket
+
+    provider = elevenlabs.ElevenLabsStreamingStt("k", connect=connect)
+    texts: list[str] = []
+    async with asyncio.timeout(2), provider.open(InputLanguage.en) as session:
+        await session.send(b"\x00\x01")
+        await session.finish()
+        async for event in session.events():
+            texts.append(event.text)
+    assert texts == ["Posted to Friday."]
+
+
+async def test_a_throttle_before_the_end_is_an_error() -> None:
+    socket = EndingSocket("throttled")
+    socket.finished.set()  # the server plays its ending without our commit
+
+    @asynccontextmanager
+    async def connect(url: str, headers: dict[str, str]) -> AsyncIterator[EndingSocket]:
+        yield socket
+
+    async def listen() -> None:
+        provider = elevenlabs.ElevenLabsStreamingStt("k", connect=connect)
+        async with asyncio.timeout(2), provider.open(InputLanguage.en) as session:
+            async for _ in session.events():
+                pass
+
+    with pytest.raises(ProviderError):
+        await listen()
