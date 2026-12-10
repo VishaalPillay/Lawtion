@@ -59,3 +59,13 @@
 {"lang": "hi_en", "label": "question", "text": "kis section mein complaint daalun?"}
 {"lang": "en", "label": "question", "text": "what point should I take first in Ravi's revision?"}
 {"lang": "en", "label": "question", "text": "what do I ask the witness in cross?"}
+{"lang": "ta", "label": "question", "text": "ராஜா கேஸ்ல எந்த ஆவணத்த முதல்ல காட்டணும்?"}
+{"lang": "ta", "label": "question", "text": "வள்ளி விவாகரத்துல எத பத்தி பேசணும்?"}
+{"lang": "ta", "label": "question", "text": "சொத்து வழக்குல எந்த சாட்சிய முதல்ல கூப்பிடணும்?"}
+{"lang": "ta", "label": "question", "text": "முத்து ஜாமீன்ல என்ன கிரவுண்ட் சொல்லணும்?"}
+{"lang": "ta", "label": "question", "text": "இந்த அப்பீல்ல எந்த தீர்ப்ப காட்டணும்?"}
+{"lang": "ta_en", "label": "question", "text": "Raja case la edha mudhalla kaattanum?"}
+{"lang": "ta_en", "label": "question", "text": "Valli divorce la edha pathi pesanum?"}
+{"lang": "ta_en", "label": "question", "text": "Muthu bail la enna ground sollanum?"}
+{"lang": "ta", "label": "hearing_update", "text": "ராஜா கேஸ்ல ஆவணம் காட்டியாச்சு, அடுத்த தேதி ஜூன் 2"}
+{"lang": "ta", "label": "hearing_update", "text": "முத்து ஜாமீன்ல வாதாடினேன், ஆர்டர் வெள்ளிக்கிழமை"}

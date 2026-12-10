@@ -184,9 +184,13 @@ def model_input(view: AnalysisView) -> str:
 
 def length_mark(text: str) -> str:
     """How many words, in five bands: "next date" (a fragment) reads differently from a
-    sentence that happens to contain it. Both trained models depend on it (§8.8)."""
+    sentence that happens to contain it. Both trained models depend on it (§8.8).
+    Letters only: the classifier turns digits into one number token, so "xlen1x" and
+    "xlen2x" would be the same feature."""
     n = len(text.split())
-    band = "1" if n <= 1 else "2" if n == 2 else "3" if n == 3 else "4to6" if n <= 6 else "7up"
+    band = (
+        "one" if n <= 1 else "two" if n == 2 else "three" if n == 3 else "few" if n <= 6 else "many"
+    )
     return f"xlen{band}x"
 
 
