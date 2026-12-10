@@ -28,3 +28,8 @@ def test_a_bare_fragment_asks_which(text: str) -> None:
 )
 def test_real_questions_and_advice_still_go_to_the_question_path(text: str) -> None:
     assert route(analysis_view(text), model=MODEL).intent is Intent.question
+
+
+def test_a_court_word_like_argue_does_not_turn_an_update_into_advice() -> None:
+    view = analysis_view("Abdul case IA argue panniten order Friday")
+    assert route(view, model=load_intent_model()).intent is not Intent.question
