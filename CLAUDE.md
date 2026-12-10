@@ -107,6 +107,7 @@ Prerequisites: Docker, Node 24 LTS (`.nvmrc`), pnpm 12 (`npm i -g pnpm@12.23.0`)
 | Server checks | DB up, then `cd server && uv run ruff format . && uv run ruff check . && uv run pyright && uv run pytest` (API tests use their own `lawtion_test` database) |
 | Web checks | `cd web && pnpm lint && pnpm typecheck && pnpm test && pnpm build` |
 | Eval | `cd server && uv run lawtion-eval` (`--set intent\|intake\|payment\|question` for the one mic) |
+| Try a speech engine on a recording | `cd server && uv run lawtion-stt-probe clip.m4a --engine elevenlabs --lang ta_en` (transcript, timing, the card; recordings stay out of the repo) |
 | Phone testing over HTTPS | `cloudflared tunnel --url http://localhost:5173` (the mic needs HTTPS) |
 
 CI (`.github/workflows/ci.yml`) runs all of the above plus `alembic check`, a contract-drift check on `web/src/lib/api/`, Playwright e2e and a Docker build.

@@ -45,6 +45,19 @@ real socket differs, fix `ElevenLabsWire` and the adapter together. To try it, i
 `LAWTION_ELEVENLABS_STT_MODEL=scribe_v3_live` and e.g. `LAWTION_STT_ROUTE=ta_en:elevenlabs`.
 `GET /api/capabilities` shows which engine serves each language.
 
+To compare engines on the same recordings without the app, stream them through the same
+session interface the mic uses:
+
+```
+cd server && uv run lawtion-stt-probe clip.m4a --engine elevenlabs --lang ta_en \
+    --keyterms "Murugan,Selvam" --expect "what was said" --out runs.jsonl
+```
+
+It prints the words as they arrive, the final transcript and its Latin view, the card the one
+mic would open, and how long the last words took after the end of speech (the < 1 s target).
+`--engine sarvam` or `groq` runs the same clip on another engine. Non-WAV files go through
+ffmpeg. Keep recordings outside the repo and fictional; never commit them.
+
 ## Adding another vendor
 
 One adapter file, one line in `factory.stt_engine`, its key and model in `config.py` and

@@ -28,6 +28,7 @@ lawtion-ml-datagen = "lawtion.eval.ml_datagen:main"
 lawtion-ml-intent-datagen = "lawtion.eval.ml_intent_datagen:main"
 lawtion-ml-intent-train = "lawtion.eval.ml_intent_train:main"
 lawtion-ml-train = "lawtion.eval.ml_train:main"
+lawtion-stt-probe = "lawtion.eval.stt_probe:main"
 lawtion-openapi = "lawtion.scripts:dump_openapi"
 
 [build-system]
