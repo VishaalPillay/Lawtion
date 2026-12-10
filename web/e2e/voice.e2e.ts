@@ -49,7 +49,8 @@ test("speak: live partials, auto-stop, confirm card from the transcript", async 
   expect(seen.stops).toBe(1);
   expect(seen.frames).toBeGreaterThan(50); // ~100 ms frames for the whole recording
   expect(seen.bytes % 2).toBe(0); // Int16 samples
-  expect(["en-IN", "ta-IN", "codemix"]).toContain(seen.lang);
+  // The socket asks for one of the server's input languages (lib/audio/sttSocket.ts).
+  expect(["en", "hi", "ta", "ta_en", "hi_en"]).toContain(seen.lang);
 });
 
 test("no consent: the stream is refused and no audio is sent", async ({ page }) => {
