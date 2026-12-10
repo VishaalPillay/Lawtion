@@ -242,8 +242,14 @@ def test_a_trained_model_must_agree_and_clear_the_thresholds() -> None:
     accepted = route(view, model=FakeModel(payment=0.7, other=0.3))
     assert accepted.intent is Intent.payment
     assert accepted.flags
+    # Without a key, a sure model wins over one conflicting rule, and says so on the card.
     disagree = route(view, model=FakeModel(new_case=0.95))
-    assert disagree.intent is Intent.unclear
+    assert disagree.intent is Intent.new_case
+    assert disagree.flags
+    unsure_disagree = route(view, model=FakeModel(new_case=0.7, other=0.3))
+    assert unsure_disagree.intent is Intent.unclear
+    with_ai = route(view, model=FakeModel(new_case=0.95), ai_available=True)
+    assert with_ai.intent is Intent.unclear
     strict = route(view, model=FakeModel(payment=0.7), thresholds=Thresholds(accept_p=0.9))
     assert strict.intent is Intent.unclear
 

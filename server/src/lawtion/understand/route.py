@@ -273,11 +273,11 @@ def route(
             guess is Intent.question and (sure or _asks_for_advice(view))
         ):
             return decided(Intent.question, p, UnderstandSource.model)
-        if (
-            guess is not Intent.question
-            and p >= thresholds.accept_p
-            and candidates in ([], [guess])
-        ):
+        # A sure model also wins over one conflicting rule: the money rule fires on every
+        # intake that mentions an advance, and asking then costs the lawyer a tap for nothing.
+        # The card still says what it was read as. Two rules in conflict still ask.
+        agrees = p >= thresholds.accept_p and candidates in ([], [guess])
+        if guess is not Intent.question and (agrees or (sure and len(candidates) == 1)):
             words = guess.value.replace("_", " ")
             return decided(guess, p, UnderstandSource.model, f"Read as {words}: change if not.")
     guesses = [*candidates]
