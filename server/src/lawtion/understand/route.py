@@ -179,7 +179,19 @@ def model_input(view: AnalysisView) -> str:
         "xquestionx": cues.question,
         "xnewcasex": cues.new_case or cues.intake_word,
     }
-    return " ".join([view.latin, *(m for m, on in marks.items() if on)])
+    return " ".join([view.latin, *(m for m, on in marks.items() if on), length_mark(view.latin)])
+
+
+def length_mark(text: str) -> str:
+    """How many words, in five bands: "next date" (a fragment) reads differently from a
+    sentence that happens to contain it. Both trained models depend on it (§8.8).
+    Letters only: the classifier turns digits into one number token, so "xlen1x" and
+    "xlen2x" would be the same feature."""
+    n = len(text.split())
+    band = (
+        "one" if n <= 1 else "two" if n == 2 else "three" if n == 3 else "few" if n <= 6 else "many"
+    )
+    return f"xlen{band}x"
 
 
 # --- Decision ---------------------------------------------------------------------------

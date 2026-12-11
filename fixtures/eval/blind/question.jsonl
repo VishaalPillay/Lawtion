@@ -1,0 +1,226 @@
+# Blind test set (question): fictional, AI-written by hand (not by template), apart from the training data. Never used to tune; needs a native check.
+{"lang":"en","label":"day_schedule","text":"what do I have tomorrow"}
+{"lang":"en","label":"day_schedule","text":"Which cases are listed on Monday?"}
+{"lang":"en","label":"day_schedule","text":"give me the list for 15th December please"}
+{"lang":"en","label":"day_schedule","text":"um what's on in court today"}
+{"lang":"en","label":"day_schedule","text":"Tell me tomorrow's hearings, I need to plan my morning."}
+{"lang":"en","label":"next_date","text":"when is the next date in the Deshpande partition suit"}
+{"lang":"en","label":"next_date","text":"next hearing Farhan Qureshi?"}
+{"lang":"en","label":"next_date","text":"What is the next date for CC 45/2024?"}
+{"lang":"en","label":"next_date","text":"when does Anjum's case come up next"}
+{"lang":"en","label":"next_date","text":"Gurpreet next date"}
+{"lang":"en","label":"case_status","text":"what happened in Thomas's case last time"}
+{"lang":"en","label":"case_status","text":"Was Joseph's case adjourned?"}
+{"lang":"en","label":"case_status","text":"did the order come in Nasreen's bail petition"}
+{"lang":"en","label":"case_status","text":"status of the Hegde matter?"}
+{"lang":"en","label":"case_status","text":"what was the outcome in OS 123/2025, I forget"}
+{"lang":"en","label":"money_owed","text":"who owes me money"}
+{"lang":"en","label":"money_owed","text":"Did Tarun pay?"}
+{"lang":"en","label":"money_owed","text":"has Lakshmi cleared her fees"}
+{"lang":"en","label":"money_owed","text":"How much is pending from Pradeep Nair?"}
+{"lang":"en","label":"money_owed","text":"how much has Meenakshi paid so far"}
+{"lang":"en","label":"earnings","text":"how much did I earn this month"}
+{"lang":"en","label":"earnings","text":"total fees received in November?"}
+{"lang":"en","label":"earnings","text":"what are my earnings this year so far"}
+{"lang":"en","label":"earnings","text":"collection this week"}
+{"lang":"en","label":"earnings","text":"uh what was my income last month"}
+{"lang":"en","label":"tasks_due","text":"what tasks are pending"}
+{"lang":"en","label":"tasks_due","text":"What does my client Ibrahim need to bring?"}
+{"lang":"en","label":"tasks_due","text":"anything pending for tomorrow"}
+{"lang":"en","label":"tasks_due","text":"read out my to do list"}
+{"lang":"en","label":"tasks_due","text":"which documents are still pending from clients"}
+{"lang":"en","label":"lapsed_cases","text":"which cases had dates that passed without an update"}
+{"lang":"en","label":"lapsed_cases","text":"missed dates?"}
+{"lang":"en","label":"lapsed_cases","text":"any hearing I forgot to update"}
+{"lang":"en","label":"lapsed_cases","text":"cases with no outcome recorded after the date"}
+{"lang":"en","label":"lapsed_cases","text":"show me the lapsed cases"}
+{"lang":"en","label":"unknown","text":"what's the weather in Madurai tomorrow"}
+{"lang":"en","label":"unknown","text":"what time is it now"}
+{"lang":"en","label":"unknown","text":"What is the address of the Salem family court?"}
+{"lang":"en","label":"unknown","text":"what can this app do"}
+{"lang":"en","label":"unknown","text":"who is the current Chief Justice of India"}
+{"lang":"en","label":"advice","text":"will the judge grant bail to Tarun"}
+{"lang":"en","label":"advice","text":"Should I file a counter in Revathi's case?"}
+{"lang":"en","label":"advice","text":"which section applies for a cheque bounce"}
+{"lang":"en","label":"advice","text":"What should I do in Thomas's case tomorrow?"}
+{"lang":"en","label":"advice","text":"is it worth appealing Nasreen's order"}
+{"lang":"hi","label":"day_schedule","text":"कल क्या लगा है"}
+{"lang":"hi","label":"day_schedule","text":"सोमवार को कौन कौन से केस हैं?"}
+{"lang":"hi","label":"day_schedule","text":"15 दिसंबर की लिस्ट बताओ"}
+{"lang":"hi","label":"day_schedule","text":"अं आज कोर्ट में क्या क्या है"}
+{"lang":"hi","label":"day_schedule","text":"कल की पेशियां बताओ, सुबह का प्लान करना है"}
+{"lang":"hi","label":"next_date","text":"देशपांडे वाले केस की अगली तारीख कब है"}
+{"lang":"hi","label":"next_date","text":"फरहान कुरैशी की अगली डेट?"}
+{"lang":"hi","label":"next_date","text":"CC 45/2024 की अगली तारीख क्या है?"}
+{"lang":"hi","label":"next_date","text":"अंजुम का मामला अब कब लगेगा"}
+{"lang":"hi","label":"next_date","text":"गुरप्रीत की तारीख कब है"}
+{"lang":"hi","label":"case_status","text":"थॉमस के केस में पिछली बार क्या हुआ"}
+{"lang":"hi","label":"case_status","text":"जोसेफ का केस आगे बढ़ा था क्या?"}
+{"lang":"hi","label":"case_status","text":"नसरीन की ज़मानत पर ऑर्डर आया क्या"}
+{"lang":"hi","label":"case_status","text":"हेगड़े वाले मामले का क्या हाल है?"}
+{"lang":"hi","label":"case_status","text":"OS 123/2025 में आखिरी बार क्या हुआ था, याद नहीं आ रहा"}
+{"lang":"hi","label":"money_owed","text":"किसके पैसे बाकी हैं"}
+{"lang":"hi","label":"money_owed","text":"तरुण ने पैसे दिए क्या?"}
+{"lang":"hi","label":"money_owed","text":"लक्ष्मी ने फीस पूरी कर दी क्या"}
+{"lang":"hi","label":"money_owed","text":"प्रदीप नायर का कितना बकाया है?"}
+{"lang":"hi","label":"money_owed","text":"मीनाक्षी ने अब तक कितना दिया है"}
+{"lang":"hi","label":"earnings","text":"इस महीने कितना कमाया"}
+{"lang":"hi","label":"earnings","text":"नवंबर में कुल कितनी फीस आई?"}
+{"lang":"hi","label":"earnings","text":"इस साल अब तक की कमाई कितनी है"}
+{"lang":"hi","label":"earnings","text":"इस हफ्ते कितना कलेक्शन हुआ"}
+{"lang":"hi","label":"earnings","text":"अं पिछले महीने की आमदनी क्या रही"}
+{"lang":"hi","label":"tasks_due","text":"कौन से काम बाकी हैं"}
+{"lang":"hi","label":"tasks_due","text":"इब्राहिम को क्या क्या लाना है?"}
+{"lang":"hi","label":"tasks_due","text":"कल के लिए कुछ बाकी है क्या"}
+{"lang":"hi","label":"tasks_due","text":"मेरी टू डू लिस्ट पढ़ो"}
+{"lang":"hi","label":"tasks_due","text":"क्लाइंट्स से कौन से कागज़ अभी आने बाकी हैं"}
+{"lang":"hi","label":"lapsed_cases","text":"किन केसों की तारीख निकल गई और कुछ दर्ज नहीं हुआ"}
+{"lang":"hi","label":"lapsed_cases","text":"छूटी हुई तारीखें?"}
+{"lang":"hi","label":"lapsed_cases","text":"कोई पेशी जो मैंने अपडेट नहीं की"}
+{"lang":"hi","label":"lapsed_cases","text":"तारीख के बाद जिनका नतीजा नहीं लिखा गया"}
+{"lang":"hi","label":"lapsed_cases","text":"लैप्स हुए केस दिखाओ"}
+{"lang":"hi","label":"unknown","text":"कल जयपुर में मौसम कैसा रहेगा"}
+{"lang":"hi","label":"unknown","text":"अभी टाइम क्या हुआ है"}
+{"lang":"hi","label":"unknown","text":"लखनऊ फैमिली कोर्ट का पता क्या है?"}
+{"lang":"hi","label":"unknown","text":"ये ऐप क्या क्या कर सकता है"}
+{"lang":"hi","label":"unknown","text":"भारत के मुख्य न्यायाधीश कौन हैं"}
+{"lang":"hi","label":"advice","text":"तरुण को ज़मानत मिलेगी क्या"}
+{"lang":"hi","label":"advice","text":"रेवती के केस में जवाब दाखिल करना चाहिए क्या?"}
+{"lang":"hi","label":"advice","text":"चेक बाउंस में कौन सी धारा लगेगी"}
+{"lang":"hi","label":"advice","text":"कल थॉमस के केस में मुझे क्या करना चाहिए?"}
+{"lang":"hi","label":"advice","text":"नसरीन के ऑर्डर की अपील करने का कोई फायदा है क्या"}
+{"lang":"hi_en","label":"day_schedule","text":"kal kya laga hai"}
+{"lang":"hi_en","label":"day_schedule","text":"Monday ko kaun kaun se cases hain?"}
+{"lang":"hi_en","label":"day_schedule","text":"15 December ki list batao"}
+{"lang":"hi_en","label":"day_schedule","text":"um aaj court mein kya kya hai"}
+{"lang":"hi_en","label":"day_schedule","text":"kal ki hearings batao, subah ka plan karna hai"}
+{"lang":"hi_en","label":"next_date","text":"Deshpande partition case ki agli date kab hai"}
+{"lang":"hi_en","label":"next_date","text":"Imran Siddiqui ki next date?"}
+{"lang":"hi_en","label":"next_date","text":"CC 45/2024 ki agli tareekh kya hai"}
+{"lang":"hi_en","label":"next_date","text":"Sana ka case ab kab lagega"}
+{"lang":"hi_en","label":"next_date","text":"Rahul Saxena ki date kab hai"}
+{"lang":"hi_en","label":"case_status","text":"Thomas ke case mein pichhli baar kya hua"}
+{"lang":"hi_en","label":"case_status","text":"Bhupinder ka case aage badha tha kya?"}
+{"lang":"hi_en","label":"case_status","text":"Vikram ki bail pe order aaya kya"}
+{"lang":"hi_en","label":"case_status","text":"Hegde wale matter ka kya haal hai?"}
+{"lang":"hi_en","label":"case_status","text":"OS 123/2025 mein last time kya hua tha, yaad nahi aa raha"}
+{"lang":"hi_en","label":"money_owed","text":"kiske paise baaki hain"}
+{"lang":"hi_en","label":"money_owed","text":"Vikram ne paise diye kya?"}
+{"lang":"hi_en","label":"money_owed","text":"Poonam ne fees poori kar di kya"}
+{"lang":"hi_en","label":"money_owed","text":"Joginder ka kitna baaki hai?"}
+{"lang":"hi_en","label":"money_owed","text":"Neha ne ab tak kitna diya hai"}
+{"lang":"hi_en","label":"earnings","text":"is mahine kitna kamaya"}
+{"lang":"hi_en","label":"earnings","text":"November mein total kitni fees aayi?"}
+{"lang":"hi_en","label":"earnings","text":"is saal ab tak ki kamai kitni hai"}
+{"lang":"hi_en","label":"earnings","text":"is hafte kitna collection hua"}
+{"lang":"hi_en","label":"earnings","text":"um pichhle mahine ki income kya rahi"}
+{"lang":"hi_en","label":"tasks_due","text":"kaun se kaam baaki hain"}
+{"lang":"hi_en","label":"tasks_due","text":"Farooq ko kya kya lana hai?"}
+{"lang":"hi_en","label":"tasks_due","text":"kal ke liye kuch baaki hai kya"}
+{"lang":"hi_en","label":"tasks_due","text":"meri to do list padho"}
+{"lang":"hi_en","label":"tasks_due","text":"clients se kaun se papers abhi aane baaki hain"}
+{"lang":"hi_en","label":"lapsed_cases","text":"kin cases ki date nikal gayi aur kuch record nahi hua"}
+{"lang":"hi_en","label":"lapsed_cases","text":"chhooti hui dates?"}
+{"lang":"hi_en","label":"lapsed_cases","text":"koi hearing jo maine update nahi ki"}
+{"lang":"hi_en","label":"lapsed_cases","text":"date ke baad jinka result nahi likha"}
+{"lang":"hi_en","label":"lapsed_cases","text":"lapse hue cases dikhao"}
+{"lang":"hi_en","label":"unknown","text":"kal Jaipur mein mausam kaisa rahega"}
+{"lang":"hi_en","label":"unknown","text":"abhi time kya hua hai"}
+{"lang":"hi_en","label":"unknown","text":"Lucknow family court ka address kya hai?"}
+{"lang":"hi_en","label":"unknown","text":"ye app kya kya kar sakta hai"}
+{"lang":"hi_en","label":"unknown","text":"India ke Chief Justice kaun hain"}
+{"lang":"hi_en","label":"advice","text":"Vikram ko bail mil jayegi kya"}
+{"lang":"hi_en","label":"advice","text":"Kamla ke case mein counter file karna chahiye kya?"}
+{"lang":"hi_en","label":"advice","text":"cheque bounce mein kaun si section lagegi"}
+{"lang":"hi_en","label":"advice","text":"kal Thomas ke case mein mujhe kya karna chahiye?"}
+{"lang":"hi_en","label":"advice","text":"Sana ke order ki appeal karne ka koi fayda hai kya"}
+{"lang":"ta","label":"day_schedule","text":"நாளைக்கு என்ன கேஸ் இருக்கு"}
+{"lang":"ta","label":"day_schedule","text":"திங்கள்கிழமை எந்த கேஸெல்லாம் லிஸ்ட் ஆகியிருக்கு?"}
+{"lang":"ta","label":"day_schedule","text":"டிசம்பர் 15க்கு லிஸ்ட் சொல்லு"}
+{"lang":"ta","label":"day_schedule","text":"ம்ம் இன்னைக்கு கோர்ட்ல என்னென்ன இருக்கு"}
+{"lang":"ta","label":"day_schedule","text":"நாளைக்கு ஹியரிங் எல்லாம் சொல்லு, காலைல பிளான் பண்ணணும்"}
+{"lang":"ta","label":"next_date","text":"தேஷ்பாண்டே பாகப்பிரிவினை கேஸ் அடுத்த தேதி எப்போ"}
+{"lang":"ta","label":"next_date","text":"ஃபர்ஹான் குரேஷி அடுத்த ஹியரிங் எப்போ?"}
+{"lang":"ta","label":"next_date","text":"CC 45/2024 க்கு அடுத்த தேதி என்ன?"}
+{"lang":"ta","label":"next_date","text":"அன்ஜும் கேஸ் மறுபடி எப்போ வரும்"}
+{"lang":"ta","label":"next_date","text":"குர்பிரீத் அடுத்த டேட் எப்போ"}
+{"lang":"ta","label":"case_status","text":"தாமஸ் கேஸ்ல போன தடவை என்ன ஆச்சு"}
+{"lang":"ta","label":"case_status","text":"ஜோசப் கேஸ் தள்ளிப் போச்சா?"}
+{"lang":"ta","label":"case_status","text":"நஸ்ரின் ஜாமீன் மனுல ஆர்டர் வந்துச்சா"}
+{"lang":"ta","label":"case_status","text":"ஹெக்டே கேஸ் நிலைமை என்ன?"}
+{"lang":"ta","label":"case_status","text":"OS 123/2025ல கடைசியா என்ன நடந்துச்சு, மறந்துட்டேன்"}
+{"lang":"ta","label":"money_owed","text":"யார் எனக்கு பணம் தரணும்"}
+{"lang":"ta","label":"money_owed","text":"தருண் பணம் கொடுத்தாரா?"}
+{"lang":"ta","label":"money_owed","text":"லட்சுமி ஃபீஸ் முழுசா கட்டிட்டாங்களா"}
+{"lang":"ta","label":"money_owed","text":"பிரதீப் நாயர் கிட்ட இருந்து எவ்வளவு பாக்கி?"}
+{"lang":"ta","label":"money_owed","text":"மீனாட்சி இதுவரைக்கும் எவ்வளவு கொடுத்திருக்காங்க"}
+{"lang":"ta","label":"earnings","text":"இந்த மாசம் எவ்வளவு சம்பாதிச்சேன்"}
+{"lang":"ta","label":"earnings","text":"நவம்பர்ல மொத்தம் எவ்வளவு ஃபீஸ் வந்துச்சு?"}
+{"lang":"ta","label":"earnings","text":"இந்த வருஷம் இதுவரைக்கும் என் வருமானம் எவ்வளவு"}
+{"lang":"ta","label":"earnings","text":"இந்த வாரம் எவ்வளவு கலெக்ஷன்"}
+{"lang":"ta","label":"earnings","text":"ஆ போன மாசம் வருமானம் எவ்வளவு"}
+{"lang":"ta","label":"tasks_due","text":"என்ன வேலைகள் பாக்கி இருக்கு"}
+{"lang":"ta","label":"tasks_due","text":"இப்ராஹிம் என்ன கொண்டு வரணும்?"}
+{"lang":"ta","label":"tasks_due","text":"நாளைக்கு ஏதாவது பாக்கி இருக்கா"}
+{"lang":"ta","label":"tasks_due","text":"என் டூ டூ லிஸ்ட் படி"}
+{"lang":"ta","label":"tasks_due","text":"கிளையன்ட்ஸ் கிட்ட இருந்து எந்த டாகுமெண்ட்ஸ் இன்னும் வரணும்"}
+{"lang":"ta","label":"lapsed_cases","text":"தேதி முடிஞ்சும் எதுவும் பதிவு பண்ணாத கேஸ்கள் எவை"}
+{"lang":"ta","label":"lapsed_cases","text":"தவறிப் போன தேதிகள் என்னென்ன?"}
+{"lang":"ta","label":"lapsed_cases","text":"நான் அப்டேட் பண்ணாத ஹியரிங் ஏதாவது இருக்கா"}
+{"lang":"ta","label":"lapsed_cases","text":"தேதிக்கு அப்புறம் ரிசல்ட் எழுதாத கேஸ் காட்டு"}
+{"lang":"ta","label":"lapsed_cases","text":"லாப்ஸ் ஆன கேஸ் எல்லாம் காட்டு"}
+{"lang":"ta","label":"unknown","text":"நாளைக்கு மதுரைல வானிலை எப்படி இருக்கும்"}
+{"lang":"ta","label":"unknown","text":"இப்போ மணி என்ன"}
+{"lang":"ta","label":"unknown","text":"சேலம் குடும்ப நல நீதிமன்ற முகவரி என்ன?"}
+{"lang":"ta","label":"unknown","text":"இந்த ஆப் என்னென்ன பண்ணும்"}
+{"lang":"ta","label":"unknown","text":"இந்திய தலைமை நீதிபதி யாரு"}
+{"lang":"ta","label":"advice","text":"தருணுக்கு ஜாமீன் கிடைக்குமா"}
+{"lang":"ta","label":"advice","text":"ரேவதி கேஸ்ல பதில் மனு போடணுமா?"}
+{"lang":"ta","label":"advice","text":"செக் பவுன்ஸுக்கு எந்த செக்ஷன் பொருந்தும்"}
+{"lang":"ta","label":"advice","text":"நாளைக்கு தாமஸ் கேஸ்ல நான் என்ன பண்ணணும்?"}
+{"lang":"ta","label":"advice","text":"நஸ்ரின் ஆர்டர மேல்முறையீடு பண்றதுல பிரயோஜனம் இருக்கா"}
+{"lang":"ta_en","label":"day_schedule","text":"naalaikku enna case irukku"}
+{"lang":"ta_en","label":"day_schedule","text":"Monday ku endha cases listed aagi irukku?"}
+{"lang":"ta_en","label":"day_schedule","text":"December 15 list sollu"}
+{"lang":"ta_en","label":"day_schedule","text":"hmm indhaiku court la ennenna irukku"}
+{"lang":"ta_en","label":"day_schedule","text":"naalaikku hearings ellam sollu, morning plan pannanum"}
+{"lang":"ta_en","label":"next_date","text":"Deshpande partition case next date eppo"}
+{"lang":"ta_en","label":"next_date","text":"Karthik Subramanian next hearing eppo?"}
+{"lang":"ta_en","label":"next_date","text":"CC 45/2024 ku next date enna?"}
+{"lang":"ta_en","label":"next_date","text":"Ayesha case marubadiyum eppo varum"}
+{"lang":"ta_en","label":"next_date","text":"Fernando next date eppo"}
+{"lang":"ta_en","label":"case_status","text":"Thomas case la pona thadava enna aachu"}
+{"lang":"ta_en","label":"case_status","text":"Abdul Rahim case adjourn aachaa?"}
+{"lang":"ta_en","label":"case_status","text":"Saravanakumar bail petition la order vandhucha"}
+{"lang":"ta_en","label":"case_status","text":"Hegde case nilamai enna?"}
+{"lang":"ta_en","label":"case_status","text":"OS 123/2025 la kadaisiya enna nadandhuchu, maranthutten"}
+{"lang":"ta_en","label":"money_owed","text":"yaar enakku paisa tharanum"}
+{"lang":"ta_en","label":"money_owed","text":"Saravanakumar paisa kuduthaara?"}
+{"lang":"ta_en","label":"money_owed","text":"Dhanalakshmi fee fulla katitaangala"}
+{"lang":"ta_en","label":"money_owed","text":"Jebastin kitta evlo balance?"}
+{"lang":"ta_en","label":"money_owed","text":"Priyanka ivlo naal evlo kuduthirukkaanga"}
+{"lang":"ta_en","label":"earnings","text":"indha maasam evlo sambadhichen"}
+{"lang":"ta_en","label":"earnings","text":"November la mothama evlo fee vandhuchu?"}
+{"lang":"ta_en","label":"earnings","text":"indha varusham ippo varaikum en income evlo"}
+{"lang":"ta_en","label":"earnings","text":"indha vaaram evlo collection"}
+{"lang":"ta_en","label":"earnings","text":"aa pona maasam income evlo"}
+{"lang":"ta_en","label":"tasks_due","text":"enna works pending irukku"}
+{"lang":"ta_en","label":"tasks_due","text":"Mohammed Ismail enna kondu varanum?"}
+{"lang":"ta_en","label":"tasks_due","text":"naalaikku edhavadhu pending irukka"}
+{"lang":"ta_en","label":"tasks_due","text":"en to do list padi"}
+{"lang":"ta_en","label":"tasks_due","text":"clients kitta endha documents innum varanum"}
+{"lang":"ta_en","label":"lapsed_cases","text":"date mudinjum edhuvum record pannaadha cases enna"}
+{"lang":"ta_en","label":"lapsed_cases","text":"thavari pona dates enna enna?"}
+{"lang":"ta_en","label":"lapsed_cases","text":"naan update pannaadha hearing edhavadhu irukka"}
+{"lang":"ta_en","label":"lapsed_cases","text":"date ku appuram result ezhudhaadha cases kaattu"}
+{"lang":"ta_en","label":"lapsed_cases","text":"lapse aana cases ellam kaattu"}
+{"lang":"ta_en","label":"unknown","text":"naalaikku Madurai la weather eppadi irukkum"}
+{"lang":"ta_en","label":"unknown","text":"ippo time enna"}
+{"lang":"ta_en","label":"unknown","text":"Salem family court address enna?"}
+{"lang":"ta_en","label":"unknown","text":"indha app enna ellam pannum"}
+{"lang":"ta_en","label":"unknown","text":"India Chief Justice yaaru"}
+{"lang":"ta_en","label":"advice","text":"Saravanakumar ku bail kedaikkumaa"}
+{"lang":"ta_en","label":"advice","text":"Kamala case la counter file pannanuma?"}
+{"lang":"ta_en","label":"advice","text":"cheque bounce ku endha section apply aagum"}
+{"lang":"ta_en","label":"advice","text":"naalaikku Thomas case la naan enna pannanum?"}
+{"lang":"ta_en","label":"advice","text":"Ayesha order ku appeal pandradhula use irukka"}

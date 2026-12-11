@@ -1,0 +1,43 @@
+# Round 9 (2026-12-10): hand-written: 'do we have a chance / will we win' as advice, and 'give me the update / was it heard' as case status, in all five languages.
+{"lang": "ta", "label": "question", "text": "பாகப்பிரிவினை கேஸ்ல நமக்கு வாய்ப்பு இருக்கா?"}
+{"lang": "ta", "label": "question", "text": "இந்த ஜாமீன் மனு நிக்குமா?"}
+{"lang": "ta", "label": "question", "text": "காசோலை வழக்குல ஜெயிக்க சான்ஸ் எவ்வளவு?"}
+{"lang": "ta", "label": "question", "text": "விவாகரத்து கேஸ் நம்ம பக்கம் வருமா?"}
+{"lang": "ta", "label": "question", "text": "அப்பீல் போனா ஜெயிப்போமா?"}
+{"lang": "ta_en", "label": "question", "text": "partition case la namakku chance irukka illaya?"}
+{"lang": "ta_en", "label": "question", "text": "indha bail petition nikkumaa?"}
+{"lang": "ta_en", "label": "question", "text": "cheque case la jeyikka chance evlo?"}
+{"lang": "ta_en", "label": "question", "text": "divorce case namma pakkam varumaa?"}
+{"lang": "ta_en", "label": "question", "text": "appeal ponaa jeyippomaa?"}
+{"lang": "hi", "label": "question", "text": "बंटवारे के मुकदमे में हमारा चांस है क्या?"}
+{"lang": "hi", "label": "question", "text": "ये जमानत अर्ज़ी टिकेगी क्या?"}
+{"lang": "hi", "label": "question", "text": "चेक वाले केस में जीतने की कितनी उम्मीद है?"}
+{"lang": "hi", "label": "question", "text": "तलाक का केस हमारे हक में आएगा क्या?"}
+{"lang": "hi_en", "label": "question", "text": "partition wale case mein hamara chance hai kya?"}
+{"lang": "hi_en", "label": "question", "text": "ye bail application tikegi kya?"}
+{"lang": "hi_en", "label": "question", "text": "cheque case mein jeetne ki kitni umeed hai?"}
+{"lang": "hi_en", "label": "question", "text": "divorce case hamare favour mein aayega kya?"}
+{"lang": "en", "label": "question", "text": "do we stand a chance in the partition suit?"}
+{"lang": "en", "label": "question", "text": "will this bail plea hold up?"}
+{"lang": "en", "label": "question", "text": "what are the odds in the cheque case?"}
+{"lang": "en", "label": "question", "text": "is the divorce likely to go our way?"}
+{"lang": "ta", "label": "question", "text": "அருண் கேஸ் நிலவரம் சொல்லு"}
+{"lang": "ta", "label": "question", "text": "ஜோசப் கேஸ்ல இன்னைக்கு விசாரணை நடந்துச்சா?"}
+{"lang": "ta", "label": "question", "text": "லதா கேஸ் என்ன ஆச்சுன்னு சொல்லு"}
+{"lang": "ta", "label": "question", "text": "பாண்டியன் மனு மேல ஆர்டர் வந்துச்சா?"}
+{"lang": "ta_en", "label": "question", "text": "Arun case status sollu"}
+{"lang": "ta_en", "label": "question", "text": "Joseph case la inniki hearing nadandhucha?"}
+{"lang": "ta_en", "label": "question", "text": "Latha case enna aachu nu sollu"}
+{"lang": "ta_en", "label": "question", "text": "Pandian petition mela order vandhucha?"}
+{"lang": "hi", "label": "question", "text": "अरुण के केस का हाल बताओ"}
+{"lang": "hi", "label": "question", "text": "जोसेफ के केस में आज सुनवाई हुई क्या?"}
+{"lang": "hi", "label": "question", "text": "लता के मुकदमे में क्या हुआ बताओ"}
+{"lang": "hi", "label": "question", "text": "पांडे की अर्ज़ी पर ऑर्डर आया क्या?"}
+{"lang": "hi_en", "label": "question", "text": "Arun ke case ka haal batao"}
+{"lang": "hi_en", "label": "question", "text": "Joseph ke case mein aaj sunwai hui kya?"}
+{"lang": "hi_en", "label": "question", "text": "Latha ke case mein kya hua batao"}
+{"lang": "hi_en", "label": "question", "text": "Pandey ki application pe order aaya kya?"}
+{"lang": "en", "label": "question", "text": "give me the status of Arun's case"}
+{"lang": "en", "label": "question", "text": "did Joseph's matter get heard today?"}
+{"lang": "en", "label": "question", "text": "tell me what happened in Latha's case"}
+{"lang": "en", "label": "question", "text": "did an order come on Pandey's application?"}

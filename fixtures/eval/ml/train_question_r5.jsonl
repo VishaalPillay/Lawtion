@@ -1,0 +1,45 @@
+# Round 7 (2026-12-10): hand-written targeted lines: 'should I ...?' advice in Hindi, Tamil and code-mix, and 'how many new cases' questions.
+{"lang": "hi_en", "label": "advice", "text": "Rakesh wale case mein counter daal doon kya?"}
+{"lang": "hi_en", "label": "advice", "text": "appeal file karna chahiye kya Meena ke order ke against?"}
+{"lang": "hi_en", "label": "advice", "text": "Farooq ke matter mein adjournment maangu ya argue karun?"}
+{"lang": "hi_en", "label": "advice", "text": "Pooja ke case mein compromise karwa dena theek rahega kya?"}
+{"lang": "hi_en", "label": "advice", "text": "Naveen ke liye anticipatory bail lagaun kya?"}
+{"lang": "hi_en", "label": "advice", "text": "written statement abhi file karun ya ruk jaun Shalini case mein?"}
+{"lang": "hi_en", "label": "advice", "text": "cross mein ye sawaal poochun kya witness se?"}
+{"lang": "hi_en", "label": "advice", "text": "Harish ka case withdraw kar dein kya?"}
+{"lang": "hi_en", "label": "advice", "text": "Gupta ji ke matter mein revision daalna sahi rahega?"}
+{"lang": "hi_en", "label": "advice", "text": "Mohan wale case mein kaunsa section lagana chahiye?"}
+{"lang": "hi_en", "label": "advice", "text": "Asha ke case mein interim application move karun kya kal?"}
+{"lang": "hi_en", "label": "advice", "text": "Deepak ko settlement accept karne bolun kya?"}
+{"lang": "hi", "label": "advice", "text": "रमेश के केस में काउंटर डाल दूँ क्या?"}
+{"lang": "hi", "label": "advice", "text": "मीना के ऑर्डर के खिलाफ अपील करनी चाहिए क्या?"}
+{"lang": "hi", "label": "advice", "text": "फारूक के मामले में एडजर्नमेंट माँगूँ या बहस करूँ?"}
+{"lang": "hi", "label": "advice", "text": "नवीन के लिए अग्रिम जमानत लगाऊँ क्या?"}
+{"lang": "hi", "label": "advice", "text": "शालिनी केस में जवाब अभी फाइल करूँ या रुकूँ?"}
+{"lang": "hi", "label": "advice", "text": "हरीश का केस वापस ले लें क्या?"}
+{"lang": "hi", "label": "advice", "text": "गुप्ता जी के मामले में रिवीजन डालना ठीक रहेगा?"}
+{"lang": "hi", "label": "advice", "text": "आशा के केस में कल अर्जी लगाऊँ क्या?"}
+{"lang": "ta_en", "label": "advice", "text": "Ravi case la counter file pannalama?"}
+{"lang": "ta_en", "label": "advice", "text": "Meena order ku appeal pogalama illa vendama?"}
+{"lang": "ta_en", "label": "advice", "text": "Farook matter la adjournment kekkalama illa argue pannalama?"}
+{"lang": "ta_en", "label": "advice", "text": "Naveen ku anticipatory bail podalama?"}
+{"lang": "ta_en", "label": "advice", "text": "Shalini case la written statement ippo file pannanuma illa wait pannalama?"}
+{"lang": "ta_en", "label": "advice", "text": "Harish case ah withdraw pannidalama?"}
+{"lang": "ta_en", "label": "advice", "text": "witness kitta indha question cross la kekkalama?"}
+{"lang": "ta_en", "label": "advice", "text": "Deepak ah settlement accept panna sollalama?"}
+{"lang": "ta_en", "label": "advice", "text": "Gopal case la endha section la file pannanum?"}
+{"lang": "ta_en", "label": "advice", "text": "Asha case la naalaikku interim petition move pannalama?"}
+{"lang": "ta", "label": "advice", "text": "ரவி கேஸ்ல கவுண்டர் ஃபைல் பண்ணலாமா?"}
+{"lang": "ta", "label": "advice", "text": "மீனா ஆர்டருக்கு அப்பீல் போகலாமா வேண்டாமா?"}
+{"lang": "ta", "label": "advice", "text": "ஃபாரூக் மேட்டர்ல அட்ஜர்ன்மென்ட் கேக்கலாமா இல்ல ஆர்க்யூ பண்ணலாமா?"}
+{"lang": "ta", "label": "advice", "text": "நவீனுக்கு முன் ஜாமீன் போடலாமா?"}
+{"lang": "ta", "label": "advice", "text": "ஹரிஷ் கேஸ வாபஸ் வாங்கிடலாமா?"}
+{"lang": "ta", "label": "advice", "text": "தீபக்க செட்டில்மென்ட் ஏத்துக்க சொல்லலாமா?"}
+{"lang": "ta", "label": "advice", "text": "ஆஷா கேஸ்ல நாளைக்கு மனு போடலாமா?"}
+{"lang": "ta", "label": "advice", "text": "சாட்சி கிட்ட இந்த கேள்வி கேக்கலாமா?"}
+{"lang": "en", "label": "advice", "text": "should I file the counter in Rakesh's case?"}
+{"lang": "en", "label": "advice", "text": "is it better to ask for an adjournment or argue Farooq's matter?"}
+{"lang": "en", "label": "advice", "text": "shall I move the interim application in Asha's case tomorrow?"}
+{"lang": "en", "label": "advice", "text": "do I withdraw Harish's case or fight it?"}
+{"lang": "en", "label": "advice", "text": "should I tell Deepak to accept the settlement?"}
+{"lang": "en", "label": "advice", "text": "should I put this question to the witness in cross?"}

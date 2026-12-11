@@ -1,0 +1,361 @@
+# Round 12 (2026-12-10): Tamil and Tanglish question types, hand-written, with the hard contrasts (a case vs a day, what happened vs what will happen, the time of day as unknown); kept only where a blind relabel agreed.
+{"lang": "ta_en", "label": "unknown", "text": "pakkathula nalla hotel enga irukku"}
+{"lang": "ta_en", "label": "earnings", "text": "sari, last week evvalavu sambaadhichen"}
+{"lang": "ta", "label": "next_date", "text": "ஒண்ணு சொல்லு, வேலு கேஸ் எப்போ திரும்ப லிஸ்ட் ஆகுது"}
+{"lang": "ta_en", "label": "day_schedule", "text": "intha vaaram Wednesday ethana hearings"}
+{"lang": "ta", "label": "tasks_due", "text": "சரி, நிலுவையில இருக்கிற வேலைகள் சொல்லு"}
+{"lang": "ta", "label": "case_status", "text": "Bharathi case-ல vakalat file ஆயிருக்கா"}
+{"lang": "ta", "label": "earnings", "text": "அப்புறம் இந்த மாசம் appearance fees மட்டும் எவ்வளவு வந்துச்சு"}
+{"lang": "ta_en", "label": "money_owed", "text": "Pandian innum evvalavu fees baaki"}
+{"lang": "ta_en", "label": "day_schedule", "text": "Thursday motham ethana vaaydha irukku"}
+{"lang": "ta_en", "label": "case_status", "text": "sari, Sivakami case-la counter file pannittoma"}
+{"lang": "ta", "label": "lapsed_cases", "text": "எந்த case-க்காவது next date miss ஆகியிருக்கா"}
+{"lang": "ta", "label": "unknown", "text": "Coimbatore-ல இன்னைக்கு weather எப்படி"}
+{"lang": "ta", "label": "money_owed", "text": "அதிகமா பாக்கி வச்சிருக்கிறது யாரு"}
+{"lang": "ta_en", "label": "advice", "text": "Revathi case-la adutha enna argue pannalaam"}
+{"lang": "ta", "label": "money_owed", "text": "யார் யார் எனக்கு இன்னும் பணம் தரணும்"}
+{"lang": "ta", "label": "day_schedule", "text": "இந்த வாரம் மொத்தம் எத்தனை hearings இருக்கு, day wise சொல்லு"}
+{"lang": "ta", "label": "lapsed_cases", "text": "last month-ல நான் attend பண்ணாத hearings எவை"}
+{"lang": "ta_en", "label": "lapsed_cases", "text": "date poda maranthu pona case irukkaa-nu paaru"}
+{"lang": "ta", "label": "advice", "text": "வேலுவோட கேஸ்ல குறுக்கு விசாரணையில என்ன கேள்வி கேக்கணும்"}
+{"lang": "ta_en", "label": "lapsed_cases", "text": "appuram romba naala update pannaadha cases sollu"}
+{"lang": "ta_en", "label": "earnings", "text": "October maasam fees evvalavu vandhuchu"}
+{"lang": "ta", "label": "earnings", "text": "December 1-ல இருந்து இன்னைக்கு வரைக்கும் received amount எவ்வளவு"}
+{"lang": "ta_en", "label": "advice", "text": "Pandian case-la naama jeyippoma"}
+{"lang": "ta", "label": "unknown", "text": "எனக்கு ஒரு cab book பண்ணு"}
+{"lang": "ta_en", "label": "next_date", "text": "Valli case-a endha naalukku thalli vachaanga"}
+{"lang": "ta", "label": "case_status", "text": "சரி, ராமசாமி கேஸ்ல பதில் மனு தாக்கல் பண்ணிட்டோமா"}
+{"lang": "ta", "label": "day_schedule", "text": "ஒண்ணு சொல்லு, Thursday எத்தனை courts-க்கு ஓடணும்"}
+{"lang": "ta_en", "label": "tasks_due", "text": "Nagarajan case-la naan enna pannanum"}
+{"lang": "ta", "label": "advice", "text": "Kumaravel case-ல நம்ம chances எப்படி"}
+{"lang": "ta_en", "label": "case_status", "text": "Valli case-la mediation enna aachu"}
+{"lang": "ta", "label": "lapsed_cases", "text": "சரி, நான் மிஸ் பண்ண விசாரணைகள் எவை"}
+{"lang": "ta", "label": "case_status", "text": "ராஜேஸ்வரி வழக்குல சமரசம் பேச்சு என்ன ஆச்சு"}
+{"lang": "ta", "label": "lapsed_cases", "text": "hearing date கடந்தும் outcome போடாத cases எது"}
+{"lang": "ta", "label": "tasks_due", "text": "இன்னைக்கு முடிக்க வேண்டிய வேலை ஏதாவது இருக்கா"}
+{"lang": "ta", "label": "day_schedule", "text": "இன்னைக்கு எனக்கு ஒரு case கூட இல்லையா, check பண்ணி சொல்லு"}
+{"lang": "ta", "label": "money_owed", "text": "Jayanthi outstanding எவ்வளவுன்னு சொல்லுங்க"}
+{"lang": "ta", "label": "lapsed_cases", "text": "அப்புறம் diary-ல stale-ஆ கிடக்கிற matters சொல்லு"}
+{"lang": "ta_en", "label": "lapsed_cases", "text": "sari, naan miss panna hearings evai"}
+{"lang": "ta_en", "label": "money_owed", "text": "Elango appearance fees ellam clear pannitaara"}
+{"lang": "ta", "label": "next_date", "text": "சரி, லட்சுமி விவாகரத்து வழக்கு அடுத்து எந்த தேதி"}
+{"lang": "ta_en", "label": "advice", "text": "Valli-ku injunction kidaikkuma"}
+{"lang": "ta", "label": "tasks_due", "text": "ராமசாமி வழக்குக்கு எழுத்து மூல வாதம் தயார் பண்ணணுமா"}
+{"lang": "ta_en", "label": "money_owed", "text": "Amutha innum 3000 tharanuma"}
+{"lang": "ta", "label": "next_date", "text": "Jayanthi partition suit அடுத்து எந்த date-க்கு போட்டிருக்கு"}
+{"lang": "ta", "label": "next_date", "text": "தங்கராஜ் சொத்து பிரிவினை வழக்கு அடுத்த தேதி தெரியுமா"}
+{"lang": "ta_en", "label": "money_owed", "text": "Durai kanakkula innum evvalavu nilluvai irukku"}
+{"lang": "ta", "label": "money_owed", "text": "எந்த client-கிட்ட இருந்து அதிக dues வரணும்"}
+{"lang": "ta", "label": "day_schedule", "text": "டிசம்பர் 18 அன்னைக்கு எனக்கு எவ்வளவு வழக்கு இருக்கு"}
+{"lang": "ta_en", "label": "lapsed_cases", "text": "nethu hearing irundhum update pannaadha case irukka"}
+{"lang": "ta", "label": "money_owed", "text": "சரி, கட்டணம் பாக்கி இருக்கிற கட்சிக்காரங்க யாரு"}
+{"lang": "ta", "label": "next_date", "text": "OS 214 of 2024 next date சொல்லு"}
+{"lang": "ta", "label": "earnings", "text": "October-ல எவ்வளவு fees வாங்கினேன்"}
+{"lang": "ta_en", "label": "money_owed", "text": "Chandran due amount evvalavu"}
+{"lang": "ta", "label": "lapsed_cases", "text": "தேதி இல்லாம நிக்கிற கேஸ் ஏதாவது இருக்கா"}
+{"lang": "ta", "label": "unknown", "text": "ஒண்ணு சொல்லு, வெளியே வெயில் எவ்வளவு"}
+{"lang": "ta_en", "label": "next_date", "text": "onnu sollu, Chandran cheque case eppo list aagudhu"}
+{"lang": "ta_en", "label": "advice", "text": "OS 512-la verdict namakku saadhagamaa varuma"}
+{"lang": "ta_en", "label": "unknown", "text": "phone battery evvalavu irukku"}
+{"lang": "ta", "label": "earnings", "text": "இன்னைக்கு மொத்தம் எவ்வளவு பணம் வாங்கினேன்"}
+{"lang": "ta", "label": "day_schedule", "text": "நாளைக்கு Sessions court போகணுமா, எந்த matters"}
+{"lang": "ta_en", "label": "next_date", "text": "Revathi case thirumba eppo varudhu"}
+{"lang": "ta", "label": "next_date", "text": "செந்தில் கேஸ்ல நான் அடுத்து எப்போ ஆஜராகணும்"}
+{"lang": "ta", "label": "lapsed_cases", "text": "அப்புறம் ரொம்ப நாளா அப்டேட் பண்ணாத வழக்குகள் சொல்லு"}
+{"lang": "ta_en", "label": "money_owed", "text": "who owes me money, check pannu"}
+{"lang": "ta", "label": "advice", "text": "Ilango-க்கு anticipatory bail file பண்ணலாமா"}
+{"lang": "ta", "label": "advice", "text": "Devaraj suit-ல settlement-க்கு போலாமா fight பண்ணலாமா"}
+{"lang": "ta_en", "label": "tasks_due", "text": "Elango bail-ku surety enna kondu varanum"}
+{"lang": "ta", "label": "lapsed_cases", "text": "எந்த வழக்குக்கு அடுத்த தேதி தெரியாம இருக்கு"}
+{"lang": "ta_en", "label": "earnings", "text": "November-la total fees collection evvalavu"}
+{"lang": "ta_en", "label": "money_owed", "text": "sari, pending fees irukka clients list sollu"}
+{"lang": "ta", "label": "unknown", "text": "நாளைக்கு bank holiday-ஆ"}
+{"lang": "ta_en", "label": "lapsed_cases", "text": "diary-la stale-aa kedakkura matters kaattu"}
+{"lang": "ta_en", "label": "unknown", "text": "cricket score enna aachu"}
+{"lang": "ta", "label": "money_owed", "text": "Devaraj fees பாக்கி இருக்கா இல்ல full-ஆ settle ஆச்சா"}
+{"lang": "ta", "label": "advice", "text": "சரவணன் காசோலை வழக்குல எதிர்தரப்பு என்ன டிஃபென்ஸ் எடுப்பாங்க"}
+{"lang": "ta", "label": "money_owed", "text": "கண்ணன் கிட்ட இருந்து இன்னும் எவ்வளவு வரணும்"}
+{"lang": "ta", "label": "next_date", "text": "Kavitha HMP case next hearing December-லயா January-லயா"}
+{"lang": "ta", "label": "case_status", "text": "ஒண்ணு சொல்லு, தங்கராஜ் கேஸ்ல இடைக்கால உத்தரவு கிடைச்சுதா"}
+{"lang": "ta", "label": "lapsed_cases", "text": "ஒண்ணு சொல்லு, lapse ஆன cases ஏதாவது"}
+{"lang": "ta", "label": "day_schedule", "text": "இன்னைக்கு afternoon session-ல எனக்கு ஏதாவது case இருக்கா"}
+{"lang": "ta_en", "label": "next_date", "text": "Ezhil case-la naan adutha eppo appear aaganum"}
+{"lang": "ta", "label": "case_status", "text": "Kalaivani case-ல notice serve ஆயிடுச்சா"}
+{"lang": "ta_en", "label": "day_schedule", "text": "innaikku JM 1 court-la enakku edhavadhu irukka"}
+{"lang": "ta_en", "label": "money_owed", "text": "appuram Nagarajan full fees kuduthutaara"}
+{"lang": "ta", "label": "earnings", "text": "நேத்து cash-ஆ எவ்வளவு collect பண்ணேன்"}
+{"lang": "ta", "label": "next_date", "text": "Kumaravel case-ல next date எப்போ"}
+{"lang": "ta_en", "label": "day_schedule", "text": "appuram Friday en schedule eppadi irukku"}
+{"lang": "ta_en", "label": "money_owed", "text": "moonu maasama fees kudukkaadha clients yaaru"}
+{"lang": "ta_en", "label": "lapsed_cases", "text": "dormant cases ethana, peru sollu"}
+{"lang": "ta", "label": "tasks_due", "text": "Kumaravel case-ல நான் file பண்ண வேண்டியது என்ன"}
+{"lang": "ta", "label": "earnings", "text": "இந்த மாசம் ரொக்கமா எவ்வளவு வாங்கினேன்"}
+{"lang": "ta_en", "label": "unknown", "text": "innaikku gold rate enna"}
+{"lang": "ta", "label": "next_date", "text": "அப்புறம் ராமசாமி நில வழக்குக்கு அடுத்த விசாரணை எப்போன்னு சொல்லு"}
+{"lang": "ta", "label": "day_schedule", "text": "tomorrow cause list-ல என் matters எத்தனை"}
+{"lang": "ta", "label": "tasks_due", "text": "நாளைக்குள்ள என்ன தாக்கல் பண்ணணும்"}
+{"lang": "ta", "label": "unknown", "text": "கிரிக்கெட் ஸ்கோர் என்ன ஆச்சு"}
+{"lang": "ta", "label": "unknown", "text": "ஒரு ஜோக் சொல்லு"}
+{"lang": "ta", "label": "next_date", "text": "Sundari divorce case-க்கு next வாய்தா எப்போ போட்டிருக்காங்க"}
+{"lang": "ta", "label": "money_owed", "text": "செல்வம் இன்னும் எவ்வளவு ஃபீஸ் பாக்கி வச்சிருக்காரு"}
+{"lang": "ta", "label": "money_owed", "text": "சரவணன் கணக்குல இன்னும் எவ்வளவு நிலுவை இருக்கு"}
+{"lang": "ta", "label": "tasks_due", "text": "Sundari income proof கொண்டு வரணும்னு task pending-ஆ இருக்கா"}
+{"lang": "ta", "label": "earnings", "text": "ஜீ பே வழியா இந்த மாசம் எவ்வளவு வந்துச்சு"}
+{"lang": "ta", "label": "earnings", "text": "நேத்து கட்சிக்காரங்க கிட்ட இருந்து எவ்வளவு கைக்கு வந்துச்சு"}
+{"lang": "ta_en", "label": "day_schedule", "text": "Saturday court-ku poga vendiyadhu irukkaa"}
+{"lang": "ta", "label": "lapsed_cases", "text": "போன வாய்தா முடிஞ்சு புது தேதி எழுதாத கேஸ் எத்தனை"}
+{"lang": "ta", "label": "tasks_due", "text": "கண்ணன் கேஸ்ல நான் என்ன பண்ண வேண்டியிருக்கு"}
+{"lang": "ta_en", "label": "unknown", "text": "sari, oru paattu podu"}
+{"lang": "ta", "label": "day_schedule", "text": "அப்புறம் வெள்ளிக்கிழமை என்னோட வேலை எப்படி இருக்கு, எத்தனை மேட்டர்"}
+{"lang": "ta_en", "label": "money_owed", "text": "adhigama baaki vachirukkaradhu yaaru"}
+{"lang": "ta_en", "label": "case_status", "text": "Prabhu suit-la interim injunction kedachudha"}
+{"lang": "ta", "label": "case_status", "text": "ஆறுமுகம் ஜாமீன் மனு கடைசியா என்ன ஆச்சு"}
+{"lang": "ta", "label": "money_owed", "text": "ஒண்ணு சொல்லு, ராமசாமி மீதி தொகை எவ்வளவு"}
+{"lang": "ta_en", "label": "tasks_due", "text": "appuram intha vaaram prepare panna vendiyadhu enna"}
+{"lang": "ta", "label": "money_owed", "text": "ஆறுமுகம் ஒரு பைசா கூட இன்னும் தரலையா"}
+{"lang": "ta_en", "label": "next_date", "text": "Mariappan case December-laya January-laya"}
+{"lang": "ta", "label": "unknown", "text": "phone battery எவ்வளவு இருக்கு"}
+{"lang": "ta", "label": "money_owed", "text": "Anbu இன்னும் எவ்வளவு pay பண்ணணும்"}
+{"lang": "ta_en", "label": "unknown", "text": "appuram Tamil Nadu CM yaaru"}
+{"lang": "ta", "label": "tasks_due", "text": "இன்னைக்குள்ள முடிக்க வேண்டிய work என்ன"}
+{"lang": "ta_en", "label": "case_status", "text": "Mariappan case-la cross mudinjudha paaru"}
+{"lang": "ta", "label": "advice", "text": "Sundari divorce-ல custody யாருக்கு போகும்"}
+{"lang": "ta", "label": "earnings", "text": "இந்த quarter-ல நான் வாங்கின மொத்த fees சொல்லு"}
+{"lang": "ta_en", "label": "earnings", "text": "onnu sollu, intha week evvalavu payment receive aachu"}
+{"lang": "ta_en", "label": "next_date", "text": "OS 512 of 2023 next date sollu"}
+{"lang": "ta_en", "label": "day_schedule", "text": "18th December diary-la enna irukku"}
+{"lang": "ta", "label": "lapsed_cases", "text": "next date இல்லாத cases list பண்ணு"}
+{"lang": "ta", "label": "tasks_due", "text": "Jayanthi-க்கு என்ன கொண்டு வரணும்னு சொல்லணும்"}
+{"lang": "ta_en", "label": "unknown", "text": "Salem-la innaikku weather eppadi"}
+{"lang": "ta_en", "label": "money_owed", "text": "Revathi kitta irundhu innum evvalavu varanum"}
+{"lang": "ta", "label": "lapsed_cases", "text": "சரி, update பண்ணாம விட்ட cases எத்தனை"}
+{"lang": "ta", "label": "case_status", "text": "Kumaravel case last hearing-ல என்ன நடந்துச்சு"}
+{"lang": "ta", "label": "earnings", "text": "இந்த மாசம் எனக்கு எவ்வளவு வருமானம் வந்துச்சு"}
+{"lang": "ta_en", "label": "advice", "text": "sari, intha maadhiri case-ku entha section podanum"}
+{"lang": "ta_en", "label": "lapsed_cases", "text": "hearing mudinjum outcome podaadha cases edhu"}
+{"lang": "ta", "label": "unknown", "text": "இன்னைக்கு என்ன கிழமை"}
+{"lang": "ta_en", "label": "lapsed_cases", "text": "date illama nikkura case edhavadhu irukka"}
+{"lang": "ta", "label": "money_owed", "text": "அப்புறம் லட்சுமி அம்மா முழு ஃபீஸும் கொடுத்துட்டாங்களா"}
+{"lang": "ta_en", "label": "unknown", "text": "kaalaila 6 manikku alarm vachidu"}
+{"lang": "ta", "label": "unknown", "text": "சரி, ஒரு பாட்டு போடு"}
+{"lang": "ta", "label": "next_date", "text": "செல்வம் வழக்கோட அடுத்த வாய்தா எப்போ"}
+{"lang": "ta", "label": "money_owed", "text": "ஒண்ணு சொல்லு, Bharathi due amount எவ்வளவு"}
+{"lang": "ta", "label": "lapsed_cases", "text": "3 months-க்கு மேல update இல்லாத files எது"}
+{"lang": "ta", "label": "tasks_due", "text": "வெள்ளிக்கிழமைக்கு முன்னாடி செய்ய வேண்டியது என்னென்ன"}
+{"lang": "ta", "label": "lapsed_cases", "text": "தேதி போடாம மறந்து போன கேஸ் ஏதாவது இருக்கான்னு பாரு"}
+{"lang": "ta_en", "label": "case_status", "text": "Subbiah case kadaisiya eppo nadandhuchu, andha naal enna nadandhuchu"}
+{"lang": "ta_en", "label": "lapsed_cases", "text": "6 maasamaa movement illaadha cases irukka"}
+{"lang": "ta", "label": "advice", "text": "ஒண்ணு சொல்லு, மீனா வழக்குல சமரசம் பண்ணலாமா வேண்டாமா"}
+{"lang": "ta_en", "label": "lapsed_cases", "text": "next date illaadha cases edhu"}
+{"lang": "ta", "label": "day_schedule", "text": "ஒண்ணு சொல்லு, நாளை மறுநாள் எந்த நீதிமன்றத்துல எனக்கு விசாரணை இருக்கு"}
+{"lang": "ta_en", "label": "day_schedule", "text": "innaikku en full list-a padichu kaattu"}
+{"lang": "ta_en", "label": "case_status", "text": "Nagarajan case-la summons serve aayiducha"}
+{"lang": "ta_en", "label": "earnings", "text": "last month vida intha month income koodava kuraiva"}
+{"lang": "ta", "label": "money_owed", "text": "Sundari கிட்ட இருந்து இன்னும் 5000 வரணுமா"}
+{"lang": "ta", "label": "money_owed", "text": "Kumaravel balance fees எவ்வளவு"}
+{"lang": "ta", "label": "unknown", "text": "இந்தியாவோட தலைநகரம் எது"}
+{"lang": "ta", "label": "tasks_due", "text": "இந்த மாசம் submit பண்ண வேண்டிய documents என்னென்ன"}
+{"lang": "ta", "label": "case_status", "text": "செல்வம் கேஸ்ல போன தடவை என்ன ஆச்சு"}
+{"lang": "ta", "label": "earnings", "text": "நவம்பர் மாசம் மொத்த ஃபீஸ் வரவு எவ்வளவு"}
+{"lang": "ta", "label": "day_schedule", "text": "நாளைக்கு first case எது, எந்த court hall"}
+{"lang": "ta", "label": "lapsed_cases", "text": "அடுத்த வாய்தா போடாத வழக்குகள் எது"}
+{"lang": "ta", "label": "earnings", "text": "செல்வம் கிட்ட இருந்து இதுவரைக்கும் மொத்தம் எவ்வளவு வாங்கியிருக்கேன்"}
+{"lang": "ta_en", "label": "tasks_due", "text": "overdue tasks edhavadhu irukka"}
+{"lang": "ta_en", "label": "unknown", "text": "app-la dark mode eppadi on pannradhu"}
+{"lang": "ta", "label": "case_status", "text": "Ilango bail petition dismiss ஆச்சா allow ஆச்சா"}
+{"lang": "ta", "label": "lapsed_cases", "text": "விசாரணை முடிஞ்சும் நான் பதிவு பண்ணாத கேஸ் எது"}
+{"lang": "ta", "label": "tasks_due", "text": "ஒண்ணு சொல்லு, என் to-do list-ல என்ன இருக்கு"}
+{"lang": "ta", "label": "tasks_due", "text": "நாளைக்கு court-க்கு முன்னாடி prepare பண்ண வேண்டியது என்ன"}
+{"lang": "ta_en", "label": "tasks_due", "text": "naan innum enna enna velai mudikkanum"}
+{"lang": "ta_en", "label": "earnings", "text": "nethu clients kitta irundhu evvalavu kaikku vandhuchu"}
+{"lang": "ta", "label": "earnings", "text": "கடந்த மூணு மாசத்துல என் வருமானம் எவ்வளவு"}
+{"lang": "ta", "label": "case_status", "text": "கண்ணன் வழக்கு இப்போ எந்த நிலையில இருக்கு"}
+{"lang": "ta_en", "label": "day_schedule", "text": "onnu sollu, tomorrow cause list-la ethana cases"}
+{"lang": "ta", "label": "next_date", "text": "ராஜேஸ்வரி அம்மாவோட வழக்கு எப்போ வருதுங்க"}
+{"lang": "ta_en", "label": "advice", "text": "appuram Sivakami case appeal pannradhu worth-aa"}
+{"lang": "ta_en", "label": "earnings", "text": "innaikku motham evvalavu panam vaanginen"}
+{"lang": "ta", "label": "tasks_due", "text": "Kalaivani-கிட்ட இருந்து என்ன papers வாங்கணும்"}
+{"lang": "ta", "label": "next_date", "text": "பழனிசாமி வழக்கை எந்த நாளுக்கு ஒத்தி வச்சிருக்காங்க"}
+{"lang": "ta", "label": "unknown", "text": "High Court-க்கு route காட்டு"}
+{"lang": "ta", "label": "advice", "text": "சரி, இந்த மாதிரி கேஸ்ல எந்த பிரிவுல வழக்கு போடணும்"}
+{"lang": "ta_en", "label": "advice", "text": "Ezhil custody case-la kuzhandhai yaarukku pogum"}
+{"lang": "ta", "label": "lapsed_cases", "text": "date தெரியாத cases எத்தனை இருக்கு, பேர் சொல்லு"}
+{"lang": "ta", "label": "day_schedule", "text": "15-ஆம் தேதி என்ன என்ன கேஸ் வருது"}
+{"lang": "ta", "label": "case_status", "text": "சரி, Muthulakshmi case இப்போ எந்த stage-ல இருக்கு"}
+{"lang": "ta_en", "label": "earnings", "text": "December 1 la irundhu innaikku varaikkum received amount sollu"}
+{"lang": "ta", "label": "case_status", "text": "Shanmugam case-ல cross examination முடிஞ்சுதா பாரு"}
+{"lang": "ta", "label": "case_status", "text": "அப்புறம் மீனா வழக்குல சாட்சி விசாரணை முடிஞ்சுதா"}
+{"lang": "ta", "label": "advice", "text": "ஆறுமுகத்துக்கு ஜாமீன் கிடைக்க வாய்ப்பு இருக்கா"}
+{"lang": "ta", "label": "advice", "text": "Kavitha case-ல அடுத்த strategy என்னவா இருக்கணும்"}
+{"lang": "ta_en", "label": "next_date", "text": "Subbiah sir case vaaydha eppo pottirukkaanga"}
+{"lang": "ta", "label": "unknown", "text": "தங்கம் விலை இன்னைக்கு என்ன"}
+{"lang": "ta", "label": "tasks_due", "text": "ஒண்ணு சொல்லு, கட்சிக்காரங்க கொண்டு வர வேண்டிய பத்திரங்கள் என்ன"}
+{"lang": "ta", "label": "money_owed", "text": "பணம் கொடுக்காம இழுத்தடிக்கிறவங்க பட்டியல் சொல்லு"}
+{"lang": "ta", "label": "unknown", "text": "dark mode எப்படி on பண்றது"}
+{"lang": "ta", "label": "day_schedule", "text": "வர்ற சனிக்கிழமை கோர்ட்டுக்கு போக வேண்டியது இருக்கா"}
+{"lang": "ta", "label": "lapsed_cases", "text": "கடந்த மாசத்துல நான் போகாம விட்ட வாய்தா ஏதாவது"}
+{"lang": "ta_en", "label": "advice", "text": "Durai case-la cross-la enna kelvi kekkanum"}
+{"lang": "ta_en", "label": "lapsed_cases", "text": "last month naan attend pannaadha hearings list pannu"}
+{"lang": "ta", "label": "next_date", "text": "Muthulakshmi maintenance case adjourn ஆன date என்ன"}
+{"lang": "ta", "label": "advice", "text": "சரி, இதுக்கு IPC-யா BNS-ஆ எந்த section போடணும்"}
+{"lang": "ta_en", "label": "tasks_due", "text": "naalaikkulla enna file pannanum"}
+{"lang": "ta", "label": "advice", "text": "செல்வம் கேஸ்ல நாம ஜெயிப்போமா"}
+{"lang": "ta", "label": "case_status", "text": "Sundari divorce case-ல mediation report வந்துச்சா"}
+{"lang": "ta", "label": "money_owed", "text": "சரி, pending fees இருக்கிற clients list சொல்லு"}
+{"lang": "ta_en", "label": "tasks_due", "text": "naalaikku court-ku munnadi enna prepare pannanum"}
+{"lang": "ta", "label": "tasks_due", "text": "நான் இன்னும் என்ன என்ன வேலை முடிக்கணும்"}
+{"lang": "ta", "label": "earnings", "text": "போன மாசத்தை விட இந்த மாசம் income கூடுதலா குறைவா"}
+{"lang": "ta_en", "label": "next_date", "text": "CC 140/2024 next hearing eppo"}
+{"lang": "ta", "label": "tasks_due", "text": "தாமதமான வேலைகள் ஏதாவது இருக்கா"}
+{"lang": "ta", "label": "unknown", "text": "இப்போ மணி என்ன"}
+{"lang": "ta_en", "label": "earnings", "text": "GPay-la intha maasam evvalavu vandhuchu"}
+{"lang": "ta_en", "label": "advice", "text": "Nagarajan wife-ku maintenance evvalavu kidaikkum-nu nenaikkira"}
+{"lang": "ta", "label": "lapsed_cases", "text": "missed hearings ஏதாவது இருக்கா"}
+{"lang": "ta", "label": "case_status", "text": "Jayanthi case-ல commissioner report submit ஆச்சா"}
+{"lang": "ta", "label": "unknown", "text": "app-ல font size பெருசா மாத்துவது எப்படி"}
+{"lang": "ta_en", "label": "earnings", "text": "appuram intha varusham ippo varaikkum evvalavu vandhirukku"}
+{"lang": "ta", "label": "unknown", "text": "இன்னைக்கு மழை வருமா"}
+{"lang": "ta", "label": "money_owed", "text": "எனக்கு வர வேண்டிய மொத்த பாக்கி எவ்வளவு"}
+{"lang": "ta", "label": "day_schedule", "text": "இன்னைக்கு காலையில முதல்ல எந்த கோர்ட்"}
+{"lang": "ta_en", "label": "case_status", "text": "OS 512 of 2023-la commissioner report vandhucha"}
+{"lang": "ta_en", "label": "day_schedule", "text": "innaikku evvalavu matters list-la irukku"}
+{"lang": "ta", "label": "tasks_due", "text": "சரி, Anbu என்ன documents கொண்டு வரணும்"}
+{"lang": "ta", "label": "money_owed", "text": "மொத்தமா outstanding dues எவ்வளவு இருக்கு"}
+{"lang": "ta", "label": "next_date", "text": "ஆறுமுகம் ஜாமீன் மனு எந்த தேதிக்கு தள்ளி வச்சாங்க"}
+{"lang": "ta_en", "label": "earnings", "text": "intha maasam cash-aa evvalavu vaanginen"}
+{"lang": "ta", "label": "case_status", "text": "Anbu case-ல counter file பண்ணியாச்சா"}
+{"lang": "ta", "label": "day_schedule", "text": "இன்னைக்கு என்னோட மொத்த வழக்குப் பட்டியலைச் சொல்லுங்க"}
+{"lang": "ta", "label": "tasks_due", "text": "செல்வம் அடுத்த தடவை என்ன ஆவணம் கொண்டு வரணும்"}
+{"lang": "ta", "label": "day_schedule", "text": "சரி, திங்கக்கிழமை எந்தெந்த கோர்ட்டுக்கு போகணும்"}
+{"lang": "ta", "label": "unknown", "text": "மதுரை பஸ் ஸ்டாண்டுக்கு எப்படி போறது"}
+{"lang": "ta_en", "label": "next_date", "text": "Prabhu partition suit adutha date theriyuma"}
+{"lang": "ta", "label": "next_date", "text": "CC 87/2025 எப்போ next posting"}
+{"lang": "ta_en", "label": "tasks_due", "text": "Friday-kku munnadi seyya vendiyadhu ennenna"}
+{"lang": "ta_en", "label": "tasks_due", "text": "onnu sollu, clients kondu vara vendiya papers enna"}
+{"lang": "ta_en", "label": "earnings", "text": "Pandian kitta irundhu ithuvaraikkum total evvalavu vaangirukken"}
+{"lang": "ta_en", "label": "day_schedule", "text": "innaikku afternoon free-aa illa case irukka"}
+{"lang": "ta", "label": "case_status", "text": "அப்புறம் Devaraj suit-ல evidence முடிஞ்சுதா"}
+{"lang": "ta", "label": "day_schedule", "text": "இன்னைக்கு எத்தனை வழக்கு லிஸ்ட்ல இருக்கு"}
+{"lang": "ta", "label": "lapsed_cases", "text": "ஒண்ணு சொல்லு, தேதி கடந்து போன வழக்குகள் இருக்கா"}
+{"lang": "ta_en", "label": "tasks_due", "text": "intha week-kulla enna affidavits ready pannanum"}
+{"lang": "ta", "label": "case_status", "text": "சரவணன் வழக்குல போன வாய்தால நீதிபதி என்ன சொன்னாங்க"}
+{"lang": "ta_en", "label": "unknown", "text": "onnu sollu, veliya veyil evvalavu"}
+{"lang": "ta_en", "label": "tasks_due", "text": "sari, pending tasks ellam padichu kaattu"}
+{"lang": "ta", "label": "next_date", "text": "ஒண்ணு சொல்லு, Shanmugam cheque bounce case எப்போ"}
+{"lang": "ta_en", "label": "lapsed_cases", "text": "endha case-ku next date theriyaama irukku"}
+{"lang": "ta", "label": "money_owed", "text": "அப்புறம் Ilango appearance fee எல்லாம் clear பண்ணிட்டாரா"}
+{"lang": "ta_en", "label": "case_status", "text": "Gomathi case-la respondent appear aanaara"}
+{"lang": "ta_en", "label": "day_schedule", "text": "sari, naalaikku first matter edhu, entha hall"}
+{"lang": "ta", "label": "earnings", "text": "Kumaravel இதுவரைக்கும் எனக்கு total எவ்வளவு pay பண்ணியிருக்காரு"}
+{"lang": "ta_en", "label": "earnings", "text": "intha financial year total earnings evvalavu"}
+{"lang": "ta_en", "label": "tasks_due", "text": "Revathi adutha thadava enna documents kondu varanum"}
+{"lang": "ta", "label": "case_status", "text": "செந்தில் கேஸ் கடைசியா எப்போ நடந்துச்சு, அன்னைக்கு என்ன நடந்துச்சு"}
+{"lang": "ta", "label": "earnings", "text": "family cases-ல இருந்து இந்த மாசம் எவ்வளவு fees வந்துச்சு"}
+{"lang": "ta", "label": "unknown", "text": "Ilaiyaraaja songs play பண்ணு"}
+{"lang": "ta_en", "label": "next_date", "text": "Amutha maintenance case adutha thadava eppo"}
+{"lang": "ta", "label": "advice", "text": "லட்சுமி அம்மாவுக்கு ஜீவனாம்சம் எவ்வளவு கிடைக்கும்னு நினைக்கிற"}
+{"lang": "ta_en", "label": "next_date", "text": "appuram Sivakami land case next hearing eppo-nu sollu"}
+{"lang": "ta_en", "label": "day_schedule", "text": "naalai marunaal enakku entha courts-la hearing irukku"}
+{"lang": "ta", "label": "tasks_due", "text": "Ilango bail-க்கு surety-காரர் என்ன கொண்டு வரணும்"}
+{"lang": "ta_en", "label": "advice", "text": "Elango-ku bail kidaikka chance irukka"}
+{"lang": "ta", "label": "earnings", "text": "இந்த வாரம் வசூல் ஆன தொகை எவ்வளவு"}
+{"lang": "ta_en", "label": "advice", "text": "judge intha petition-a allow pannuvaara"}
+{"lang": "ta_en", "label": "unknown", "text": "innaikku mazhai varuma"}
+{"lang": "ta_en", "label": "tasks_due", "text": "en to-do list-la enna irukku"}
+{"lang": "ta", "label": "advice", "text": "கண்ணன் வழக்குல அடுத்து என்ன வாதம் வைக்கலாம்"}
+{"lang": "ta_en", "label": "case_status", "text": "Pandian case-la last time enna aachu"}
+{"lang": "ta", "label": "tasks_due", "text": "அப்புறம் overdue tasks ஏதாவது இருக்கா"}
+{"lang": "ta", "label": "unknown", "text": "நீ யாரு, உன்ன யார் செஞ்சா"}
+{"lang": "ta", "label": "day_schedule", "text": "22nd December என்னோட diary-ல என்ன இருக்கு"}
+{"lang": "ta_en", "label": "unknown", "text": "Trichy bus stand-ku eppadi poradhu"}
+{"lang": "ta", "label": "next_date", "text": "சரி, Kalaivani DV case எப்போ மறுபடி list ஆகுது"}
+{"lang": "ta_en", "label": "tasks_due", "text": "Sivakami kitta irundhu enna certificates vaanganum"}
+{"lang": "ta", "label": "earnings", "text": "this month total income எவ்வளவு"}
+{"lang": "ta", "label": "case_status", "text": "லட்சுமி வழக்குல எதிர்மனுதாரருக்கு சம்மன் போயிடுச்சா"}
+{"lang": "ta", "label": "earnings", "text": "அப்புறம் இந்த வருஷம் இதுவரைக்கும் எவ்வளவு வந்திருக்கு"}
+{"lang": "ta", "label": "advice", "text": "Shanmugam case-ல limitation problem வருமா"}
+{"lang": "ta", "label": "day_schedule", "text": "next week Tuesday என் schedule என்ன"}
+{"lang": "ta", "label": "unknown", "text": "ஒண்ணு சொல்லு, இன்னைக்கு petrol rate என்ன"}
+{"lang": "ta", "label": "earnings", "text": "இன்னைக்கு UPI-ல எவ்வளவு receive ஆச்சு"}
+{"lang": "ta", "label": "day_schedule", "text": "இன்னைக்கு JM 2 court-ல எனக்கு ஏதாவது இருக்கா"}
+{"lang": "ta_en", "label": "case_status", "text": "Ezhil case-la vakalat file aayirukka"}
+{"lang": "ta", "label": "day_schedule", "text": "அப்புறம் Friday Family Court-ல என்ன listed இருக்கு"}
+{"lang": "ta", "label": "unknown", "text": "notification sound-ஐ off பண்ணு"}
+{"lang": "ta_en", "label": "unknown", "text": "oru joke sollu"}
+{"lang": "ta", "label": "day_schedule", "text": "Monday என்னோட hearings list படிச்சு காட்டு"}
+{"lang": "ta", "label": "money_owed", "text": "Kalaivani advance போக balance எவ்வளவு"}
+{"lang": "ta_en", "label": "case_status", "text": "Revathi case ippo entha stage-la irukku"}
+{"lang": "ta_en", "label": "case_status", "text": "onnu sollu, Chandran case-la judge last hearing-la enna sonnaru"}
+{"lang": "ta", "label": "advice", "text": "Kalaivani DV case-ல interim order கிடைக்குமா"}
+{"lang": "ta", "label": "advice", "text": "தங்கராஜ் வழக்கை வாபஸ் வாங்கிடலாமா, உன் கருத்து என்ன"}
+{"lang": "ta", "label": "lapsed_cases", "text": "adjournment date எழுதாம விட்டது எந்த cases"}
+{"lang": "ta", "label": "earnings", "text": "ஒண்ணு சொல்லு, இந்த week எனக்கு எவ்வளவு payment வந்துச்சு"}
+{"lang": "ta", "label": "tasks_due", "text": "அப்புறம் இந்த வாரம் தயார் பண்ண வேண்டியது என்ன"}
+{"lang": "ta", "label": "case_status", "text": "பழனிசாமி வழக்கு எந்த கட்டத்துல நிக்குது"}
+{"lang": "ta", "label": "lapsed_cases", "text": "டைரியில விடுபட்ட வழக்குகள் பட்டியல் கொடு"}
+{"lang": "ta", "label": "advice", "text": "Jayanthi partition-ல அவங்களுக்கு எவ்வளவு share கிடைக்கும்"}
+{"lang": "ta", "label": "advice", "text": "பழனிசாமிக்கு தடை உத்தரவு கிடைக்குமா"}
+{"lang": "ta", "label": "advice", "text": "நீதிபதி இந்த மனுவை ஏத்துக்குவாரா"}
+{"lang": "ta", "label": "tasks_due", "text": "லட்சுமி அம்மா என்ன சான்றிதழ் கொண்டு வரணும்னு சொன்னோம்"}
+{"lang": "ta", "label": "money_owed", "text": "மூணு மாசமா fees கொடுக்காத clients யாரு"}
+{"lang": "ta_en", "label": "unknown", "text": "ippo mani enna"}
+{"lang": "ta", "label": "day_schedule", "text": "சரி, tomorrow District Munsif court-ல எத்தனை cases"}
+{"lang": "ta_en", "label": "money_owed", "text": "Sivakami advance poga balance evvalavu"}
+{"lang": "ta", "label": "advice", "text": "Bharathi case-ல எந்த precedent cite பண்ணலாம்"}
+{"lang": "ta_en", "label": "next_date", "text": "Elango bail petition entha date-ku adjourn pannanga"}
+{"lang": "ta_en", "label": "next_date", "text": "Pandian case next date eppo"}
+{"lang": "ta", "label": "unknown", "text": "சரி, Settings-ல language மாத்தணும், எப்படி"}
+{"lang": "ta", "label": "unknown", "text": "அப்புறம் தமிழ்நாட்டு முதலமைச்சர் யாரு"}
+{"lang": "ta", "label": "next_date", "text": "அப்புறம் Ilango bail petition அடுத்த hearing எப்போ"}
+{"lang": "ta_en", "label": "case_status", "text": "appuram Elango bail petition dismiss aacha allow aacha"}
+{"lang": "ta", "label": "money_owed", "text": "who owes me money-ன்னு பாரு, யார் யார் pending"}
+{"lang": "ta_en", "label": "money_owed", "text": "enakku vara vendiya motha baaki evvalavu"}
+{"lang": "ta", "label": "next_date", "text": "கண்ணன் கேஸ் மறுபடி எப்போ வருது"}
+{"lang": "ta_en", "label": "unknown", "text": "current time sollu please"}
+{"lang": "ta_en", "label": "advice", "text": "Mariappan case-la endha judgment cite pannalaam"}
+{"lang": "ta", "label": "lapsed_cases", "text": "ஆறு மாசமா எந்த அசைவும் இல்லாத வழக்குகள் இருக்கா"}
+{"lang": "ta_en", "label": "money_owed", "text": "onnu sollu, motham outstanding dues evvalavu"}
+{"lang": "ta", "label": "case_status", "text": "OS 214 of 2024-ல last time judge என்ன order போட்டாரு"}
+{"lang": "ta_en", "label": "lapsed_cases", "text": "onnu sollu, lapse aana cases edhavadhu irukka"}
+{"lang": "ta", "label": "case_status", "text": "வேலு கேஸ்ல குற்றப்பத்திரிகை தாக்கல் ஆச்சா இல்லையா"}
+{"lang": "ta_en", "label": "day_schedule", "text": "sari, Monday entha courts-ku poganum"}
+{"lang": "ta", "label": "unknown", "text": "அப்புறம் current time சொல்லு"}
+{"lang": "ta", "label": "next_date", "text": "Bharathi case-ல next date-ஐ diary-ல பாத்து சொல்லு"}
+{"lang": "ta", "label": "earnings", "text": "சரி, last week collection எவ்வளவு"}
+{"lang": "ta_en", "label": "case_status", "text": "Amutha case-la evidence mudinjudha"}
+{"lang": "ta", "label": "next_date", "text": "சரவணன் காசோலை வழக்குக்கு அடுத்த வாய்தா என்ன"}
+{"lang": "ta", "label": "day_schedule", "text": "நாளைக்கு சாயங்காலம் ஏதாவது கேஸ் இருக்கா இல்ல ஃப்ரீயா"}
+{"lang": "ta", "label": "next_date", "text": "Devaraj injunction suit திரும்ப எப்போ வருது"}
+{"lang": "ta", "label": "unknown", "text": "பக்கத்துல நல்ல சாப்பாட்டுக் கடை எங்க இருக்கு"}
+{"lang": "ta", "label": "lapsed_cases", "text": "நேத்து hearing இருந்தும் update பண்ணாத case இருக்கா"}
+{"lang": "ta_en", "label": "case_status", "text": "Durai case-la chargesheet file aacha illaya"}
+{"lang": "ta", "label": "next_date", "text": "Anbu 138 case next hearing எந்த date"}
+{"lang": "ta", "label": "earnings", "text": "சரி, போன வாரம் எவ்வளவு சம்பாதிச்சேன்"}
+{"lang": "ta_en", "label": "earnings", "text": "last 3 months-la en earnings evvalavu"}
+{"lang": "ta", "label": "next_date", "text": "மீனா ஜீவனாம்ச வழக்கு அடுத்த தடவை எப்போ"}
+{"lang": "ta", "label": "earnings", "text": "ஒண்ணு சொல்லு, போன மாசம் வருமானம் எவ்வளவு"}
+{"lang": "ta", "label": "lapsed_cases", "text": "dormant-ஆ இருக்கிற cases-ஐ காட்டு"}
+{"lang": "ta", "label": "money_owed", "text": "மீனா கொடுக்க வேண்டியது எவ்வளவு, அட்வான்ஸ் போக"}
+{"lang": "ta", "label": "advice", "text": "Anbu 138 case-ல என்ன argue பண்ணலாம்"}
+{"lang": "ta_en", "label": "day_schedule", "text": "naalaikku enakku enna cases irukku"}
+{"lang": "ta", "label": "case_status", "text": "ஒண்ணு சொல்லு, CC 87/2025-ல charge frame ஆச்சா"}
+{"lang": "ta_en", "label": "lapsed_cases", "text": "last vaaydha mudinju pudhu date podaadha case ethana"}
+{"lang": "ta_en", "label": "advice", "text": "Chandran cheque case-la opposite side enna defence edupaanga"}
+{"lang": "ta", "label": "day_schedule", "text": "நாளைக்கு எனக்கு என்ன கேஸ் எல்லாம் இருக்கு"}
+{"lang": "ta_en", "label": "earnings", "text": "intha maasam enakku evvalavu income vandhuchu"}
+{"lang": "ta", "label": "earnings", "text": "இந்த financial year-ல இதுவரை total earnings எவ்வளவு"}
+{"lang": "ta_en", "label": "tasks_due", "text": "innaikku mudikka vendiya work edhavadhu irukka"}
+{"lang": "ta_en", "label": "day_schedule", "text": "next week Tuesday ethana cases listed"}
+{"lang": "ta_en", "label": "lapsed_cases", "text": "adjournment date ezhudhaama vitta files edhu"}
+{"lang": "ta", "label": "tasks_due", "text": "இந்த week-க்குள்ள என்ன affidavits ready பண்ணணும்"}
+{"lang": "ta_en", "label": "next_date", "text": "Durai case-ku next posting enna date"}
+{"lang": "ta", "label": "advice", "text": "அப்புறம் Muthulakshmi case-ஐ appeal பண்றது worth-ஆ"}
+{"lang": "ta", "label": "day_schedule", "text": "இந்த வாரம் புதன்கிழமை எத்தனை வாய்தா இருக்கு"}
+{"lang": "ta", "label": "advice", "text": "ஒண்ணு சொல்லு, OS 214-ல judgment நமக்கு சாதகமா வருமா"}
+{"lang": "ta", "label": "case_status", "text": "Kavitha case-ல respondent appear ஆனாரா போன தடவை"}
+{"lang": "ta", "label": "advice", "text": "அப்புறம் ராமசாமி மேல்முறையீடு பண்றது பயன் இருக்குமா"}
+{"lang": "ta_en", "label": "advice", "text": "Prabhu case-a withdraw pannidalaama, un opinion enna"}
+{"lang": "ta_en", "label": "money_owed", "text": "yaar yaar enakku innum panam tharanum"}
+{"lang": "ta_en", "label": "advice", "text": "onnu sollu, Amutha case-la compromise pannalaama vendaama"}
+{"lang": "ta", "label": "tasks_due", "text": "pending tasks எல்லாம் படிச்சு காட்டு"}
+{"lang": "ta_en", "label": "next_date", "text": "sari, Nagarajan divorce case adutha vaaydha enna"}
