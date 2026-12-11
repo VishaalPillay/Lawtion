@@ -71,3 +71,21 @@ def test_english_input_is_matched_as_before() -> None:
     # The sound key is for script input only: typed "Kopal" is not Gopal.
     assert matched("Kopal case adjourned") is None
     assert matched("Gopal case adjourned") == UUID(int=2)
+
+
+@pytest.mark.parametrize(
+    ("said", "case"),
+    [
+        ("Selvy case adjourned", 1),  # spellings of one name still match
+        ("Selvee case adjourned", 1),
+        ("Gopaal case adjourned", 2),
+    ],
+)
+def test_spellings_of_one_name_match(said: str, case: int) -> None:
+    assert matched(said) == UUID(int=case)
+
+
+@pytest.mark.parametrize(("said", "not_case"), [("Selva case adjourned", 1), ("Kamal case", 9)])
+def test_a_different_final_vowel_is_another_person(said: str, not_case: int) -> None:
+    # Selva is not Selvi (it may be Selvam's short name), Kamal is not Kamala.
+    assert matched(said) != UUID(int=not_case)

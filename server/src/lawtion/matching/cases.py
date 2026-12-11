@@ -150,6 +150,25 @@ def sound_key(name: str) -> str:
     return key
 
 
+_FINAL_VOWELS = re.compile(r"[aeiouy]+$")
+
+
+def _spelling(name: str) -> str:
+    """One spelling for the vowels: Selvee, Selvy and Selvi; Priyaa and Priya."""
+    name = name.replace("ee", "i").replace("oo", "u")
+    return re.sub(r"y$", "i", re.sub(r"([aeiou])\1+", r"\1", name))
+
+
+def _other_person(a: str, b: str) -> bool:
+    """Names that differ only in their final vowel are usually two people, not a
+    mishearing: Selvi and Selva, Karthik and Karthika, Kamal and Kamala. A long vowel
+    written double ("Priyaa") is the same name."""
+    a, b = (_spelling(n) for n in (a, b))
+    if a == b:
+        return False
+    return _FINAL_VOWELS.sub("", a) == _FINAL_VOWELS.sub("", b)
+
+
 def _heard(name: str, words: set[str], *, by_sound: bool = False) -> bool:
     """A party name in what was said, allowing for how STT misspells Indian names:
     Saravanan as "Sarvanan", Karthik as "Karpik", "Ramesh Suresh" run into "Rameshiresh".
@@ -160,7 +179,12 @@ def _heard(name: str, words: set[str], *, by_sound: bool = False) -> bool:
         key = sound_key(name)
         if any(len(w) >= 4 and sound_key(w) == key for w in words):
             return True
+    spelt = _spelling(name)
     for w in words:
+        if len(w) >= 4 and _spelling(w) == spelt:  # Selvee, Gopaal
+            return True
+        if _other_person(name, w):
+            continue
         # Near misses only for longer words with the same first letter: "sure" is not Suresh.
         close = abs(len(w) - len(name)) <= 3 and fuzz.ratio(name, w)
         if len(w) >= 5 and w[0] == name[0] and close >= 80:
