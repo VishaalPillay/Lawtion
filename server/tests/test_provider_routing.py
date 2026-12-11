@@ -17,6 +17,7 @@ from lawtion.domain.schemas import CaseSummary, InputLanguage
 from lawtion.main import create_app
 from lawtion.providers import http
 from lawtion.providers.base import BudgetLlm, FallbackLlm, ProviderError
+from lawtion.providers.elevenlabs import ElevenLabsStreamingStt
 from lawtion.providers.factory import (
     get_live_llm,
     get_llm,
@@ -81,12 +82,17 @@ def test_capabilities_name_the_engine_for_each_language() -> None:
         InputLanguage.en: "sarvam",
         InputLanguage.hi: "groq",
         InputLanguage.ta: "sarvam",
-        InputLanguage.ta_en: "sarvam",
+        InputLanguage.ta_en: "elevenlabs",
         InputLanguage.hi_en: "sarvam",
     }
-    assert caps.stt_languages[InputLanguage.ta_en].detail == (
-        "elevenlabs: adapter not built yet; using sarvam"
-    )
+
+
+def test_an_adapter_not_ready_is_skipped(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(ElevenLabsStreamingStt, "ready", False)
+    s = make(stt_route="ta_en:elevenlabs", sarvam_api_key="k", elevenlabs_api_key="k")
+    status = get_capabilities(s).stt_languages[InputLanguage.ta_en]
+    assert status.provider == "sarvam"
+    assert status.detail == "elevenlabs: adapter not built yet; using sarvam"
 
 
 def test_capabilities_without_keys_say_why_for_each_language() -> None:

@@ -410,7 +410,7 @@ All optional. Each needs its key **and** the workspace's AI consent; without the
 
 | Capability | Main | Backup | No key |
 |---|---|---|---|
-| Speech to text | **[BUILT]** (D36): one `StreamingSttProvider` interface with the diary's names as keyterms, an engine per input language (`LAWTION_STT_ROUTE`), adapters for **Sarvam Saaras v4** realtime and Groq Whisper large-v3-turbo. **[NEXT]**: the **ElevenLabs Scribe v3 Live** adapter (a stub today) and choosing the engines by testing with our own voices | The next engine in the chain, which hears the same audio | Phone's Web Speech API, else typing |
+| Speech to text | **[BUILT]** (D36): one `StreamingSttProvider` interface with the diary's names as keyterms, an engine per input language (`LAWTION_STT_ROUTE`), adapters for **Sarvam Saaras v4** realtime, **ElevenLabs Scribe v3 Live** and Groq Whisper large-v3-turbo. **[NEXT]**: choosing the engines by testing with our own voices | The next engine in the chain, which hears the same audio | Phone's Web Speech API, else typing |
 | Intent + extraction LLM (only when rules are unsure) | **[BUILT]** wiring (D37), model picked by env: Groq **GPT-OSS** (120B, or 20B if our eval shows it within 1 point), strict `json_schema` | **Gemini 3.5 Flash-Lite** (a different vendor), untested on a live key. Sarvam-105B is too slow for the live path: offline jobs only (checking Tamil/Hindi training data, translation backup) | Rules + classifiers only |
 | Voice corrections | Rule grammar | LLM (same as above) | Rule grammar |
 | Translation (client messages) | Sarvam Translate **[BUILT]** | Groq LLM (must keep the target script and every number) **[BUILT]** | Templates + phrase lexicon; unknown lines stay English and are flagged |
@@ -475,21 +475,32 @@ The old `lang` values (`en-IN`, `ta-IN`, `codemix`) stay accepted and map to `en
 - The worklet output goes through a muted gain so every browser keeps pulling it.
 - Real-device checks every week: Android Chrome, iOS in the Safari tab and installed.
 
-### 7.4 STT engines and choosing between them [BUILT], except ElevenLabs (D36)
+### 7.4 STT engines and choosing between them [BUILT] (D36)
 - **Interface:** `StreamingSttProvider` in `providers/base.py` (open a session for an input language with keyterms → send PCM frames → receive partials and committed text → finish), next to the batch `SttProvider` used by `/api/stt`. `providers/README.md` has the contract and the test every adapter must pass.
   - `sarvam` [BUILT]: Saaras realtime; `transcribe` mode for English, Tamil and Hindi, `codemix` for Tanglish and Hinglish, never verbatim.
   - `groq` [BUILT]: the Whisper re-read, kept as the last fallback.
-  - `elevenlabs` [NEXT]: a stub with its settings, registry entry and contract test; skipped by routing until built.
+  - `elevenlabs` [BUILT]: Scribe realtime (`scribe_v3_live` unless `LAWTION_ELEVENLABS_STT_MODEL` names another); `language_code` en, hi or ta, with `secondary_languages=en` for Tanglish and Hinglish; VAD commits; keyterms. Passes the contract test on a fake socket; not yet tried on a real one (the cloud dev sandbox can't open WebSockets).
 - **Routing:** `LAWTION_STT_ROUTE` maps each input language to an engine, e.g. `en:elevenlabs,hi:sarvam,ta:sarvam,ta_en:sarvam,hi_en:elevenlabs`; a language not listed uses `LAWTION_STT_PROVIDER`. The chain tried is the routed engine, then `LAWTION_STT_PROVIDER`, then `LAWTION_STT_FALLBACK`, leaving out any without a key, model or adapter. The key is the language the lawyer picked, never per-utterance auto-detect. `/api/capabilities` shows the engine per language.
 - **Failure (D54):** the session's audio is held in memory (never stored) so the next engine hears it from the start; the client sees the transcript restart and grow again. An engine that hasn't finished 10 s after the last frame has failed. If every engine fails, the most that was heard is the final; if nothing was heard, one `error` event ("key not set" for a rejected key).
-- **Keyterms per session** (only with consent, as they are names): the case the mic was opened from, today's and the next court day's parties, court words (vakalat, HMOP, OS, CC, Crl MP, 498A, adjourned), then other cases soonest first; each adapter trims to its vendor's limit (Saaras ≤ 50; Groq takes them as a prompt of ≤ 600 characters).
+- **Keyterms per session** (only with consent, as they are names): the case the mic was opened from, today's and the next court day's parties, court words (vakalat, HMOP, OS, CC, Crl MP, 498A, adjourned), then other cases soonest first; each adapter trims to its vendor's limit (Saaras ≤ 50 of 64 characters; Scribe ≤ 50 of 20 characters; Groq takes them as a prompt of ≤ 600 characters).
 - **Choosing:** the team tests both engines by speaking into the running app (locally, `docker compose up` or the dev servers) in all five input languages: pure English, pure Hindi, pure Tamil, Tanglish, Hinglish. The deciding question is "was the card right with zero edits?", then names, dates, amounts and phone numbers. If quality is close, prefer Sarvam (India-based; ElevenLabs logs requests by default and zero retention is enterprise-only). No recorded test set and no parallel "run both and merge".
 - **Checked on Sarvam's docs (2026-12-10), realtime socket `wss://api.sarvam.ai/speech-to-text-realtime/ws`:**
   - Keyterms **work on the realtime socket**: a JSON array in the `keyterms` query parameter, at most 50 terms of 64 characters each, `saaras:v4` only (its default model).
   - `mode` (so `codemix`) applies to **final transcripts only**; partials are always plain transcription, so a Tanglish or Hinglish preview may be written differently from the final.
   - An `error` event with `is_fatal: false` (e.g. `chunk_too_large`) does not end the session.
-- **Checked on ElevenLabs' API reference (2026-12-10), for the adapter still to build:** the default model is the older `scribe_v2_realtime`, so `scribe_v3_live` must be named; the default commit strategy is `manual`; there is no end-of-audio message (the last chunk carries `commit: true`); no keyterm limit is stated.
-- **Unknown until tested:** the script Scribe writes for Tanglish/Hinglish; whether Saaras realtime returns numbers as digits (its docs show this only for non-realtime examples) and accepts replayed audio faster than real time. The engine must handle native script whatever comes back (§8.7).
+- **Checked on ElevenLabs' official Python SDK 2.82.0 and docs (2026-12-10), socket `wss://api.elevenlabs.io/v1/speech-to-text/realtime`:**
+  - The default model is the older `scribe_v2_realtime`, so `scribe_v3_live` is always named; the default commit strategy is `manual`, we ask for `vad`.
+  - **Keyterms on realtime:** a repeated `keyterms` query parameter. The SDK says at most 50 terms of at most 20 characters; ElevenLabs' live contract (`api.elevenlabs.io/speech-to-text-asyncapi.yml`) now says 100 terms and 1,000 characters in total, with a **20% price premium** on audio sent with keyterms. We send at most 50 of at most 20 characters, which fits both; a longer name is left out, never cut. The contract also offers `update_keyterms` mid-session and, on v3 Live, a `keyterm_library` of up to 10,000 terms (not used yet).
+  - There is no end-of-audio message and the server does not close: `finish()` sends a chunk of **0.3 s of silence** with `commit: true`. A commit with less uncommitted audio than that closes the session with `commit_throttled` (live contract), which is likely right after VAD commits on a pause. After `finish()`, `commit_throttled` or the socket closing just ends the session with what was heard; and the adapter ends the session itself once the socket is quiet after a committed transcript (`FINAL_QUIET_S` 0.3 s), or after `TAIL_QUIET_S` (2.5 s) if no committed transcript follows. Tune both on the real socket.
+  - Errors are their own message types (`auth_error` → "key not set"; `quota_exceeded`, `rate_limited`, `input_error`, `session_time_limit_exceeded`, … → the next engine); `warning` does not end the session.
+  - **Code-mix:** `multilang_mode=true` (v3 Live only) writes each language in its own script mid-utterance; off by default; `LAWTION_ELEVENLABS_MULTILANG=true` sends it for Tanglish and Hinglish sessions, to compare in the real-voice test against `secondary_languages=en` alone. There is no option for Latin output.
+  - **Free tier:** about 2.5 h of realtime a month, per community reports (not on an official page).
+  - **Logging:** requests are logged by default; `enable_logging=false` (zero retention) is enterprise only, so we leave it.
+  - **India data residency** (`api.in.residency.elevenlabs.io`) is **Enterprise only**, and it is a separate account with its own key. On our plan, audio is processed outside India. This is one more reason to prefer Sarvam if quality is close.
+  - The API key needs the **Speech to Text** permission: a key restricted to other endpoints gets `missing_permissions`.
+  - **Tried on a key (batch API, an English TTS clip, 2026-12-10):** without keyterms, "Murugan" came back as "Morrigan"; with `Murugan` and `Selvam` as keyterms the whole line was right, and the date came back as digits ("the 14th of January"). The realtime socket is still to try.
+  - **Script, tried on synthetic voices (batch `scribe_v2`, ElevenLabs TTS clips, 2026-12-10):** Tamil and Hindi come back in **mixed script**: the Tamil or Hindi words in their own script, English words in English letters, numbers as digits ("ரேவதி case ஜனவரி 20க்கு adjourn ஆயிடுச்சு", "इमरान ने 5000 UPI से दिए"). A **Hinglish** line also came back in Devanagari + English, not in Latin letters. A Tanglish line read in Latin letters by an American TTS voice came back partly in **Telugu** script, even with `language_code=ta`. That is likely the synthetic voice, but `analysis_view` does not transliterate Telugu, so the real-voice test should watch for it. All five transcripts still routed correctly with the intent model.
+- **Unknown until tested on a real voice:** whether real Tanglish/Hinglish speech also comes back in mixed native script (synthetic voices did, above) and whether `secondary_languages=en` changes it, whether it writes numbers as digits, and its latency to the final; whether Saaras realtime returns numbers as digits (its docs show this only for non-realtime examples) and accepts replayed audio faster than real time. The engine must handle native script whatever comes back (§8.7).
 
 ---
 
@@ -986,7 +997,8 @@ No `.env`, no keys. The `app` container migrates (`alembic upgrade head`) and se
 | `LAWTION_ENV` | `dev` | `dev` / `prod` / `test` | [BUILT] |
 | `LAWTION_STATIC_DIR`, `LAWTION_SEED_PATH` | set in the image | SPA files; demo seed | [BUILT] |
 | `LAWTION_SARVAM_API_KEY`, `LAWTION_OPENAI_API_KEY`, `LAWTION_GEMINI_API_KEY`, `LAWTION_GROQ_API_KEY`, `LAWTION_GROQ_API_KEY_BACKUP` | unset | Provider keys | [BUILT] |
-| `LAWTION_ELEVENLABS_API_KEY` | unset | ElevenLabs Scribe (STT); does nothing until its adapter is built | [BUILT] setting, adapter [NEXT] |
+| `LAWTION_ELEVENLABS_API_KEY` | unset | ElevenLabs Scribe (live STT); the key needs the Speech to Text permission | [BUILT] |
+| `LAWTION_ELEVENLABS_MULTILANG` | false | ElevenLabs only: send `multilang_mode` for Tanglish and Hinglish (each language in its own script, v3 Live) | [BUILT], to try |
 | `LAWTION_STT_ROUTE` | unset → `LAWTION_STT_PROVIDER` for every language | Engine per input language (`sarvam`/`elevenlabs`/`groq`), e.g. `ta_en:sarvam,hi_en:groq`; a bad entry stops start-up | [BUILT] |
 | `LAWTION_LLM_FALLBACK`, `LAWTION_LLM_FALLBACK_MODEL` | unset | Backup LLM provider and model (e.g. `gemini` + a Flash-Lite model ID) | [BUILT] |
 | `LAWTION_LLM_TIMEOUT_S` | `2.0` | Hard timeout for the LLM in `/api/understand` and voice corrections, backup included (D51) | [BUILT] |
@@ -1184,8 +1196,8 @@ Court visits (Chennai family court and a magistrate court, 15 minutes with 2–3
 ## 23. Open questions
 - [ ] Should the UPI fee line be on by default in client messages, or turned on per case?
 - [ ] What script does Scribe write for Tanglish and Hinglish, and Saaras for Tamil in each mode? (Saaras v4 keyterms do work on its realtime socket, §7.4.)
-- [ ] Does Saaras realtime accept a replayed session faster than real time (D54)? What are Scribe's keyterm limits?
-- [ ] Does ElevenLabs' India data residency need an enterprise plan?
+- [ ] Does Saaras realtime accept a replayed session faster than real time (D54)? (Scribe's keyterm limits: 50 × 20 characters, §7.4.)
+- [x] Does ElevenLabs' India data residency need an enterprise plan? Yes, and it is a separate account and key (§7.4).
 - [ ] Railway: confirm on its own pages that Hobby has no backups, the storage price, and encryption at rest for volumes and backups.
 - [ ] Does Groq cache our static prompt prefix for GPT-OSS? Did its prices change on 1 Dec 2026?
 - [ ] How strict is Gemini's OpenAI-compatible `json_schema`, and its time to first token on short prompts? Does 3.5 Flash-Lite accept `reasoning_effort: minimal` (documented for 3.1 Flash-Lite and 3 Flash)?

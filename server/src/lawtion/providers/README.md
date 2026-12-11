@@ -37,21 +37,26 @@ keyterms. The tests are the same for every vendor.
 uv run pytest tests/test_stt_contract.py -v
 ```
 
-### Finishing ElevenLabs (`elevenlabs.py`)
+### Trying ElevenLabs (`elevenlabs.py`) on a real voice
 
-The stub, its registry entry, its settings and `ElevenLabsWire` already exist. The tests for
-it are marked "expected to fail" (strict), so they flag themselves once it works.
+The adapter passes the contract test on a fake socket written from the official SDK. If the
+real socket differs, fix `ElevenLabsWire` and the adapter together. To try it, in `.env` set
+`LAWTION_ELEVENLABS_API_KEY` (the key needs the Speech to Text permission),
+`LAWTION_ELEVENLABS_STT_MODEL=scribe_v3_live` and e.g. `LAWTION_STT_ROUTE=ta_en:elevenlabs`.
+`GET /api/capabilities` shows which engine serves each language.
 
-1. Read the TODOs at the top of `elevenlabs.py`, then check them against the current API
-   reference. `ElevenLabsWire` was written from the reference, not from a real socket: if the
-   vendor differs, fix the wire and the adapter together.
-2. Write `open()` and its session. `SarvamStreamingStt` in `sarvam.py` is the model; take the
-   socket through the `connect` argument so the test can fake it.
-3. Set `ready = True` and remove the `xfail` mark in the test.
-4. Try it for real: in `.env` set `LAWTION_ELEVENLABS_API_KEY`,
-   `LAWTION_ELEVENLABS_STT_MODEL=scribe_v3_live` and e.g.
-   `LAWTION_STT_ROUTE=ta_en:elevenlabs`. `GET /api/capabilities` shows which engine serves
-   each language.
+To compare engines on the same recordings without the app, stream them through the same
+session interface the mic uses:
+
+```
+cd server && uv run lawtion-stt-probe clip.m4a --engine elevenlabs --lang ta_en \
+    --keyterms "Murugan,Selvam" --expect "what was said" --out runs.jsonl
+```
+
+It prints the words as they arrive, the final transcript and its Latin view, the card the one
+mic would open, and how long the last words took after the end of speech (the < 1 s target).
+`--engine sarvam` or `groq` runs the same clip on another engine. Non-WAV files go through
+ffmpeg. Keep recordings outside the repo and fictional; never commit them.
 
 ## Adding another vendor
 

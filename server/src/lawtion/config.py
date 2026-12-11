@@ -85,6 +85,9 @@ class Settings(BaseSettings):
     sarvam_stt_model: str | None = None
     groq_stt_model: str | None = None
     elevenlabs_stt_model: str | None = None
+    # ElevenLabs only: send multilang_mode for Tanglish and Hinglish (code-switching mid-
+    # sentence, Scribe v3 Live). Off until a real-voice test shows it helps.
+    elevenlabs_multilang: bool = False
     # Chat model for groq/openai/gemini translation; unset: LAWTION_LLM_MODEL when the LLM
     # provider is the same one.
     translate_model: str | None = None
