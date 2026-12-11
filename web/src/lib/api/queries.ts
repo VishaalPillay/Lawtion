@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { forgetLocalData } from "@/lib/offline/copy";
-import { api, type HearingDraft, type Schemas } from "./client";
+import { api, type HearingDraft, type InputLanguage, type Schemas } from "./client";
 import { ok, withSession } from "./session";
 
 const CAPABILITIES_KEY = "lawtion.capabilities";
@@ -54,6 +54,31 @@ export function useExtractDraft() {
       // Never hand the confirm card an empty draft: a 5xx with no body has no `error` either.
       if (!response.ok || !data)
         throw new Error("Could not reach LAWTION to understand the update");
+      return data;
+    },
+  });
+}
+
+/**
+ * The one mic: POST /api/understand works out which of four things the lawyer meant (new
+ * case, hearing update, payment, question) and returns the card or answer for it. Never
+ * writes. The tapped case is not sent as context: the server would take it for a hearing
+ * without reading the words, and the confirm card asks when the two disagree.
+ */
+export function useUnderstand() {
+  return useMutation({
+    mutationFn: async ({
+      transcript,
+      language = "en",
+    }: {
+      transcript: string;
+      language?: InputLanguage;
+    }) => {
+      const today = new Date().toLocaleDateString("en-CA"); // YYYY-MM-DD, device-local
+      const { data, response } = await api.POST("/api/understand", {
+        body: { transcript, today, input_language: language },
+      });
+      if (!response.ok || !data) throw new Error("Could not reach LAWTION to understand that");
       return data;
     },
   });

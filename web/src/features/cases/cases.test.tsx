@@ -61,7 +61,7 @@ function renderAt(path: string, { loaded = true }: { loaded?: boolean } = {}) {
 }
 
 describe("Cases", () => {
-  it("shelves every file, soonest first, with the next one pulled out", async () => {
+  it("deals every file into the deck, soonest first", async () => {
     renderAt("/cases");
     expect(await screen.findByText("5 files · fictional demo")).toBeInTheDocument();
     const shelf = screen.getByRole("region", { name: "Case files on the shelf" });
@@ -73,13 +73,14 @@ describe("Cases", () => {
     expect(spines[0]).toHaveAttribute("href", `/cases/${DEMO_IDS.ramesh412}`);
   });
 
-  it("shows each file with its full date and last outcome stamped", async () => {
+  it("shows each file as a card with its full date and last outcome", async () => {
     renderAt("/cases");
     const list = await screen.findByRole("list", { name: "Case files" });
     const first = within(list).getAllByRole("link")[0] as HTMLElement;
     expect(first).toHaveTextContent("O.S. 412/2025");
     expect(first).toHaveTextContent("Hall 4 · item 12 · for evidence");
-    expect(first).toHaveTextContent(`Today · ${TODAY}`);
+    expect(first).toHaveTextContent("today");
+    expect(first).toHaveTextContent(TODAY);
     expect(first).toHaveTextContent("Last outcome: Adjourned");
   });
 

@@ -58,6 +58,11 @@ interface ConfirmCardProps {
   engine?: Engine;
   /** POST /api/drafts/correct. Without it the card has no correction mic. */
   onCorrect?: (draft: HearingDraft, utterance: string) => Promise<CorrectionResult>;
+  /**
+   * The AI check's draft, when it arrives after the card is shown (the speech socket's
+   * `patch`). Applied once, marked like a spoken fix and undoable.
+   */
+  improved?: { draft: HearingDraft; changed: string[] } | null;
 }
 
 /** Highlighter swiped under a value the lawyer's spoken correction just changed. */
@@ -70,7 +75,7 @@ function Amended({ on, children }: { on: boolean; children: ReactNode }) {
         className="absolute inset-x-[-4px] bottom-0.5 h-[55%] -rotate-[0.6deg] -skew-x-12 rounded-[2px] bg-highlight/85"
       />
       <span className="relative">{children}</span>
-      <span className="sr-only"> (changed by your correction)</span>
+      <span className="sr-only"> (just changed: check it)</span>
     </span>
   );
 }
@@ -166,6 +171,7 @@ export function ConfirmCard({
   tappedCaseId,
   engine = "none",
   onCorrect,
+  improved = null,
 }: ConfirmCardProps) {
   const [d, dispatch] = useReducer(reviewReducer, draft, toReview);
   const [applying, setApplying] = useState<string | null>(null);
@@ -218,6 +224,30 @@ export function ConfirmCard({
       setApplying(null);
     }
   };
+  // The AI check came back after the card was shown. Apply what it changed to the card as it
+  // is now, marked and undoable. A field the lawyer already set by hand stays theirs, and the
+  // change isn't logged as one of their corrections: it is still what the mic understood.
+  const [arrived] = useState(draft);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: once per AI check, on arrival.
+  useEffect(() => {
+    if (!improved) return;
+    const before = latest.current;
+    const mine = new Set(before.corrections.map((c) => c.field));
+    const changed = improved.changed.filter((f) => f in CHANGED_LABELS && !mine.has(f));
+    if (changed.length === 0) return;
+    const after = {
+      ...applyCorrection(before, arrived, { draft: improved.draft, changed, understood: true }),
+      corrections: before.corrections,
+    };
+    dispatch({ type: "restore", draft: after });
+    setUndo({ before, after });
+    setReply({
+      kind: "amended",
+      what: changed.flatMap((c) => CHANGED_LABELS[c] ?? []),
+      by: "check",
+    });
+  }, [improved]);
+
   // Worked out once, from the draft as it arrived: the lawyer's pick settles it.
   const [heardCase] = useState(() => caseConflict(draft, tappedCaseId));
   const [editing, setEditing] = useState<Editing | null>(null);

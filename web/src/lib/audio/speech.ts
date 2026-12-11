@@ -1,3 +1,4 @@
+import type { UnderstandResult } from "@/lib/api/client";
 import { AutoStop, type StopReason } from "./autoStop";
 import { createAudioContext, type Mic, openMic } from "./mic";
 import { openSttSocket } from "./sttSocket";
@@ -44,13 +45,47 @@ export function saveSpeechLang(lang: SpeechLang) {
 
 export type SpeechErrorKind = "permission" | "network" | "no-speech" | "other";
 
+/** The AI check's reading, and the names of the fields it changed (none: nothing changed). */
+export interface Checked {
+  result: UnderstandResult;
+  changed: string[];
+}
+
+/**
+ * What the server made of the words, sent on the speech socket itself (stream engine only,
+ * §7.2): no second request after the lawyer stops.
+ */
+export interface Understanding {
+  /** From rules, right after the words. Null if it didn't come: ask over HTTP instead. */
+  first: Promise<UnderstandResult | null>;
+  /** After the AI check, if one ran; else the first result again. Null with no first. */
+  last: Promise<Checked | null>;
+  /** Stop waiting and let the socket go. */
+  close: () => void;
+}
+
+export interface Heard {
+  transcript: string;
+  reason: StopReason | "tap";
+  /** Present when the server is reading the words on the same socket. */
+  understanding?: Understanding;
+}
+
 export interface SpeechEvents {
   /** The whole transcript so far (not a delta). */
   onPartial: (text: string) => void;
   /** Loudness 0..1 for the glass mic. */
   onLevel: (level: number) => void;
-  onEnd: (result: { transcript: string; reason: StopReason | "tap" }) => void;
+  onEnd: (heard: Heard) => void;
   onError: (kind: SpeechErrorKind) => void;
+}
+
+export interface ListenOptions {
+  /**
+   * Ask the server to read the words too (the one mic). Off for voice fixes on the confirm
+   * card: they go to the correction grammar, and a reading would cost an AI call for nothing.
+   */
+  understand?: boolean;
 }
 
 export interface Listening {
@@ -83,7 +118,14 @@ export function pickEngine(
   return hasRecognizer ? "browser" : "none";
 }
 
+// The input languages (`en`, `ta`, `ta_en`) also get `understood`/`patch` after the final;
+// the older values get the transcript only (server: speech/relay.py, D49).
+const UNDERSTAND_LANG: Record<SpeechLang, string> = { en: "en", ta: "ta", mix: "ta_en" };
 const STREAM_LANG: Record<SpeechLang, string> = { en: "en-IN", ta: "ta-IN", mix: "codemix" };
+/** The rules answer comes in milliseconds; past this, ask over HTTP instead. */
+const UNDERSTOOD_WAIT_MS = 3_000;
+/** The AI check has a 2 s budget on the server (D51); past this, keep the rules answer. */
+const CHECK_WAIT_MS = 5_000;
 // The browser has no Tanglish model; Indian English copes best with mixed speech.
 const BROWSER_LANG: Record<SpeechLang, string> = { en: "en-IN", ta: "ta-IN", mix: "en-IN" };
 
@@ -91,15 +133,64 @@ export function startListening(
   engine: Exclude<Engine, "none">,
   lang: SpeechLang,
   events: SpeechEvents,
+  options: ListenOptions = {},
 ): Listening {
   // The page picked its engine before the stream failed; check again on every tap.
   const useStream = engine === "stream" && pickEngine(true) === "stream";
-  return useStream ? listenStream(lang, events) : listenBrowser(lang, events);
+  return useStream
+    ? listenStream(lang, events, options.understand ?? false)
+    : listenBrowser(lang, events);
+}
+
+/**
+ * Collects `understood` and `patch` from the socket into an `Understanding`. Settles once:
+ * on the patch, on an understood that needs no AI check, when the server closes, on a
+ * timeout, or when the caller closes it; then `close` lets the socket go.
+ */
+export function awaitUnderstanding(close: () => void) {
+  let got: UnderstandResult | null = null;
+  let settled = false;
+  let resolveFirst: (r: UnderstandResult | null) => void = () => {};
+  let resolveLast: (r: Checked | null) => void = () => {};
+  const first = new Promise<UnderstandResult | null>((r) => {
+    resolveFirst = r;
+  });
+  const last = new Promise<Checked | null>((r) => {
+    resolveLast = r;
+  });
+  const settle = (checked: Checked | null) => {
+    if (settled) return;
+    settled = true;
+    clearTimeout(timer);
+    resolveFirst(got);
+    resolveLast(checked);
+    close();
+  };
+  const asIs = () => settle(got && { result: got, changed: [] });
+  let timer = window.setTimeout(asIs, UNDERSTOOD_WAIT_MS);
+
+  return {
+    understanding: { first, last, close: asIs } satisfies Understanding,
+    understood: (result: UnderstandResult) => {
+      if (settled || got) return;
+      got = result;
+      resolveFirst(result);
+      clearTimeout(timer);
+      if (!result.ai_pending) return asIs();
+      timer = window.setTimeout(asIs, CHECK_WAIT_MS);
+    },
+    patched: (result: UnderstandResult, changed: string[]) => {
+      if (settled) return;
+      got ??= result;
+      settle({ result, changed });
+    },
+    done: asIs,
+  };
 }
 
 const wordCount = (t: string) => t.split(/\s+/).filter(Boolean).length;
 
-function listenStream(lang: SpeechLang, events: SpeechEvents): Listening {
+function listenStream(lang: SpeechLang, events: SpeechEvents, understand: boolean): Listening {
   const ctx = createAudioContext(); // inside the tap, before any await
   const auto = new AutoStop(performance.now());
   let transcript = "";
@@ -110,13 +201,20 @@ function listenStream(lang: SpeechLang, events: SpeechEvents): Listening {
   /** The browser engine, once the stream has handed over to it. */
   let fallback: Listening | null = null;
 
+  /** Set at the final, when the server goes on to read the words on this socket. */
+  let reading: ReturnType<typeof awaitUnderstanding> | null = null;
+
   const end = (reason: StopReason | "tap") => {
     if (over) return;
     over = true;
     clearInterval(ticker);
     clearTimeout(waitTimer);
-    socket.close();
-    events.onEnd({ transcript: transcript.trim(), reason });
+    if (!reading) socket.close(); // else it closes once the reading is in
+    events.onEnd({
+      transcript: transcript.trim(),
+      reason,
+      ...(reading && { understanding: reading.understanding }),
+    });
   };
   const fail = (kind: SpeechErrorKind) => {
     if (over) return;
@@ -127,7 +225,7 @@ function listenStream(lang: SpeechLang, events: SpeechEvents): Listening {
     events.onError(kind);
   };
 
-  const socket = openSttSocket(STREAM_LANG[lang], {
+  const socket = openSttSocket((understand ? UNDERSTAND_LANG : STREAM_LANG)[lang], {
     onPartial: (text) => {
       // Whisper re-reads the audio every few seconds and resends the partial, often with only
       // punctuation or capitals changed: only more words mean the lawyer is still talking
@@ -138,9 +236,20 @@ function listenStream(lang: SpeechLang, events: SpeechEvents): Listening {
     },
     onFinal: (text) => {
       transcript = text || transcript;
+      // The server reads only words it heard; with none there is nothing to wait for.
+      if (understand && transcript.trim() && !over) {
+        reading = awaitUnderstanding(() => socket.close());
+      }
       end(pendingReason);
     },
-    onError: () => (transcript ? end(pendingReason) : fallBack()),
+    onError: () => {
+      if (reading) return reading.done(); // after the final: keep the words, ask over HTTP
+      if (transcript) end(pendingReason);
+      else fallBack();
+    },
+    onUnderstood: (result) => reading?.understood(result),
+    onPatch: (result, changed) => reading?.patched(result, changed),
+    onDone: () => reading?.done(),
   });
 
   // The stream failed before any words came back. Keep listening with the phone's own
@@ -200,6 +309,7 @@ function listenStream(lang: SpeechLang, events: SpeechEvents): Listening {
       clearInterval(ticker);
       clearTimeout(waitTimer);
       mic?.stop();
+      reading?.done();
       socket.close();
       fallback?.cancel();
     },
