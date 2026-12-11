@@ -69,7 +69,7 @@ def is_name_word(word: str) -> bool:
         bool(bare)
         and bare.replace("'", "").isalpha()  # D'Souza
         and not bare.endswith(("kku", "fees", "feesku"))  # Tamil "to/for": kesukku, feesku
-        and not bare.startswith(("fee", "hpiis", "phiis"))
+        and not bare.startswith(("fee", "hpiis", "phiis", "court", "kort"))  # கோர்ட்ல, courtla
         and bare not in NOT_NAME
         and bare not in HONORIFIC
         and bare not in RELATIVE

@@ -57,6 +57,14 @@ from lawtion.understand.normalise import (
 )
 
 _END = re.compile(r"[.,!?;:।]$")
+_ABBREVIATIONS = {"rs.", "no.", "mr.", "mrs.", "ms.", "dr.", "st.", "sr.", "jr.", "adv.", "smt."}
+
+
+def _stops(word: str) -> bool:
+    """Does the word end a sentence? Not "Rs." or "No." (Fee Rs. 45000)."""
+    return bool(_END.search(word)) and word.lower() not in _ABBREVIATIONS
+
+
 NAME_NOTE_CLIENT = "Client read from what you said: check it."
 
 # --- Case type ----------------------------------------------------------------------------
@@ -135,6 +143,7 @@ _INTAKE_WORDS = set(
     first next sir madam our we us i my me will defend notice received husband wife
     mera meraa mere meri merii hamara hamaraa humara ye yeh wo woh unka unki unke
     wants want wanted needs need came come comes has have had is was wants to file engaged
+    ni act sec section ipc crpc bns bnss under
     """.split()  # noqa: SIM905
 )
 _CLIENT_AFTER = {"client", "clint", "klaaint", "kalaaint", "kilaiyant", "katsikkaarar"}
@@ -409,11 +418,13 @@ def _distance(words: list[str], k: int, span: tuple[int, int]) -> float | None:
     i, j = span
     if k < i:
         between = words[k:i]
-        if i - k > 4 or any(_END.search(w) and not w.endswith(",") for w in between):
+        if i - k > 4 or any(_stops(w) and not w.endswith(",") for w in between):
             return None
-        return i - k
+        # A comma in between: the word more likely belongs to an amount on its own side
+        # ("फीस 2,000 तय, डेढ़ हज़ार एडवांस": तय is the 2,000's).
+        return i - k + (1.0 if any(w.endswith(",") for w in between) else 0.0)
     if k >= j:
-        if k - j + 1 > 3 or any(_END.search(w) for w in words[j - 1 : k]):
+        if k - j + 1 > 3 or any(_stops(w) for w in words[j - 1 : k]):
             return None
         return k - j + 1.5
     return None
