@@ -42,9 +42,17 @@ def _say(text: str, items: Sequence[AnswerItem] = ()) -> Answer:
     return Answer(answer_text=text, items=list(items), speech_lang=Language.en)
 
 
+def _hall(court_hall: str | None) -> str | None:
+    """The hall as the diary holds it ("Hall 4", "Court 7"); a bare number gets "Hall"."""
+    if not court_hall or not court_hall.strip():
+        return None
+    hall = court_hall.strip()
+    return f"Hall {hall}" if hall.isdigit() else hall
+
+
 def _listed(case: CaseSummary) -> str:
     parts = [
-        f"Hall {case.court_hall}" if case.court_hall else None,
+        _hall(case.court_hall),
         f"item {case.next_item_no}" if case.next_item_no else None,
         case.next_purpose,
     ]
