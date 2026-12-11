@@ -1,10 +1,14 @@
 import { fileURLToPath, URL } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
+import { loadEnv } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 import { defineConfig } from "vitest/config";
 
-const API_TARGET = process.env.LAWTION_API_URL ?? "http://localhost:8000";
+// LAWTION_API_URL from the shell, else the repo's .env, so `npm run dev` needs no arguments.
+const repoRoot = fileURLToPath(new URL("..", import.meta.url));
+const API_TARGET =
+  loadEnv("development", repoRoot, "LAWTION_API_URL").LAWTION_API_URL || "http://localhost:8000";
 
 export default defineConfig({
   plugins: [
