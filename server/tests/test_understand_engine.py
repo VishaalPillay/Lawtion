@@ -41,7 +41,7 @@ from lawtion.understand.normalise import (
     find_phones,
     parse_amount,
 )
-from lawtion.understand.route import LABELS, Thresholds, route
+from lawtion.understand.route import LABELS, PAYMENT_ALSO, Thresholds, route
 
 TODAY = date(2026, 12, 10)  # a Thursday
 FIXTURES = sorted((Path(__file__).parents[2] / "fixtures" / "eval").glob("*.yaml"))
@@ -243,8 +243,14 @@ def test_a_trained_model_must_agree_and_clear_the_thresholds() -> None:
     accepted = route(view, model=FakeModel(payment=0.7, other=0.3))
     assert accepted.intent is Intent.payment
     assert accepted.flags
+    # Without a key, a sure model wins over one conflicting rule, and says so on the card.
     disagree = route(view, model=FakeModel(new_case=0.95))
-    assert disagree.intent is Intent.unclear
+    assert disagree.intent is Intent.new_case
+    assert disagree.flags
+    unsure_disagree = route(view, model=FakeModel(new_case=0.7, other=0.3))
+    assert unsure_disagree.intent is Intent.unclear
+    with_ai = route(view, model=FakeModel(new_case=0.95), ai_available=True)
+    assert with_ai.intent is Intent.unclear
     strict = route(view, model=FakeModel(payment=0.7), thresholds=Thresholds(accept_p=0.9))
     assert strict.intent is Intent.unclear
 
@@ -570,3 +576,17 @@ def test_socket_sends_patch_when_the_ai_changes_fields(
 @pytest.mark.parametrize("lang", ["en-IN", "ta-IN", "codemix"])
 def test_the_old_language_values_get_transcripts_only(voiced: TestClient, lang: str) -> None:
     assert [e["type"] for e in _events(voiced, lang)] == ["partial", "final"]
+
+
+def test_a_sure_model_never_overrules_a_court_duty() -> None:
+    """ "Directed to pay" is a hearing duty, not money received (D50 rules outrank money)."""
+    view = analysis_view("client directed to pay 2,000 to the clerk by Friday")
+    routed = route(view, model=FakeModel(payment=0.95))
+    assert routed.intent is not Intent.payment
+
+
+def test_payment_also_is_only_on_an_update_card() -> None:
+    view = analysis_view("Murugan paid 2,000")
+    routed = route(view, model=FakeModel(new_case=0.95))
+    assert routed.intent is Intent.new_case
+    assert PAYMENT_ALSO not in routed.flags

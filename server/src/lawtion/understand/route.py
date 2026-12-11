@@ -242,7 +242,8 @@ def route(
     flags = (PAYMENT_ALSO,) if also_paid else ()
 
     def decided(intent: Intent, confidence: float, source: UnderstandSource, *extra: str) -> Route:
-        return Route(intent, True, confidence, source, (intent,), buttons, tuple([*flags, *extra]))
+        own = flags if intent is Intent.hearing_update else ()  # "payment also" is for updates
+        return Route(intent, True, confidence, source, (intent,), buttons, tuple([*own, *extra]))
 
     def unclear(confidence: float, source: UnderstandSource, guesses: Sequence[Intent]) -> Route:
         offer = buttons_for(guesses, amount=cues.amount, case_id=case_id)
@@ -274,11 +275,13 @@ def route(
         advice = _asks_for_advice(view) and not candidates
         if candidates == [Intent.question] or (guess is Intent.question and (sure or advice)):
             return decided(Intent.question, p, UnderstandSource.model)
-        if (
-            guess is not Intent.question
-            and p >= thresholds.accept_p
-            and candidates in ([], [guess])
-        ):
+        # A sure model also wins over one money or intake rule: the money rule fires on every
+        # intake that mentions an advance, and asking then costs the lawyer a tap for nothing.
+        # The card still says what it was read as. A hearing rule (outcome, date, duty such
+        # as "directed to pay 2,000") is never overruled, and two rules in conflict still ask.
+        agrees = p >= thresholds.accept_p and candidates in ([], [guess])
+        overrules = sure and candidates in ([Intent.payment], [Intent.new_case])
+        if guess is not Intent.question and (agrees or overrules):
             words = guess.value.replace("_", " ")
             return decided(guess, p, UnderstandSource.model, f"Read as {words}: change if not.")
     guesses = [*candidates]
