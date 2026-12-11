@@ -123,7 +123,7 @@ CI (`.github/workflows/ci.yml`) runs all of the above plus `alembic check`, a co
 - Eval for the one mic: `lawtion-eval --set intent|intake|payment|question` (per input language, `--ai` compares), a few example lines each, no gates; rules alone read little of intake, payments or non-English questions yet. Format: `fixtures/eval/README.md`
 - Web: Today, Cases, case detail, Tasks, Briefing (read aloud), Settings; offline outbox; PWA install; Playwright e2e on Pixel 7 and iPhone 14 sizes
 
-**Next (agreed, ARCHITECTURE §8 and §21):** the ElevenLabs adapter (a stub today); trying Sarvam streaming, strict mode and the Gemini backup on live keys; rules for intake, payments and the other questions; the intent and question models; the Tamil and Hindi cue and number tables (dates, day words and bare days are in #57); the `preview` event; growing the new eval sets to their gate sizes; the result screens for each intent.
+**Next (agreed, ARCHITECTURE §8 and §21):** the ElevenLabs adapter (a stub today); trying Sarvam streaming, strict mode and the Gemini backup on live keys; rules for intake, payments and the other questions; the intent and question models; the Tamil and Hindi tables; the `preview` event; growing the new eval sets to their gate sizes; the result screens for each intent.
 
 **Proposed, not signed off:** Railway hosting, database changes (ledger, sessions, action log, push), web push, the UPI page (ARCHITECTURE §20).
 
