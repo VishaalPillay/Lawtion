@@ -15,6 +15,9 @@ The wire, checked on the official `elevenlabs` Python SDK 2.82.0 (`realtime/scri
 - Server: `session_started`, `partial_transcript{text}`, `committed_transcript{text}`,
   `warning{warning}` (carry on), and errors as their own types (`auth_error`,
   `quota_exceeded`, `rate_limited`, `input_error`, ...), each with an `error` field.
+  Rechecked on the live contract 2026-12-11: unchanged for what we send and read; new error
+  types (`insufficient_audio_activity`, `unaccepted_terms`, `session_time_limit_exceeded`,
+  ...) all carry `error`. Not used yet: `commit_strategy=turn_prediction`, `no_verbatim`.
 
 How a session ends: `finish()` sends the commit, with 0.3 s of silence (the server closes the
 session with `commit_throttled` if a commit has less uncommitted audio than that; after
@@ -66,6 +69,7 @@ _POLL_S = 0.05
 FINAL_SILENCE = bytes(2 * 16000 * 3 // 10)  # 0.3 s of 16 kHz 16-bit silence
 
 KEY_ERRORS = {"auth_error"}
+_QUIET_ENDINGS = {"commit_throttled", "insufficient_audio_activity"}
 
 
 def realtime_url(
@@ -163,8 +167,11 @@ class _ElevenLabsSession:
                     yield SttEvent(str(message.get("text") or ""), committed=True)
                 elif kind == "warning":
                     log.warning("elevenlabs_realtime_warning")  # its text is not ours to log
-                elif kind == "commit_throttled" and self._finished_at is not None:
-                    break  # the server closes after it; nothing more is coming
+                elif kind in _QUIET_ENDINGS and self._finished_at is not None:
+                    # The server closes after these: a throttled last commit, or a lawyer
+                    # who said nothing. What was heard (maybe nothing) stands; it is not a
+                    # failure to hand to the next engine.
+                    break
                 elif "error" in message and kind != "session_started":
                     self._check(str(kind or "unknown"))
         except ProviderError:

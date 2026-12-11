@@ -115,13 +115,16 @@ class EndingSocket:
     async def _play(self) -> AsyncIterator[str]:
         yield json.dumps({"message_type": "committed_transcript", "text": "Posted to Friday."})
         await self.finished.wait()
-        if self.ending == "throttled":
-            yield json.dumps({"message_type": "commit_throttled", "error": "x"})
+        if self.ending in ("throttled", "silent"):
+            kind = (
+                "commit_throttled" if self.ending == "throttled" else "insufficient_audio_activity"
+            )
+            yield json.dumps({"message_type": kind, "error": "x"})
             await asyncio.Event().wait()
         raise ConnectionError("closed")
 
 
-@pytest.mark.parametrize("ending", ["throttled", "closed"])
+@pytest.mark.parametrize("ending", ["throttled", "silent", "closed"])
 async def test_after_the_last_commit_a_throttle_or_close_just_ends(ending: str) -> None:
     socket = EndingSocket(ending)
 
