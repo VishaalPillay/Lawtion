@@ -1,11 +1,11 @@
-import { type FormEvent, useId, useState } from "react";
+import { format } from "date-fns";
+import { type FormEvent, type ReactNode, useId, useRef, useState } from "react";
 import { PrimaryButton } from "@/components/ui/PillButton";
-import { Segmented } from "@/components/ui/Segmented";
 import { type NewCase, useAddCase } from "@/features/diary/diary";
 import { LANGUAGES } from "@/features/messages/compose";
-
-const inputClass =
-  "w-full rounded-[12px] border border-line bg-ground px-4 py-3 text-[17px] text-ink outline-none focus:border-ink";
+import { gsap, reducedMotion } from "@/lib/gsap";
+import { cn } from "@/lib/utils";
+import { DateStamp, FileBoard, OutcomeStamp, Printed, Tape } from "./paper";
 
 const EMPTY: NewCase = {
   caseNumber: "",
@@ -20,151 +20,296 @@ const EMPTY: NewCase = {
   nextDate: null,
 };
 
-function Field({
-  label,
-  hint,
+/** A blank on the printed form: you write on the dotted rule in pen, the hint is in pencil. */
+const blank =
+  "w-full min-w-0 appearance-none rounded-none border-0 border-b border-dotted border-print/50 bg-transparent px-0.5 pb-0.5 font-pen font-bold text-pen caret-stamp-ink outline-none transition-colors placeholder:font-normal placeholder:text-pencil/55 focus:border-solid focus:border-pen focus:bg-pen/[0.05]";
+
+/**
+ * One blank on the cover: the printed words are its label. `spoken` is what a screen reader
+ * says instead, where the print is an abbreviation ("No." is the case number).
+ */
+function Blank({
+  printed,
+  spoken,
+  after,
+  stacked,
+  className,
   children,
 }: {
-  label: string;
-  hint?: string;
-  children: (id: string) => React.ReactNode;
+  printed: string;
+  spoken?: string;
+  /** Printed at the right end of the rule instead of before it ("Petitioner"). */
+  after?: boolean;
+  /** Printed above the rule, for a narrow blank that needs its whole width (the date). */
+  stacked?: boolean;
+  className?: string;
+  /** Render the input with this id; `name`, when given, goes on it as its aria-label. */
+  children: (id: string, name?: string) => ReactNode;
 }) {
   const id = useId();
+  const label = (
+    <label htmlFor={id} className="shrink-0">
+      <Printed>{printed}</Printed>
+    </label>
+  );
   return (
-    <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-[15px] font-medium text-ink-dim">
-        {label}
-        {hint && <span className="font-normal"> · {hint}</span>}
-      </label>
-      {children(id)}
-    </div>
+    <span className={cn("flex gap-2", stacked ? "flex-col gap-1" : "items-baseline", className)}>
+      {!after && label}
+      {children(id, spoken)}
+      {after && label}
+    </span>
   );
 }
 
 /**
- * Quick-add a case: the minimum a diary needs. The case number and both parties are required;
- * everything else can come later. Saved on this device until POST /api/cases exists.
+ * File a case on a blank file cover: the same printed form the files on the shelf are written
+ * on. The case number and both parties are required; everything else can come later. When it
+ * is added the tape is knotted and the cover stamped FILED with today's date. Saved to the
+ * diary with POST /api/cases (useAddCase).
  */
 export function AddCaseForm({ onAdded }: { onAdded: (caseId: string) => void }) {
   const [form, setForm] = useState<NewCase>(EMPTY);
+  const [today] = useState(() => new Date());
   const add = useAddCase();
+  const cover = useRef<HTMLDivElement>(null);
   const set = <K extends keyof NewCase>(key: K, value: NewCase[K]) =>
     setForm((f) => ({ ...f, [key]: value }));
   const ready =
     form.caseNumber.trim() !== "" && form.petitioner.trim() !== "" && form.respondent.trim() !== "";
+  const next = form.nextDate ? new Date(`${form.nextDate}T00:00:00`) : null;
 
   const submit = async (e?: FormEvent) => {
     e?.preventDefault();
-    if (!ready) return;
+    if (!ready || add.isPending) return;
     const added = await add.mutateAsync(form);
-    onAdded(added.id);
+    const el = cover.current;
+    if (!el || reducedMotion()) {
+      onAdded(added.id);
+      return;
+    }
+    // The button sits below the cover: bring the stamp into view first if it has scrolled off.
+    const stamp = el.querySelector<HTMLElement>("[data-filed]");
+    const box = stamp?.getBoundingClientRect();
+    // Measured against the sheet's own scroll box: its top edge clips well below the window's.
+    const view = el.closest("[data-lenis-prevent]")?.getBoundingClientRect() ?? {
+      top: 0,
+      bottom: window.innerHeight,
+    };
+    const hidden = !!box && (box.top < view.top || box.bottom > view.bottom);
+    if (hidden) stamp?.scrollIntoView({ block: "center", behavior: "smooth" });
+    // Knot the tape, then thump the FILED stamp on, then open the new file.
+    gsap
+      .timeline({ delay: hidden ? 0.45 : 0, onComplete: () => onAdded(added.id) })
+      .fromTo(
+        el.querySelector("[data-knot]"),
+        { scale: 0, rotate: -40, transformOrigin: "50% 40%" },
+        { scale: 1, rotate: 0, duration: 0.5, ease: "spring" },
+      )
+      .fromTo(
+        stamp,
+        { scale: 1.9, autoAlpha: 0 },
+        { scale: 1, autoAlpha: 1, duration: 0.28, ease: "power4.in" },
+        "+=0.05",
+      )
+      .to(el, { y: 3, duration: 0.06, yoyo: true, repeat: 1, ease: "none" })
+      .to({}, { duration: 0.45 });
   };
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-4">
-      <Field label="Case number">
-        {(id) => (
-          <input
-            id={id}
-            className={inputClass}
-            value={form.caseNumber}
-            placeholder="O.S. No. 412 of 2025"
-            autoCapitalize="characters"
-            onChange={(e) => set("caseNumber", e.target.value)}
-          />
-        )}
-      </Field>
-      <div className="grid grid-cols-2 gap-3">
-        <Field label="Petitioner">
-          {(id) => (
-            <input
-              id={id}
-              className={inputClass}
-              value={form.petitioner}
-              onChange={(e) => set("petitioner", e.target.value)}
+    <form onSubmit={submit} className="flex flex-col gap-5">
+      <div ref={cover} className="pt-7">
+        <FileBoard id="a-new-file" sheets={1} coverClassName="pt-5 pr-5 pb-6 pl-8">
+          <Blank printed="In the court of" spoken="Court, optional" className="flex-col gap-1.5">
+            {(id, name) => (
+              <input
+                id={id}
+                aria-label={name}
+                className={cn(blank, "text-[17px]")}
+                value={form.courtName}
+                placeholder="City Civil Court, Chennai"
+                onChange={(e) => set("courtName", e.target.value)}
+              />
+            )}
+          </Blank>
+
+          <Blank printed="No." spoken="Case number" className="mt-5">
+            {(id, name) => (
+              <input
+                id={id}
+                aria-label={name}
+                className={cn(blank, "text-[24px] leading-[1.15]")}
+                value={form.caseNumber}
+                placeholder="O.S. No. 412 of 2025"
+                autoCapitalize="characters"
+                required
+                onChange={(e) => set("caseNumber", e.target.value)}
+              />
+            )}
+          </Blank>
+
+          <span className="mt-5 flex flex-col">
+            <Blank printed="Petitioner" after>
+              {(id, name) => (
+                <input
+                  id={id}
+                  aria-label={name}
+                  className={cn(blank, "text-[22px]")}
+                  value={form.petitioner}
+                  required
+                  onChange={(e) => set("petitioner", e.target.value)}
+                />
+              )}
+            </Blank>
+            <Printed className="my-2 self-center text-[9px]">— Versus —</Printed>
+            <Blank printed="Respondent" after>
+              {(id, name) => (
+                <input
+                  id={id}
+                  aria-label={name}
+                  className={cn(blank, "text-[22px]")}
+                  value={form.respondent}
+                  required
+                  onChange={(e) => set("respondent", e.target.value)}
+                />
+              )}
+            </Blank>
+          </span>
+
+          <span className="mt-7 block">
+            <Tape knotAt={0.8} tied={false} />
+          </span>
+
+          <span className="mt-6 flex items-end gap-4">
+            <Blank printed="Next date" spoken="Next date, optional" stacked className="flex-1">
+              {(id, name) => (
+                <input
+                  id={id}
+                  aria-label={name}
+                  type="date"
+                  className={cn(blank, "text-[16px] [color-scheme:light]")}
+                  value={form.nextDate ?? ""}
+                  onChange={(e) => set("nextDate", e.target.value || null)}
+                />
+              )}
+            </Blank>
+            <Blank printed="Hall" spoken="Hall, optional" stacked className="w-[30%]">
+              {(id, name) => (
+                <input
+                  id={id}
+                  aria-label={name}
+                  className={cn(blank, "text-[17px]")}
+                  value={form.courtHall}
+                  placeholder="Hall 4"
+                  onChange={(e) => set("courtHall", e.target.value)}
+                />
+              )}
+            </Blank>
+          </span>
+          {/* The date is stamped back in full, so a slip of the picker shows at once. */}
+          {next && (
+            <DateStamp
+              label="Next date"
+              weekday={format(next, "EEEE")}
+              date={format(next, "d MMMM yyyy")}
+              className="mt-4 self-start"
             />
           )}
-        </Field>
-        <Field label="Respondent">
-          {(id) => (
-            <input
-              id={id}
-              className={inputClass}
-              value={form.respondent}
-              onChange={(e) => set("respondent", e.target.value)}
-            />
-          )}
-        </Field>
+
+          <span className="mt-5 flex flex-col gap-4">
+            <Blank printed="Client" spoken="Client, optional">
+              {(id, name) => (
+                <input
+                  id={id}
+                  aria-label={name}
+                  className={cn(blank, "text-[18px]")}
+                  value={form.clientName}
+                  autoComplete="off"
+                  onChange={(e) => set("clientName", e.target.value)}
+                />
+              )}
+            </Blank>
+            <Blank printed="WhatsApp" spoken="Client's WhatsApp number, optional">
+              {(id, name) => (
+                <input
+                  id={id}
+                  aria-label={name}
+                  type="tel"
+                  inputMode="tel"
+                  className={cn(blank, "text-[18px]")}
+                  value={form.clientPhone}
+                  placeholder="+91 98000 00000"
+                  autoComplete="off"
+                  onChange={(e) => set("clientPhone", e.target.value)}
+                />
+              )}
+            </Blank>
+            <fieldset className="flex flex-col gap-2">
+              <legend className="mb-2">
+                <Printed>Client reads updates in</Printed>
+              </legend>
+              <span className="flex flex-wrap gap-x-5 gap-y-2">
+                {LANGUAGES.map((l) => {
+                  const on = form.clientLanguage === l.value;
+                  return (
+                    <label
+                      key={l.value}
+                      className="relative flex min-h-11 cursor-pointer items-center gap-2"
+                    >
+                      <input
+                        type="radio"
+                        name="client-language"
+                        value={l.value}
+                        checked={on}
+                        onChange={() => set("clientLanguage", l.value)}
+                        className="peer absolute size-px opacity-0"
+                      />
+                      {/* A printed box, ticked in pen. */}
+                      <span
+                        aria-hidden="true"
+                        className="relative size-[18px] rounded-[2px] border-[1.5px] border-print/70 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-pen"
+                      >
+                        {on && (
+                          <svg
+                            aria-hidden="true"
+                            viewBox="0 0 24 24"
+                            className="absolute -top-2 -left-0.5 size-7 text-pen"
+                            fill="none"
+                          >
+                            <path
+                              d="M4 13c2 1.5 4 4 5 6 3-7 7-12 12-16"
+                              stroke="currentColor"
+                              strokeWidth="2.6"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            />
+                          </svg>
+                        )}
+                      </span>
+                      <span className="font-pen text-[17px] font-bold text-pen">{l.name}</span>
+                    </label>
+                  );
+                })}
+              </span>
+            </fieldset>
+          </span>
+
+          <span
+            data-filed
+            aria-hidden="true"
+            className="pointer-events-none invisible absolute top-[34%] right-4 z-[4] opacity-0"
+          >
+            <OutcomeStamp tilt={-9}>
+              <span className="block text-center text-[21px] tracking-[0.24em]">Filed</span>
+              <span className="mt-1 block text-center text-[8.5px] tracking-[0.1em]">
+                {format(today, "EEEE, d MMMM yyyy")}
+              </span>
+            </OutcomeStamp>
+          </span>
+        </FileBoard>
       </div>
-      <Field label="Court" hint="optional">
-        {(id) => (
-          <input
-            id={id}
-            className={inputClass}
-            value={form.courtName}
-            placeholder="City Civil Court, Chennai"
-            onChange={(e) => set("courtName", e.target.value)}
-          />
-        )}
-      </Field>
-      <Field label="Hall" hint="optional">
-        {(id) => (
-          <input
-            id={id}
-            className={inputClass}
-            value={form.courtHall}
-            placeholder="Hall 4"
-            onChange={(e) => set("courtHall", e.target.value)}
-          />
-        )}
-      </Field>
-      <Field label="Next date" hint="optional">
-        {(id) => (
-          <input
-            id={id}
-            type="date"
-            className={inputClass}
-            value={form.nextDate ?? ""}
-            onChange={(e) => set("nextDate", e.target.value || null)}
-          />
-        )}
-      </Field>
-      <Field label="Client" hint="optional">
-        {(id) => (
-          <input
-            id={id}
-            className={inputClass}
-            value={form.clientName}
-            autoComplete="off"
-            onChange={(e) => set("clientName", e.target.value)}
-          />
-        )}
-      </Field>
-      <Field label="Client's WhatsApp number" hint="optional">
-        {(id) => (
-          <input
-            id={id}
-            type="tel"
-            inputMode="tel"
-            className={inputClass}
-            value={form.clientPhone}
-            placeholder="+91 98000 00000"
-            autoComplete="off"
-            onChange={(e) => set("clientPhone", e.target.value)}
-          />
-        )}
-      </Field>
-      <div className="flex flex-col gap-1.5">
-        <span className="text-[15px] font-medium text-ink-dim">Client reads updates in</span>
-        <Segmented
-          label="Client reads updates in"
-          options={LANGUAGES}
-          value={form.clientLanguage}
-          onChange={(l) => set("clientLanguage", l)}
-        />
-      </div>
-      <p className="text-[15px] leading-[1.45] font-medium text-ink-dim">
-        Kept on this device for now. It joins your diary when the cases API is connected.
+
+      <p className="text-[14px] leading-[1.45] font-medium text-ink-dim">
+        The number and both parties are enough to open the file. The rest can be added later.
       </p>
       <PrimaryButton onClick={() => void submit()} disabled={!ready || add.isPending}>
         Add case
