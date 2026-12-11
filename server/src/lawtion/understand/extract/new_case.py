@@ -85,7 +85,8 @@ _TYPES: dict[CaseType, re.Pattern[str]] = {
     ),
     CaseType.civil: re.compile(
         r"\b(?:suit|recovery|eviction|bedakhalii|rent|vaatakai|property|partition|injunction"
-        r"|specific performance|sale deed|gift deed|probate|declaration|land|zameen|sivil"
+        r"|specific performance|sale deed|gift deed|probate|declaration|land|zameen|zamiin"
+        r"|jameen|jamiin|sivil"
         r"|civil|consumer|mact|motor accident|cottu|sottu|sotthu|encroachment|paartiishan"
         r"|mutation|daakhila?-khaarij|kiraaya\w*|kiraya|vasiiyat|wasiyat)\b"
     ),
@@ -193,6 +194,22 @@ def _run_forward(words: list[str], first: int, most: int = 2) -> int | None:
     return last
 
 
+_BUSINESS = {
+    "traders", "agencies", "agency", "enterprises", "stores", "store", "industries", "finance",
+    "motors", "textiles", "jewellers", "electricals", "hardwares", "hardware", "company",
+}  # fmt: skip
+
+
+def _skip_titles(words: list[str], start: int, last: int) -> int:
+    """Where a name starting at `start` begins once titles are dropped. A business keeps its
+    "Sri" ("Sri Lakshmi Traders" is the firm's name), a person loses it ("Mr Raghu")."""
+    if clean(words[last]) in _BUSINESS:
+        return start
+    while start < last and clean(words[start]) in TITLES:
+        start += 1
+    return start
+
+
 def _name_before(
     view: AnalysisView, words: list[str], end: int, *, skip: bool = True
 ) -> Extracted[str] | None:
@@ -233,10 +250,7 @@ def _client(view: AnalysisView, words: list[str]) -> Extracted[str]:
         if anchor and (not _END.search(word) or word.endswith((":", ","))):
             nxt = i + 2 if from_next else i + 1
             if (last := _run_forward(words, nxt)) is not None:
-                start = nxt
-                while clean(words[start]) in TITLES:
-                    start += 1
-                return name_from(view, words, start, last)
+                return name_from(view, words, _skip_titles(words, nxt, last), last)
         # "Mohammed Rafi is my new client", "Tausif ki taraf se", "ஷகீலா சார்பா"
         if i and (
             (
@@ -279,9 +293,7 @@ def _parties(
             last = _run_forward(words, i + 1, most=3)  # "Shree Ganesh Agencies"
             pet = _name_before(view, words, i - 1, skip=False)
             if last is not None and pet is not None:
-                start = i + 1
-                while clean(words[start]) in TITLES:
-                    start += 1
+                start = _skip_titles(words, i + 1, last)
                 return pet, name_from(view, words, start, last), False
     respondent: Extracted[str] | None = None
     for i, word in enumerate(words):
@@ -314,10 +326,7 @@ def _parties(
             if respondent:
                 break
         if starts is not None and (last := _run_forward(words, starts)) is not None:
-            first = starts
-            while clean(words[first]) in TITLES:
-                first += 1
-            respondent = name_from(view, words, first, last)
+            respondent = name_from(view, words, _skip_titles(words, starts, last), last)
             break
     if respondent is None:
         return Extracted[str](), Extracted[str](), False

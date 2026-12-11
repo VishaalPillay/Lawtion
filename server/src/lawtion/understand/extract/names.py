@@ -51,7 +51,9 @@ RELATIVE = {
     "wife", "husband", "son", "daughter", "brother", "sister", "father", "mother", "mom",
     "dad", "uncle", "aunt", "bhai", "bhaaii", "behen", "bahan", "beti", "betii", "beta",
     "betaa", "bete", "patni", "patnii", "pati", "maa", "papa", "manaivi", "makan", "makal",
-    "tampi", "thambi", "annan", "appa",
+    "tampi", "thambi", "annan", "appa", "kanavar", "kanavan", "purushan", "maamiyaar",
+    "maamanaar", "thangachi", "thangai", "sasur", "saas", "devar", "bhabhi", "bhaabhii",
+    "chacha", "chaachaa", "mama", "maamaa",
 }  # fmt: skip
 TITLES = {"mr", "mrs", "ms", "dr", "shri", "smt", "sri", "thiru", "tirumati"}
 TA_FROM = ("கிட்டயிருந்து", "கிட்டருந்து", "கிட்டே", "கிட்ட", "கிட்டை")

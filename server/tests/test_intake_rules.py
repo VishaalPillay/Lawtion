@@ -197,3 +197,22 @@ def test_court_and_case_number_as_said() -> None:
 
 def test_punctuation_does_not_change_a_hindi_word() -> None:
     assert latin_words(analysis_view("नया क्लाइंट, डेविड")) == ["nayaa", "klaaint,", "devid"]
+
+
+def test_a_firm_keeps_its_sri_and_a_person_loses_their_title() -> None:
+    assert _card("Recovery suit, Rani versus Sri Muthu Agencies").respondent.value == (
+        "Sri Muthu Agencies"
+    )
+    assert _card("Recovery suit, Rani versus Mr Kannan").respondent.value == "Kannan"
+
+
+def test_a_relative_word_is_not_part_of_the_name() -> None:
+    card = _card("கலா தன் கணவர் மணி மேல வழக்கு போடணும்னு வந்தாங்க", InputLanguage.ta)
+    assert card.respondent.value == "மணி"
+    # "against the uncle": no name was said, so none is put in
+    assert _card("Naya case, mama ke khilaf", InputLanguage.hi_en).respondent.value is None
+
+
+def test_land_in_hindi_script_is_civil() -> None:
+    card = _card("रेखा की जमीन का मामला, फीस 5000", InputLanguage.hi)
+    assert card.case_type.value is CaseType.civil
