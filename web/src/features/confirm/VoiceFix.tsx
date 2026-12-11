@@ -21,7 +21,8 @@ const ERRORS: Record<SpeechErrorKind, string> = {
 
 /** What came back from the last correction, for the slip to say. */
 export type FixReply =
-  | { kind: "amended"; what: string[] }
+  /** `by: "check"`: the AI check changed it, not the lawyer's words. */
+  | { kind: "amended"; what: string[]; by?: "check" }
   | { kind: "undone" }
   | { kind: "unclear"; message: string }
   | { kind: "failed"; message: string };
@@ -63,9 +64,12 @@ function Examples() {
   );
 }
 
-const sentence = (what: string[]) => {
+const sentence = (what: string[], by?: "check") => {
   const list =
     what.length > 1 ? `${what.slice(0, -1).join(", ")} and ${what[what.length - 1]}` : what[0];
+  if (by === "check") {
+    return `A second look at your words changed the ${list}, marked on the card. Check it, then confirm.`;
+  }
   return `${list?.[0]?.toUpperCase()}${list?.slice(1)} changed and marked on the card. Check it, then confirm.`;
 };
 
@@ -217,7 +221,9 @@ export function VoiceFix({
                 <Stamp size="sm" tilt={-6} className="mt-0.5">
                   Amended
                 </Stamp>
-                <p className="text-[15px] leading-[1.45] font-medium">{sentence(reply.what)}</p>
+                <p className="text-[15px] leading-[1.45] font-medium">
+                  {sentence(reply.what, reply.by)}
+                </p>
               </div>
               {onUndo && (
                 <div className="flex justify-end">
