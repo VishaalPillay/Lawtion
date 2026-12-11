@@ -26,7 +26,7 @@ from uuid import UUID
 
 import structlog
 
-from lawtion.domain.schemas import Intent, UnderstandSource
+from lawtion.domain.schemas import Intent, QueryType, UnderstandSource
 from lawtion.extraction import classifier
 from lawtion.extraction.dates import find_dates
 from lawtion.extraction.lexicon import NEXT_DATE_CUES, OUTCOME_PATTERNS
@@ -179,7 +179,19 @@ def model_input(view: AnalysisView) -> str:
         "xquestionx": cues.question,
         "xnewcasex": cues.new_case or cues.intake_word,
     }
-    return " ".join([view.latin, *(m for m, on in marks.items() if on)])
+    return " ".join([view.latin, *(m for m, on in marks.items() if on), length_mark(view.latin)])
+
+
+def length_mark(text: str) -> str:
+    """How many words, in five bands: "next date" (a fragment) reads differently from a
+    sentence that happens to contain it. Both trained models depend on it (§8.8).
+    Letters only: the classifier turns digits into one number token, so "xlen1x" and
+    "xlen2x" would be the same feature."""
+    n = len(text.split())
+    band = (
+        "one" if n <= 1 else "two" if n == 2 else "three" if n == 3 else "few" if n <= 6 else "many"
+    )
+    return f"xlen{band}x"
 
 
 # --- Decision ---------------------------------------------------------------------------
@@ -194,6 +206,12 @@ class Route:
     candidates: tuple[Intent, ...]  # what rules and model suggest; an LLM must agree
     buttons: tuple[Intent, ...]  # the two to offer if it stays unclear
     flags: tuple[str, ...] = ()
+
+
+def _asks_for_advice(view: AnalysisView) -> bool:
+    from lawtion.understand.extract.question import query_type  # it imports this module
+
+    return query_type(view) is QueryType.advice
 
 
 def buttons_for(
@@ -224,7 +242,8 @@ def route(
     flags = (PAYMENT_ALSO,) if also_paid else ()
 
     def decided(intent: Intent, confidence: float, source: UnderstandSource, *extra: str) -> Route:
-        return Route(intent, True, confidence, source, (intent,), buttons, tuple([*flags, *extra]))
+        own = flags if intent is Intent.hearing_update else ()  # "payment also" is for updates
+        return Route(intent, True, confidence, source, (intent,), buttons, tuple([*own, *extra]))
 
     def unclear(confidence: float, source: UnderstandSource, guesses: Sequence[Intent]) -> Route:
         offer = buttons_for(guesses, amount=cues.amount, case_id=case_id)
@@ -248,9 +267,21 @@ def route(
     ):
         return decided(guess, p, UnderstandSource.model)
     if guess and not ai_available:
-        if guess is Intent.question or candidates == [Intent.question]:
+        sure = p >= thresholds.sure_p and margin >= thresholds.sure_margin
+        # A question goes straight to its answer only with a question cue, a sure model, or
+        # advice (always refused): a fragment like "next date" gets the two buttons instead.
+        # Advice counts only when no rule points elsewhere: "IA argue panniten, order Friday"
+        # is an update, not a request for strategy.
+        advice = _asks_for_advice(view) and not candidates
+        if candidates == [Intent.question] or (guess is Intent.question and (sure or advice)):
             return decided(Intent.question, p, UnderstandSource.model)
-        if p >= thresholds.accept_p and candidates in ([], [guess]):
+        # A sure model also wins over one money or intake rule: the money rule fires on every
+        # intake that mentions an advance, and asking then costs the lawyer a tap for nothing.
+        # The card still says what it was read as. A hearing rule (outcome, date, duty such
+        # as "directed to pay 2,000") is never overruled, and two rules in conflict still ask.
+        agrees = p >= thresholds.accept_p and candidates in ([], [guess])
+        overrules = sure and candidates in ([Intent.payment], [Intent.new_case])
+        if guess is not Intent.question and (agrees or overrules):
             words = guess.value.replace("_", " ")
             return decided(guess, p, UnderstandSource.model, f"Read as {words}: change if not.")
     guesses = [*candidates]

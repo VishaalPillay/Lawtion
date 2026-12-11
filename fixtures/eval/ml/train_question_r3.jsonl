@@ -1,0 +1,1332 @@
+# Round 5 (2026-12-10): fictional lines written by hand by AI helpers (no templates), aimed at the weak spots; kept only where a blind relabel by a second AI helper agreed (98.6%).
+{"lang": "en", "label": "day_schedule", "text": "What all is there tomorrow?"}
+{"lang": "en", "label": "day_schedule", "text": "what do I have today"}
+{"lang": "en", "label": "day_schedule", "text": "tell me tomorrow's cases"}
+{"lang": "en", "label": "day_schedule", "text": "any hearing on 20th December"}
+{"lang": "en", "label": "day_schedule", "text": "hmm what is my day like today, how many cases"}
+{"lang": "en", "label": "day_schedule", "text": "Am I free on the 29th?"}
+{"lang": "en", "label": "day_schedule", "text": "what is lined up day after tomorrow"}
+{"lang": "en", "label": "day_schedule", "text": "List of cases for Friday please"}
+{"lang": "en", "label": "day_schedule", "text": "how many matters tomorrow"}
+{"lang": "en", "label": "day_schedule", "text": "which court do I have to go to first thing tomorrow morning"}
+{"lang": "en", "label": "day_schedule", "text": "cases on 5th January 2027"}
+{"lang": "en", "label": "day_schedule", "text": "what is there for me next Tuesday"}
+{"lang": "en", "label": "day_schedule", "text": "read out today's cause list from my diary"}
+{"lang": "en", "label": "day_schedule", "text": "uh tomorrow kya, I mean what all tomorrow"}
+{"lang": "en", "label": "day_schedule", "text": "Do I have anything in family court on Thursday?"}
+{"lang": "en", "label": "day_schedule", "text": "schedule for tomorrow"}
+{"lang": "en", "label": "day_schedule", "text": "what hearings do I have this Saturday"}
+{"lang": "en", "label": "day_schedule", "text": "give me the day view for 12th January"}
+{"lang": "en", "label": "day_schedule", "text": "which cases are posted for the 15th"}
+{"lang": "en", "label": "day_schedule", "text": "is anything listed for tomorrow in the sessions court"}
+{"lang": "en", "label": "day_schedule", "text": "today's list"}
+{"lang": "en", "label": "day_schedule", "text": "What is there in my diary on Wednesday?"}
+{"lang": "en", "label": "day_schedule", "text": "how heavy is tomorrow, how many hearings"}
+{"lang": "en", "label": "day_schedule", "text": "what matters do I have next week on the 14th"}
+{"lang": "en", "label": "day_schedule", "text": "Which cases are there on the 2nd of February"}
+{"lang": "en", "label": "day_schedule", "text": "I want to know tomorrow's hearings, kindly tell"}
+{"lang": "en", "label": "day_schedule", "text": "anything on Christmas day"}
+{"lang": "en", "label": "day_schedule", "text": "What are all the cases I have to attend this afternoon"}
+{"lang": "en", "label": "day_schedule", "text": "cases tomorrow"}
+{"lang": "en", "label": "next_date", "text": "when is Murugan's next date"}
+{"lang": "en", "label": "next_date", "text": "What is the next hearing date for Rajan Pillai versus the builder?"}
+{"lang": "en", "label": "next_date", "text": "Selvi case next date"}
+{"lang": "en", "label": "next_date", "text": "when is Kumar's bail hearing"}
+{"lang": "en", "label": "next_date", "text": "which date is Thomas Mathew's matter posted to"}
+{"lang": "en", "label": "next_date", "text": "what date is the Nazreen divorce posted for"}
+{"lang": "en", "label": "next_date", "text": "uh the Pandian injunction when is it coming up next"}
+{"lang": "en", "label": "next_date", "text": "Next date of OS 88 of 2026?"}
+{"lang": "en", "label": "next_date", "text": "when do I have to appear for Fathima Begum again"}
+{"lang": "en", "label": "next_date", "text": "when is the Ravichandran cheque case listed next"}
+{"lang": "en", "label": "next_date", "text": "what is the next date in Parveen's maintenance petition"}
+{"lang": "en", "label": "next_date", "text": "Anitha's case, date?"}
+{"lang": "en", "label": "next_date", "text": "On what date is the Hari Om recovery suit next posted"}
+{"lang": "en", "label": "next_date", "text": "when is Joseph's matter coming up again, I forgot"}
+{"lang": "en", "label": "next_date", "text": "Tell me the next date for Kavitha Nair's anticipatory bail"}
+{"lang": "en", "label": "next_date", "text": "when is the Ismail eviction case next"}
+{"lang": "en", "label": "next_date", "text": "Revathi versus Karthik, when is the next hearing"}
+{"lang": "en", "label": "next_date", "text": "which day is Baskar's loan matter posted"}
+{"lang": "en", "label": "next_date", "text": "what is the next date for the Salma domestic violence case in magistrate court"}
+{"lang": "en", "label": "next_date", "text": "when is Ganesan's boundary dispute next"}
+{"lang": "en", "label": "next_date", "text": "next hearing of Hussain's son's bail"}
+{"lang": "en", "label": "next_date", "text": "when will Lakshmi's divorce come up again"}
+{"lang": "en", "label": "next_date", "text": "CC 45 of 2024 next date please"}
+{"lang": "en", "label": "next_date", "text": "by when is Subramaniam's partition suit posted"}
+{"lang": "en", "label": "next_date", "text": "When is the next hearing in the Esther Rani eviction"}
+{"lang": "en", "label": "next_date", "text": "Zubeda's case ka next date, I mean when is her next date"}
+{"lang": "en", "label": "next_date", "text": "when does Prakash's matter come on again"}
+{"lang": "en", "label": "next_date", "text": "what is the date fixed in Deepak Sharma's cheque case"}
+{"lang": "en", "label": "next_date", "text": "Mala's divorce, next date?"}
+{"lang": "en", "label": "case_status", "text": "Where are we in Subramaniam's recovery suit?"}
+{"lang": "en", "label": "case_status", "text": "Was Pandian's injunction heard?"}
+{"lang": "en", "label": "case_status", "text": "What happened in Selvi's matter last time"}
+{"lang": "en", "label": "case_status", "text": "Was Kumar's case adjourned?"}
+{"lang": "en", "label": "case_status", "text": "Did the order come in Parveen's case?"}
+{"lang": "en", "label": "case_status", "text": "what is the status of Ganesan's boundary dispute"}
+{"lang": "en", "label": "case_status", "text": "Where do we stand in the Hari Om recovery suit?"}
+{"lang": "en", "label": "case_status", "text": "What did the court direct in the Anitha maintenance matter"}
+{"lang": "en", "label": "case_status", "text": "what happened on the last hearing of OS 88 of 2026"}
+{"lang": "en", "label": "case_status", "text": "Was the Sheela complaint withdrawn or only adjourned?"}
+{"lang": "en", "label": "case_status", "text": "Is the Ravichandran cheque case posted for evidence or for arguments?"}
+{"lang": "en", "label": "case_status", "text": "Was Ismail's eviction petition heard?"}
+{"lang": "en", "label": "case_status", "text": "Did the other side file their counter in the Prakash matter?"}
+{"lang": "en", "label": "case_status", "text": "what happened in Thomas Mathew's case"}
+{"lang": "en", "label": "case_status", "text": "uh Joseph bail, what happened there, was it granted or what did I note"}
+{"lang": "en", "label": "case_status", "text": "Status of Revathi's divorce please"}
+{"lang": "en", "label": "case_status", "text": "has the judgment come in Baskar's loan matter"}
+{"lang": "en", "label": "case_status", "text": "Which stage is the Kamala Devi maintenance case at?"}
+{"lang": "en", "label": "case_status", "text": "What was the last order in Fathima's case"}
+{"lang": "en", "label": "case_status", "text": "was cross examination completed in the Narayanan matter"}
+{"lang": "en", "label": "case_status", "text": "Did Shanmugam's anticipatory bail get admitted?"}
+{"lang": "en", "label": "case_status", "text": "was Salma's matter taken up yesterday or not"}
+{"lang": "en", "label": "case_status", "text": "Tell me about Mohan Lal's cheque cases, what is the position"}
+{"lang": "en", "label": "case_status", "text": "What is going on in the Rajan Pillai consumer complaint?"}
+{"lang": "en", "label": "case_status", "text": "Did the interim order get extended in Lakshmi's case"}
+{"lang": "en", "label": "case_status", "text": "Are summons served in Kalyani's succession matter?"}
+{"lang": "en", "label": "case_status", "text": "Where is Anjali Menon's custody case now"}
+{"lang": "en", "label": "case_status", "text": "what did the judge say in the Deepak Sharma hearing"}
+{"lang": "en", "label": "case_status", "text": "Was the Hussain bail granted"}
+{"lang": "en", "label": "case_status", "text": "in Mala's divorce what is done so far"}
+{"lang": "en", "label": "next_date", "text": "when is Sundaram's partition matter listed next"}
+{"lang": "en", "label": "money_owed", "text": "Who owes me money"}
+{"lang": "en", "label": "money_owed", "text": "Did Murugan pay?"}
+{"lang": "en", "label": "money_owed", "text": "how much has Selvi paid so far"}
+{"lang": "en", "label": "money_owed", "text": "Has Fathima cleared her fees?"}
+{"lang": "en", "label": "money_owed", "text": "Total pending fees from everyone, how much?"}
+{"lang": "en", "label": "money_owed", "text": "how much does Shanmugam owe me"}
+{"lang": "en", "label": "money_owed", "text": "Which clients have not paid anything yet?"}
+{"lang": "en", "label": "money_owed", "text": "Did Deepak pay the balance"}
+{"lang": "en", "label": "money_owed", "text": "how much is pending"}
+{"lang": "en", "label": "money_owed", "text": "Has Hussain paid anything after the bail?"}
+{"lang": "en", "label": "money_owed", "text": "What is the outstanding from Kumar?"}
+{"lang": "en", "label": "money_owed", "text": "How much did Mala pay in total?"}
+{"lang": "en", "label": "money_owed", "text": "list of clients with dues"}
+{"lang": "en", "label": "money_owed", "text": "uh Pandian gave the advance or not, can you check"}
+{"lang": "en", "label": "money_owed", "text": "Who all have balance fees pending, top five"}
+{"lang": "en", "label": "money_owed", "text": "what is Ravichandran's balance"}
+{"lang": "en", "label": "money_owed", "text": "Is Revathi's fee fully received?"}
+{"lang": "en", "label": "money_owed", "text": "how much are the dues for Anitha"}
+{"lang": "en", "label": "money_owed", "text": "Which client has the largest unpaid amount"}
+{"lang": "en", "label": "money_owed", "text": "Has Baskar paid the second instalment"}
+{"lang": "en", "label": "money_owed", "text": "remind me who still has to pay me"}
+{"lang": "en", "label": "money_owed", "text": "Did Kavitha give the rest of the fee?"}
+{"lang": "en", "label": "money_owed", "text": "How much money is stuck with clients right now?"}
+{"lang": "en", "label": "money_owed", "text": "what all has Thomas Mathew paid till now"}
+{"lang": "en", "label": "money_owed", "text": "is Ismail's amount pending"}
+{"lang": "en", "label": "money_owed", "text": "how much does Zubeda have to pay me"}
+{"lang": "en", "label": "money_owed", "text": "Any client who has not paid for more than a month?"}
+{"lang": "en", "label": "money_owed", "text": "balance due from Parveen"}
+{"lang": "en", "label": "money_owed", "text": "whether Prakash settled my fees"}
+{"lang": "en", "label": "money_owed", "text": "who has not cleared the fees"}
+{"lang": "en", "label": "earnings", "text": "how much did I earn this month"}
+{"lang": "en", "label": "earnings", "text": "Can you tell me how much I received last week from all clients"}
+{"lang": "en", "label": "earnings", "text": "What is my income for the year so far?"}
+{"lang": "en", "label": "earnings", "text": "total collection in November"}
+{"lang": "en", "label": "earnings", "text": "how much money came in today"}
+{"lang": "en", "label": "earnings", "text": "What have I earned this financial year"}
+{"lang": "en", "label": "earnings", "text": "my earnings for December, how much"}
+{"lang": "en", "label": "earnings", "text": "uh how much fees did I collect in the last three months"}
+{"lang": "en", "label": "earnings", "text": "how much have I received this week"}
+{"lang": "en", "label": "earnings", "text": "total fees received this year"}
+{"lang": "en", "label": "earnings", "text": "What was my income last month compared to this"}
+{"lang": "en", "label": "earnings", "text": "how much did I make in October"}
+{"lang": "en", "label": "earnings", "text": "sum of all payments received since January"}
+{"lang": "en", "label": "earnings", "text": "what did I collect yesterday"}
+{"lang": "en", "label": "earnings", "text": "Show me this month's earnings"}
+{"lang": "en", "label": "earnings", "text": "how much money have I got in my account from clients this quarter"}
+{"lang": "en", "label": "earnings", "text": "what is my turnover for the year"}
+{"lang": "en", "label": "earnings", "text": "How much did I earn on appearance fees alone this month?"}
+{"lang": "en", "label": "earnings", "text": "month income"}
+{"lang": "en", "label": "earnings", "text": "how much cash did I receive today"}
+{"lang": "en", "label": "earnings", "text": "Did I earn more in November than October?"}
+{"lang": "en", "label": "earnings", "text": "all payments I got this fortnight"}
+{"lang": "en", "label": "earnings", "text": "Total received from clients between 1st and 15th December"}
+{"lang": "en", "label": "earnings", "text": "what is the total I have earned from the family cases this year"}
+{"lang": "en", "label": "earnings", "text": "my collection this month please"}
+{"lang": "en", "label": "earnings", "text": "kindly tell total received for the last six months"}
+{"lang": "en", "label": "earnings", "text": "how is business this month, how much did I take in"}
+{"lang": "en", "label": "earnings", "text": "what is the amount received from UPI payments this month"}
+{"lang": "en", "label": "tasks_due", "text": "What is pending on my side for this week?"}
+{"lang": "en", "label": "tasks_due", "text": "Any tasks pending for tomorrow?"}
+{"lang": "en", "label": "tasks_due", "text": "What does my client Lakshmi still need to bring?"}
+{"lang": "en", "label": "tasks_due", "text": "What are my tasks for today"}
+{"lang": "en", "label": "tasks_due", "text": "Do I need to take any documents to court on Friday?"}
+{"lang": "en", "label": "tasks_due", "text": "What is pending with Kavitha, anything she has to submit?"}
+{"lang": "en", "label": "tasks_due", "text": "which client has to bring what before the next date"}
+{"lang": "en", "label": "tasks_due", "text": "what work is left for me in the Joseph matter"}
+{"lang": "en", "label": "tasks_due", "text": "show my to do list"}
+{"lang": "en", "label": "tasks_due", "text": "what all do I have to file this week"}
+{"lang": "en", "label": "tasks_due", "text": "Is there anything the opposite party has to do before the next hearing in Selvi's case"}
+{"lang": "en", "label": "tasks_due", "text": "which documents are still pending from clients"}
+{"lang": "en", "label": "tasks_due", "text": "what did I promise Murugan I would do"}
+{"lang": "en", "label": "tasks_due", "text": "uh tasks tomorrow"}
+{"lang": "en", "label": "tasks_due", "text": "Anything due on Monday that I should prepare?"}
+{"lang": "en", "label": "tasks_due", "text": "what does Pandian have to bring for the next hearing"}
+{"lang": "en", "label": "tasks_due", "text": "list all open tasks"}
+{"lang": "en", "label": "tasks_due", "text": "Which affidavits do I have to file"}
+{"lang": "en", "label": "tasks_due", "text": "what are the pending items for Fathima's case"}
+{"lang": "en", "label": "tasks_due", "text": "what is my homework for tomorrow's hearings"}
+{"lang": "en", "label": "tasks_due", "text": "Which tasks are overdue"}
+{"lang": "en", "label": "tasks_due", "text": "What do I have to do for the Ravichandran hearing"}
+{"lang": "en", "label": "tasks_due", "text": "does anyone have to pay costs before their next date"}
+{"lang": "en", "label": "tasks_due", "text": "things to do before the Hussain hearing"}
+{"lang": "en", "label": "tasks_due", "text": "Any pending vakalat or documents for new clients"}
+{"lang": "en", "label": "tasks_due", "text": "what do I need to prepare for tomorrow"}
+{"lang": "en", "label": "tasks_due", "text": "which clients have I asked to send something and not yet got"}
+{"lang": "en", "label": "tasks_due", "text": "what is the next step in Baskar's matter, I mean what task is noted"}
+{"lang": "en", "label": "earnings", "text": "how much did I take home from fees in the first week of December"}
+{"lang": "en", "label": "tasks_due", "text": "what is still to be done for Selvaraj before his date"}
+{"lang": "en", "label": "lapsed_cases", "text": "Which cases have lapsed, the dates that went by without any update?"}
+{"lang": "en", "label": "lapsed_cases", "text": "any case where the next date has passed"}
+{"lang": "en", "label": "lapsed_cases", "text": "Which date did I miss for Kamala Devi's case"}
+{"lang": "en", "label": "lapsed_cases", "text": "who all have I not updated since their last date"}
+{"lang": "en", "label": "lapsed_cases", "text": "show me cases with no update after the hearing date"}
+{"lang": "en", "label": "lapsed_cases", "text": "Are there any hearings I forgot to record?"}
+{"lang": "en", "label": "lapsed_cases", "text": "which matters had a date in the past and nothing was entered"}
+{"lang": "en", "label": "lapsed_cases", "text": "missed dates"}
+{"lang": "en", "label": "lapsed_cases", "text": "did I leave any hearing without noting the outcome last week"}
+{"lang": "en", "label": "lapsed_cases", "text": "which cases are overdue for an update"}
+{"lang": "en", "label": "lapsed_cases", "text": "uh cases whose date is over but I did not write what happened"}
+{"lang": "en", "label": "lapsed_cases", "text": "Any case I forgot to update after court yesterday?"}
+{"lang": "en", "label": "lapsed_cases", "text": "which hearings are still open from last month"}
+{"lang": "en", "label": "lapsed_cases", "text": "list the cases where the date lapsed"}
+{"lang": "en", "label": "lapsed_cases", "text": "Have any of my dates gone past without being updated"}
+{"lang": "en", "label": "lapsed_cases", "text": "pending updates, which cases"}
+{"lang": "en", "label": "lapsed_cases", "text": "Which clients have an old date still showing"}
+{"lang": "en", "label": "lapsed_cases", "text": "cases with expired next date"}
+{"lang": "en", "label": "lapsed_cases", "text": "Is there any case whose date went by and I have no next date for it"}
+{"lang": "en", "label": "lapsed_cases", "text": "did I miss updating anything from the last two weeks"}
+{"lang": "en", "label": "lapsed_cases", "text": "how many cases have no future date now"}
+{"lang": "en", "label": "lapsed_cases", "text": "Check if any hearing date passed without a record"}
+{"lang": "en", "label": "lapsed_cases", "text": "Which of my matters are stale, no entry since the date"}
+{"lang": "en", "label": "lapsed_cases", "text": "show unrecorded hearings"}
+{"lang": "en", "label": "lapsed_cases", "text": "cases that need updating from past dates"}
+{"lang": "en", "label": "lapsed_cases", "text": "What hearings from last week did I not close out?"}
+{"lang": "en", "label": "lapsed_cases", "text": "tell me which dates I let slip"}
+{"lang": "en", "label": "lapsed_cases", "text": "any case stuck with a date in November"}
+{"lang": "en", "label": "lapsed_cases", "text": "Which cases did I not update after their date in December"}
+{"lang": "en", "label": "lapsed_cases", "text": "cases without an outcome after their hearing date"}
+{"lang": "en", "label": "unknown", "text": "What is the weather like tomorrow in Madurai?"}
+{"lang": "en", "label": "unknown", "text": "What time is it?"}
+{"lang": "en", "label": "unknown", "text": "how do I delete a case in this app"}
+{"lang": "en", "label": "unknown", "text": "what is the address of the Family Court in Tiruchi"}
+{"lang": "en", "label": "unknown", "text": "What is the date today"}
+{"lang": "en", "label": "unknown", "text": "can this app send reminders to my phone"}
+{"lang": "en", "label": "unknown", "text": "Who is the Prime Minister of India?"}
+{"lang": "en", "label": "unknown", "text": "how do I change the language of this app"}
+{"lang": "en", "label": "unknown", "text": "what is the capital of Kerala"}
+{"lang": "en", "label": "unknown", "text": "is it going to rain today"}
+{"lang": "en", "label": "unknown", "text": "where is the nearest xerox shop to Saidapet court"}
+{"lang": "en", "label": "unknown", "text": "What can you do?"}
+{"lang": "en", "label": "unknown", "text": "how do I add my UPI ID"}
+{"lang": "en", "label": "unknown", "text": "what is the phone number of the Madurai bench registry"}
+{"lang": "en", "label": "unknown", "text": "how many days are there in February this year"}
+{"lang": "en", "label": "unknown", "text": "what is the time right now in London"}
+{"lang": "en", "label": "unknown", "text": "is the app working offline"}
+{"lang": "en", "label": "unknown", "text": "which is the best biryani place near the court"}
+{"lang": "en", "label": "unknown", "text": "what are the court working hours"}
+{"lang": "en", "label": "unknown", "text": "how do I export my diary"}
+{"lang": "en", "label": "unknown", "text": "who invented the telephone"}
+{"lang": "en", "label": "unknown", "text": "is tomorrow a public holiday"}
+{"lang": "en", "label": "unknown", "text": "What is the exchange rate of dollar today"}
+{"lang": "en", "label": "unknown", "text": "how do I share a message on WhatsApp from this app"}
+{"lang": "en", "label": "unknown", "text": "how far is Chennai from Madurai"}
+{"lang": "en", "label": "unknown", "text": "what is the full form of CPC"}
+{"lang": "en", "label": "unknown", "text": "which version of the app is this"}
+{"lang": "en", "label": "unknown", "text": "tell me a joke"}
+{"lang": "en", "label": "unknown", "text": "how do I turn off the read aloud voice"}
+{"lang": "en", "label": "unknown", "text": "what is the address of the sessions court in Salem"}
+{"lang": "en", "label": "advice", "text": "Will the judge grant bail in Kumar's case?"}
+{"lang": "en", "label": "advice", "text": "Should I file a counter in the Pandian suit?"}
+{"lang": "en", "label": "advice", "text": "What should I argue tomorrow in the Joseph bail?"}
+{"lang": "en", "label": "advice", "text": "Are my chances good in the Subramaniam partition suit?"}
+{"lang": "en", "label": "advice", "text": "which section applies for a bounced cheque that is post dated"}
+{"lang": "en", "label": "advice", "text": "Is it worth appealing Selvi's order"}
+{"lang": "en", "label": "advice", "text": "Will they settle, in the Revathi divorce?"}
+{"lang": "en", "label": "advice", "text": "how should I cross examine PW1 in the Narayanan case"}
+{"lang": "en", "label": "advice", "text": "Is it better to go for mediation or trial in the Anjali custody matter?"}
+{"lang": "en", "label": "advice", "text": "What will the court do if the tenant does not deposit the arrears?"}
+{"lang": "en", "label": "advice", "text": "What should I do in Murugan's case tomorrow?"}
+{"lang": "en", "label": "advice", "text": "Which section should I file under for a cheating complaint?"}
+{"lang": "en", "label": "advice", "text": "will we win the Hari Om recovery suit"}
+{"lang": "en", "label": "advice", "text": "what is the best strategy for Fathima's maintenance hearing"}
+{"lang": "en", "label": "advice", "text": "should I ask for an adjournment or go ahead with arguments in the Ismail matter"}
+{"lang": "en", "label": "advice", "text": "What is the likely sentence if Hussain's son is convicted?"}
+{"lang": "en", "label": "advice", "text": "uh which case law should I cite for anticipatory bail in 498A"}
+{"lang": "en", "label": "advice", "text": "Do you think the judge will dismiss the Prakash suit?"}
+{"lang": "en", "label": "advice", "text": "what grounds should I take in the Baskar written statement"}
+{"lang": "en", "label": "advice", "text": "Can I get interim maintenance for Parveen?"}
+{"lang": "en", "label": "advice", "text": "how much maintenance can we ask for in Kamala Devi's petition"}
+{"lang": "en", "label": "advice", "text": "is the limitation over for Ganesan's suit"}
+{"lang": "en", "label": "advice", "text": "Should I advise Mala to withdraw the divorce?"}
+{"lang": "en", "label": "advice", "text": "what are the odds of getting the injunction extended"}
+{"lang": "en", "label": "advice", "text": "what do I say if the judge asks about the delay in the Rajan Pillai case"}
+{"lang": "en", "label": "advice", "text": "Is the 138 notice valid if it was sent after thirty days?"}
+{"lang": "en", "label": "advice", "text": "How do I get the stay vacated in Sundaram's matter?"}
+{"lang": "en", "label": "advice", "text": "what is the chance the court condones the delay in Selvaraj's appeal"}
+{"lang": "en", "label": "advice", "text": "Which court has jurisdiction for Narayanan's cheating complaint"}
+{"lang": "en", "label": "advice", "text": "what would you suggest for Zubeda's custody hearing"}
+{"lang": "hi", "label": "day_schedule", "text": "कल कौन से केस हैं?"}
+{"lang": "hi", "label": "day_schedule", "text": "आज की पेशियाँ बताओ"}
+{"lang": "hi", "label": "day_schedule", "text": "परसों कितने केस लगे हैं मेरे?"}
+{"lang": "hi", "label": "day_schedule", "text": "सोमवार को क्या क्या है कोर्ट में"}
+{"lang": "hi", "label": "day_schedule", "text": "हाँ तो कल की लिस्ट सुनाओ ज़रा"}
+{"lang": "hi", "label": "day_schedule", "text": "पंद्रह जनवरी को कौन कौन सी पेशी है?"}
+{"lang": "hi", "label": "day_schedule", "text": "कल मुझे कहाँ कहाँ जाना है?"}
+{"lang": "hi", "label": "day_schedule", "text": "आज कितने केस हैं"}
+{"lang": "hi", "label": "day_schedule", "text": "आज का दिन कैसा है, कितनी तारीखें हैं"}
+{"lang": "hi", "label": "day_schedule", "text": "शुक्रवार को कोई केस है क्या?"}
+{"lang": "hi", "label": "day_schedule", "text": "अगले हफ़्ते की पेशियाँ बताओ"}
+{"lang": "hi", "label": "day_schedule", "text": "कल कोर्ट नंबर पाँच में कौन से केस हैं?"}
+{"lang": "hi", "label": "day_schedule", "text": "मेरी कल की डायरी में क्या है"}
+{"lang": "hi", "label": "day_schedule", "text": "आज सुबह वाली कोर्ट में कौन सा केस पहले लगेगा?"}
+{"lang": "hi", "label": "day_schedule", "text": "बीस तारीख को क्या लगा है, बताओ"}
+{"lang": "hi", "label": "day_schedule", "text": "कल की तारीख़ें क्या हैं"}
+{"lang": "hi", "label": "day_schedule", "text": "शनिवार को कितनी पेशियाँ हैं?"}
+{"lang": "hi", "label": "day_schedule", "text": "आज किस किस केस में जाना है?"}
+{"lang": "hi", "label": "day_schedule", "text": "मतलब कल खाली है या कुछ है?"}
+{"lang": "hi", "label": "day_schedule", "text": "आज दोपहर के बाद कौन से केस हैं"}
+{"lang": "hi", "label": "day_schedule", "text": "कल कौन से क्लाइंट आएँगे पेशी पर?"}
+{"lang": "hi", "label": "day_schedule", "text": "दो फ़रवरी को क्या है?"}
+{"lang": "hi", "label": "day_schedule", "text": "अभी इस हफ़्ते क्या क्या लगा है"}
+{"lang": "hi", "label": "day_schedule", "text": "कल की सुनवाइयाँ"}
+{"lang": "hi", "label": "day_schedule", "text": "बुधवार को मेरे कितने केस हैं बताना"}
+{"lang": "hi", "label": "day_schedule", "text": "आज क्या क्या है भाई"}
+{"lang": "hi", "label": "day_schedule", "text": "कल फ़ैमिली कोर्ट में कौन सा केस लगा है मेरा?"}
+{"lang": "hi", "label": "day_schedule", "text": "कल सुबह दस बजे क्या है मेरे पास"}
+{"lang": "hi", "label": "day_schedule", "text": "परसों की लिस्ट"}
+{"lang": "hi", "label": "day_schedule", "text": "आज की डेट में कौन कौन हैं मेरी"}
+{"lang": "hi", "label": "next_date", "text": "मुरलीधर का केस फिर कब आएगा?"}
+{"lang": "hi", "label": "next_date", "text": "सुनीता वर्मा की अगली डेट क्या है?"}
+{"lang": "hi", "label": "next_date", "text": "रमेश यादव की पेशी कब है?"}
+{"lang": "hi", "label": "next_date", "text": "अगली तारीख बताओ देवेंद्र सिंह की"}
+{"lang": "hi", "label": "next_date", "text": "गुरप्रीत सिंह का केस कब लगेगा अब"}
+{"lang": "hi", "label": "next_date", "text": "कब है नसीम अहमद की डेट?"}
+{"lang": "hi", "label": "next_date", "text": "सलमा बेगम वाले मेंटेनेंस केस की अगली पेशी किस दिन है?"}
+{"lang": "hi", "label": "next_date", "text": "दीपक चौहान का रिकवरी वाला केस दोबारा कब आएगा, पता करो"}
+{"lang": "hi", "label": "next_date", "text": "अगली सुनवाई कब है पूजा अग्रवाल की"}
+{"lang": "hi", "label": "next_date", "text": "कविता देवी की तारीख़ याद नहीं आ रही, कब की है?"}
+{"lang": "hi", "label": "next_date", "text": "रीना शर्मा का अगला हियरिंग डेट कब का है?"}
+{"lang": "hi", "label": "next_date", "text": "अब्दुल रहमान की डेट"}
+{"lang": "hi", "label": "next_date", "text": "वो चेक बाउंस वाला केस जो सीमा रानी का है, उसमें अगली तारीख क्या मिली थी?"}
+{"lang": "hi", "label": "next_date", "text": "मनोज तिवारी के सूट में कब आना है अगली बार"}
+{"lang": "hi", "label": "next_date", "text": "जसवीर कौर की डेट कब लगी है"}
+{"lang": "hi", "label": "next_date", "text": "अरे वो उमेश दुबे का केस कब है फिर?"}
+{"lang": "hi", "label": "next_date", "text": "सुरेश कुमार को कौन सी तारीख़ दी कोर्ट ने?"}
+{"lang": "hi", "label": "next_date", "text": "नगमा परवीन की पेशी अब कब पड़ी?"}
+{"lang": "hi", "label": "next_date", "text": "अलका पांडे का तलाक वाला केस, अगली डेट कब की है"}
+{"lang": "hi", "label": "next_date", "text": "फ़ातिमा की अगली तारीख़ क्या है?"}
+{"lang": "hi", "label": "next_date", "text": "किस तारीख़ को आना है बलवंत सिंह के केस में"}
+{"lang": "hi", "label": "next_date", "text": "मोहम्मद इरफ़ान की बेल की अगली डेट?"}
+{"lang": "hi", "label": "next_date", "text": "जगदीश प्रसाद का केस दोबारा कब सुना जाएगा?"}
+{"lang": "hi", "label": "next_date", "text": "अनिल प्रजापति की पेशी अगली कब है, बताओ ज़रा"}
+{"lang": "hi", "label": "next_date", "text": "भूपेंद्र रावत की दुकान वाले केस की तारीख"}
+{"lang": "hi", "label": "next_date", "text": "हाँ तो कुणाल की अगली डेट कब है"}
+{"lang": "hi", "label": "next_date", "text": "ज्योति सक्सेना का केस कब आ रहा है फिर"}
+{"lang": "hi", "label": "next_date", "text": "अगली बार कब जाना है राजकुमारी के केस में?"}
+{"lang": "hi", "label": "next_date", "text": "तरुण बंसल की कंज्यूमर कोर्ट वाली तारीख कौन सी है"}
+{"lang": "hi", "label": "next_date", "text": "शबनम खातून का अगला दिन कोर्ट में कब है?"}
+{"lang": "hi", "label": "case_status", "text": "सलमा बेगम के केस में ऑर्डर आया क्या?"}
+{"lang": "hi", "label": "case_status", "text": "मुरलीधर का केस क्या हुआ आख़िर?"}
+{"lang": "hi", "label": "case_status", "text": "रमेश यादव का केस एडजर्न हुआ था क्या?"}
+{"lang": "hi", "label": "case_status", "text": "सुनीता वर्मा के तलाक का केस कहाँ तक पहुँचा?"}
+{"lang": "hi", "label": "case_status", "text": "पिछली बार कविता देवी की पेशी में क्या हुआ था?"}
+{"lang": "hi", "label": "case_status", "text": "देवेंद्र सिंह की ज़मानत का क्या रहा"}
+{"lang": "hi", "label": "case_status", "text": "गुरप्रीत सिंह के केस का स्टेटस बताओ"}
+{"lang": "hi", "label": "case_status", "text": "दीपक चौहान के रिकवरी सूट में अभी तक क्या क्या हुआ है"}
+{"lang": "hi", "label": "case_status", "text": "फैसला सुरक्षित था ना नसीम अहमद का? आया कुछ?"}
+{"lang": "hi", "label": "case_status", "text": "पूजा अग्रवाल का केस आज लगा था? क्या हुआ उसमें"}
+{"lang": "hi", "label": "case_status", "text": "अंजलि मिश्रा का केस डिसमिस हुआ क्या?"}
+{"lang": "hi", "label": "case_status", "text": "रीना शर्मा की कस्टडी वाली पेशी में क्या निर्देश मिले थे"}
+{"lang": "hi", "label": "case_status", "text": "अरे वो अब्दुल रहमान का केस, कुछ हुआ उसमें या नहीं?"}
+{"lang": "hi", "label": "case_status", "text": "जज ने मनोज तिवारी के मामले में क्या कहा था?"}
+{"lang": "hi", "label": "case_status", "text": "उमेश दुबे का केस अभी किस स्टेज पर है?"}
+{"lang": "hi", "label": "case_status", "text": "जसवीर कौर के केस में गवाही हुई क्या अभी तक?"}
+{"lang": "hi", "label": "case_status", "text": "अलका पांडे के तलाक में क्या अपडेट है"}
+{"lang": "hi", "label": "case_status", "text": "सीमा रानी का चेक बाउंस वाला, उसमें आख़िरी बार क्या हुआ"}
+{"lang": "hi", "label": "case_status", "text": "क्या कुणाल के केस में स्टे मिल गया था?"}
+{"lang": "hi", "label": "case_status", "text": "बलवंत सिंह की चार्जशीट आई क्या"}
+{"lang": "hi", "label": "case_status", "text": "रेखा कुमारी के मेंटेनेंस का फ़ैसला हुआ या नहीं"}
+{"lang": "hi", "label": "case_status", "text": "हाँ तो सरिता चौधरी वाला केस, पिछली डेट पर क्या बोला था कोर्ट ने?"}
+{"lang": "hi", "label": "case_status", "text": "नगमा परवीन के केस में कोर्ट ने क्या आदेश दिया?"}
+{"lang": "hi", "label": "case_status", "text": "गोपाल मीणा का फ़्रॉड वाला केस कैसा चल रहा है"}
+{"lang": "hi", "label": "case_status", "text": "क्या फ़ातिमा के केस में सामने वाले ने जवाब दाखिल कर दिया?"}
+{"lang": "hi", "label": "case_status", "text": "जगदीश प्रसाद की फ़ाइल में आख़िरी एंट्री क्या है"}
+{"lang": "hi", "label": "case_status", "text": "ज्योति सक्सेना का केस पिछली बार टल गया था ना?"}
+{"lang": "hi", "label": "case_status", "text": "सुरेश कुमार के केस का क्या चल रहा है"}
+{"lang": "hi", "label": "case_status", "text": "भूपेंद्र रावत के केस में कोर्ट ने क्या कहा आख़िरी पेशी पर"}
+{"lang": "hi", "label": "case_status", "text": "ऑर्डर आया क्या शबनम खातून का?"}
+{"lang": "hi", "label": "money_owed", "text": "किस किस ने अभी तक पैसे नहीं दिए?"}
+{"lang": "hi", "label": "money_owed", "text": "क्या सुनीता वर्मा ने फ़ीस दी?"}
+{"lang": "hi", "label": "money_owed", "text": "कुल कितना बकाया है?"}
+{"lang": "hi", "label": "money_owed", "text": "मुरलीधर पर कितना बाकी है"}
+{"lang": "hi", "label": "money_owed", "text": "नसीम अहमद ने फ़ीस क्लियर की या नहीं?"}
+{"lang": "hi", "label": "money_owed", "text": "किसका किसका पैसा आना बाकी है मेरा"}
+{"lang": "hi", "label": "money_owed", "text": "गुरप्रीत सिंह ने अब तक कितना दिया है"}
+{"lang": "hi", "label": "money_owed", "text": "रमेश यादव से कितने रुपये लेने हैं"}
+{"lang": "hi", "label": "money_owed", "text": "सबसे ज़्यादा बकाया किस पर है?"}
+{"lang": "hi", "label": "money_owed", "text": "कविता देवी ने एडवांस दिया था क्या"}
+{"lang": "hi", "label": "money_owed", "text": "किन क्लाइंट्स की फ़ीस पेंडिंग है?"}
+{"lang": "hi", "label": "money_owed", "text": "देवेंद्र सिंह का हिसाब बताओ, कितना आया कितना बाकी"}
+{"lang": "hi", "label": "money_owed", "text": "अब्दुल रहमान ने पूरी फ़ीस दे दी या कुछ बाकी है?"}
+{"lang": "hi", "label": "money_owed", "text": "मेरा कुल कितना उधार है लोगों पर"}
+{"lang": "hi", "label": "money_owed", "text": "दीपक चौहान पर अभी कितनी फ़ीस बनती है"}
+{"lang": "hi", "label": "money_owed", "text": "किसने पैसे नहीं दिए अभी तक, बताओ नाम"}
+{"lang": "hi", "label": "money_owed", "text": "पूजा अग्रवाल का पेमेंट आया क्या?"}
+{"lang": "hi", "label": "money_owed", "text": "सलमा बेगम ने कितना भुगतान किया अब तक"}
+{"lang": "hi", "label": "money_owed", "text": "जसवीर कौर से कब तक पैसे मिलने हैं, कितने रहते हैं?"}
+{"lang": "hi", "label": "money_owed", "text": "फ़ातिमा का पैसा पूरा आ गया?"}
+{"lang": "hi", "label": "money_owed", "text": "भाई कुल पेंडिंग फ़ीस कितनी है सबकी"}
+{"lang": "hi", "label": "money_owed", "text": "मनोज तिवारी ने बैलेंस दे दिया क्या?"}
+{"lang": "hi", "label": "money_owed", "text": "अनिल प्रजापति से कितना बाकी है"}
+{"lang": "hi", "label": "money_owed", "text": "किस किस का हिसाब बाकी है"}
+{"lang": "hi", "label": "money_owed", "text": "उमेश दुबे ने कुछ दिया क्या इस केस का?"}
+{"lang": "hi", "label": "money_owed", "text": "रेखा कुमारी का कितना देना बनता है"}
+{"lang": "hi", "label": "money_owed", "text": "कुणाल ने फ़ीस भेज दी क्या?"}
+{"lang": "hi", "label": "money_owed", "text": "बकाया वाले क्लाइंट्स की लिस्ट दो"}
+{"lang": "hi", "label": "money_owed", "text": "तरुण बंसल से अब तक कितनी रकम मिली है, कितनी बाकी है?"}
+{"lang": "hi", "label": "money_owed", "text": "मुझे किससे पैसे वसूलने हैं?"}
+{"lang": "hi", "label": "earnings", "text": "इस महीने कितनी कमाई हुई है"}
+{"lang": "hi", "label": "earnings", "text": "इस साल अब तक कुल कितना मिला"}
+{"lang": "hi", "label": "earnings", "text": "पिछले महीने कितनी फ़ीस आई थी?"}
+{"lang": "hi", "label": "earnings", "text": "इस हफ़्ते कितना कमाया?"}
+{"lang": "hi", "label": "earnings", "text": "आज कितने पैसे आए"}
+{"lang": "hi", "label": "earnings", "text": "नवंबर में कुल आमदनी कितनी रही?"}
+{"lang": "hi", "label": "earnings", "text": "हाँ तो इस महीने मैंने कुल कितना कमाया, बताओ"}
+{"lang": "hi", "label": "earnings", "text": "पिछले हफ़्ते कितना मिला"}
+{"lang": "hi", "label": "earnings", "text": "इस साल की कुल इनकम क्या रही"}
+{"lang": "hi", "label": "earnings", "text": "आज की कमाई बताना"}
+{"lang": "hi", "label": "earnings", "text": "दिसंबर में अब तक कितनी रकम आई है?"}
+{"lang": "hi", "label": "earnings", "text": "कितना पैसा आया इस महीने में सबसे मिलाकर"}
+{"lang": "hi", "label": "earnings", "text": "पिछले तीन महीनों में मैंने कितना कमाया है"}
+{"lang": "hi", "label": "earnings", "text": "इस महीने नकद कितना मिला और गूगल पे से कितना?"}
+{"lang": "hi", "label": "earnings", "text": "कल कितनी फ़ीस मिली थी मुझे"}
+{"lang": "hi", "label": "earnings", "text": "अब तक की कुल कमाई कितनी हो गई"}
+{"lang": "hi", "label": "earnings", "text": "अक्टूबर में कितनी फ़ीस आई"}
+{"lang": "hi", "label": "earnings", "text": "मेरी मंथली इनकम कितनी है?"}
+{"lang": "hi", "label": "earnings", "text": "इस सप्ताह कुल कितनी वसूली हुई"}
+{"lang": "hi", "label": "earnings", "text": "पूरे साल में कितना कमाया हिसाब लगाओ"}
+{"lang": "hi", "label": "earnings", "text": "आज कोर्ट की फ़ीस कुल कितनी मिली?"}
+{"lang": "hi", "label": "earnings", "text": "कितने रुपये आए इस महीने की पहली तारीख़ से"}
+{"lang": "hi", "label": "earnings", "text": "इस महीने की रसीदें जोड़कर कितना हुआ"}
+{"lang": "hi", "label": "earnings", "text": "पिछले साल से इस साल ज़्यादा कमाई हुई क्या, कितनी हुई इस साल?"}
+{"lang": "hi", "label": "earnings", "text": "इस महीने कितनी फ़ीस जमा हुई"}
+{"lang": "hi", "label": "earnings", "text": "जनवरी से अब तक की आमदनी"}
+{"lang": "hi", "label": "earnings", "text": "बीते हफ़्ते मुझे कुल कितना पैसा मिला, बताओ"}
+{"lang": "hi", "label": "earnings", "text": "इस महीने कौन से क्लाइंट से कितना आया, कुल कितना हुआ"}
+{"lang": "hi", "label": "earnings", "text": "इस महीने का टोटल कलेक्शन क्या है"}
+{"lang": "hi", "label": "earnings", "text": "मैंने आज तक कुल कितनी फ़ीस ली है"}
+{"lang": "hi", "label": "tasks_due", "text": "मुझे क्या करना बाकी है?"}
+{"lang": "hi", "label": "tasks_due", "text": "क्लाइंट को क्या क्या लाना है अगली बार"}
+{"lang": "hi", "label": "tasks_due", "text": "परसों के लिए कुछ पेंडिंग है क्या"}
+{"lang": "hi", "label": "tasks_due", "text": "कौन सा काम मुझे आज निपटाना है"}
+{"lang": "hi", "label": "tasks_due", "text": "कल की पेशी के लिए कौन सा काम बाकी है, कोई कागज़ तो नहीं रहा?"}
+{"lang": "hi", "label": "tasks_due", "text": "किन क्लाइंट्स को मैसेज भेजना बाकी है"}
+{"lang": "hi", "label": "tasks_due", "text": "आज रात तक कोई टास्क बचा है क्या?"}
+{"lang": "hi", "label": "tasks_due", "text": "मेरे पेंडिंग काम बताओ"}
+{"lang": "hi", "label": "tasks_due", "text": "सुनीता वर्मा को अगली पेशी तक क्या करना है?"}
+{"lang": "hi", "label": "tasks_due", "text": "कल से पहले कौन से कागज़ तैयार करने हैं"}
+{"lang": "hi", "label": "tasks_due", "text": "किस किस क्लाइंट को अभी दस्तावेज़ देने बाकी हैं"}
+{"lang": "hi", "label": "tasks_due", "text": "कोर्ट ने जो कहा था उसमें क्या क्या करना बचा है?"}
+{"lang": "hi", "label": "tasks_due", "text": "कल के लिए कुछ और बाकी तो नहीं मेरा?"}
+{"lang": "hi", "label": "tasks_due", "text": "गुरप्रीत सिंह को कौन से कागज़ लाने हैं"}
+{"lang": "hi", "label": "tasks_due", "text": "अरे मेरी टू-डू लिस्ट में क्या क्या है"}
+{"lang": "hi", "label": "tasks_due", "text": "इस हफ़्ते क्या क्या निपटाना है"}
+{"lang": "hi", "label": "tasks_due", "text": "देवेंद्र सिंह के केस में ज़मानतदार लाने का काम हुआ कि नहीं, बाकी काम क्या हैं?"}
+{"lang": "hi", "label": "tasks_due", "text": "रीना शर्मा से क्या मँगवाना बाकी है"}
+{"lang": "hi", "label": "tasks_due", "text": "कौन से रिमाइंडर आज के हैं"}
+{"lang": "hi", "label": "tasks_due", "text": "मेरे क्लाइंट को क्या जमा करना है"}
+{"lang": "hi", "label": "tasks_due", "text": "कल सुबह तक क्या क्या करना है मुझे"}
+{"lang": "hi", "label": "tasks_due", "text": "अभी क्या पेंडिंग है ज़रा बताओ"}
+{"lang": "hi", "label": "tasks_due", "text": "नसीम अहमद की तरफ़ से क्या जमा होना बाकी है"}
+{"lang": "hi", "label": "tasks_due", "text": "विपक्षी को जो फ़ाइल करना था उसका क्या, और मुझे क्या करना है"}
+{"lang": "hi", "label": "tasks_due", "text": "किसको फ़ोन करना बाकी है आज"}
+{"lang": "hi", "label": "tasks_due", "text": "कौन कौन से एफिडेविट बनाने बचे हैं"}
+{"lang": "hi", "label": "tasks_due", "text": "अगली डेट से पहले मुझे क्या तैयारी करनी है, क्या काम दर्ज हैं"}
+{"lang": "hi", "label": "tasks_due", "text": "आज के काम बताओ"}
+{"lang": "hi", "label": "tasks_due", "text": "अभी किन किन क्लाइंट्स के काम अटके हैं, क्या बाकी है"}
+{"lang": "hi", "label": "lapsed_cases", "text": "कौन से केस की डेट छूट गई है?"}
+{"lang": "hi", "label": "lapsed_cases", "text": "जिनकी डेट निकल गई उनका क्या हुआ, लिस्ट दिखाओ"}
+{"lang": "hi", "label": "lapsed_cases", "text": "किस केस में डेट के बाद कुछ लिखा नहीं गया"}
+{"lang": "hi", "label": "lapsed_cases", "text": "किन केसों की अगली डेट नहीं लगी है अभी तक?"}
+{"lang": "hi", "label": "lapsed_cases", "text": "जिनकी पेशी हो गई पर अपडेट नहीं डाला, वो कौन से हैं"}
+{"lang": "hi", "label": "lapsed_cases", "text": "कौन से केस बिना अगली तारीख के पड़े हैं"}
+{"lang": "hi", "label": "lapsed_cases", "text": "कौन सी पेशियाँ निकल गईं और मैंने रिकॉर्ड नहीं किया"}
+{"lang": "hi", "label": "lapsed_cases", "text": "पुरानी डेट वाले केस बताओ जिनमें कोई नई तारीख़ नहीं है"}
+{"lang": "hi", "label": "lapsed_cases", "text": "हाँ तो मेरे कौन से केस की डेट पार हो गई"}
+{"lang": "hi", "label": "lapsed_cases", "text": "जिनमें डेट नहीं लगी वो केस कौन से हैं"}
+{"lang": "hi", "label": "lapsed_cases", "text": "किस केस की तारीख़ निकल चुकी है और आगे की कोई नहीं"}
+{"lang": "hi", "label": "lapsed_cases", "text": "कौन से केस भूल गया हूँ अपडेट करना"}
+{"lang": "hi", "label": "lapsed_cases", "text": "जिन केसों में पिछली डेट पर कुछ दर्ज नहीं हुआ"}
+{"lang": "hi", "label": "lapsed_cases", "text": "कल जो डेट थी उसमें किसका अपडेट बाकी है"}
+{"lang": "hi", "label": "lapsed_cases", "text": "कितने केस बिना अपडेट के पड़े हैं"}
+{"lang": "hi", "label": "lapsed_cases", "text": "जिनकी अगली डेट गुज़र गई ऐसे केस दिखाओ"}
+{"lang": "hi", "label": "lapsed_cases", "text": "पिछले हफ़्ते की कौन सी पेशियाँ मैंने दर्ज नहीं कीं"}
+{"lang": "hi", "label": "lapsed_cases", "text": "किसी केस की तारीख़ तो नहीं छूटी?"}
+{"lang": "hi", "label": "lapsed_cases", "text": "वो केस बताओ जिनकी डेट आकर चली गई"}
+{"lang": "hi", "label": "lapsed_cases", "text": "अनदर्ज पेशियाँ कौन सी हैं"}
+{"lang": "hi", "label": "lapsed_cases", "text": "कौन से केस बिना डेट के लटके हुए हैं"}
+{"lang": "hi", "label": "lapsed_cases", "text": "जिनकी तारीख़ बीत गई वो लिस्ट"}
+{"lang": "hi", "label": "lapsed_cases", "text": "मेरी डायरी में कौन से पुराने केस खुले पड़े हैं जिनमें नई डेट नहीं है"}
+{"lang": "hi", "label": "lapsed_cases", "text": "कौन सी पेशी पर मैं गया पर लिखना भूल गया"}
+{"lang": "hi", "label": "lapsed_cases", "text": "किन केसों की तारीख निकल गई, बताना ज़रा"}
+{"lang": "hi", "label": "lapsed_cases", "text": "बीती हुई डेट वाले केस"}
+{"lang": "hi", "label": "lapsed_cases", "text": "जिनमें डेट नहीं डली वो कौन से क्लाइंट हैं"}
+{"lang": "hi", "label": "lapsed_cases", "text": "कौन से केस की पिछली डेट गुज़र चुकी है और अपडेट नहीं हुआ"}
+{"lang": "hi", "label": "lapsed_cases", "text": "किसकी तारीख़ मिस हो गई मुझसे"}
+{"lang": "hi", "label": "unknown", "text": "आज मौसम कैसा है?"}
+{"lang": "hi", "label": "unknown", "text": "ये ऐप कैसे काम करता है?"}
+{"lang": "hi", "label": "unknown", "text": "आज की तारीख़ क्या है"}
+{"lang": "hi", "label": "unknown", "text": "फैमिली कोर्ट का पता क्या है?"}
+{"lang": "hi", "label": "unknown", "text": "अभी कितने बजे हैं"}
+{"lang": "hi", "label": "unknown", "text": "भारत की राजधानी कौन सी है"}
+{"lang": "hi", "label": "unknown", "text": "तुम्हारा नाम क्या है?"}
+{"lang": "hi", "label": "unknown", "text": "इस ऐप में हिंदी बदलने का तरीका क्या है"}
+{"lang": "hi", "label": "unknown", "text": "कोर्ट की अगली छुट्टी कब है"}
+{"lang": "hi", "label": "unknown", "text": "कल बारिश होगी क्या?"}
+{"lang": "hi", "label": "unknown", "text": "एक चुटकुला सुनाओ"}
+{"lang": "hi", "label": "unknown", "text": "पेट्रोल का रेट आज क्या है"}
+{"lang": "hi", "label": "unknown", "text": "आवाज़ से सेव कैसे करते हैं इसमें?"}
+{"lang": "hi", "label": "unknown", "text": "क्रिकेट में आज कौन जीता"}
+{"lang": "hi", "label": "unknown", "text": "ज़िला कोर्ट का फ़ोन नंबर क्या है?"}
+{"lang": "hi", "label": "unknown", "text": "सोने का भाव कितना है आज"}
+{"lang": "hi", "label": "unknown", "text": "तुम कौन सी भाषाएँ समझते हो?"}
+{"lang": "hi", "label": "unknown", "text": "यहाँ से रेलवे स्टेशन कितनी दूर है"}
+{"lang": "hi", "label": "unknown", "text": "मेरा डेटा सुरक्षित है क्या इस ऐप में?"}
+{"lang": "hi", "label": "unknown", "text": "दिवाली कब है इस साल"}
+{"lang": "hi", "label": "unknown", "text": "मेरा पासवर्ड कैसे बदलूँ"}
+{"lang": "hi", "label": "unknown", "text": "आज ट्रैफ़िक कैसा है कचहरी की तरफ़"}
+{"lang": "hi", "label": "unknown", "text": "ये ऐप किसने बनाया है?"}
+{"lang": "hi", "label": "unknown", "text": "आज का अख़बार क्या कहता है"}
+{"lang": "hi", "label": "unknown", "text": "मोबाइल की बैटरी कितनी बची है"}
+{"lang": "hi", "label": "unknown", "text": "प्रधानमंत्री कौन हैं अभी"}
+{"lang": "hi", "label": "unknown", "text": "कचहरी में कैंटीन कहाँ है"}
+{"lang": "hi", "label": "unknown", "text": "मेरी आवाज़ रिकॉर्ड होकर कहीं रहती है क्या?"}
+{"lang": "hi", "label": "unknown", "text": "आज एकादशी है क्या"}
+{"lang": "hi", "label": "unknown", "text": "इसमें तमिल भी चलती है क्या"}
+{"lang": "hi", "label": "advice", "text": "क्या जज साहब देवेंद्र सिंह को ज़मानत दे देंगे?"}
+{"lang": "hi", "label": "advice", "text": "सुरेश कुमार के केस में क्या होगा, जीतेंगे क्या?"}
+{"lang": "hi", "label": "advice", "text": "क्या मुझे काउंटर फ़ाइल कर देना चाहिए?"}
+{"lang": "hi", "label": "advice", "text": "कल अंजलि मिश्रा के केस में मुझे क्या दलील देनी चाहिए?"}
+{"lang": "hi", "label": "advice", "text": "इस केस में कौन सी धारा लगेगी?"}
+{"lang": "hi", "label": "advice", "text": "क्या बलवंत सिंह की अपील करना ठीक रहेगा?"}
+{"lang": "hi", "label": "advice", "text": "क्या पूरे केस में समझौता हो जाएगा?"}
+{"lang": "hi", "label": "advice", "text": "बेल एप्लीकेशन में मुझे क्या ग्राउंड लेने चाहिए?"}
+{"lang": "hi", "label": "advice", "text": "मैं राजेश वाले केस में क्या स्ट्रेटेजी रखूँ?"}
+{"lang": "hi", "label": "advice", "text": "मुरलीधर के केस में कल मुझे क्या करना चाहिए?"}
+{"lang": "hi", "label": "advice", "text": "तलाक के केस में क्या सेटलमेंट अच्छा रहेगा?"}
+{"lang": "hi", "label": "advice", "text": "क्या हमें सुनीता वर्मा का ऑर्डर चैलेंज करना चाहिए, फ़ायदा होगा?"}
+{"lang": "hi", "label": "advice", "text": "इस चेक बाउंस में जीतने के चांस कितने हैं?"}
+{"lang": "hi", "label": "advice", "text": "क्या रमेश यादव को अग्रिम जमानत मिल जाएगी?"}
+{"lang": "hi", "label": "advice", "text": "मेंटेनेंस कितना बनेगा, कोर्ट कितना देगा?"}
+{"lang": "hi", "label": "advice", "text": "कौन सी धारा में केस दर्ज कराना बेहतर होगा, 420 या 406?"}
+{"lang": "hi", "label": "advice", "text": "सामने वाले के गवाह से जिरह में क्या पूछना चाहिए?"}
+{"lang": "hi", "label": "advice", "text": "क्या जज साहब स्टे देंगे नसीम अहमद वाले मामले में?"}
+{"lang": "hi", "label": "advice", "text": "मुझे ये केस लेना चाहिए या नहीं"}
+{"lang": "hi", "label": "advice", "text": "हाँ तो बताओ कि दीपक चौहान के सूट में अब कौन सा पैंतरा लगाऊँ"}
+{"lang": "hi", "label": "advice", "text": "क्या फ़ैसला हमारे पक्ष में आएगा?"}
+{"lang": "hi", "label": "advice", "text": "गुरप्रीत सिंह की बेल अर्ज़ी रिजेक्ट होने पर क्या अगला कदम उठाऊँ, हाई कोर्ट जाऊँ?"}
+{"lang": "hi", "label": "advice", "text": "कल की पेशी में मुझे क्या बहस करनी चाहिए, बताओ"}
+{"lang": "hi", "label": "advice", "text": "क्या दूसरी पार्टी समझौते के लिए मान जाएगी?"}
+{"lang": "hi", "label": "advice", "text": "क्या कविता देवी के केस में हमारा पक्ष मज़बूत है?"}
+{"lang": "hi", "label": "advice", "text": "कस्टडी में बच्चा माँ को मिलेगा या पिता को?"}
+{"lang": "hi", "label": "advice", "text": "इस मामले में कितने साल की सज़ा हो सकती है"}
+{"lang": "hi", "label": "advice", "text": "एडजर्नमेंट माँगूँ या आज ही बहस कर लूँ, तुम्हारा क्या ख़याल है?"}
+{"lang": "hi", "label": "advice", "text": "क्या अब्दुल रहमान की अपील जीतने लायक है?"}
+{"lang": "hi", "label": "advice", "text": "कौन सी कानूनी धारा पर बहस करूँ पूजा अग्रवाल के तलाक में?"}
+{"lang": "ta", "label": "day_schedule", "text": "நாளைக்கு என்ன என்ன கேஸ் இருக்கு?"}
+{"lang": "ta", "label": "day_schedule", "text": "இன்னைக்கு கோர்ட்ல எனக்கு எத்தனை ஹியரிங்?"}
+{"lang": "ta", "label": "day_schedule", "text": "திங்கட்கிழமை லிஸ்ட் சொல்லு"}
+{"lang": "ta", "label": "day_schedule", "text": "டிசம்பர் 18 ல என்ன ஹியரிங் இருக்கு?"}
+{"lang": "ta", "label": "day_schedule", "text": "நாளை மறுநாள் எந்த கோர்ட்ல எந்த கேஸ்?"}
+{"lang": "ta", "label": "day_schedule", "text": "அது வந்து நாளைக்கு ஃப்ரீயா இருக்கேனா இல்ல கேஸ் இருக்கா?"}
+{"lang": "ta", "label": "day_schedule", "text": "இன்னைக்கு லிஸ்ட்"}
+{"lang": "ta", "label": "day_schedule", "text": "வெள்ளிக்கிழமை டைரி என்ன சொல்லுது?"}
+{"lang": "ta", "label": "day_schedule", "text": "நாளைக்கு எனக்கு யார் யார் கேஸ்?"}
+{"lang": "ta", "label": "day_schedule", "text": "அடுத்த செவ்வாய் எத்தனை கேஸ் இருக்கு சொல்லுங்க"}
+{"lang": "ta", "label": "day_schedule", "text": "ஜனவரி ஒன்பதாம் தேதி என்ன இருக்கு"}
+{"lang": "ta", "label": "day_schedule", "text": "நாளைக்கு ஹால் மூணுல ஏதாவது இருக்கா?"}
+{"lang": "ta", "label": "day_schedule", "text": "இன்னைக்கு மீதி கேஸ் எவ்வளவு இருக்கு கோர்ட்டுக்கு?"}
+{"lang": "ta", "label": "day_schedule", "text": "நாளைய ஷெட்யூல் என்ன"}
+{"lang": "ta", "label": "day_schedule", "text": "வியாழன் அன்னைக்கு நான் எங்க எங்க போகணும் கோர்ட்டுக்கு?"}
+{"lang": "ta", "label": "day_schedule", "text": "இந்த வாரம் சனிக்கிழமை கோர்ட் இருக்கா, கேஸ் இருக்கா?"}
+{"lang": "ta", "label": "day_schedule", "text": "நாளைக்கு காலைல எத்தனை மணிக்கு முதல் கேஸ்?"}
+{"lang": "ta", "label": "day_schedule", "text": "ம்ம் நாளைக்கு என்ன கேஸ்னு பாத்து சொல்லு"}
+{"lang": "ta", "label": "day_schedule", "text": "புதன் கிழமை ஹியரிங் எத்தனை"}
+{"lang": "ta", "label": "day_schedule", "text": "டுமாரோ டேட் லிஸ்ட்ல யாரு இருக்காங்க"}
+{"lang": "ta", "label": "day_schedule", "text": "இன்னைக்கு மதியம் எந்த கேஸ் இருக்கு?"}
+{"lang": "ta", "label": "day_schedule", "text": "அடுத்த வாரம் திங்கள் என்ன கேஸ்"}
+{"lang": "ta", "label": "day_schedule", "text": "இருபத்தி நாலாம் தேதி கேஸ் ஏதாவது இருக்கா டைரில?"}
+{"lang": "ta", "label": "day_schedule", "text": "நாளைக்கு எந்த எந்த கிளையன்ட் வராங்க கோர்ட்டுக்கு?"}
+{"lang": "ta", "label": "day_schedule", "text": "இன்னிக்கு என்ன இருக்கு"}
+{"lang": "ta", "label": "day_schedule", "text": "டுடே அஜெண்டா சொல்லுப்பா"}
+{"lang": "ta", "label": "day_schedule", "text": "நாளைக்கு சப் கோர்ட்ல எத்தனை கேஸ், மாஜிஸ்ட்ரேட் கோர்ட்ல எத்தனை?"}
+{"lang": "ta", "label": "day_schedule", "text": "வர்ற திங்கள் கிழமை கோர்ட் லிஸ்ட்ல எனக்கு எவ்வளவு கேஸ் வருது?"}
+{"lang": "ta", "label": "day_schedule", "text": "நாளைக்கு என்ன ஹியரிங்"}
+{"lang": "ta", "label": "day_schedule", "text": "டிசம்பர் முப்பதாம் தேதி கோர்ட் டைரி படிங்க"}
+{"lang": "ta", "label": "next_date", "text": "முருகன் கேஸ் அடுத்த டேட் எப்போ?"}
+{"lang": "ta", "label": "next_date", "text": "செல்வி கேஸ் எப்போ வருது?"}
+{"lang": "ta", "label": "next_date", "text": "குமாரோட அடுத்த ஹியரிங் என்னைக்கு?"}
+{"lang": "ta", "label": "next_date", "text": "சுந்தரம் கேஸ் நெக்ஸ்ட் டேட் சொல்லு"}
+{"lang": "ta", "label": "next_date", "text": "ராஜா கேஸுக்கு அடுத்து எந்த தேதி போட்டாங்க?"}
+{"lang": "ta", "label": "next_date", "text": "அது வந்து பாத்திமா கேஸ் அடுத்த வாய்தா எப்போ?"}
+{"lang": "ta", "label": "next_date", "text": "கோபால் அடுத்த டேட்?"}
+{"lang": "ta", "label": "next_date", "text": "ஜெயந்தி கேஸ் திரும்ப எப்போ எடுக்கறாங்க?"}
+{"lang": "ta", "label": "next_date", "text": "பிரியா டைவர்ஸ் கேஸ் அடுத்த தேதி எவ்வளவு நாள் கழிச்சு?"}
+{"lang": "ta", "label": "next_date", "text": "OS 214/2026 எப்போ வருது திரும்ப"}
+{"lang": "ta", "label": "next_date", "text": "சரவணன் கேஸ் எந்த தேதிக்கு போஸ்ட் பண்ணாங்க?"}
+{"lang": "ta", "label": "next_date", "text": "மீனாட்சி அம்மா கேஸ் டேட் என்ன?"}
+{"lang": "ta", "label": "next_date", "text": "தனபால் கேஸ் எந்த தேதில வருது அடுத்தது"}
+{"lang": "ta", "label": "next_date", "text": "அருண் கேஸ் அடுத்த ஹியரிங் எந்த நாள்னு பாத்து சொல்லு"}
+{"lang": "ta", "label": "next_date", "text": "ரவிச்சந்திரன் கேஸ் மறுபடி எப்போ?"}
+{"lang": "ta", "label": "next_date", "text": "அந்த செக் கேஸ் முருகேசன், அடுத்த டேட் என்னைக்கு வச்சிருக்காங்க?"}
+{"lang": "ta", "label": "next_date", "text": "லதா கேஸ் வாய்தா தேதி"}
+{"lang": "ta", "label": "next_date", "text": "ஹரி கேஸ் நெக்ஸ்ட் ஹியரிங் எப்போ சார்?"}
+{"lang": "ta", "label": "next_date", "text": "சிவகாமி கேஸ் அடுத்த வாய்தா எந்த கிழமை?"}
+{"lang": "ta", "label": "next_date", "text": "ராமசாமி கேஸ் எப்ப போடுவாங்க திரும்ப?"}
+{"lang": "ta", "label": "next_date", "text": "தேவி கேஸோட அடுத்த டேட் என்னன்னு தெரியுமா"}
+{"lang": "ta", "label": "next_date", "text": "ஜான்சன் கேஸ் எப்போ திரும்ப லிஸ்ட்ல வருது?"}
+{"lang": "ta", "label": "next_date", "text": "CC 45/2024 அடுத்த டேட் என்ன"}
+{"lang": "ta", "label": "next_date", "text": "அப்துல்லா கேஸ் எந்த தேதி"}
+{"lang": "ta", "label": "next_date", "text": "நாகராஜன் ஃபைலுக்கு அடுத்த டேட் இன்னும் போடலையா, எப்போ?"}
+{"lang": "ta", "label": "next_date", "text": "கண்ணன் கேஸ் அடுத்து எப்போ கோர்ட்டுக்கு போகணும்?"}
+{"lang": "ta", "label": "next_date", "text": "வசந்தி கேஸ் பைனல் ஹியரிங் எப்போ?"}
+{"lang": "ta", "label": "next_date", "text": "அந்த ரெண்டு பேர் கேஸ், விஜய் கேஸ் அடுத்த டேட் எப்போ"}
+{"lang": "ta", "label": "next_date", "text": "மூர்த்தி கேஸுக்கு நெக்ஸ்ட் டேட் எப்படி"}
+{"lang": "ta", "label": "case_status", "text": "குமார் கேஸ் எந்த ஸ்டேஜ்ல இருக்கு?"}
+{"lang": "ta", "label": "case_status", "text": "ராஜா கேஸ்ல ஆர்டர் வந்துச்சா?"}
+{"lang": "ta", "label": "case_status", "text": "முருகன் கேஸ் என்ன ஆச்சு?"}
+{"lang": "ta", "label": "case_status", "text": "செல்வி கேஸ் அட்ஜர்ன் ஆச்சா?"}
+{"lang": "ta", "label": "case_status", "text": "சுந்தரம் கேஸ்ல கடைசியா என்ன நடந்துச்சு?"}
+{"lang": "ta", "label": "case_status", "text": "அது வந்து கோபால் கேஸ் இப்போ எந்த நிலைமைல இருக்கு?"}
+{"lang": "ta", "label": "case_status", "text": "பாத்திமா கேஸ் ஸ்டேட்டஸ்"}
+{"lang": "ta", "label": "case_status", "text": "பிரியா கேஸ்ல ஜட்ஜ்மென்ட் ஆயிடுச்சா?"}
+{"lang": "ta", "label": "case_status", "text": "தனபால் கேஸ்ல சாட்சி விசாரணை முடிஞ்சுதா?"}
+{"lang": "ta", "label": "case_status", "text": "அருண் பெயில் கிடைச்சுதா இல்லையா?"}
+{"lang": "ta", "label": "case_status", "text": "ராமு கேஸ் டிஸ்போஸ் ஆயிடுச்சா?"}
+{"lang": "ta", "label": "case_status", "text": "போன ஹியரிங்ல லதா கேஸ்ல என்ன நடந்துச்சு"}
+{"lang": "ta", "label": "case_status", "text": "ஜெயந்தி கேஸ் இன்னும் எவிடன்ஸ் ஸ்டேஜ்லயா இருக்கு?"}
+{"lang": "ta", "label": "case_status", "text": "மீனாட்சி கேஸ்ல எதிர் தரப்பு கவுண்டர் போட்டாங்களா?"}
+{"lang": "ta", "label": "case_status", "text": "சரவணன் கேஸ்ல கடைசி என்ட்ரி என்ன?"}
+{"lang": "ta", "label": "case_status", "text": "OS 214/2026 இப்போ எங்க நிக்குது?"}
+{"lang": "ta", "label": "case_status", "text": "ஹரி கேஸ்ல என்ன டைரக்ஷன் குடுத்தாரு ஜட்ஜ்?"}
+{"lang": "ta", "label": "case_status", "text": "கண்ணன் கேஸ்ல இன்னைக்கு ஆர்டர் எதுவும் வந்துச்சா?"}
+{"lang": "ta", "label": "case_status", "text": "தேவி கேஸ் தள்ளி போச்சா, நடந்துச்சா?"}
+{"lang": "ta", "label": "case_status", "text": "வசந்தி கேஸ்ல ஸ்டே கிடைச்சுதா?"}
+{"lang": "ta", "label": "case_status", "text": "ரவிச்சந்திரன் கேஸ்ல என்ன அப்டேட்"}
+{"lang": "ta", "label": "case_status", "text": "ஜான்சன் கேஸ் பத்தி என்ன தெரியும் டைரில?"}
+{"lang": "ta", "label": "case_status", "text": "நாகராஜன் கேஸ் எந்த கோர்ட்ல எந்த ஸ்டேஜ்ல இருக்குனு சொல்லு"}
+{"lang": "ta", "label": "case_status", "text": "அப்துல்லா கேஸ்ல வாரன்ட் ரீகால் ஆச்சா?"}
+{"lang": "ta", "label": "case_status", "text": "கீதா கேஸ்ல ஆர்கியூமென்ட் முடிஞ்சுதா?"}
+{"lang": "ta", "label": "case_status", "text": "மூர்த்தி கேஸ் என்னாச்சு"}
+{"lang": "ta", "label": "case_status", "text": "CC 45/2024 கேஸ்ல என்ன நிலவரம்?"}
+{"lang": "ta", "label": "case_status", "text": "முருகேசன் செக் கேஸ்ல சம்மன் சர்வ் ஆச்சா?"}
+{"lang": "ta", "label": "case_status", "text": "சிவகாமி கேஸ்ல எதிர் தரப்பு ஆஜர் ஆனாங்களா?"}
+{"lang": "ta", "label": "case_status", "text": "ராமசாமி கேஸ்ல மீடியேஷன் முடிஞ்சுதா, என்ன ரிசல்ட்?"}
+{"lang": "ta", "label": "money_owed", "text": "யார் யார் எனக்கு பணம் தரணும்?"}
+{"lang": "ta", "label": "money_owed", "text": "முருகன் பணம் குடுத்துட்டாரா?"}
+{"lang": "ta", "label": "money_owed", "text": "செல்வி ஃபீஸ் செட்டில் பண்ணிட்டாங்களா?"}
+{"lang": "ta", "label": "money_owed", "text": "பாக்கி எவ்வளவு இருக்கு?"}
+{"lang": "ta", "label": "money_owed", "text": "குமார் இன்னும் எவ்வளவு தரணும்?"}
+{"lang": "ta", "label": "money_owed", "text": "அது வந்து பாத்திமா இதுவரை எவ்வளவு குடுத்திருக்காங்க?"}
+{"lang": "ta", "label": "money_owed", "text": "யார் ஃபீஸ் குடுக்கல?"}
+{"lang": "ta", "label": "money_owed", "text": "மொத்த நிலுவை சொல்லு"}
+{"lang": "ta", "label": "money_owed", "text": "ராஜேஷ் அட்வான்ஸ் குடுத்தாரா இல்லையா?"}
+{"lang": "ta", "label": "money_owed", "text": "யாருகிட்ட இருந்து பணம் வரணும் இன்னும்?"}
+{"lang": "ta", "label": "money_owed", "text": "கோபால் மீதி ஃபீஸ் எவ்வளவு"}
+{"lang": "ta", "label": "money_owed", "text": "ஜெயராமன் ஃபீஸ் முழுசா குடுத்துட்டாரா இல்ல பாக்கி இருக்கா?"}
+{"lang": "ta", "label": "money_owed", "text": "எனக்கு வர வேண்டிய பணம் மொத்தம் எவ்வளவு?"}
+{"lang": "ta", "label": "money_owed", "text": "பிரியா எவ்வளவு பாக்கி வச்சிருக்காங்க"}
+{"lang": "ta", "label": "money_owed", "text": "யாரெல்லாம் ஒரு மாசத்துக்கு மேல பாக்கி வச்சிருக்காங்க?"}
+{"lang": "ta", "label": "money_owed", "text": "தனபால் எவ்வளவு குடுத்தாரு, எவ்வளவு மீதி?"}
+{"lang": "ta", "label": "money_owed", "text": "அருண் ஃபீஸ் க்ளியர் பண்ணிட்டாரா"}
+{"lang": "ta", "label": "money_owed", "text": "அதிகமா யார் பணம் தரணும்?"}
+{"lang": "ta", "label": "money_owed", "text": "லதா கிட்ட இருந்து எனக்கு எவ்வளவு வரணும்?"}
+{"lang": "ta", "label": "money_owed", "text": "சரவணன் பேமென்ட் வந்துச்சா?"}
+{"lang": "ta", "label": "money_owed", "text": "டியூ லிஸ்ட் காட்டு"}
+{"lang": "ta", "label": "money_owed", "text": "யாரு யாரு எனக்கு கடன்?"}
+{"lang": "ta", "label": "money_owed", "text": "ரகு ஃபீஸ் பாக்கி வெச்சிருக்காரா?"}
+{"lang": "ta", "label": "money_owed", "text": "இன்னும் எவ்வளவு வசூல் பண்ணணும்?"}
+{"lang": "ta", "label": "money_owed", "text": "நடராஜன் முன் பணம் போட்டாரா, எவ்வளவு?"}
+{"lang": "ta", "label": "money_owed", "text": "ஜெயந்தி இதுவரை குடுத்த தொகை எவ்வளவு"}
+{"lang": "ta", "label": "money_owed", "text": "யார்கிட்ட பணம் கேக்கணும் இன்னைக்கு?"}
+{"lang": "ta", "label": "money_owed", "text": "மீனாட்சி ஃபீஸ் இன்னும் வரலையா?"}
+{"lang": "ta", "label": "money_owed", "text": "நிலுவை தொகை யாருக்கு அதிகம்"}
+{"lang": "ta", "label": "earnings", "text": "இந்த மாசம் எவ்வளவு சம்பாதிச்சேன்?"}
+{"lang": "ta", "label": "earnings", "text": "இந்த வருஷம் மொத்தம் எவ்வளவு வந்துச்சு?"}
+{"lang": "ta", "label": "earnings", "text": "போன மாசம் வருமானம் எவ்வளவு"}
+{"lang": "ta", "label": "earnings", "text": "இந்த வாரம் எவ்வளவு கலெக்ஷன்?"}
+{"lang": "ta", "label": "earnings", "text": "அது வந்து நவம்பர்ல மொத்தம் எவ்வளவு பணம் வந்துச்சு?"}
+{"lang": "ta", "label": "earnings", "text": "இன்னைக்கு எவ்வளவு வந்துச்சு"}
+{"lang": "ta", "label": "earnings", "text": "இந்த மாசம் என் வருமானம் சொல்லு"}
+{"lang": "ta", "label": "earnings", "text": "இந்த குவார்ட்டர்ல எவ்வளவு ஃபீஸ் வந்துச்சு?"}
+{"lang": "ta", "label": "earnings", "text": "இந்த வருஷம் ஃபீஸ் மூலமா எவ்வளவு கிடைச்சுது?"}
+{"lang": "ta", "label": "earnings", "text": "செப்டம்பர் மாசம் எவ்வளவு சம்பாதிச்சேன்"}
+{"lang": "ta", "label": "earnings", "text": "இந்த மாசம் இதுவரை வந்த பணம் எவ்வளவு?"}
+{"lang": "ta", "label": "earnings", "text": "கடந்த மூணு மாசத்துல எவ்வளவு வருமானம்?"}
+{"lang": "ta", "label": "earnings", "text": "இந்த வாரம் எவ்வளவு ரிசீவ் பண்ணேன்"}
+{"lang": "ta", "label": "earnings", "text": "போன வாரம் எவ்வளவு கைக்கு வந்துச்சு?"}
+{"lang": "ta", "label": "earnings", "text": "இந்த வருஷம் எனக்கு மொத்த வருமானம் எவ்வளவு ஆச்சு"}
+{"lang": "ta", "label": "earnings", "text": "டிசம்பர் வசூல் எவ்வளவு"}
+{"lang": "ta", "label": "earnings", "text": "இந்த மாசம் எவ்வளவு ஃபீஸ் கலெக்ட் ஆச்சு"}
+{"lang": "ta", "label": "earnings", "text": "என் சம்பாத்தியம் இந்த மாசம் எவ்வளவு?"}
+{"lang": "ta", "label": "earnings", "text": "நேத்து எவ்வளவு வந்துச்சு"}
+{"lang": "ta", "label": "earnings", "text": "ஆறு மாசத்துல மொத்தம் எவ்வளவு சம்பாதிச்சிருக்கேன்?"}
+{"lang": "ta", "label": "earnings", "text": "இந்த மாசம் கேஷ் எவ்வளவு UPI எவ்வளவு"}
+{"lang": "ta", "label": "earnings", "text": "ஜனவரில இருந்து இதுவரை எவ்வளவு வந்திருக்கு?"}
+{"lang": "ta", "label": "earnings", "text": "இன்னைக்கு வசூல் எவ்வளவுன்னு சொல்லு"}
+{"lang": "ta", "label": "earnings", "text": "மொத்த வருமானம்"}
+{"lang": "ta", "label": "earnings", "text": "இந்த மாசம் வந்த மொத்த பணம் எவ்வளவு?"}
+{"lang": "ta", "label": "earnings", "text": "போன வருஷத்தை விட இந்த வருஷம் அதிகமா சம்பாதிச்சிருக்கேனா?"}
+{"lang": "ta", "label": "earnings", "text": "அக்டோபர் மாசம் எவ்வளவு வந்துச்சுன்னு பாத்து சொல்லுங்க"}
+{"lang": "ta", "label": "earnings", "text": "இந்த வாரம் என்ன கிடைச்சுது பணமா"}
+{"lang": "ta", "label": "earnings", "text": "இந்த மாசம் ஃபீஸ் வருமானம் எவ்வளவு ஆச்சு?"}
+{"lang": "ta", "label": "tasks_due", "text": "இன்னும் என்ன என்ன பெண்டிங் வேலை இருக்கு?"}
+{"lang": "ta", "label": "tasks_due", "text": "சரஸ்வதி கேஸ்ல கிளையன்ட் என்ன கொண்டு வரணும்?"}
+{"lang": "ta", "label": "tasks_due", "text": "நாளைக்கு எதுவும் பெண்டிங் இருக்கா?"}
+{"lang": "ta", "label": "tasks_due", "text": "நான் என்ன ஃபைல் பண்ணணும் இந்த வாரம்?"}
+{"lang": "ta", "label": "tasks_due", "text": "அது வந்து டாஸ்க் லிஸ்ட் சொல்லு"}
+{"lang": "ta", "label": "tasks_due", "text": "கிளையன்ட் யாருக்காவது டாக்குமென்ட் குடுக்க வேண்டியிருக்கா?"}
+{"lang": "ta", "label": "tasks_due", "text": "இன்னைக்கு என்ன வேலை பாக்கி?"}
+{"lang": "ta", "label": "tasks_due", "text": "முருகன் கேஸ்ல எனக்கு என்ன செய்ய வேண்டியது இருக்கு?"}
+{"lang": "ta", "label": "tasks_due", "text": "யாருக்கு போன் பண்ணணும் நான்?"}
+{"lang": "ta", "label": "tasks_due", "text": "இன்னும் முடிக்காத வேலை என்ன என்ன?"}
+{"lang": "ta", "label": "tasks_due", "text": "அடுத்த ஹியரிங்குக்கு முன்னாடி செய்ய வேண்டியது என்ன என்ன?"}
+{"lang": "ta", "label": "tasks_due", "text": "செல்வி என்ன டாக்குமென்ட் கொண்டு வரணும்?"}
+{"lang": "ta", "label": "tasks_due", "text": "நாளைக்கு ஹியரிங்குக்கு என்னல்லாம் ரெடி பண்ணணும்?"}
+{"lang": "ta", "label": "tasks_due", "text": "ஓவர்டியூ டாஸ்க் இருக்கா?"}
+{"lang": "ta", "label": "tasks_due", "text": "இந்த வாரம் கிளையன்ட்ஸ் செய்ய வேண்டியது என்ன?"}
+{"lang": "ta", "label": "tasks_due", "text": "கவுண்டர் எப்போ ஃபைல் பண்ணணும், எந்த கேஸ்ல?"}
+{"lang": "ta", "label": "tasks_due", "text": "இன்னைக்கு செய்ய வேண்டிய வேலைகள்"}
+{"lang": "ta", "label": "tasks_due", "text": "குமார் கிட்ட என்ன வாங்கணும் அடுத்த டேட்டுக்கு?"}
+{"lang": "ta", "label": "tasks_due", "text": "எனக்கு ஏதாவது ரிமைண்டர் இருக்கா?"}
+{"lang": "ta", "label": "tasks_due", "text": "பாக்கி இருக்கற வேலை எல்லாம் படிங்க"}
+{"lang": "ta", "label": "tasks_due", "text": "ராஜா கேஸ்ல கிளையன்ட் கோர்ட் ஃபீஸ் கட்டணுமா?"}
+{"lang": "ta", "label": "tasks_due", "text": "நாளைக்கு முன்னாடி முடிக்க வேண்டியது எது?"}
+{"lang": "ta", "label": "tasks_due", "text": "அந்த ஆதார் காப்பி யாரு குடுக்கணும்?"}
+{"lang": "ta", "label": "tasks_due", "text": "என்ன ஃபாலோ அப் பண்ணணும் இன்னைக்கு?"}
+{"lang": "ta", "label": "tasks_due", "text": "பெண்டிங் டாஸ்க் எத்தனை"}
+{"lang": "ta", "label": "tasks_due", "text": "கோபால் கேஸ்ல யாரு என்ன செய்யணும்?"}
+{"lang": "ta", "label": "tasks_due", "text": "என் கிளையன்ட்ஸ் செய்யாம விட்ட வேலை எது?"}
+{"lang": "ta", "label": "tasks_due", "text": "டுடு லிஸ்ட்ல என்ன இருக்கு"}
+{"lang": "ta", "label": "tasks_due", "text": "வர்ற வாரம் என்ன டாக்குமென்ட் தயார் பண்ணணும்?"}
+{"lang": "ta", "label": "lapsed_cases", "text": "டேட் போடாம விட்ட கேஸ் ஏதாவது இருக்கா?"}
+{"lang": "ta", "label": "lapsed_cases", "text": "மிஸ் ஆன டேட் எத்தனை?"}
+{"lang": "ta", "label": "lapsed_cases", "text": "டேட் முடிஞ்சு போய் ஒண்ணும் எழுதாத கேஸ் எது?"}
+{"lang": "ta", "label": "lapsed_cases", "text": "எந்த கேஸ்ல அப்டேட் பண்ணாம இருக்கேன்?"}
+{"lang": "ta", "label": "lapsed_cases", "text": "அது வந்து போன வாரம் டேட் இருந்து நான் ரெக்கார்ட் பண்ணாதது எது?"}
+{"lang": "ta", "label": "lapsed_cases", "text": "அடுத்த டேட் இல்லாத கேஸ் லிஸ்ட் காட்டு"}
+{"lang": "ta", "label": "lapsed_cases", "text": "தவறிப்போன ஹியரிங்ஸ் ஏதாவது?"}
+{"lang": "ta", "label": "lapsed_cases", "text": "என்ன ஆச்சுன்னு எழுதாத டேட் எவ்வளவு?"}
+{"lang": "ta", "label": "lapsed_cases", "text": "கடந்த தேதி ஆகியும் ஒண்ணும் போடாத கேஸ் சொல்லு"}
+{"lang": "ta", "label": "lapsed_cases", "text": "எந்த கேஸ் டேட் தாண்டிடுச்சு"}
+{"lang": "ta", "label": "lapsed_cases", "text": "நேத்து ஹியரிங் இருந்தது, அதுல எதெல்லாம் நான் அப்டேட் பண்ணல?"}
+{"lang": "ta", "label": "lapsed_cases", "text": "அடுத்த தேதி போடாம விட்ட கேஸ் எவ்வளவு இருக்கு?"}
+{"lang": "ta", "label": "lapsed_cases", "text": "பழைய டேட்ல நிக்கற கேஸ் எது எது?"}
+{"lang": "ta", "label": "lapsed_cases", "text": "அப்டேட் ஆகாத கேஸ் பாக்கி இருக்கா?"}
+{"lang": "ta", "label": "lapsed_cases", "text": "டைரில விட்டுப்போன கேஸ் ஏதாவது இருக்கா?"}
+{"lang": "ta", "label": "lapsed_cases", "text": "மிஸ்ஸாயிடுச்சா ஏதாவது டேட்?"}
+{"lang": "ta", "label": "lapsed_cases", "text": "இந்த மாசம் டேட் கடந்து போன கேஸ் எத்தனை?"}
+{"lang": "ta", "label": "lapsed_cases", "text": "யார் கேஸ்ல ரிசல்ட் எழுதாம இருக்கேன்?"}
+{"lang": "ta", "label": "lapsed_cases", "text": "ஹியரிங் ஆகி என்ட்ரி போடாத கேஸ் காட்டு"}
+{"lang": "ta", "label": "lapsed_cases", "text": "லேப்ஸ் ஆன கேஸ்"}
+{"lang": "ta", "label": "lapsed_cases", "text": "டேட் முடிஞ்சும் அடுத்த டேட் இல்லாத ஃபைல் எது?"}
+{"lang": "ta", "label": "lapsed_cases", "text": "நான் மறந்து விட்ட டேட் ஏதாவது இருக்கா டைரில?"}
+{"lang": "ta", "label": "lapsed_cases", "text": "எந்த கேஸ் நெக்ஸ்ட் டேட் இல்லாம அநாதையா இருக்கு?"}
+{"lang": "ta", "label": "lapsed_cases", "text": "ரெக்கார்ட் பண்ண மறந்த ஹியரிங் ஏதாவது இருக்குதா?"}
+{"lang": "ta", "label": "lapsed_cases", "text": "ஓல்ட் டேட்ல இருக்கற கேஸ் ஏதாவது?"}
+{"lang": "ta", "label": "lapsed_cases", "text": "அப்டேட் பாக்கி இருக்கற ஹியரிங்ஸ் சொல்லு"}
+{"lang": "ta", "label": "lapsed_cases", "text": "இந்த வாரம் மிஸ் ஆன டேட் என்ன என்ன?"}
+{"lang": "ta", "label": "lapsed_cases", "text": "டேட் போயும் என்ன ஆச்சுன்னு தெரியாத கேஸ் எத்தனை"}
+{"lang": "ta", "label": "unknown", "text": "இப்போ மணி என்ன?"}
+{"lang": "ta", "label": "unknown", "text": "நாளைக்கு மழை பெய்யுமா?"}
+{"lang": "ta", "label": "unknown", "text": "மதுரை கோர்ட் அட்ரஸ் என்ன?"}
+{"lang": "ta", "label": "unknown", "text": "இந்த ஆப்ல என்ன என்ன பண்ணலாம்?"}
+{"lang": "ta", "label": "unknown", "text": "இன்னைக்கு என்ன தேதி?"}
+{"lang": "ta", "label": "unknown", "text": "அது வந்து இந்தியாவோட தலைநகரம் எது?"}
+{"lang": "ta", "label": "unknown", "text": "டீ கடை எங்க இருக்கு"}
+{"lang": "ta", "label": "unknown", "text": "உன் பேரு என்ன?"}
+{"lang": "ta", "label": "unknown", "text": "இந்த ஆப்பை எப்படி இன்ஸ்டால் பண்றது?"}
+{"lang": "ta", "label": "unknown", "text": "பெட்ரோல் விலை இன்னைக்கு எவ்வளவு?"}
+{"lang": "ta", "label": "unknown", "text": "கிரிக்கெட் ஸ்கோர் என்ன ஆச்சு?"}
+{"lang": "ta", "label": "unknown", "text": "ஒரு ஜோக் சொல்லு"}
+{"lang": "ta", "label": "unknown", "text": "சென்னைல இருந்து மதுரை எவ்வளவு தூரம்?"}
+{"lang": "ta", "label": "unknown", "text": "வாய்ஸ் மாத்த முடியுமா இந்த ஆப்ல?"}
+{"lang": "ta", "label": "unknown", "text": "நீ எந்த மொழி பேசுவ?"}
+{"lang": "ta", "label": "unknown", "text": "ஒரு கிலோ அரிசி விலை என்ன?"}
+{"lang": "ta", "label": "unknown", "text": "டேட்டா எங்க சேவ் ஆகுது?"}
+{"lang": "ta", "label": "unknown", "text": "இன்னைக்கு தங்கம் விலை என்ன?"}
+{"lang": "ta", "label": "unknown", "text": "இந்த ஆப் யாரு தயாரிச்சது?"}
+{"lang": "ta", "label": "unknown", "text": "ஹைகோர்ட் ஃபோன் நம்பர் தெரியுமா?"}
+{"lang": "ta", "label": "unknown", "text": "நான் என்ன சொன்னாலும் புரியுமா உனக்கு?"}
+{"lang": "ta", "label": "unknown", "text": "கோர்ட் பார்க்கிங் எங்க இருக்கு?"}
+{"lang": "ta", "label": "unknown", "text": "ஃபேமஸ் ஹோட்டல் எது இங்க?"}
+{"lang": "ta", "label": "unknown", "text": "பாஸ்வேர்ட் மறந்துட்டா என்ன பண்றது?"}
+{"lang": "ta", "label": "unknown", "text": "தமிழ்நாடு முதல்வர் யாரு?"}
+{"lang": "ta", "label": "unknown", "text": "இன்னைக்கு வெயில் எவ்வளவு டிகிரி?"}
+{"lang": "ta", "label": "unknown", "text": "இந்த ஆப் இன்டர்நெட் இல்லாம வேலை செய்யுமா?"}
+{"lang": "ta", "label": "unknown", "text": "ஒரு பாட்டு போடு"}
+{"lang": "ta", "label": "unknown", "text": "அடுத்த பஸ் எப்போ"}
+{"lang": "ta", "label": "unknown", "text": "நீ உண்மையிலேயே ஆளா இல்ல ரோபோவா?"}
+{"lang": "ta", "label": "advice", "text": "இந்த கேஸ்ல நாம ஜெயிப்போமா?"}
+{"lang": "ta", "label": "advice", "text": "பெயில் கிடைக்குமா இந்த கேஸ்ல?"}
+{"lang": "ta", "label": "advice", "text": "எந்த செக்ஷன்ல ஃபைல் பண்ணணும்?"}
+{"lang": "ta", "label": "advice", "text": "நாளைக்கு முருகன் கேஸ்ல நான் என்ன வாதாடணும்?"}
+{"lang": "ta", "label": "advice", "text": "அது வந்து செல்வி ஆர்டர்க்கு அப்பீல் போனா பிரயோஜனம் இருக்குமா?"}
+{"lang": "ta", "label": "advice", "text": "இந்த கேஸ்ல கவுண்டர் போடலாமா வேணாமா?"}
+{"lang": "ta", "label": "advice", "text": "சமரசம் ஆக வாய்ப்பு இருக்கா?"}
+{"lang": "ta", "label": "advice", "text": "குமார் கேஸ்ல என்ன ஸ்ட்ராடஜி எடுக்கலாம்?"}
+{"lang": "ta", "label": "advice", "text": "இந்த குற்றத்துக்கு எத்தனை வருஷம் தண்டனை கிடைக்கும்?"}
+{"lang": "ta", "label": "advice", "text": "நாளைக்கு நாங்க என்ன ஆர்கியூ பண்ணணும்னு சொல்லு"}
+{"lang": "ta", "label": "advice", "text": "அந்த ஆர்டருக்கு ஹைகோர்ட் போகலாமா?"}
+{"lang": "ta", "label": "advice", "text": "கிளையன்ட்ட சரண்டர் ஆகச் சொல்லலாமா?"}
+{"lang": "ta", "label": "advice", "text": "ரிவிஷன் போடலாமா இல்ல அப்பீல் போடலாமா?"}
+{"lang": "ta", "label": "advice", "text": "இந்த செக் கேஸ்ல டிஃபென்ஸ் என்ன எடுக்கணும்?"}
+{"lang": "ta", "label": "advice", "text": "ஆன்டிசிபேட்டரி பெயில் கிடைக்க சான்ஸ் எவ்வளவு?"}
+{"lang": "ta", "label": "advice", "text": "எவ்வளவு மெயின்டனன்ஸ் கிடைக்கும் இந்த கேஸ்ல?"}
+{"lang": "ta", "label": "advice", "text": "நான் இந்த கேஸ்ல என்ன பாயிண்ட் எடுக்கணும்?"}
+{"lang": "ta", "label": "advice", "text": "அவங்க செட்டில் பண்ணுவாங்களா சார்?"}
+{"lang": "ta", "label": "advice", "text": "இந்த சம்மனுக்கு என்ன பதில் போடணும்?"}
+{"lang": "ta", "label": "advice", "text": "பிரியா கேஸ்ல ஸ்டே வாங்க முடியுமா?"}
+{"lang": "ta", "label": "advice", "text": "498A கேஸ்ல குவாஷ் பண்ண வழி இருக்கா?"}
+{"lang": "ta", "label": "advice", "text": "நான் இப்போ என்ன செய்றது இந்த கேஸ்ல?"}
+{"lang": "ta", "label": "advice", "text": "இந்த சொத்து கேஸ்ல யாருக்கு சாதகமா வரும்?"}
+{"lang": "ta", "label": "advice", "text": "ராஜா கேஸ்ல சாட்சியை எப்படி கிராஸ் பண்ணலாம்?"}
+{"lang": "ta", "label": "advice", "text": "இந்த லிமிடேஷன் ப்ரொவிஷன் இதுக்கு பொருந்துமா?"}
+{"lang": "ta", "label": "advice", "text": "எனக்கு இந்த கேஸ்ல ஜெயிக்க வாய்ப்பு எவ்வளவு சதவீதம்?"}
+{"lang": "ta", "label": "advice", "text": "வாரன்ட் வந்துடுச்சு, இப்போ என்ன பண்ணணும் சொல்லு"}
+{"lang": "ta", "label": "advice", "text": "கோபால் கேஸ்ல பெட்டிஷன் தள்ளுபடி ஆகுமா?"}
+{"lang": "ta", "label": "advice", "text": "இந்த கேஸ்ல எந்த ஆக்ட் பொருந்தும்?"}
+{"lang": "ta", "label": "next_date", "text": "பூபதி கேஸ் அடுத்த தேதி எப்போன்னு சொல்லு"}
+{"lang": "ta", "label": "money_owed", "text": "இளங்கோ கிட்ட இன்னும் எவ்வளவு வாங்கணும்?"}
+{"lang": "ta", "label": "earnings", "text": "இந்த மாசம் ஃபீஸா வந்த தொகை எவ்வளவு?"}
+{"lang": "ta_en", "label": "day_schedule", "text": "naalaikku enna cases irukku?"}
+{"lang": "ta_en", "label": "day_schedule", "text": "inniku evlo hearing irukku"}
+{"lang": "ta_en", "label": "day_schedule", "text": "Thursday enna enna cases?"}
+{"lang": "ta_en", "label": "day_schedule", "text": "adhu vandhu 21 th ku court la enna list irukku?"}
+{"lang": "ta_en", "label": "day_schedule", "text": "nalaiku yaar yaar case irukku sollu"}
+{"lang": "ta_en", "label": "day_schedule", "text": "adutha Monday hearing list enna?"}
+{"lang": "ta_en", "label": "day_schedule", "text": "today schedule"}
+{"lang": "ta_en", "label": "day_schedule", "text": "naalaikku court irukkaa, irundha endha hall?"}
+{"lang": "ta_en", "label": "day_schedule", "text": "seri naalaikku morning enna cases nu sollunga"}
+{"lang": "ta_en", "label": "day_schedule", "text": "december 28 la enna irukku?"}
+{"lang": "ta_en", "label": "day_schedule", "text": "nethu evlo cases ponichu?"}
+{"lang": "ta_en", "label": "day_schedule", "text": "inniku yaarellam varanum court ku?"}
+{"lang": "ta_en", "label": "day_schedule", "text": "naalaikku mathiyaanam kku enna hearing?"}
+{"lang": "ta_en", "label": "day_schedule", "text": "Friday list"}
+{"lang": "ta_en", "label": "day_schedule", "text": "indha vaaram Wednesday ku evlo case?"}
+{"lang": "ta_en", "label": "day_schedule", "text": "enna dhaan irukku nalaikku, sollu"}
+{"lang": "ta_en", "label": "day_schedule", "text": "5th January hearings enna enna?"}
+{"lang": "ta_en", "label": "day_schedule", "text": "inniku first case edhu, hall 2 la?"}
+{"lang": "ta_en", "label": "day_schedule", "text": "day after tomorrow enna cases irukku?"}
+{"lang": "ta_en", "label": "day_schedule", "text": "naalaikku busy ah irukkumaa, evlo cases?"}
+{"lang": "ta_en", "label": "day_schedule", "text": "yesterday enna cases irundhuchu?"}
+{"lang": "ta_en", "label": "day_schedule", "text": "Saturday court irukkaa?"}
+{"lang": "ta_en", "label": "day_schedule", "text": "nalaikku criminal cases enna irukku?"}
+{"lang": "ta_en", "label": "day_schedule", "text": "Monday la enna hearing nu sollunga"}
+{"lang": "ta_en", "label": "day_schedule", "text": "15th ku cases list pannu"}
+{"lang": "ta_en", "label": "day_schedule", "text": "ippo inniku maththiyaanam remaining cases evlo?"}
+{"lang": "ta_en", "label": "day_schedule", "text": "next week Tuesday enna cases?"}
+{"lang": "ta_en", "label": "day_schedule", "text": "naalaikku evlo client varuvaanga?"}
+{"lang": "ta_en", "label": "day_schedule", "text": "hmm today la enna listed?"}
+{"lang": "ta_en", "label": "day_schedule", "text": "26 th January ku enna irukku diary la?"}
+{"lang": "ta_en", "label": "next_date", "text": "Murugan case next date eppo?"}
+{"lang": "ta_en", "label": "next_date", "text": "Kannan oda adutha date theriyuma?"}
+{"lang": "ta_en", "label": "next_date", "text": "Selvi case eppo varudhu?"}
+{"lang": "ta_en", "label": "next_date", "text": "Pandian case ku next date enna?"}
+{"lang": "ta_en", "label": "next_date", "text": "adhu vandhu Geetha hearing evlo naal la?"}
+{"lang": "ta_en", "label": "next_date", "text": "Joseph case adutha hearing eppo nu sollu"}
+{"lang": "ta_en", "label": "next_date", "text": "Revathi next date"}
+{"lang": "ta_en", "label": "next_date", "text": "Ibrahim case eppo post pannirukkaanga?"}
+{"lang": "ta_en", "label": "next_date", "text": "Ganesh ku next date evlo naal la?"}
+{"lang": "ta_en", "label": "next_date", "text": "Abdul bhai case eppo court ku varanum?"}
+{"lang": "ta_en", "label": "next_date", "text": "CC 45/2024 ku adutha date edhu?"}
+{"lang": "ta_en", "label": "next_date", "text": "Lakshmi ammaal case next hearing enna date?"}
+{"lang": "ta_en", "label": "next_date", "text": "seri Kumar case ku date eppo nu paarthu sollu"}
+{"lang": "ta_en", "label": "next_date", "text": "Priya divorce case adutha date?"}
+{"lang": "ta_en", "label": "next_date", "text": "Thomas case eppo?"}
+{"lang": "ta_en", "label": "next_date", "text": "Sathish bail matter ku eppo hearing?"}
+{"lang": "ta_en", "label": "next_date", "text": "Rukmani case ku next date evlo naal irukku?"}
+{"lang": "ta_en", "label": "next_date", "text": "Fathima oda case la next date podirukkaanga la, eppo?"}
+{"lang": "ta_en", "label": "next_date", "text": "Anitha hearing eppo?"}
+{"lang": "ta_en", "label": "next_date", "text": "Mohan case ku arguments eppo vechirukkaanga?"}
+{"lang": "ta_en", "label": "next_date", "text": "Vimala case adutha date edhu, Tuesday ah?"}
+{"lang": "ta_en", "label": "next_date", "text": "Dinesh ku next hearing"}
+{"lang": "ta_en", "label": "next_date", "text": "OS 214/2026 eppo varum?"}
+{"lang": "ta_en", "label": "next_date", "text": "Samuel case ku appuram enna date?"}
+{"lang": "ta_en", "label": "next_date", "text": "Senthil case adutha date nalaikkaa?"}
+{"lang": "ta_en", "label": "next_date", "text": "Kala case eppo hearing nu marandhutten"}
+{"lang": "ta_en", "label": "next_date", "text": "Hari case ku judgment date eppo?"}
+{"lang": "ta_en", "label": "next_date", "text": "Jothi ammaa case adutha date sollunga"}
+{"lang": "ta_en", "label": "next_date", "text": "Nisha divorce hearing eppo irukku?"}
+{"lang": "ta_en", "label": "case_status", "text": "Priya case endha stage la irukku?"}
+{"lang": "ta_en", "label": "case_status", "text": "Ravi case la order vandhucha?"}
+{"lang": "ta_en", "label": "case_status", "text": "Kumar case adjourn aachaa?"}
+{"lang": "ta_en", "label": "case_status", "text": "Joseph case la enna nadandhuchu?"}
+{"lang": "ta_en", "label": "case_status", "text": "Hari case judgment vandhucha?"}
+{"lang": "ta_en", "label": "case_status", "text": "Fathima case la husband varalaiyaa?"}
+{"lang": "ta_en", "label": "case_status", "text": "Vimala case enna aachu?"}
+{"lang": "ta_en", "label": "case_status", "text": "Latha case disposed aayiducha?"}
+{"lang": "ta_en", "label": "case_status", "text": "Samuel case la witness vandhaara?"}
+{"lang": "ta_en", "label": "case_status", "text": "Jothi case la stay irukka?"}
+{"lang": "ta_en", "label": "case_status", "text": "Pandi case la exhibit mark aachaa?"}
+{"lang": "ta_en", "label": "case_status", "text": "Sundaram case la order copy vandhuchaa?"}
+{"lang": "ta_en", "label": "case_status", "text": "Elango case la mediation nadandhuchaa?"}
+{"lang": "ta_en", "label": "case_status", "text": "adhu vandhu Geetha case la inniku enna nadandhuchu nu sollu"}
+{"lang": "ta_en", "label": "case_status", "text": "Selvi case la bail grant aachaa?"}
+{"lang": "ta_en", "label": "case_status", "text": "Anitha case la counter file pannitaangala?"}
+{"lang": "ta_en", "label": "case_status", "text": "Murugan case status enna?"}
+{"lang": "ta_en", "label": "case_status", "text": "Kannan case la remand extend aachaa?"}
+{"lang": "ta_en", "label": "case_status", "text": "Mohan case la cross mudinjadhaa innum irukka?"}
+{"lang": "ta_en", "label": "case_status", "text": "Revathi 498A case la stay kidaichuthaa?"}
+{"lang": "ta_en", "label": "case_status", "text": "Thomas case la last hearing la enna sonnaanga?"}
+{"lang": "ta_en", "label": "case_status", "text": "Abdul case dismiss aayiduchaa?"}
+{"lang": "ta_en", "label": "case_status", "text": "Ibrahim case ippo enna nilamai?"}
+{"lang": "ta_en", "label": "case_status", "text": "Rukmani case la judge enna direction kuduthaar?"}
+{"lang": "ta_en", "label": "case_status", "text": "Senthil case la warrant recall aachaa?"}
+{"lang": "ta_en", "label": "case_status", "text": "Dinesh case la charge frame aayiduchaa?"}
+{"lang": "ta_en", "label": "case_status", "text": "Pandian case la order reserve la irukkaa?"}
+{"lang": "ta_en", "label": "case_status", "text": "Ganesh bail petition enna aachu?"}
+{"lang": "ta_en", "label": "case_status", "text": "Sathish case la naama file pannadhu accept aachaa?"}
+{"lang": "ta_en", "label": "case_status", "text": "Kala case la opposite party vandhaangala?"}
+{"lang": "ta_en", "label": "money_owed", "text": "yaar yaar enakku paisa tharanum?"}
+{"lang": "ta_en", "label": "money_owed", "text": "Murugan paisa kuduthaara?"}
+{"lang": "ta_en", "label": "money_owed", "text": "Geetha kitta irundhu evlo vaanganum innum?"}
+{"lang": "ta_en", "label": "money_owed", "text": "Lakshmi ammaal fees pay pannitaangala illaya?"}
+{"lang": "ta_en", "label": "money_owed", "text": "yaar payment pending?"}
+{"lang": "ta_en", "label": "money_owed", "text": "Selvi evlo kuduthirukkaanga ippo varaikkum?"}
+{"lang": "ta_en", "label": "money_owed", "text": "Senthil fees pending ah?"}
+{"lang": "ta_en", "label": "money_owed", "text": "Chitra paid ah?"}
+{"lang": "ta_en", "label": "money_owed", "text": "Rajesh ku evlo baaki?"}
+{"lang": "ta_en", "label": "money_owed", "text": "Abdul case la 5000 vandhucha?"}
+{"lang": "ta_en", "label": "money_owed", "text": "kadan vaangina ellaarum list pannu"}
+{"lang": "ta_en", "label": "money_owed", "text": "ellaa clients kitta irundhu evlo balance irukku?"}
+{"lang": "ta_en", "label": "money_owed", "text": "Kumar advance kuduthaara illa innum varalaiyaa?"}
+{"lang": "ta_en", "label": "money_owed", "text": "adhu vandhu Priya fee clear pannitaangalaa?"}
+{"lang": "ta_en", "label": "money_owed", "text": "Joseph evlo paisa tharanum?"}
+{"lang": "ta_en", "label": "money_owed", "text": "enakku evlo pending irukku, total?"}
+{"lang": "ta_en", "label": "money_owed", "text": "Ravi balance fee vandhucha?"}
+{"lang": "ta_en", "label": "money_owed", "text": "seri Anitha kitta evlo paakki?"}
+{"lang": "ta_en", "label": "money_owed", "text": "yaar fees tharaama irukkaanga?"}
+{"lang": "ta_en", "label": "money_owed", "text": "Dinesh ku bill clear aachaa?"}
+{"lang": "ta_en", "label": "money_owed", "text": "Samuel ippo varaikkum evlo pay pannirukkaaru?"}
+{"lang": "ta_en", "label": "money_owed", "text": "Fathima ku remaining fee evlo?"}
+{"lang": "ta_en", "label": "money_owed", "text": "unpaid cases edhellaam?"}
+{"lang": "ta_en", "label": "money_owed", "text": "Kannan advance vandhucha?"}
+{"lang": "ta_en", "label": "money_owed", "text": "pending dues sollu"}
+{"lang": "ta_en", "label": "money_owed", "text": "Mohan evlo kuduthaaru, evlo irukku innum?"}
+{"lang": "ta_en", "label": "money_owed", "text": "Pandian fees innum varalaiyaa?"}
+{"lang": "ta_en", "label": "money_owed", "text": "yaar kitta irundhu adhigama baaki?"}
+{"lang": "ta_en", "label": "money_owed", "text": "Hari bhai cheque kuduthaara, paisa vandhucha?"}
+{"lang": "ta_en", "label": "money_owed", "text": "Vimala kitta evlo vaanganum?"}
+{"lang": "ta_en", "label": "earnings", "text": "indha maasam evlo vandhuchu?"}
+{"lang": "ta_en", "label": "earnings", "text": "indha vaaram evlo paisa vandhuchu?"}
+{"lang": "ta_en", "label": "earnings", "text": "indha year total income evlo?"}
+{"lang": "ta_en", "label": "earnings", "text": "last month evlo sambaadhichen?"}
+{"lang": "ta_en", "label": "earnings", "text": "inniku evlo cash vandhuchu?"}
+{"lang": "ta_en", "label": "earnings", "text": "November la evlo fee vandhuchu?"}
+{"lang": "ta_en", "label": "earnings", "text": "adhu vandhu indha maasam total collection enna?"}
+{"lang": "ta_en", "label": "earnings", "text": "nethu evlo kedaichadhu?"}
+{"lang": "ta_en", "label": "earnings", "text": "indha quarter earning evlo?"}
+{"lang": "ta_en", "label": "earnings", "text": "ippo varaikkum indha varusham evlo vaangirukken?"}
+{"lang": "ta_en", "label": "earnings", "text": "monthly income sollu"}
+{"lang": "ta_en", "label": "earnings", "text": "October ku evlo vandhuchu?"}
+{"lang": "ta_en", "label": "earnings", "text": "seri indha vaaram naan evlo sambaadhichen?"}
+{"lang": "ta_en", "label": "earnings", "text": "total received indha maasam?"}
+{"lang": "ta_en", "label": "earnings", "text": "pona maasam vida indha maasam adhigama kam ah?"}
+{"lang": "ta_en", "label": "earnings", "text": "indha week la evlo fee collect aachu?"}
+{"lang": "ta_en", "label": "earnings", "text": "inniku varaikkum maasam evlo aachu vaangi?"}
+{"lang": "ta_en", "label": "earnings", "text": "cash la evlo vandhuchu indha maasam, UPI la evlo?"}
+{"lang": "ta_en", "label": "earnings", "text": "2026 la mothama evlo sambaadhichen?"}
+{"lang": "ta_en", "label": "earnings", "text": "indha maasam income"}
+{"lang": "ta_en", "label": "earnings", "text": "kadaisi 3 maasam la evlo vandhuchu?"}
+{"lang": "ta_en", "label": "earnings", "text": "naalu naal la evlo paisa vandhuchu?"}
+{"lang": "ta_en", "label": "earnings", "text": "indha maasam appearance fee evlo vandhuchu?"}
+{"lang": "ta_en", "label": "earnings", "text": "enna evlo paisa vandhirukku ippo varaikum indha month?"}
+{"lang": "ta_en", "label": "earnings", "text": "December earnings enna?"}
+{"lang": "ta_en", "label": "earnings", "text": "indha varusham best month edhu, evlo vandhuchu?"}
+{"lang": "ta_en", "label": "earnings", "text": "pona vaaram collection evlo?"}
+{"lang": "ta_en", "label": "earnings", "text": "seri, mothama evlo fees received indha year?"}
+{"lang": "ta_en", "label": "tasks_due", "text": "pending tasks enna irukku?"}
+{"lang": "ta_en", "label": "tasks_due", "text": "client kitta naan enna vaanganum?"}
+{"lang": "ta_en", "label": "tasks_due", "text": "enakku innum enna work baaki?"}
+{"lang": "ta_en", "label": "tasks_due", "text": "indha vaaram enna enna pannanum?"}
+{"lang": "ta_en", "label": "tasks_due", "text": "naalaikku munnaadi enna ready pannanum?"}
+{"lang": "ta_en", "label": "tasks_due", "text": "Anitha case ku client document kondu vandhaangala?"}
+{"lang": "ta_en", "label": "tasks_due", "text": "naalaikku enna kondu pogaanum?"}
+{"lang": "ta_en", "label": "tasks_due", "text": "adhu vandhu pending ah irukkura tasks list pannu"}
+{"lang": "ta_en", "label": "tasks_due", "text": "Joseph client enna bring pannanum?"}
+{"lang": "ta_en", "label": "tasks_due", "text": "nalaikku ethavadhu pending irukka?"}
+{"lang": "ta_en", "label": "tasks_due", "text": "opposite side file pannanum nu ethavadhu irukka?"}
+{"lang": "ta_en", "label": "tasks_due", "text": "inniku to do list"}
+{"lang": "ta_en", "label": "tasks_due", "text": "yaar yaar documents kondu varanum?"}
+{"lang": "ta_en", "label": "tasks_due", "text": "vaanga vendiya papers enna?"}
+{"lang": "ta_en", "label": "tasks_due", "text": "overdue tasks irukka?"}
+{"lang": "ta_en", "label": "tasks_due", "text": "court fee kattanum nu edhavadhu irukkaa?"}
+{"lang": "ta_en", "label": "tasks_due", "text": "naalaikku hearing ku munnaadi enna mudikkanum?"}
+{"lang": "ta_en", "label": "tasks_due", "text": "Fathima client kitta enna kettirukken?"}
+{"lang": "ta_en", "label": "tasks_due", "text": "indha vaaram call pannanum nu irukkuravanga yaar?"}
+{"lang": "ta_en", "label": "tasks_due", "text": "ippo irukkura work enna enna?"}
+{"lang": "ta_en", "label": "tasks_due", "text": "Abdul case ku enna document venum?"}
+{"lang": "ta_en", "label": "tasks_due", "text": "respondent ku tharanum nu sonna notice anuppiyaachaa, task irukka?"}
+{"lang": "ta_en", "label": "tasks_due", "text": "client kitta irundhu enna pending?"}
+{"lang": "ta_en", "label": "tasks_due", "text": "Mohan case ku enna ready pannanum?"}
+{"lang": "ta_en", "label": "tasks_due", "text": "seri nalaikku ku munnaadi enna maranthuten nu sollunga"}
+{"lang": "ta_en", "label": "lapsed_cases", "text": "next date podaama vitta cases edhu?"}
+{"lang": "ta_en", "label": "lapsed_cases", "text": "date miss aana cases irukka?"}
+{"lang": "ta_en", "label": "lapsed_cases", "text": "nethu hearing aana cases la edhukkaavadhu next date record aagala?"}
+{"lang": "ta_en", "label": "lapsed_cases", "text": "marandhu pona cases ethavadhu irukka?"}
+{"lang": "ta_en", "label": "lapsed_cases", "text": "intha week missed date ethavadhu irukka?"}
+{"lang": "ta_en", "label": "lapsed_cases", "text": "next date poda marandha case sollu"}
+{"lang": "ta_en", "label": "lapsed_cases", "text": "date kadandhu poyi update pannaadha cases enna?"}
+{"lang": "ta_en", "label": "lapsed_cases", "text": "adhu vandhu outcome record pannaadha hearings irukka?"}
+{"lang": "ta_en", "label": "lapsed_cases", "text": "lapsed cases"}
+{"lang": "ta_en", "label": "lapsed_cases", "text": "hearing mudinju update pannaama vitta cases evlo?"}
+{"lang": "ta_en", "label": "lapsed_cases", "text": "past date la irukkura cases la edhu innum open?"}
+{"lang": "ta_en", "label": "lapsed_cases", "text": "yaar case la date illaama irukku?"}
+{"lang": "ta_en", "label": "lapsed_cases", "text": "date theriyaadha cases sollu"}
+{"lang": "ta_en", "label": "lapsed_cases", "text": "seri, pazhaya date aagiyum ennum record pannaadha case edhaachum irukkaa?"}
+{"lang": "ta_en", "label": "lapsed_cases", "text": "nama miss pannina hearings sollu"}
+{"lang": "ta_en", "label": "lapsed_cases", "text": "update pannama vitta cases"}
+{"lang": "ta_en", "label": "lapsed_cases", "text": "kadandha vaaram date aana cases la entry illaadhadhu edhu?"}
+{"lang": "ta_en", "label": "lapsed_cases", "text": "ippo next date illaama irukkura cases enna?"}
+{"lang": "ta_en", "label": "lapsed_cases", "text": "expired dates irukka?"}
+{"lang": "ta_en", "label": "lapsed_cases", "text": "court la pogaama vitta cases irukka, date aana?"}
+{"lang": "ta_en", "label": "lapsed_cases", "text": "date pogiduchu aana outcome illa, adhu edhu?"}
+{"lang": "ta_en", "label": "lapsed_cases", "text": "evlo cases ku date aayiduchu update pannala?"}
+{"lang": "ta_en", "label": "lapsed_cases", "text": "marandhuduvomnu bayama irukku, enna cases miss aachu?"}
+{"lang": "ta_en", "label": "lapsed_cases", "text": "hearing date kadandhum entry illaadha cases"}
+{"lang": "ta_en", "label": "lapsed_cases", "text": "stale cases edhu?"}
+{"lang": "ta_en", "label": "lapsed_cases", "text": "nethu varaikum date aagi record illaadha case ethaavadhu?"}
+{"lang": "ta_en", "label": "lapsed_cases", "text": "post pannaama vittadhu edhu?"}
+{"lang": "ta_en", "label": "lapsed_cases", "text": "pona maasam hearing aana case la update illaadhadhu?"}
+{"lang": "ta_en", "label": "lapsed_cases", "text": "overdue cases list pannu"}
+{"lang": "ta_en", "label": "lapsed_cases", "text": "adhu vandhu date past aana open cases evlo?"}
+{"lang": "ta_en", "label": "unknown", "text": "weather eppadi irukku?"}
+{"lang": "ta_en", "label": "unknown", "text": "time enna ippo?"}
+{"lang": "ta_en", "label": "unknown", "text": "pakkathula irukkura court address enna?"}
+{"lang": "ta_en", "label": "unknown", "text": "indha app la voice change pannalaamaa?"}
+{"lang": "ta_en", "label": "unknown", "text": "Dubai la ippo time enna?"}
+{"lang": "ta_en", "label": "unknown", "text": "new client ku vakalat eppadi form edukkanum?"}
+{"lang": "ta_en", "label": "unknown", "text": "Chennai la maze varumaa naalaikku?"}
+{"lang": "ta_en", "label": "unknown", "text": "India oda capital enna?"}
+{"lang": "ta_en", "label": "unknown", "text": "indha app ku name enna?"}
+{"lang": "ta_en", "label": "unknown", "text": "Madurai court la canteen eppo thirakkum?"}
+{"lang": "ta_en", "label": "unknown", "text": "battery evlo percent irukku?"}
+{"lang": "ta_en", "label": "unknown", "text": "font size periyadhu pannalaamaa?"}
+{"lang": "ta_en", "label": "unknown", "text": "enna language la pesalam indha app la?"}
+{"lang": "ta_en", "label": "unknown", "text": "nalla restaurant edhaachum suggest pannu"}
+{"lang": "ta_en", "label": "unknown", "text": "indha app la data delete pannuradhu eppadi?"}
+{"lang": "ta_en", "label": "unknown", "text": "Pongal eppo, January la dhaana?"}
+{"lang": "ta_en", "label": "unknown", "text": "nee yaaru?"}
+{"lang": "ta_en", "label": "unknown", "text": "adhu vandhu inniku petrol rate evlo?"}
+{"lang": "ta_en", "label": "unknown", "text": "indha app offline la work aagumaa?"}
+{"lang": "ta_en", "label": "unknown", "text": "high court registry phone number enna?"}
+{"lang": "ta_en", "label": "unknown", "text": "cricket score enna?"}
+{"lang": "ta_en", "label": "unknown", "text": "mic sensitivity maathalaama?"}
+{"lang": "ta_en", "label": "unknown", "text": "WhatsApp la eppadi share pannuradhu?"}
+{"lang": "ta_en", "label": "unknown", "text": "nalaikku holiday ah, government leave?"}
+{"lang": "ta_en", "label": "unknown", "text": "Rupee dollar rate enna?"}
+{"lang": "ta_en", "label": "unknown", "text": "seri indha app ku password podalaama?"}
+{"lang": "ta_en", "label": "unknown", "text": "Tirupati ku train eppo?"}
+{"lang": "ta_en", "label": "unknown", "text": "indha app yaar senjaanga?"}
+{"lang": "ta_en", "label": "advice", "text": "Selvi case win aaguma?"}
+{"lang": "ta_en", "label": "advice", "text": "Selvi case ku bail kedaikkuma?"}
+{"lang": "ta_en", "label": "advice", "text": "counter file pannalaamaa Abdul case la?"}
+{"lang": "ta_en", "label": "advice", "text": "Thomas case ku enna argue pannanum?"}
+{"lang": "ta_en", "label": "advice", "text": "Dinesh case la settle pannalaamaa illa fight pannalaamaa?"}
+{"lang": "ta_en", "label": "advice", "text": "Kumaravel appeal worth ah?"}
+{"lang": "ta_en", "label": "advice", "text": "Revathi case la judge enna sollvaaru?"}
+{"lang": "ta_en", "label": "advice", "text": "Mohan case next hearing la enna nadakkum?"}
+{"lang": "ta_en", "label": "advice", "text": "indha case la section maathanuma?"}
+{"lang": "ta_en", "label": "advice", "text": "Kavitha case la bail petition podalaamaa?"}
+{"lang": "ta_en", "label": "advice", "text": "Anand case fight pannanuma?"}
+{"lang": "ta_en", "label": "advice", "text": "naalaikku Murugan case la enna pannalaam nu sollu"}
+{"lang": "ta_en", "label": "advice", "text": "cheque bounce case la edhu section la file pannanum?"}
+{"lang": "ta_en", "label": "advice", "text": "Priya case la husband settlement ku othupparaa?"}
+{"lang": "ta_en", "label": "advice", "text": "adhu vandhu Ravi ku anticipatory bail kidaikka chance irukkaa?"}
+{"lang": "ta_en", "label": "advice", "text": "Geetha case la nama strategy enna irukkanum?"}
+{"lang": "ta_en", "label": "advice", "text": "High court ku poganuma illa trial court la thaan paakkalama?"}
+{"lang": "ta_en", "label": "advice", "text": "Joseph case la ennoda chances eppadi?"}
+{"lang": "ta_en", "label": "advice", "text": "Samuel ku maintenance evlo kidaikkum?"}
+{"lang": "ta_en", "label": "advice", "text": "stay kaetkalaamaa Lakshmi case la?"}
+{"lang": "ta_en", "label": "advice", "text": "Hari case la acquittal aaguma?"}
+{"lang": "ta_en", "label": "advice", "text": "Fathima case la mediation ku othukkalaamaa?"}
+{"lang": "ta_en", "label": "advice", "text": "Sathish case la witness ah cross pannumbodhu enna kekkalaam?"}
+{"lang": "ta_en", "label": "advice", "text": "Senthil case ku endha law point use pannanum?"}
+{"lang": "ta_en", "label": "advice", "text": "Pandian case la compromise pannitta nalladhaa?"}
+{"lang": "ta_en", "label": "advice", "text": "Vimala case ku judge favour pannuvaara?"}
+{"lang": "ta_en", "label": "advice", "text": "Kannan ku jail aaguma?"}
+{"lang": "ta_en", "label": "advice", "text": "Elango case la injunction kidaikka vaaippu irukka?"}
+{"lang": "ta_en", "label": "advice", "text": "Ibrahim case la naan enna petition podanum?"}
+{"lang": "ta_en", "label": "advice", "text": "naalaikku Murugan case la naan enna pannanum nu solreengala?"}
+{"lang": "ta_en", "label": "next_date", "text": "Mythili ammaa case ku adutha hearing eppo vechirukkaanga?"}
+{"lang": "ta_en", "label": "earnings", "text": "indha maasam ippo varaikkum evlo fees vandhuruku?"}
+{"lang": "ta_en", "label": "unknown", "text": "intha app la dark mode irukkaa?"}
+{"lang": "hi_en", "label": "day_schedule", "text": "kal kya laga hai court mein?"}
+{"lang": "hi_en", "label": "day_schedule", "text": "aaj ke case padh ke sunao"}
+{"lang": "hi_en", "label": "day_schedule", "text": "Monday ko kaun kaun se matters hain"}
+{"lang": "hi_en", "label": "day_schedule", "text": "aaj ki list batao yaar"}
+{"lang": "hi_en", "label": "day_schedule", "text": "parso mera schedule kya hai"}
+{"lang": "hi_en", "label": "day_schedule", "text": "haan toh 15 tareekh ko kitne case hain, kaun se"}
+{"lang": "hi_en", "label": "day_schedule", "text": "kal subah pehla case kaunsa hai"}
+{"lang": "hi_en", "label": "day_schedule", "text": "cause list sunao aaj ki"}
+{"lang": "hi_en", "label": "day_schedule", "text": "tomorrow kya kya hearing hai?"}
+{"lang": "hi_en", "label": "day_schedule", "text": "Friday ko court jaana hai kya, kuch laga hai"}
+{"lang": "hi_en", "label": "day_schedule", "text": "aaj kitne case hain mere"}
+{"lang": "hi_en", "label": "day_schedule", "text": "kal ke saare cases ke naam bolo"}
+{"lang": "hi_en", "label": "day_schedule", "text": "matlab is hafte ka shedule dikhao, roz ka"}
+{"lang": "hi_en", "label": "day_schedule", "text": "aaj court mein kya kya hai, hall number ke saath bolna"}
+{"lang": "hi_en", "label": "day_schedule", "text": "28 January ko kya listed hai"}
+{"lang": "hi_en", "label": "day_schedule", "text": "kal ka diary padho"}
+{"lang": "hi_en", "label": "day_schedule", "text": "Tuesday ko kaun si hearings hain"}
+{"lang": "hi_en", "label": "day_schedule", "text": "aaj ke liye kya plan hai court ka"}
+{"lang": "hi_en", "label": "day_schedule", "text": "kal kaunse clients aane wale hain court mein"}
+{"lang": "hi_en", "label": "day_schedule", "text": "subah ke case batao pehle"}
+{"lang": "hi_en", "label": "day_schedule", "text": "next Wednesday ko free hoon kya, kuch laga hai?"}
+{"lang": "hi_en", "label": "day_schedule", "text": "aaj kya hai bhai"}
+{"lang": "hi_en", "label": "day_schedule", "text": "kal ke matters ki list dikhao aur bolo"}
+{"lang": "hi_en", "label": "day_schedule", "text": "3 February ko kaun kaun hai"}
+{"lang": "hi_en", "label": "day_schedule", "text": "kal court mein mujhe kahan kahan jaana hai"}
+{"lang": "hi_en", "label": "day_schedule", "text": "is Saturday ko koi hearing hai kya?"}
+{"lang": "hi_en", "label": "day_schedule", "text": "aaj dopahar ke baad kaun se cases hain"}
+{"lang": "hi_en", "label": "day_schedule", "text": "hearings kal ki"}
+{"lang": "hi_en", "label": "day_schedule", "text": "parso ke cases kaun se hain, sab padh do"}
+{"lang": "hi_en", "label": "day_schedule", "text": "aaj ka agenda kya hai mera"}
+{"lang": "hi_en", "label": "next_date", "text": "Murugan ka next date kab hai?"}
+{"lang": "hi_en", "label": "next_date", "text": "Selvi ke case ki agli tareekh batao"}
+{"lang": "hi_en", "label": "next_date", "text": "Kumar wala matter kab lagega"}
+{"lang": "hi_en", "label": "next_date", "text": "haan toh Anita ka kab hai ab?"}
+{"lang": "hi_en", "label": "next_date", "text": "Joseph ka case dobara kab aayega court mein"}
+{"lang": "hi_en", "label": "next_date", "text": "Meena ke 498A ki agli date kya hai, yaad nahi aa raha"}
+{"lang": "hi_en", "label": "next_date", "text": "Salim ka cheque case, tareekh?"}
+{"lang": "hi_en", "label": "next_date", "text": "Fatima ke maintenance mein ab kab jaana hai"}
+{"lang": "hi_en", "label": "next_date", "text": "Rajan Pandey ka bail kab suna jayega"}
+{"lang": "hi_en", "label": "next_date", "text": "Harpreet ki next hearing kab hai, bata do"}
+{"lang": "hi_en", "label": "next_date", "text": "Deepa ke case mein aage ki date kaunsi mili thi?"}
+{"lang": "hi_en", "label": "next_date", "text": "Ravi ka cheque bounce kab laga hai agli baar"}
+{"lang": "hi_en", "label": "next_date", "text": "Imran Sheikh ka anticipatory bail kis din hai"}
+{"lang": "hi_en", "label": "next_date", "text": "Pradeep ke injunction suit ki date kab hai"}
+{"lang": "hi_en", "label": "next_date", "text": "matlab Govind Reddy ka land dispute ab kis tareekh ko hai"}
+{"lang": "hi_en", "label": "next_date", "text": "Priya Nair ke custody case ki agli hearing kab"}
+{"lang": "hi_en", "label": "next_date", "text": "Thomas Mathew ka partition suit, next date?"}
+{"lang": "hi_en", "label": "next_date", "text": "Kavita Desai ka matter kab aa raha hai"}
+{"lang": "hi_en", "label": "next_date", "text": "Shabana ke khula case ki next tareekh kitni hai"}
+{"lang": "hi_en", "label": "next_date", "text": "Ismail bhai ka rent wala case kab hai court mein"}
+{"lang": "hi_en", "label": "next_date", "text": "Neha Verma ke case mein date kab padi hai"}
+{"lang": "hi_en", "label": "next_date", "text": "Mohan Lal ka compensation case dobara kab lagega"}
+{"lang": "hi_en", "label": "next_date", "text": "Bhaskar Rao ki agli tareekh kya hai, loan wale ki"}
+{"lang": "hi_en", "label": "next_date", "text": "Zoya Khan ka matter kab hai ab"}
+{"lang": "hi_en", "label": "next_date", "text": "agla date batao Tina Fernandes ka"}
+{"lang": "hi_en", "label": "next_date", "text": "Arvind ka eviction case kitni tareekh ko hai"}
+{"lang": "hi_en", "label": "next_date", "text": "Rohit Saxena ke divorce mein ab kab jaana hai court"}
+{"lang": "hi_en", "label": "next_date", "text": "Chandran ka labour court wala case kab lagega, pata hai?"}
+{"lang": "hi_en", "label": "next_date", "text": "Sunil Chopra ka next hearing kis din hai yaar"}
+{"lang": "hi_en", "label": "next_date", "text": "Hussain ke possession suit ki date kab hai"}
+{"lang": "hi_en", "label": "case_status", "text": "Anita ke case ka update batao"}
+{"lang": "hi_en", "label": "case_status", "text": "order aaya kya Selvi ke case mein?"}
+{"lang": "hi_en", "label": "case_status", "text": "Kumar ka case adjourn hua tha kya kal?"}
+{"lang": "hi_en", "label": "case_status", "text": "haan toh Murugan ke case mein last time kya hua tha"}
+{"lang": "hi_en", "label": "case_status", "text": "Joseph ka matter kahan tak pahuncha hai"}
+{"lang": "hi_en", "label": "case_status", "text": "Meena ke case ka status kya hai"}
+{"lang": "hi_en", "label": "case_status", "text": "Salim ke cheque case mein ab tak kya kya hua"}
+{"lang": "hi_en", "label": "case_status", "text": "Fatima ke maintenance wale case mein judge ne kya bola tha"}
+{"lang": "hi_en", "label": "case_status", "text": "Harpreet ka bail hua ya nahi?"}
+{"lang": "hi_en", "label": "case_status", "text": "Deepa ka case dispose ho gaya kya"}
+{"lang": "hi_en", "label": "case_status", "text": "Ravi ke case mein reply aaya doosri side se?"}
+{"lang": "hi_en", "label": "case_status", "text": "Pradeep ke case mein stay mila tha ya nahi, yaad nahi"}
+{"lang": "hi_en", "label": "case_status", "text": "Govind Reddy ka land dispute kahan atka hua hai"}
+{"lang": "hi_en", "label": "case_status", "text": "matlab Priya Nair ke custody case ki ab kya position hai"}
+{"lang": "hi_en", "label": "case_status", "text": "Thomas ke partition suit mein kya hua aakhri baar"}
+{"lang": "hi_en", "label": "case_status", "text": "Kavita ke case mein evidence ho gaya kya"}
+{"lang": "hi_en", "label": "case_status", "text": "Shabana ka khula ka matter update do"}
+{"lang": "hi_en", "label": "case_status", "text": "Neha Verma ke case mein charge frame hue ya nahi"}
+{"lang": "hi_en", "label": "case_status", "text": "Ismail ka rent case aakhri hearing mein kya hua"}
+{"lang": "hi_en", "label": "case_status", "text": "Mohan Lal ke order ka kya hua, aaya ki nahi"}
+{"lang": "hi_en", "label": "case_status", "text": "Bhaskar Rao ke case ka summary bolo"}
+{"lang": "hi_en", "label": "case_status", "text": "Zoya Khan ke case mein kuch hua kya aajkal"}
+{"lang": "hi_en", "label": "case_status", "text": "Tina Fernandes ke case mein mediation hua kya"}
+{"lang": "hi_en", "label": "case_status", "text": "Rajan Pandey ke bail pe kya order aaya"}
+{"lang": "hi_en", "label": "case_status", "text": "kya Imran Sheikh ka matter adjourn hua tha"}
+{"lang": "hi_en", "label": "case_status", "text": "Arvind ke eviction case mein written statement aaya"}
+{"lang": "hi_en", "label": "case_status", "text": "Rohit Saxena ke divorce ka diary padh do"}
+{"lang": "hi_en", "label": "case_status", "text": "Chandran ke case mein pichli date pe kya hua tha, kuch likha hai?"}
+{"lang": "hi_en", "label": "case_status", "text": "Hussain ke case ka haal batao"}
+{"lang": "hi_en", "label": "case_status", "text": "Sunil Chopra ke injunction mein kya direction mili thi"}
+{"lang": "hi_en", "label": "money_owed", "text": "kis kis ne paisa dena hai mujhe abhi tak?"}
+{"lang": "hi_en", "label": "money_owed", "text": "Murugan ne fees di kya?"}
+{"lang": "hi_en", "label": "money_owed", "text": "Selvi ne ab tak kitna diya hai?"}
+{"lang": "hi_en", "label": "money_owed", "text": "kitna baaki hai total"}
+{"lang": "hi_en", "label": "money_owed", "text": "haan toh Kumar ka kitna pending hai"}
+{"lang": "hi_en", "label": "money_owed", "text": "Fatima ne fees clear ki ya nahi?"}
+{"lang": "hi_en", "label": "money_owed", "text": "mere kitne paise phase hue hain clients ke paas"}
+{"lang": "hi_en", "label": "money_owed", "text": "kaun kaun se clients ka balance baaki hai"}
+{"lang": "hi_en", "label": "money_owed", "text": "Joseph ne advance diya tha kya"}
+{"lang": "hi_en", "label": "money_owed", "text": "dues kis kis ke hain, bolo"}
+{"lang": "hi_en", "label": "money_owed", "text": "Meena Kumari se kitna lena hai abhi"}
+{"lang": "hi_en", "label": "money_owed", "text": "sabse zyada paisa kiska baaki hai"}
+{"lang": "hi_en", "label": "money_owed", "text": "Salim ne payment kiya ya main bhool gaya likhna"}
+{"lang": "hi_en", "label": "money_owed", "text": "10000 se upar kiska pending hai"}
+{"lang": "hi_en", "label": "money_owed", "text": "Harpreet ka hisaab batao, kitna aaya kitna baaki"}
+{"lang": "hi_en", "label": "money_owed", "text": "kya Ravi ne apna balance de diya"}
+{"lang": "hi_en", "label": "money_owed", "text": "matlab kitna paisa bahar pada hai mera"}
+{"lang": "hi_en", "label": "money_owed", "text": "Pradeep Joshi ne kitni fees di hai ab tak"}
+{"lang": "hi_en", "label": "money_owed", "text": "kis client ne mujhe sabse zyada diya hai aur kiska baaki"}
+{"lang": "hi_en", "label": "money_owed", "text": "Govind Reddy ka account kya hai, kitna dena hai usko"}
+{"lang": "hi_en", "label": "money_owed", "text": "outstanding kitna hai total"}
+{"lang": "hi_en", "label": "money_owed", "text": "Thomas Mathew ne 20000 ke baad aur kuch diya?"}
+{"lang": "hi_en", "label": "money_owed", "text": "kiska fees abhi tak nahi aaya?"}
+{"lang": "hi_en", "label": "money_owed", "text": "Kavita ke upar kitna bakaya hai"}
+{"lang": "hi_en", "label": "money_owed", "text": "Zoya ne paise diye ya nahi"}
+{"lang": "hi_en", "label": "money_owed", "text": "Imran ko kitna dena hai mujhe batane ko, kitna paisa baaki hai uska"}
+{"lang": "hi_en", "label": "money_owed", "text": "kaun log udhar mein hain, paise nahi diye jinhone"}
+{"lang": "hi_en", "label": "money_owed", "text": "Neha Verma ne advance ke baad kuch diya kya"}
+{"lang": "hi_en", "label": "money_owed", "text": "Ismail bhai ne clear kiya kya apna?"}
+{"lang": "hi_en", "label": "earnings", "text": "is mahine kitna kamaya maine"}
+{"lang": "hi_en", "label": "earnings", "text": "is saal ab tak kul kitni fees aayi hai"}
+{"lang": "hi_en", "label": "earnings", "text": "pichle hafte kitna paisa aaya?"}
+{"lang": "hi_en", "label": "earnings", "text": "haan toh December mein total kitna mila"}
+{"lang": "hi_en", "label": "earnings", "text": "is hafte ki kamai kitni hui"}
+{"lang": "hi_en", "label": "earnings", "text": "kitna income hua November mein"}
+{"lang": "hi_en", "label": "earnings", "text": "mera aaj tak ka total collection kitna hai is saal"}
+{"lang": "hi_en", "label": "earnings", "text": "is mahine kitne rupaye aaye, sab clients se mila ke"}
+{"lang": "hi_en", "label": "earnings", "text": "October ki kamai batao"}
+{"lang": "hi_en", "label": "earnings", "text": "aaj kitna aaya"}
+{"lang": "hi_en", "label": "earnings", "text": "matlab pichle teen mahine mein kitna kamaya"}
+{"lang": "hi_en", "label": "earnings", "text": "is quarter ki kul fees kitni hai"}
+{"lang": "hi_en", "label": "earnings", "text": "is mahine ka revenue kya hai mera"}
+{"lang": "hi_en", "label": "earnings", "text": "is saal kitne lakh banaye"}
+{"lang": "hi_en", "label": "earnings", "text": "pichle mahine se is mahine zyada aaya ya kam"}
+{"lang": "hi_en", "label": "earnings", "text": "total received batao is month"}
+{"lang": "hi_en", "label": "earnings", "text": "is hafte cash kitna mila aur UPI kitna"}
+{"lang": "hi_en", "label": "earnings", "text": "kamai kaisi rahi is mahine"}
+{"lang": "hi_en", "label": "earnings", "text": "is saal ki total earning bata do yaar"}
+{"lang": "hi_en", "label": "earnings", "text": "pichle saal is time pe kitna aaya tha"}
+{"lang": "hi_en", "label": "earnings", "text": "kal kitna paisa mila fees ka"}
+{"lang": "hi_en", "label": "earnings", "text": "January mein kitna kamaya tha maine"}
+{"lang": "hi_en", "label": "earnings", "text": "is mahine ab tak ka collection"}
+{"lang": "hi_en", "label": "earnings", "text": "kitna paisa receive hua is hafte, total"}
+{"lang": "hi_en", "label": "earnings", "text": "mere sab clients se mila ke kitna aaya is saal"}
+{"lang": "hi_en", "label": "earnings", "text": "is mahine appearance fees se kitna aaya"}
+{"lang": "hi_en", "label": "earnings", "text": "pichle 30 din ki income kitni hai"}
+{"lang": "hi_en", "label": "earnings", "text": "aaj tak is financial year mein kitna kamaya"}
+{"lang": "hi_en", "label": "earnings", "text": "is mahine ki fees ka hisaab, jo aaya wo"}
+{"lang": "hi_en", "label": "tasks_due", "text": "mujhe kya kya karna baaki hai is hafte"}
+{"lang": "hi_en", "label": "tasks_due", "text": "mere pending tasks kya kya hain"}
+{"lang": "hi_en", "label": "tasks_due", "text": "kal ke liye kuch pending hai kya"}
+{"lang": "hi_en", "label": "tasks_due", "text": "haan toh client ko kya laana hai agli baar"}
+{"lang": "hi_en", "label": "tasks_due", "text": "Selvi ke case mein kya kya baaki hai karne ko"}
+{"lang": "hi_en", "label": "tasks_due", "text": "kis client ne documents dene hain abhi"}
+{"lang": "hi_en", "label": "tasks_due", "text": "aaj ka kaam kya hai mera, office wala"}
+{"lang": "hi_en", "label": "tasks_due", "text": "to-do list sunao"}
+{"lang": "hi_en", "label": "tasks_due", "text": "Murugan ko kya bring karna hai court mein"}
+{"lang": "hi_en", "label": "tasks_due", "text": "kaun kaun se counter file karne hain mujhe"}
+{"lang": "hi_en", "label": "tasks_due", "text": "kal se pehle kya kya nipatana hai"}
+{"lang": "hi_en", "label": "tasks_due", "text": "kisi ko kuch bhejna tha kya, yaad dilao"}
+{"lang": "hi_en", "label": "tasks_due", "text": "Kumar ke case ke liye meri kya duty hai ab"}
+{"lang": "hi_en", "label": "tasks_due", "text": "matlab pending kaam kitne hain total"}
+{"lang": "hi_en", "label": "tasks_due", "text": "is hafte kaunse documents ready karne hain"}
+{"lang": "hi_en", "label": "tasks_due", "text": "clients ko kya kya bolna baaki hai"}
+{"lang": "hi_en", "label": "tasks_due", "text": "Joseph ke case mein affidavit dena tha na, kab tak?"}
+{"lang": "hi_en", "label": "tasks_due", "text": "overdue tasks kaun se hain"}
+{"lang": "hi_en", "label": "tasks_due", "text": "parso tak kya kya karna hai mujhe"}
+{"lang": "hi_en", "label": "tasks_due", "text": "kal court jaane se pehle kya taiyari karni hai, kuch likha hai?"}
+{"lang": "hi_en", "label": "tasks_due", "text": "kis case mein mujhe reply banana hai"}
+{"lang": "hi_en", "label": "tasks_due", "text": "pending kaam dikhao"}
+{"lang": "hi_en", "label": "tasks_due", "text": "Fatima ko kya documents laane the"}
+{"lang": "hi_en", "label": "tasks_due", "text": "meri taraf se kaun se kaam atke hue hain"}
+{"lang": "hi_en", "label": "tasks_due", "text": "doosri side ko kya file karna tha, kis case mein"}
+{"lang": "hi_en", "label": "tasks_due", "text": "aaj kya kya complete karna hai"}
+{"lang": "hi_en", "label": "tasks_due", "text": "Harpreet ke case mein surety ka kaam hua kya, ya baaki hai"}
+{"lang": "hi_en", "label": "tasks_due", "text": "is hafte ke tasks ki list"}
+{"lang": "hi_en", "label": "tasks_due", "text": "Ravi ko stamp paper lana tha, aaya ya nahi, baaki task kya hain uske"}
+{"lang": "hi_en", "label": "lapsed_cases", "text": "kisi case ki date miss to nahi hui?"}
+{"lang": "hi_en", "label": "lapsed_cases", "text": "kaun se case ki date nikal gayi aur kuch likha nahi?"}
+{"lang": "hi_en", "label": "lapsed_cases", "text": "jin cases ki tareekh nikal gayi, wo dikhao"}
+{"lang": "hi_en", "label": "lapsed_cases", "text": "koi case jisme maine update nahi diya wo bata do"}
+{"lang": "hi_en", "label": "lapsed_cases", "text": "haan toh pichli date ke baad kiska next date nahi dala"}
+{"lang": "hi_en", "label": "lapsed_cases", "text": "kaunse cases mein hearing ho gayi par diary khali hai"}
+{"lang": "hi_en", "label": "lapsed_cases", "text": "purani dates jo nikal gayi, kya kya hain"}
+{"lang": "hi_en", "label": "lapsed_cases", "text": "kisi case ka outcome likhna reh gaya kya"}
+{"lang": "hi_en", "label": "lapsed_cases", "text": "missed dates dikhao"}
+{"lang": "hi_en", "label": "lapsed_cases", "text": "kal ki hearing ka kisi ne update nahi diya, kaun sa tha"}
+{"lang": "hi_en", "label": "lapsed_cases", "text": "matlab kaunse cases bina next date ke pade hain"}
+{"lang": "hi_en", "label": "lapsed_cases", "text": "kitne cases ki tareekh beet chuki hai"}
+{"lang": "hi_en", "label": "lapsed_cases", "text": "is hafte kaunsi hearing record karna bhool gaya"}
+{"lang": "hi_en", "label": "lapsed_cases", "text": "kaun sa case chhoot gaya court mein"}
+{"lang": "hi_en", "label": "lapsed_cases", "text": "jinki date guzar gayi unki list do"}
+{"lang": "hi_en", "label": "lapsed_cases", "text": "kaun se case pe update baaki hai pichle hafte se"}
+{"lang": "hi_en", "label": "lapsed_cases", "text": "expired dates kaun si hain"}
+{"lang": "hi_en", "label": "lapsed_cases", "text": "kisi ki next date past mein to nahi hai na?"}
+{"lang": "hi_en", "label": "lapsed_cases", "text": "unrecorded hearings bolo"}
+{"lang": "hi_en", "label": "lapsed_cases", "text": "kal aur parso ke jo cases the unka kuch likha nahi, wo kaun se hain"}
+{"lang": "hi_en", "label": "lapsed_cases", "text": "diary mein kaunse case purane atke hain jinki date nikal chuki"}
+{"lang": "hi_en", "label": "lapsed_cases", "text": "mere kaun se cases bina update ke hain"}
+{"lang": "hi_en", "label": "lapsed_cases", "text": "lapsed cases dikhao"}
+{"lang": "hi_en", "label": "lapsed_cases", "text": "kahin koi date pe main gaya hi nahi tha kya, check karo"}
+{"lang": "hi_en", "label": "lapsed_cases", "text": "pichle mahine ke kaunse cases ki tareekh nikal gayi bina entry ke"}
+{"lang": "hi_en", "label": "lapsed_cases", "text": "kaunse matters mein date ke baad kuch record nahi hua"}
+{"lang": "hi_en", "label": "lapsed_cases", "text": "overdue hearings kaun si hain"}
+{"lang": "hi_en", "label": "lapsed_cases", "text": "kitne case mein mera entry baaki hai"}
+{"lang": "hi_en", "label": "lapsed_cases", "text": "jo tareekh beet gayi aur adjourn bhi likha nahi, wo cases"}
+{"lang": "hi_en", "label": "unknown", "text": "aaj ka mausam kaisa hai"}
+{"lang": "hi_en", "label": "unknown", "text": "supreme court ka address kya hai"}
+{"lang": "hi_en", "label": "unknown", "text": "abhi kitne baje hain"}
+{"lang": "hi_en", "label": "unknown", "text": "ye app kya kya kar sakta hai"}
+{"lang": "hi_en", "label": "unknown", "text": "haan toh India ka PM kaun hai"}
+{"lang": "hi_en", "label": "unknown", "text": "aaj kaunsi tareekh hai"}
+{"lang": "hi_en", "label": "unknown", "text": "Madurai court ka pata kya hai"}
+{"lang": "hi_en", "label": "unknown", "text": "cricket ka score kya hua"}
+{"lang": "hi_en", "label": "unknown", "text": "Tamil mein good morning kaise bolte hain"}
+{"lang": "hi_en", "label": "unknown", "text": "Delhi se Chennai kitni door hai"}
+{"lang": "hi_en", "label": "unknown", "text": "mera password reset kaise hoga is app mein"}
+{"lang": "hi_en", "label": "unknown", "text": "kal baarish hogi kya"}
+{"lang": "hi_en", "label": "unknown", "text": "is app mein Tamil mein message kaise bhejte hain"}
+{"lang": "hi_en", "label": "unknown", "text": "petrol ka rate kya chal raha hai aajkal"}
+{"lang": "hi_en", "label": "unknown", "text": "district court ka timing kya hota hai, kitne baje khulta hai"}
+{"lang": "hi_en", "label": "unknown", "text": "mujhe ek joke sunao"}
+{"lang": "hi_en", "label": "unknown", "text": "nearest chai ki dukaan kahan hai"}
+{"lang": "hi_en", "label": "unknown", "text": "app ki language kaise badalte hain"}
+{"lang": "hi_en", "label": "unknown", "text": "matlab 5 ka 12 guna kitna hota hai"}
+{"lang": "hi_en", "label": "unknown", "text": "bar council ka phone number kya hai"}
+{"lang": "hi_en", "label": "unknown", "text": "tum kaun ho, tumhara naam kya hai"}
+{"lang": "hi_en", "label": "unknown", "text": "Mumbai ka high court kahan hai"}
+{"lang": "hi_en", "label": "unknown", "text": "aaj Diwali kab hai"}
+{"lang": "hi_en", "label": "unknown", "text": "mera data delete kaise karun"}
+{"lang": "hi_en", "label": "unknown", "text": "dollar ka rate kya hai aaj"}
+{"lang": "hi_en", "label": "unknown", "text": "ye voice kaise kaam karti hai app mein"}
+{"lang": "hi_en", "label": "unknown", "text": "Sunday ko court band hota hai kya"}
+{"lang": "hi_en", "label": "unknown", "text": "kya tum Hindi samajhte ho"}
+{"lang": "hi_en", "label": "unknown", "text": "traffic kaisa hai Saket ke paas"}
+{"lang": "hi_en", "label": "unknown", "text": "is app ko free mein kaise use karun, kitna charge hai"}
+{"lang": "hi_en", "label": "advice", "text": "Murugan ke case mein kal kya karun, kya bolna chahiye?"}
+{"lang": "hi_en", "label": "advice", "text": "Joseph ka bail milega kya judge sahab se?"}
+{"lang": "hi_en", "label": "advice", "text": "Salim ke case mein counter file karun ya nahi?"}
+{"lang": "hi_en", "label": "advice", "text": "Kaun sa section lagana chahiye Ravi ke case mein?"}
+{"lang": "hi_en", "label": "advice", "text": "matlab Deepa ke case mein jeet ke chances kitne hain"}
+{"lang": "hi_en", "label": "advice", "text": "Harpreet ke case mein 438 lagaun ya 439 lagaun?"}
+{"lang": "hi_en", "label": "advice", "text": "haan toh Shabana ka case settle ho jayega kya, tumhe kya lagta hai"}
+{"lang": "hi_en", "label": "advice", "text": "Arvind ke eviction wale case mein kitne mahine lagenge?"}
+{"lang": "hi_en", "label": "advice", "text": "kya Kavita ke cheque case mein hum jeetenge?"}
+{"lang": "hi_en", "label": "advice", "text": "Bhaskar Rao ke case mein appeal karna theek rahega?"}
+{"lang": "hi_en", "label": "advice", "text": "Gurpreet ke case mein kya argue karun kal"}
+{"lang": "hi_en", "label": "advice", "text": "Balu Naidu ke case mein strategy kya rakhun"}
+{"lang": "hi_en", "label": "advice", "text": "kya Selvaraj ke claim mein compensation mil jayega?"}
+{"lang": "hi_en", "label": "advice", "text": "kya Ritu ke case mein stay mil sakta hai?"}
+{"lang": "hi_en", "label": "advice", "text": "Pooja ka case aur kitni baar adjourn hoga, tumhara kya khayal hai"}
+{"lang": "hi_en", "label": "advice", "text": "Imran ko anticipatory bail milne ke chances hain kya"}
+{"lang": "hi_en", "label": "advice", "text": "Selvi ke order ke khilaf appeal karna worth hai kya?"}
+{"lang": "hi_en", "label": "advice", "text": "kya mujhe Thomas ke case mein written statement ke saath counter claim bhi daalna chahiye"}
+{"lang": "hi_en", "label": "advice", "text": "judge Reddy ke saamne kya bolun jisse bail mil jaye"}
+{"lang": "hi_en", "label": "advice", "text": "Neha ke dowry case mein quashing petition lagaun kya?"}
+{"lang": "hi_en", "label": "advice", "text": "is case mein limitation nikal gayi hai kya, kya main suit file kar sakta hoon"}
+{"lang": "hi_en", "label": "advice", "text": "Mohan Lal ke compensation ka case jeetenge kya"}
+{"lang": "hi_en", "label": "advice", "text": "Fatima ka maintenance kitna milna chahiye, kya demand karun"}
+{"lang": "hi_en", "label": "advice", "text": "cheque bounce mein 138 lagegi ya 420, batao"}
+{"lang": "hi_en", "label": "advice", "text": "kal Rajan ke bail pe kaunsa judgment cite karun"}
+{"lang": "hi_en", "label": "advice", "text": "kya Zoya ko talaaq ke notice ka jawab dena chahiye ya ignore karun"}
+{"lang": "hi_en", "label": "advice", "text": "Kumar ke case mein compromise karna better hoga ya trial?"}
+{"lang": "hi_en", "label": "advice", "text": "Anita ke case mein kal kya plan banaun, court mein kya strategy hogi"}
+{"lang": "hi_en", "label": "advice", "text": "kya Hussain ko possession mil jayega, judge ka mood kaisa lag raha hai"}
+{"lang": "hi_en", "label": "advice", "text": "Padma ke divorce mein 6 mahine ka cooling period maaf ho sakta hai kya"}
+{"lang": "hi_en", "label": "earnings", "text": "is mahine fees mein kitna jama hua, total bata do"}

@@ -202,6 +202,8 @@ def stt_engine(settings: Settings, name: str) -> tuple[StreamingSttProvider | No
         return None, KEY_NOT_SET
     if not getattr(adapter, "ready", True):
         return None, "adapter not built yet"
+    if name == "elevenlabs":
+        return ElevenLabsStreamingStt(key, model=model, multilang=settings.elevenlabs_multilang), ""
     return adapter(key, model=model), ""
 
 

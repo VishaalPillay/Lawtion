@@ -85,6 +85,21 @@ def load_holdout(kind: str) -> list[Example]:
     return out
 
 
+def load_blind(kind: str, folder: str = "blind") -> list[Example]:
+    """fixtures/eval/blind/<kind>.jsonl: a second test set, written apart from the training data
+    and never used to choose settings, the temperature or new training lines.
+    fixtures/eval/dev2/<kind>.jsonl (same format): the set those are chosen on."""
+    path = ROOT / folder / f"{kind}.jsonl"
+    if not path.exists():
+        return []
+    rows = [
+        json.loads(line)
+        for line in path.read_text(encoding="utf-8").splitlines()
+        if line.strip() and not line.startswith("#")
+    ]
+    return [Example(r["lang"], r["label"], r["text"], _x(r["text"])) for r in rows]
+
+
 def drop_near_holdout(train: list[Example], holdout: list[Example]) -> list[Example]:
     """Keep the test honest: no training line may be (almost) a hold-out line."""
     held = [_norm(h.text) for h in holdout]
@@ -361,21 +376,37 @@ def hearing_regressions(model: LinearModel) -> None:
 
 
 def run(
-    kind: str, compare: bool, save: bool, do_sweep: bool, aug: bool, show: bool, min_count: int
+    kind: str,
+    compare: bool,
+    save: bool,
+    do_sweep: bool,
+    aug: bool,
+    show: bool,
+    min_count: int,
+    seed: int | None = None,
 ) -> None:
     labels = INTENT_LABELS if kind == "intent" else QUESTION_LABELS
     name = "intent" if kind == "intent" else "question_type"
     holdout = load_holdout(kind)
     dev, test = split_holdout(holdout)
+    blind = load_blind(kind)
+    dev2 = load_blind(kind, "dev2")
+    others = {
+        f: load_blind(kind, f) for f in ("blind2", "blind3", "blind4")
+    }  # other writers; blind4: totals only
+    held = holdout + blind + dev2 + [e for rows in others.values() for e in rows]
     raw = load_train(kind)
-    train = drop_near_holdout(raw, holdout)
+    train = drop_near_holdout(raw, held)
+    dropped = len(raw) - len(train)
     if aug:
-        train = augment(train)
+        train = augment(train) if seed is None else augment(train, seed)
     counts = Counter(e.lang for e in train)
     print(
         f"{kind}: {len(train)} training lines ({len(raw)} written, "
-        f"{len(raw) - len(drop_near_holdout(raw, holdout))} dropped as near the hold-out"
-        f"{', plus noisy copies' if aug else ''}); dev {len(dev)}, test {len(test)}"
+        f"{dropped} dropped as near "
+        "a test line"
+        f"{', plus noisy copies' if aug else ''}); dev {len(dev)}, test {len(test)}, "
+        f"dev2 {len(dev2)}, blind {len(blind)}"
     )
     print("  per language: " + ", ".join(f"{g} {counts[g]}" for g in LANGS))
 
@@ -384,17 +415,21 @@ def run(
         kw["min_count"] = min_count  # fewer rare features: a smaller file
     if do_sweep:
         print("  sweep on dev:")
-        kw = sweep(name, train, labels, dev)
+        kw = sweep(name, train, labels, dev2 or dev)
+    if seed is not None:
+        kw["seed"] = seed  # to see how much a score moves from the random order alone
         print(f"  chose {kw}")
     model = fit(name, train, labels, **kw)
-    t = calibrate(model, dev)
+    t = calibrate(model, dev2 or dev)
     model = scaled(model, t)
-    print(f"  temperature {t} (from dev)")
+    print(f"  temperature {t} (from {'dev2' if dev2 else 'dev'})")
 
     def a_proba(e: Example) -> dict[str, float]:
         return model.proba(e.x)
 
-    for split_name, rows in (("dev", dev), ("test", test)):
+    splits = [("dev", dev), ("dev2", dev2), ("test", test), ("blind", blind), *others.items()]
+    splits = [(n, rows) for n, rows in splits if rows]
+    for split_name, rows in splits:
         scores = {"A: one model": score(a_proba, rows)}
         if compare:
             scores["B: per lang"] = score(candidate_b(name, train, labels), rows)
@@ -419,6 +454,11 @@ def run(
             "holdout_accuracy": round(s_all.right / s_all.n, 4),
             "holdout_by_language": {g: round(r / n, 4) for g, (r, n) in s_all.by_lang.items() if n},
             "confidently_wrong": round(s_all.sure_wrong / s_all.n, 4),
+            **(
+                {"blind_accuracy": round(s_blind.right / s_blind.n, 4)}
+                if (s_blind := score(a_proba, blind)).n
+                else {}
+            ),
             "features": len(model.weights),
         }
         path = MODELS_DIR / f"{name}.json"
@@ -435,9 +475,15 @@ def main() -> None:
     p.add_argument("--show-misses", action="store_true", help="print dev mistakes")
     p.add_argument("--min-count", type=int, default=0, help="drop rarer features")
     p.add_argument("--no-save", action="store_true")
+    p.add_argument(
+        "--seed", type=int, help="another random order, to see score noise (never saves)"
+    )
     a = p.parse_args()
+    if a.seed is not None and not a.no_save:
+        print("--seed is for measuring noise: the shipped models are not overwritten.")
+        a.no_save = True
     for kind in ("intent", "question") if a.kind == "both" else (a.kind,):
-        run(kind, a.compare, not a.no_save, a.sweep, a.augment, a.show_misses, a.min_count)
+        run(kind, a.compare, not a.no_save, a.sweep, a.augment, a.show_misses, a.min_count, a.seed)
 
 
 if __name__ == "__main__":

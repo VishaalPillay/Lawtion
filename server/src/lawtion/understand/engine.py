@@ -122,10 +122,10 @@ class _Run:
     async def draft(self, intent: Intent) -> Draft:
         language = self.req.input_language
         if intent is Intent.new_case:
-            return new_case.draft(self.req.transcript, language)
+            return new_case.draft(self.req.transcript, language, self.today)
         has_diary = self.env.workspace_id is not None or self.case_id is not None
         if intent is Intent.payment:
-            paid = payment.draft(self.req.transcript, language)
+            paid = payment.draft(self.req.transcript, language, self.today)
             if has_diary:
                 paid.case_match = await self.match(self.case_id)
             return paid

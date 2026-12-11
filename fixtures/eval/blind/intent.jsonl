@@ -1,0 +1,251 @@
+# Blind test set (intent): fictional, AI-written by hand (not by template), apart from the training data. Never used to tune; needs a native check.
+{"lang":"en","label":"new_case","text":"New client today, Farhan Qureshi, cheque bounce against his supplier, fee 15,000 and 5,000 advance already paid."}
+{"lang":"en","label":"new_case","text":"vakalat signed by Lakshmi Narayanan for the rent control petition against her landlord, phone 98840 11223, fee twenty thousand"}
+{"lang":"en","label":"new_case","text":"Joseph Mathew wants to file for divorce, wife is in Kochi, fee agreed 25,000, he gave 10,000 today"}
+{"lang":"en","label":"new_case","text":"new case Anjum Begum, 498A defence, husband's family also named, she speaks Hindi, fee 30,000"}
+{"lang":"en","label":"new_case","text":"Met a new client in chamber, Gurpreet Singh, partition suit with his brothers over the Ludhiana property, to be filed in sub court, first date not yet fixed"}
+{"lang":"en","label":"new_case","text":"new matter, bail application for Tarun Das, first hearing 14th December in Sessions Court, fee 12000"}
+{"lang":"en","label":"new_case","text":"taking up recovery suit for Meenakshi Traders against Balaji Distributors, 2.4 lakh outstanding, five thousand advance received"}
+{"lang":"en","label":"new_case","text":"new client Pradeep Nair tenant eviction fee ten k"}
+{"lang":"en","label":"new_case","text":"so after lunch a lady came, Revathi Iyer, husband left her two years back, she wants maintenance and custody, speaks Tamil, number is 94430 55121, I told her fee 18,000 and she gave 3,000 advance, we will file in the family court Salem"}
+{"lang":"en","label":"new_case","text":"new case Ibrahim Sheikh versus Municipal Corporation, injunction"}
+{"lang":"en","label":"hearing_update","text":"CC 45/2024 Rahul Menon matter adjourned to 3rd January, witness absent."}
+{"lang":"en","label":"hearing_update","text":"cross examination of PW2 completed in the Hegde case, next date 18th January for defence evidence"}
+{"lang":"en","label":"hearing_update","text":"Client to bring 2,000 for the clerk by next hearing, matter posted to 22nd December"}
+{"lang":"en","label":"hearing_update","text":"judge on leave today so case stood over to 9th February"}
+{"lang":"en","label":"hearing_update","text":"order reserved in Nasreen's bail petition, orders on Friday"}
+{"lang":"en","label":"hearing_update","text":"new date for the Thomas case is 5th February, summons not yet served on the second defendant"}
+{"lang":"en","label":"hearing_update","text":"other side filed a new vakalat today, advocate Rao appeared and took time for the counter, next date 12th January"}
+{"lang":"en","label":"hearing_update","text":"respondent directed to pay 5,000 as costs, arguments heard, posted for orders"}
+{"lang":"en","label":"hearing_update","text":"went to court hall 7, the Deshpande partition suit came up at item 31, opposite counsel asked for time, we objected a bit, magistrate gave one last chance, put up on 28th, client has to bring the original sale deed"}
+{"lang":"en","label":"hearing_update","text":"OS 123/2025 disposed today, compromise recorded"}
+{"lang":"en","label":"payment","text":"Received 5,000 from Farhan by GPay."}
+{"lang":"en","label":"payment","text":"Anjum paid the balance 10,000 in cash for the bail matter"}
+{"lang":"en","label":"payment","text":"got five k from Lakshmi on PhonePe"}
+{"lang":"en","label":"payment","text":"Joseph gave 3,000 today for tomorrow's hearing"}
+{"lang":"en","label":"payment","text":"Pradeep paid his appearance fee 1,500 after the adjournment"}
+{"lang":"en","label":"payment","text":"cheque of 8000 received from Gurpreet Singh towards fees"}
+{"lang":"en","label":"payment","text":"Tarun's mother came to the chamber and handed me 4,000 cash, that is against the second instalment, mark it on Tarun Das"}
+{"lang":"en","label":"payment","text":"Revathi transferred 6,000 to my account NEFT"}
+{"lang":"en","label":"payment","text":"2,500 from Ibrahim, UPI"}
+{"lang":"en","label":"payment","text":"Shabnam cleared full fee 20,000 by bank transfer, her case is listed on 12th but this is only the fee"}
+{"lang":"en","label":"question","text":"What do I have tomorrow?"}
+{"lang":"en","label":"question","text":"Did Farhan pay his advance?"}
+{"lang":"en","label":"question","text":"how many new cases did I take this month"}
+{"lang":"en","label":"question","text":"Was Thomas's case adjourned?"}
+{"lang":"en","label":"question","text":"Will the judge grant bail to Tarun?"}
+{"lang":"en","label":"question","text":"when is the next date in the Deshpande partition suit"}
+{"lang":"en","label":"question","text":"who owes me money"}
+{"lang":"en","label":"question","text":"um how much did I earn in November"}
+{"lang":"en","label":"question","text":"Should I file a counter in the Revathi matter or wait for the other side?"}
+{"lang":"en","label":"question","text":"what tasks are pending this week"}
+{"lang":"en","label":"other","text":"Nasreen file"}
+{"lang":"en","label":"other","text":"testing testing one two"}
+{"lang":"en","label":"other","text":"cancel"}
+{"lang":"en","label":"other","text":"buy vegetables on the way home, and call mother at eight"}
+{"lang":"en","label":"other","text":"hall 4"}
+{"lang":"en","label":"other","text":"the vakalat"}
+{"lang":"en","label":"other","text":"go back"}
+{"lang":"en","label":"other","text":"Joseph case"}
+{"lang":"en","label":"other","text":"next date"}
+{"lang":"en","label":"other","text":"hmm okay let me think, haan, no no never mind, okay"}
+{"lang":"hi","label":"new_case","text":"नया केस है, फरहाना खातून, पति के खिलाफ मेंटेनेंस का, फीस 15000 तय हुई, 5000 एडवांस दिया है"}
+{"lang":"hi","label":"new_case","text":"आज नए क्लाइंट आए, दिनेश तिवारी, चेक बाउंस का केस, पार्टी है गुप्ता ट्रेडर्स, फोन 98765 43210"}
+{"lang":"hi","label":"new_case","text":"वकालतनामा साइन हो गया, अमरजीत कौर का तलाक का मामला, फैमिली कोर्ट में फाइल करना है, फीस पच्चीस हज़ार"}
+{"lang":"hi","label":"new_case","text":"नया क्लाइंट सुनील पांडे, किराएदार निकालने का केस"}
+{"lang":"hi","label":"new_case","text":"मनोज यादव की ज़मानत अर्ज़ी, नया मामला, पहली तारीख 16 दिसंबर, फीस बारह हज़ार, तीन हज़ार एडवांस"}
+{"lang":"hi","label":"new_case","text":"अभी शाम को एक आदमी आया, नाम रहमत अली, उसके भाइयों ने ज़मीन पर कब्ज़ा कर लिया है, बंटवारे का दावा लगाना है, तहसील वाली ज़मीन, हिंदी बोलता है, फीस बीस हज़ार बोली है, दो हज़ार नकद दे गया"}
+{"lang":"hi","label":"new_case","text":"new case, सविता जोशी बनाम उसका मकान मालिक, injunction"}
+{"lang":"hi","label":"new_case","text":"नए क्लाइंट हैं गगन मल्होत्रा, 138 का केस, फीस अभी तय नहीं हुई"}
+{"lang":"hi","label":"new_case","text":"रिकवरी सूट लेना है, पार्टी अग्रवाल एंड संस, ढाई लाख बकाया, एडवांस पांच हज़ार मिल गया"}
+{"lang":"hi","label":"new_case","text":"केस ले लिया है नसीम अहमद का, कस्टडी का मामला, पत्नी लखनऊ में रहती है, फीस 18 हज़ार"}
+{"lang":"hi","label":"hearing_update","text":"CC 45/2024 में आज तारीख थी, गवाह नहीं आया, अगली तारीख 3 जनवरी"}
+{"lang":"hi","label":"hearing_update","text":"PW2 की जिरह पूरी हो गई, अब बचाव पक्ष की गवाही 18 जनवरी को"}
+{"lang":"hi","label":"hearing_update","text":"क्लर्क के लिए क्लाइंट को 2000 रुपये लाने हैं, अगली पेशी 22 दिसंबर"}
+{"lang":"hi","label":"hearing_update","text":"जज साहब छुट्टी पर थे, तारीख आगे बढ़ गई, 9 फरवरी"}
+{"lang":"hi","label":"hearing_update","text":"नसरीन की ज़मानत पर आदेश सुरक्षित रख लिया गया, शुक्रवार को ऑर्डर"}
+{"lang":"hi","label":"hearing_update","text":"थॉमस वाले केस की नई तारीख 5 फरवरी, दूसरे प्रतिवादी को समन तामील नहीं हुआ"}
+{"lang":"hi","label":"hearing_update","text":"दूसरी तरफ से नया वकालतनामा लग गया, नए वकील राव साहब आए, जवाब के लिए समय मांगा, अगली डेट 12 जनवरी"}
+{"lang":"hi","label":"hearing_update","text":"प्रतिवादी को 5000 रुपये खर्चा देने का आदेश हुआ, बहस हो गई, अब आदेश के लिए रखा है"}
+{"lang":"hi","label":"hearing_update","text":"आज कोर्ट नंबर 7 में गए थे, देशपांडे वाला बंटवारे का मुकदमा 31 नंबर पर लगा, दूसरी तरफ के वकील ने टाइम मांगा, हमने थोड़ा विरोध किया, मजिस्ट्रेट ने आखिरी मौका दिया, 28 तारीख लगी है, क्लाइंट को असली बैनामा लाना है"}
+{"lang":"hi","label":"hearing_update","text":"पति को बकाया भरण-पोषण अगली तारीख तक जमा करने का निर्देश हुआ"}
+{"lang":"hi","label":"payment","text":"फरहान से 5000 मिले गूगल पे से"}
+{"lang":"hi","label":"payment","text":"अंजुम ने बकाया दस हज़ार कैश दे दिए, ज़मानत वाले केस के"}
+{"lang":"hi","label":"payment","text":"लक्ष्मी ने पांच हज़ार फोनपे किए"}
+{"lang":"hi","label":"payment","text":"जोसेफ ने कल की पेशी के लिए 3000 दिए हैं"}
+{"lang":"hi","label":"payment","text":"पेशी टलने के बाद प्रदीप ने अपनी हाज़िरी फीस 1500 दे दी"}
+{"lang":"hi","label":"payment","text":"गुरप्रीत सिंह का चेक आया 8000 का, फीस के लिए"}
+{"lang":"hi","label":"payment","text":"तरुण की माँ चैंबर में आईं और 4000 नकद दे गईं, ये दूसरी किस्त में जमा करना, तरुण दास के नाम"}
+{"lang":"hi","label":"payment","text":"रेवती ने 6000 अकाउंट में ट्रांसफर किए"}
+{"lang":"hi","label":"payment","text":"इब्राहिम 2500 यूपीआई"}
+{"lang":"hi","label":"payment","text":"शबनम ने पूरी फीस 20000 बैंक से भेज दी, 12 को तारीख है पर ये सिर्फ फीस है"}
+{"lang":"hi","label":"question","text":"कल क्या है मेरे पास?"}
+{"lang":"hi","label":"question","text":"फरहान ने एडवांस दिया क्या?"}
+{"lang":"hi","label":"question","text":"इस महीने कितने नए केस लिए मैंने"}
+{"lang":"hi","label":"question","text":"थॉमस वाला केस आगे बढ़ा क्या?"}
+{"lang":"hi","label":"question","text":"तरुण की ज़मानत मिल जाएगी क्या"}
+{"lang":"hi","label":"question","text":"देशपांडे बंटवारे के केस की अगली तारीख कब है"}
+{"lang":"hi","label":"question","text":"किस किस के पैसे बाकी हैं मेरे"}
+{"lang":"hi","label":"question","text":"नवंबर में कितनी कमाई हुई"}
+{"lang":"hi","label":"question","text":"रेवती के मामले में जवाब दाखिल करूं या दूसरी तरफ का इंतज़ार करूं?"}
+{"lang":"hi","label":"question","text":"इस हफ्ते कौन से काम बाकी हैं"}
+{"lang":"hi","label":"other","text":"नसरीन फाइल"}
+{"lang":"hi","label":"other","text":"टेस्टिंग टेस्टिंग एक दो"}
+{"lang":"hi","label":"other","text":"कैंसल"}
+{"lang":"hi","label":"other","text":"आते हुए सब्ज़ी लेनी है और माँ को फोन करना है"}
+{"lang":"hi","label":"other","text":"हॉल 4"}
+{"lang":"hi","label":"other","text":"वकालतनामा"}
+{"lang":"hi","label":"other","text":"पीछे जाओ"}
+{"lang":"hi","label":"other","text":"जोसेफ केस"}
+{"lang":"hi","label":"other","text":"अगली तारीख"}
+{"lang":"hi","label":"other","text":"हम्म अच्छा रुको, नहीं छोड़ो, ठीक है"}
+{"lang":"hi_en","label":"new_case","text":"Naya case hai, Imran Siddiqui, cheque bounce, uske partner ke khilaf, fees 15,000 tay hui, 5,000 advance de diya"}
+{"lang":"hi_en","label":"new_case","text":"Vakalatnama sign ho gaya Poonam Chauhan ka, makaan malik ke khilaf eviction petition, phone 98110 33221, fees bees hazaar"}
+{"lang":"hi_en","label":"new_case","text":"Naya client Bhupinder, divorce file karna chahta hai, wife Jaipur mein hai, fees 25,000"}
+{"lang":"hi_en","label":"new_case","text":"Rahul Saxena ke liye partition suit, bhaiyon ke saath zameen ka, civil court mein lagana hai, pehli date abhi nahi mili"}
+{"lang":"hi_en","label":"new_case","text":"Bail application Vikram Rathore ki, naya matter, pehli hearing 14 December, fees 12 hazaar"}
+{"lang":"hi_en","label":"new_case","text":"Abhi shaam ko ek aunty aayi thi, Kamla Verma, bete ne ghar se nikaal diya, maintenance ka case karna hai, Hindi bolti hain, number 98765 12098, fees 10,000 boli hai, 2,000 cash de gayi, Lucknow family court mein file karenge"}
+{"lang":"hi_en","label":"new_case","text":"new case Neha Kapoor vs bank, recovery 3 lakh"}
+{"lang":"hi_en","label":"new_case","text":"new client Joginder, tenant ka case, fees abhi baat nahi hui"}
+{"lang":"hi_en","label":"new_case","text":"naya case Farooq Alam, municipality ke khilaf injunction, 3,000 advance le liya"}
+{"lang":"hi_en","label":"new_case","text":"Sana Mirza 498A defence, sasural walon ko bhi accused banaya hai, ye naya case hai, fees 30,000"}
+{"lang":"hi_en","label":"hearing_update","text":"CC 45/2024 mein aaj date thi, witness nahi aaya, agli date 3 January"}
+{"lang":"hi_en","label":"hearing_update","text":"PW2 ki cross complete ho gayi, ab defence evidence 18 January ko"}
+{"lang":"hi_en","label":"hearing_update","text":"Clerk ke liye client ko 2,000 lane hain, next hearing 22 December"}
+{"lang":"hi_en","label":"hearing_update","text":"Judge saab leave par the, date aage badh gayi 9 February"}
+{"lang":"hi_en","label":"hearing_update","text":"Bail petition mein order reserve ho gaya, Friday ko order"}
+{"lang":"hi_en","label":"hearing_update","text":"Thomas wale case ki nayi date 5 February, doosre accused ko summons serve nahi hua"}
+{"lang":"hi_en","label":"hearing_update","text":"Doosri taraf se naya vakalatnama lag gaya, Rao sahab aaye, jawab ke liye time maanga, agli date 12 January"}
+{"lang":"hi_en","label":"hearing_update","text":"Respondent ko 5,000 costs dene ka order hua, arguments ho gaye, order ke liye rakha hai"}
+{"lang":"hi_en","label":"hearing_update","text":"Aaj court hall 7 mein Deshpande partition suit item 31 pe laga, opposite counsel ne time maanga, humne thoda object kiya, magistrate ne last chance bol ke 28 ko laga diya, client ko original sale deed lani hai"}
+{"lang":"hi_en","label":"hearing_update","text":"OS 123/2025 disposed ho gaya, compromise record ho gaya"}
+{"lang":"hi_en","label":"payment","text":"Imran se 5,000 mile GPay se"}
+{"lang":"hi_en","label":"payment","text":"Vikram ne balance 10,000 cash de diya, bail wale case ka"}
+{"lang":"hi_en","label":"payment","text":"Poonam ne 5k PhonePe kiye"}
+{"lang":"hi_en","label":"payment","text":"Bhupinder ne kal ki hearing ke liye 3,000 diye hain"}
+{"lang":"hi_en","label":"payment","text":"Joginder ne adjournment ke baad appearance fees 1,500 de di"}
+{"lang":"hi_en","label":"payment","text":"Rahul Saxena ka 8,000 ka cheque aaya, fees ke liye"}
+{"lang":"hi_en","label":"payment","text":"Vikram ke papa chamber mein aaye aur 4,000 cash de gaye, ye doosri instalment mein jodna, Vikram Rathore ke naam"}
+{"lang":"hi_en","label":"payment","text":"Neha ne 6,000 account mein transfer kiye"}
+{"lang":"hi_en","label":"payment","text":"Farooq 2,500 UPI"}
+{"lang":"hi_en","label":"payment","text":"Sana ne poori fees 20,000 bank se bhej di, 12 ko date hai par ye sirf fees hai"}
+{"lang":"hi_en","label":"question","text":"Kal kya hai mere paas?"}
+{"lang":"hi_en","label":"question","text":"Imran ne advance diya kya?"}
+{"lang":"hi_en","label":"question","text":"Is mahine kitne naye case liye maine"}
+{"lang":"hi_en","label":"question","text":"Thomas wala case aage badha kya?"}
+{"lang":"hi_en","label":"question","text":"Vikram ki bail mil jayegi kya"}
+{"lang":"hi_en","label":"question","text":"Deshpande partition case ki agli date kab hai"}
+{"lang":"hi_en","label":"question","text":"kis kis ke paise baaki hain mere"}
+{"lang":"hi_en","label":"question","text":"November mein kitni kamai hui"}
+{"lang":"hi_en","label":"question","text":"Kamla ke case mein counter file karun ya wait karun?"}
+{"lang":"hi_en","label":"question","text":"Is hafte kaun se kaam pending hain"}
+{"lang":"hi_en","label":"other","text":"Sana file"}
+{"lang":"hi_en","label":"other","text":"testing testing ek do"}
+{"lang":"hi_en","label":"other","text":"cancel"}
+{"lang":"hi_en","label":"other","text":"aate hue sabzi leni hai, mummy ko phone karna hai"}
+{"lang":"hi_en","label":"other","text":"hall 4"}
+{"lang":"hi_en","label":"other","text":"vakalatnama"}
+{"lang":"hi_en","label":"other","text":"peeche chalo"}
+{"lang":"hi_en","label":"other","text":"Bhupinder case"}
+{"lang":"hi_en","label":"other","text":"agli date"}
+{"lang":"hi_en","label":"other","text":"hmm achha ruko, nahi chhodo"}
+{"lang":"ta","label":"new_case","text":"புது கேஸ், ஃபர்ஹான் குரேஷி, சப்ளையர் மேல செக் பவுன்ஸ், ஃபீஸ் 15,000, 5,000 அட்வான்ஸ் கொடுத்துட்டாரு"}
+{"lang":"ta","label":"new_case","text":"லட்சுமி நாராயணன் கிட்ட வக்காலத்து வாங்கிட்டேன், வீட்டு உரிமையாளர் மேல வாடகை கட்டுப்பாட்டு மனு, ஃபோன் 98840 11223, ஃபீஸ் இருபதாயிரம்"}
+{"lang":"ta","label":"new_case","text":"ஜோசப் மேத்யூ டைவர்ஸ் ஃபைல் பண்ணணும்னு சொல்றாரு, மனைவி கொச்சில இருக்காங்க, ஃபீஸ் 25,000, இன்னைக்கு 10,000 கொடுத்தாரு"}
+{"lang":"ta","label":"new_case","text":"புது கிளையன்ட் பிரதீப் நாயர், வாடகைதாரர வெளியேத்துற கேஸ்"}
+{"lang":"ta","label":"new_case","text":"குர்பிரீத் சிங், சகோதரங்க கூட சொத்து பாகப்பிரிவினை வழக்கு, சப் கோர்ட்ல போடணும், முதல் தேதி இன்னும் வரல"}
+{"lang":"ta","label":"new_case","text":"தருண் தாஸுக்கு ஜாமீன் மனு, புது கேஸ், முதல் ஹியரிங் டிசம்பர் 14, ஃபீஸ் 12,000"}
+{"lang":"ta","label":"new_case","text":"மீனாட்சி டிரேடர்ஸ் பாலாஜி டிஸ்ட்ரிபியூட்டர்ஸ் மேல ரெக்கவரி சூட் எடுத்திருக்கேன், 2.4 லட்சம் பாக்கி, அஞ்சாயிரம் அட்வான்ஸ் வந்துடுச்சு"}
+{"lang":"ta","label":"new_case","text":"மதியம் சாப்பாட்டுக்கு அப்புறம் ஒரு அம்மா வந்தாங்க, ரேவதி ஐயர், புருஷன் ரெண்டு வருஷமா விட்டுட்டு போயிட்டாரு, ஜீவனாம்சமும் குழந்தை காவலும் வேணும்னு சொல்றாங்க, தமிழ்தான் பேசுவாங்க, நம்பர் 94430 55121, ஃபீஸ் 18,000 சொன்னேன், 3,000 அட்வான்ஸ் கொடுத்தாங்க, சேலம் குடும்ப நல நீதிமன்றத்துல போடணும்"}
+{"lang":"ta","label":"new_case","text":"புது கேஸ் இப்ராஹிம் ஷேக், மாநகராட்சி மேல தடை உத்தரவு"}
+{"lang":"ta","label":"new_case","text":"அன்ஜும் பேகம் 498A, புருஷன் வீட்டு ஆளுங்களையும் சேர்த்திருக்காங்க, இது புது கேஸ், ஃபீஸ் முப்பதாயிரம்"}
+{"lang":"ta","label":"hearing_update","text":"CC 45/2024 ராகுல் மேனன் கேஸ் ஜனவரி 3க்கு தள்ளி வச்சாங்க, சாட்சி வரல"}
+{"lang":"ta","label":"hearing_update","text":"PW2 குறுக்கு விசாரணை முடிஞ்சுது, அடுத்த தேதி ஜனவரி 18, எதிர் தரப்பு சாட்சிக்கு"}
+{"lang":"ta","label":"hearing_update","text":"கிளார்க்குக்கு 2,000 ரூபா கிளையன்ட் கொண்டு வரணும், அடுத்த ஹியரிங் டிசம்பர் 22"}
+{"lang":"ta","label":"hearing_update","text":"ஜட்ஜ் லீவு, அதனால கேஸ் பிப்ரவரி 9க்கு தள்ளிப் போச்சு"}
+{"lang":"ta","label":"hearing_update","text":"நஸ்ரின் ஜாமீன் மனுல தீர்ப்பு ஒத்தி வச்சிருக்காங்க, வெள்ளிக்கிழமை உத்தரவு"}
+{"lang":"ta","label":"hearing_update","text":"தாமஸ் கேஸுக்கு புது தேதி பிப்ரவரி 5, ரெண்டாவது எதிரிக்கு சம்மன் போகல"}
+{"lang":"ta","label":"hearing_update","text":"எதிர் தரப்பு புது வக்காலத்து போட்டுட்டாங்க, வக்கீல் ராவ் வந்தாரு, பதில் மனுவுக்கு டைம் கேட்டாரு, அடுத்த தேதி ஜனவரி 12"}
+{"lang":"ta","label":"hearing_update","text":"எதிர்மனுதாரர் 5,000 செலவுத் தொகை கட்டணும்னு உத்தரவு, வாதம் முடிஞ்சுது, தீர்ப்புக்கு வச்சிருக்காங்க"}
+{"lang":"ta","label":"hearing_update","text":"இன்னைக்கு கோர்ட் ஹால் 7ல தேஷ்பாண்டே பாகப்பிரிவினை கேஸ் 31வது வந்துச்சு, எதிர் வக்கீல் டைம் கேட்டாரு, நாங்க கொஞ்சம் ஆட்சேபிச்சோம், மாஜிஸ்திரேட் கடைசி வாய்ப்புனு சொல்லி 28க்கு போட்டாரு, கிளையன்ட் ஒரிஜினல் பத்திரம் கொண்டு வரணும்"}
+{"lang":"ta","label":"hearing_update","text":"OS 123/2025 முடிஞ்சுது, சமரசம் பதிவு பண்ணிட்டாங்க"}
+{"lang":"ta","label":"payment","text":"ஃபர்ஹான் கிட்ட இருந்து 5,000 ஜிபே-ல வந்துச்சு"}
+{"lang":"ta","label":"payment","text":"அன்ஜும் ஜாமீன் கேஸ்க்கு பாக்கி பத்தாயிரம் கேஷா கொடுத்துட்டாங்க"}
+{"lang":"ta","label":"payment","text":"லட்சுமி அஞ்சாயிரம் போன்பே பண்ணாங்க"}
+{"lang":"ta","label":"payment","text":"ஜோசப் நாளைக்கு ஹியரிங்குனு இன்னைக்கு 3,000 கொடுத்தாரு"}
+{"lang":"ta","label":"payment","text":"பிரதீப் தள்ளிப் போனதுக்கு அப்புறம் ஆஜர் ஃபீஸ் 1,500 கொடுத்துட்டாரு"}
+{"lang":"ta","label":"payment","text":"குர்பிரீத் சிங் 8,000 செக் கொடுத்தாரு, ஃபீஸுக்கு"}
+{"lang":"ta","label":"payment","text":"தருணோட அம்மா சேம்பருக்கு வந்து 4,000 ரூபா கேஷ் கொடுத்துட்டு போனாங்க, அது ரெண்டாவது தவணை, தருண் தாஸ் பேர்ல வரவு வச்சுக்கோ"}
+{"lang":"ta","label":"payment","text":"ரேவதி 6,000 என் அக்கவுண்டுக்கு நெஃப்ட் பண்ணிட்டாங்க"}
+{"lang":"ta","label":"payment","text":"இப்ராஹிம் 2,500 யூபிஐ"}
+{"lang":"ta","label":"payment","text":"ஷப்னம் முழு ஃபீஸ் 20,000 பேங்க் டிரான்ஸ்ஃபர் பண்ணிட்டாங்க, 12ம் தேதி ஹியரிங் இருக்கு ஆனா இது ஃபீஸ் மட்டும்தான்"}
+{"lang":"ta","label":"question","text":"நாளைக்கு என்ன இருக்கு?"}
+{"lang":"ta","label":"question","text":"ஃபர்ஹான் அட்வான்ஸ் கொடுத்தாரா?"}
+{"lang":"ta","label":"question","text":"இந்த மாசம் எத்தனை புது கேஸ் எடுத்தேன்?"}
+{"lang":"ta","label":"question","text":"தாமஸ் கேஸ் தள்ளிப் போச்சா?"}
+{"lang":"ta","label":"question","text":"தருணுக்கு ஜாமீன் கிடைக்குமா?"}
+{"lang":"ta","label":"question","text":"தேஷ்பாண்டே பாகப்பிரிவினை கேஸ் அடுத்த தேதி எப்போ?"}
+{"lang":"ta","label":"question","text":"யார் யார் எனக்கு பணம் தரணும்"}
+{"lang":"ta","label":"question","text":"நவம்பர்ல எவ்வளவு சம்பாதிச்சேன்"}
+{"lang":"ta","label":"question","text":"ரேவதி கேஸ்ல பதில் மனு போடலாமா, இல்ல காத்திருக்கலாமா?"}
+{"lang":"ta","label":"question","text":"இந்த வாரம் என்ன வேலை பாக்கி இருக்கு"}
+{"lang":"ta","label":"other","text":"நஸ்ரின் ஃபைல்"}
+{"lang":"ta","label":"other","text":"டெஸ்டிங் டெஸ்டிங் ஒன் டூ"}
+{"lang":"ta","label":"other","text":"கேன்சல்"}
+{"lang":"ta","label":"other","text":"வர்ற வழியில காய்கறி வாங்கணும், அம்மாவுக்கு எட்டு மணிக்கு போன் பண்ணனும்"}
+{"lang":"ta","label":"other","text":"ஹால் 4"}
+{"lang":"ta","label":"other","text":"வக்காலத்து"}
+{"lang":"ta","label":"other","text":"பின்னாடி போ"}
+{"lang":"ta","label":"other","text":"ஜோசப் கேஸ்"}
+{"lang":"ta","label":"other","text":"அடுத்த தேதி"}
+{"lang":"ta","label":"other","text":"ம்ம் சரி யோசிக்கிறேன், இல்ல இல்ல விடு"}
+{"lang":"ta_en","label":"new_case","text":"Pudhu case, Karthik Subramanian, cheque bounce, avar partner mela, fee 15,000 pesinom, 5,000 advance kuduthutaar"}
+{"lang":"ta_en","label":"new_case","text":"Vakalat vaanginen Dhanalakshmi kitta, landlord mela eviction petition, phone 98411 22307, fee irupadhayiram"}
+{"lang":"ta_en","label":"new_case","text":"Pudhu client Abdul Rahim, divorce file panna sollraru, wife Bangalore la irukkanga, fee 25,000"}
+{"lang":"ta_en","label":"new_case","text":"Fernando kaaga property partition suit, anna thambi kooda, sub court la podanum, first date innum varala"}
+{"lang":"ta_en","label":"new_case","text":"Bail petition for Saravanakumar, 420 case, pudhu matter, first hearing 14th, fee 12,000 nu mudivu pannirukkom"}
+{"lang":"ta_en","label":"new_case","text":"Innaiku sayangalam oru paati vandhaanga, Kamala Devi, magan veetula irundhu thorathitaanga, maintenance case podanum, Tamil dhaan, number 90030 44218, fee 10,000 sonnen, 2,000 advance kuduthaanga, Madurai family court la file pannanum"}
+{"lang":"ta_en","label":"new_case","text":"new case Priyanka Raj vs bank, recovery 3 lakh"}
+{"lang":"ta_en","label":"new_case","text":"new client Jebastin, tenant case, fee edhuvum pesala innum"}
+{"lang":"ta_en","label":"new_case","text":"pudhu case, Mohammed Ismail, municipality mela injunction, advance 3,000 vaangiten"}
+{"lang":"ta_en","label":"new_case","text":"Ayesha Banu 498A defence, in-laws um accused, idhu new case, fee 30,000"}
+{"lang":"ta_en","label":"hearing_update","text":"CC 45/2024 adjourn aayiduchu, 3rd January ku, witness varala"}
+{"lang":"ta_en","label":"hearing_update","text":"PW2 cross examination mudinjuduchu, next date 18 Jan defence evidence ku"}
+{"lang":"ta_en","label":"hearing_update","text":"Clerk ku 2,000 client kondu varanum, next hearing 22nd December"}
+{"lang":"ta_en","label":"hearing_update","text":"Judge leave, so case 9th Feb ku thallipochu"}
+{"lang":"ta_en","label":"hearing_update","text":"Bail petition la order reserve pannitaanga, Friday order"}
+{"lang":"ta_en","label":"hearing_update","text":"Thomas case ku pudhu date Feb 5, second accused ku summons serve aagala"}
+{"lang":"ta_en","label":"hearing_update","text":"Opposite party pudhu vakalat file pannitaanga, Rao advocate vandhaaru, counter ku time kettaaru, next 12th Jan"}
+{"lang":"ta_en","label":"hearing_update","text":"Respondent 5,000 costs kattanum nu order, arguments mudinjuduchu, orders ku vechirukkaanga"}
+{"lang":"ta_en","label":"hearing_update","text":"Innaiku court hall 7 la Deshpande partition suit item 31 la vandhuchu, opposite counsel time kettaaru, naanga konjam object pannom, magistrate last chance nu sollitu 28 ku podaaru, client original sale deed kondu varanum"}
+{"lang":"ta_en","label":"hearing_update","text":"OS 123/2025 dispose aayiduchu, compromise record pannitaanga"}
+{"lang":"ta_en","label":"payment","text":"Karthik kitta irundhu 5,000 GPay la vandhuchu"}
+{"lang":"ta_en","label":"payment","text":"Rahim balance 10,000 cash kuduthutaar, bail case ku"}
+{"lang":"ta_en","label":"payment","text":"Dhanalakshmi 5k PhonePe pannaanga"}
+{"lang":"ta_en","label":"payment","text":"Fernando naalaikku hearing nu indhaiku 3,000 kuduthaar"}
+{"lang":"ta_en","label":"payment","text":"Jebastin adjournment ku appuram appearance fee 1,500 kuduthaanga"}
+{"lang":"ta_en","label":"payment","text":"Saravanakumar 8,000 cheque kuduthaar, fee ku"}
+{"lang":"ta_en","label":"payment","text":"Kamala Devi oda payyan office ku vandhu 4,000 cash kuduthutu poitaaru, idhu second instalment, Kamala Devi peril vaichukko"}
+{"lang":"ta_en","label":"payment","text":"Priyanka 6,000 NEFT pannitaanga"}
+{"lang":"ta_en","label":"payment","text":"Ismail 2,500 UPI"}
+{"lang":"ta_en","label":"payment","text":"Ayesha full fee 20,000 bank transfer pannitaanga, 12th hearing irukku aana idhu fee mattum dhaan"}
+{"lang":"ta_en","label":"question","text":"Naalaikku enna irukku?"}
+{"lang":"ta_en","label":"question","text":"Karthik advance kuduthaara?"}
+{"lang":"ta_en","label":"question","text":"Indha maasam ethana pudhu case eduthen"}
+{"lang":"ta_en","label":"question","text":"Thomas case adjourn aachaa?"}
+{"lang":"ta_en","label":"question","text":"Saravanakumar ku bail kedaikkumaa?"}
+{"lang":"ta_en","label":"question","text":"Deshpande partition case next date eppo"}
+{"lang":"ta_en","label":"question","text":"yaar yaar enakku paisa tharanum"}
+{"lang":"ta_en","label":"question","text":"November la evlo sambadhichen"}
+{"lang":"ta_en","label":"question","text":"Kamala case la counter file pannalaamaa illa wait pannalaamaa?"}
+{"lang":"ta_en","label":"question","text":"Indha week enna work pending irukku"}
+{"lang":"ta_en","label":"other","text":"Ayesha file"}
+{"lang":"ta_en","label":"other","text":"testing testing one two"}
+{"lang":"ta_en","label":"other","text":"cancel pannu"}
+{"lang":"ta_en","label":"other","text":"varra vazhila vegetables vaanganum, ammaakku eight mani ku phone pannanum"}
+{"lang":"ta_en","label":"other","text":"hall 4"}
+{"lang":"ta_en","label":"other","text":"vakalat"}
+{"lang":"ta_en","label":"other","text":"back pogalam"}
+{"lang":"ta_en","label":"other","text":"Fernando case"}
+{"lang":"ta_en","label":"other","text":"next date"}
+{"lang":"ta_en","label":"other","text":"hmm seri yosikkaren, venaam vidu"}

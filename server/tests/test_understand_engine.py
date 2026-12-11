@@ -23,6 +23,7 @@ from lawtion.domain.schemas import (
     InputLanguage,
     Intent,
     Language,
+    PaymentMethod,
     QueryType,
     UnderstandRequest,
     UnderstandResult,
@@ -40,7 +41,7 @@ from lawtion.understand.normalise import (
     find_phones,
     parse_amount,
 )
-from lawtion.understand.route import LABELS, Thresholds, route
+from lawtion.understand.route import LABELS, PAYMENT_ALSO, Thresholds, route
 
 TODAY = date(2026, 12, 10)  # a Thursday
 FIXTURES = sorted((Path(__file__).parents[2] / "fixtures" / "eval").glob("*.yaml"))
@@ -242,8 +243,14 @@ def test_a_trained_model_must_agree_and_clear_the_thresholds() -> None:
     accepted = route(view, model=FakeModel(payment=0.7, other=0.3))
     assert accepted.intent is Intent.payment
     assert accepted.flags
+    # Without a key, a sure model wins over one conflicting rule, and says so on the card.
     disagree = route(view, model=FakeModel(new_case=0.95))
-    assert disagree.intent is Intent.unclear
+    assert disagree.intent is Intent.new_case
+    assert disagree.flags
+    unsure_disagree = route(view, model=FakeModel(new_case=0.7, other=0.3))
+    assert unsure_disagree.intent is Intent.unclear
+    with_ai = route(view, model=FakeModel(new_case=0.95), ai_available=True)
+    assert with_ai.intent is Intent.unclear
     strict = route(view, model=FakeModel(payment=0.7), thresholds=Thresholds(accept_p=0.9))
     assert strict.intent is Intent.unclear
 
@@ -320,29 +327,33 @@ def _payment(**spans: Any) -> str:
 
 
 async def test_ai_spans_are_parsed_by_our_code() -> None:
+    # The rules read the amount and the method here, but not the name (no "from", no "paid").
     fake = FakeLlm(
         _payment(amount_span="2,000", client_name_span="Murugan", method="upi",
                  method_evidence="UPI")
     )  # fmt: skip
     result = await engine.understand(
-        UnderstandRequest(transcript="Murugan paid 2,000 by UPI", today=TODAY),
+        UnderstandRequest(transcript="2,000 came by UPI, it was Murugan", today=TODAY),
         engine.Env(llm=fake, ai_consent=True),
     )
     assert result.payment is not None
     assert result.payment.amount_paise.value == 200_000
     assert result.payment.client_name.value == "Murugan"
-    assert result.payment.method.status is FieldStatus.inferred
+    assert result.payment.method.value is PaymentMethod.upi
 
 
 async def test_words_that_were_not_said_become_ambiguous_not_values() -> None:
-    fake = FakeLlm(_payment(amount_span="5,000", client_name_span="Selvi"))
+    spans = {"amount_span": "5,000", "client_name_span": "Selvi"}
+    fake = FakeLlm(json.dumps({"intent": "payment", "confidence": "high", "payment": spans}))
     result = await engine.understand(
-        UnderstandRequest(transcript="Murugan paid 2,000 by UPI", today=TODAY),
+        UnderstandRequest(transcript="Murugan paid by UPI", today=TODAY),
         engine.Env(llm=fake, ai_consent=True),
     )
     assert result.payment is not None
-    for field in (result.payment.amount_paise, result.payment.client_name):
-        assert (field.value, field.status) == (None, FieldStatus.ambiguous)
+    amount = result.payment.amount_paise
+    assert (amount.value, amount.status) == (None, FieldStatus.ambiguous)
+    # The rules heard Murugan; the AI's "Selvi" was never said, so it changes nothing.
+    assert result.payment.client_name.value == "Murugan"
 
 
 async def test_no_consent_means_no_ai_call() -> None:
@@ -383,7 +394,8 @@ async def test_the_ai_cannot_overrule_conflicting_rules_with_a_third_intent() ->
 
 async def test_an_ai_failure_keeps_the_rules_result() -> None:
     env = engine.Env(llm=FakeLlm(ProviderError("down")), ai_consent=True)
-    req = UnderstandRequest(transcript="Murugan paid 2,000", today=TODAY)
+    # The rules read the amount but no name, so the AI is asked (and fails).
+    req = UnderstandRequest(transcript="2,000 came by UPI, it was Murugan", today=TODAY)
     first = await engine.first_pass(req, env)
     assert first.result.ai_pending
     assert first.refine is not None
@@ -518,8 +530,8 @@ def voiced(
 
     async def fake_relay(_incoming: object, send: Any, **_: Any) -> str:
         await send({"type": "partial", "text": "Murugan paid"})
-        await send({"type": "final", "text": "Murugan paid 2,000 by UPI"})
-        return "Murugan paid 2,000 by UPI"
+        await send({"type": "final", "text": "2,000 came by UPI, it was Murugan"})
+        return "2,000 came by UPI, it was Murugan"
 
     monkeypatch.setattr("lawtion.api.stt.relay", fake_relay)
     keyed = settings.model_copy(
@@ -553,14 +565,28 @@ def test_socket_sends_understood_after_final(voiced: TestClient, lang: str) -> N
 def test_socket_sends_patch_when_the_ai_changes_fields(
     voiced: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    use_llm(monkeypatch, FakeLlm(_payment(amount_span="2,000")))
+    use_llm(monkeypatch, FakeLlm(_payment(client_name_span="Murugan")))
     events = _events(voiced, "en")
     assert [e["type"] for e in events] == ["partial", "final", "understood", "patch"]
     assert events[2]["result"]["ai_pending"] is True
-    assert events[3]["changed"]["amount_paise"]["value"] == 200_000
+    assert events[3]["changed"]["client_name"]["value"] == "Murugan"
     assert events[3]["result"]["ai_pending"] is False
 
 
 @pytest.mark.parametrize("lang", ["en-IN", "ta-IN", "codemix"])
 def test_the_old_language_values_get_transcripts_only(voiced: TestClient, lang: str) -> None:
     assert [e["type"] for e in _events(voiced, lang)] == ["partial", "final"]
+
+
+def test_a_sure_model_never_overrules_a_court_duty() -> None:
+    """ "Directed to pay" is a hearing duty, not money received (D50 rules outrank money)."""
+    view = analysis_view("client directed to pay 2,000 to the clerk by Friday")
+    routed = route(view, model=FakeModel(payment=0.95))
+    assert routed.intent is not Intent.payment
+
+
+def test_payment_also_is_only_on_an_update_card() -> None:
+    view = analysis_view("Murugan paid 2,000")
+    routed = route(view, model=FakeModel(new_case=0.95))
+    assert routed.intent is Intent.new_case
+    assert PAYMENT_ALSO not in routed.flags

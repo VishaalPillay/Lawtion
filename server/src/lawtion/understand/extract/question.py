@@ -80,7 +80,16 @@ _TYPES: list[tuple[QueryType, re.Pattern[str]]] = [
             r"(?:argue|say|plead|file|claim)|(?:what|how)\s+(?:to|do\s+i)\s+(?:argue|plead|win)|"
             r"will\s+(?:i|we|he|she|they|my\s+client|the\s+court|the\s+judge)\b[^.?]*\b(?:win|lose|"
             r"get|grant|allow|dismiss|convict|acquit)\w*|chances?|strategy|advi[cs]e|"
-            r"do\s+you\s+think|likely|predict)\b",
+            r"do\s+you\s+think|likely|predict)\b"
+            # The same ideas in Hindi and Tamil, in the Latin view and as typed: advice,
+            # strategy, chances, "is it worth it", "what do you think", will we win / lose.
+            # Not Tamil "vaayppu" (a court gives a "last chance") or a past "we won".
+            r"|\b(?:salaah|salah|sujhaa?v|rananii?ti|ranneeti|sa[nm]bhaa?vanaa?|ummii?d|umee?d"
+            r"|ph?aa?(?:ya|i)daa?|fayda|kyaa?\s+lag(?:a)?taa?\s+hai|(?:jii?t|jeet|haa?r)(?:enge|egaa?"
+            r"|egii?|oge|ne\s+kii?\s+(?:umm?ii?d|umee?d|sanbhaavanaa|chance))"
+            r"|aa?losanai|yosanai|viyuukam|(?:jey|jay|jei)(?:ikk|ipp)(?:umaa|omaa|alaamaa|a\s+mudiyumaa)"
+            r"|(?:tor|thor|tot|thot)(?:pomaa|ppomaa|turuvomaa|thuruvomaa)"
+            r"|n[ie]naikk?(?:ir|r)(?:iingka|eenga|iinga|iyaa))\b",
             _I,
         ),
     ),
@@ -146,6 +155,10 @@ def _day(view: AnalysisView, today: date) -> Extracted[date]:
     if found := find_dates(view.original, today) or find_dates(view.latin, today):
         cand = found[0]
         status = FieldStatus.inferred if cand.inferred else FieldStatus.ok
+        if cand.clash:  # "Monday or Tuesday?": answered for the first, flagged
+            return Extracted(
+                value=cand.value, status=FieldStatus.ambiguous, evidence=cand.text, note=cand.clash
+            )
         return Extracted(value=cand.value, status=status, evidence=cand.text)
     return Extracted(value=today, status=FieldStatus.inferred, note="No day said: today.")
 

@@ -250,7 +250,9 @@ def phone_field(view: AnalysisView, span: str | None) -> Extracted[str]:
 def date_field(view: AnalysisView, span: str | None, today: date) -> Extracted[date]:
     found = parse_date(span, today) if span else None
     field = _parsed(view, span, found.value if found else None)
-    if found and field.value and found.inferred:
+    if found and field.value and found.clash:  # two dates offered: the lawyer picks
+        field.status, field.note = FieldStatus.ambiguous, " ".join(found.notes) or None
+    elif found and field.value and found.inferred:
         field.status, field.note = FieldStatus.inferred, " ".join(found.notes) or None
     return field
 
