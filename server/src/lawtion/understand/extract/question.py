@@ -146,6 +146,10 @@ def _day(view: AnalysisView, today: date) -> Extracted[date]:
     if found := find_dates(view.original, today) or find_dates(view.latin, today):
         cand = found[0]
         status = FieldStatus.inferred if cand.inferred else FieldStatus.ok
+        if cand.clash:  # "Monday or Tuesday?": answered for the first, flagged
+            return Extracted(
+                value=cand.value, status=FieldStatus.ambiguous, evidence=cand.text, note=cand.clash
+            )
         return Extracted(value=cand.value, status=status, evidence=cand.text)
     return Extracted(value=today, status=FieldStatus.inferred, note="No day said: today.")
 

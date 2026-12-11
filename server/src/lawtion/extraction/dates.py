@@ -40,7 +40,12 @@ class DateCandidate:
     kind: str  # absolute | day_only | next_month | weekday | duration | tomorrow
     notes: list[str] = field(default_factory=list)
     score: int = 0
-    clash: str | None = None  # said with a weekday that doesn't fall on it
+    clash: str | None = None  # two dates offered, a correction, or a weekday that doesn't fit
+    alternatives: tuple[date, ...] = ()  # the other date the words can mean, when clashing
+
+    def names(self, value: date) -> bool:
+        """Is `value` a date these words say (the reading, or an alternative offered)?"""
+        return value == self.value or value in self.alternatives
 
     @property
     def inferred(self) -> bool:
@@ -74,9 +79,23 @@ _YEAR = r"(?:,?\s*(?P<year>(?:19|20)\d{2})(?!\d))?"
 _WD = _alt(list(WEEKDAYS))
 _NUM = rf"(?:\d{{1,2}}|{_alt(list(NUMBER_WORDS))})"
 _L = r"(?<![\w])"  # left word edge that also works next to Tamil/Devanagari
+_RS = r"(?![\w\u0900-\u097F\u0B80-\u0BFF])"  # right edge: also not before a vowel sign
 _R = r"(?![\w])"
 
 _FLAGS = re.IGNORECASE
+# What an ordinal counts when it isn't a day: "3rd week", "2nd accused".
+_COUNTED = (
+    r"(?:weeks?|accused|respondents?|petitioners?|defendants?|plaintiffs?|witness(?:es)?|time"
+    r"|floor|items?|half|quarter|appeal|hall|court)(?![\w])"
+)
+# The word before "N ko" when N counts people or things: "accused 2 ko", "धारा 12 को".
+_COUNTED_BEFORE = re.compile(
+    r"(?<![\w])(?:accused|aaropii?|aropi|आरोपी|witness|gavaa?h|गवाह|pw|dw|cw|section|sec|dhaa?raa?"
+    r"|धारा|item|number|no|nambar|nanbar|नंबर|petitioner|respondent|defendant|plaintiff|a"
+    r"|exhibit|ex|hall|court|kort|कोर्ट|room|class|ward|plot|flat|house|row|rule|order|article"
+    r"|para|point|page|serial|sr|baje|बजे|ghante|log|logon|लोगों)[\s.:#-]*$",
+    re.IGNORECASE,
+)
 PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     (
         "numeric_dmy",
@@ -155,7 +174,7 @@ PATTERNS: list[tuple[str, re.Pattern[str]]] = [
         "day_only",
         re.compile(
             rf"(?<![\w])(?:(?P<dnum>\d{{1,2}})\s*(?:aam|m|ஆம்|ம்)?|(?P<dnw>{_DAY_WORD}))\s*"
-            rf"{_DATE_WORD}(?:க்கு|kku|ku|ko|को)?(?![\w])",
+            rf"{_DATE_WORD}(?:க்கு|kku|ku|ko|को)?{_RS}",
             _FLAGS,
         ),
     ),
@@ -172,9 +191,10 @@ PATTERNS: list[tuple[str, re.Pattern[str]]] = [
         ),
     ),
     (
-        # Hindi "23 को", "ab 31 ko": on the 23rd. Not "11 baje".
-        "day_only",
-        re.compile(r"(?<![\w.,/])(?P<dnum>\d{1,2})\s*(?:ko|को)(?![\w])", _FLAGS),
+        # Hindi "23 को", "ab 31 ko": on the 23rd. Not "11 baje", nor "accused 2 ko" (see
+        # `_COUNTED_BEFORE`).
+        "day_ko",
+        re.compile(rf"(?<![\w.,/])(?P<dnum>\d{{1,2}})\s*(?:ko|को){_RS}", _FLAGS),
     ),
     (
         # "to the 22nd", "on 5th", "next date 6th": a day with no month.
@@ -184,6 +204,7 @@ PATTERNS: list[tuple[str, re.Pattern[str]]] = [
             r"(?<![\w])(?:to|on|till|for|next\s+date(?:\s+is)?)\s+(?:the\s+)?(?P<dnum>\d{1,2})\s*(?:st|nd|rd|th)(?![\w])"
             r"(?!\s+(?:petitioner|respondent|defendant|plaintiff|witness|accused|floor|hall|"
             r"court|time|item|row|appeal|application|week|weeks|half|quarter))"
+            rf"(?!\s+(?:or|and|ya)\s+(?:the\s+)?\d{{1,2}}\s*(?:st|nd|rd|th)?\s+{_COUNTED})"
             rf"(?!\s*(?:of\s+)?{_MONTH_ANY}(?![\w]))",
             _FLAGS,
         ),
@@ -195,8 +216,9 @@ PATTERNS: list[tuple[str, re.Pattern[str]]] = [
         "day_only",
         re.compile(
             r"(?<![\w])(?<!the\s)(?P<dnum>\d{1,2})\s*(?:st|nd|rd|th)"
-            r"(?=\s*(?:$|[,.;!?)]|(?:ku|kku|ikku|ukku|ko|ki|ke|tak|la|varai|and|then|so|ok|okay"
-            r"|aa|nu|anu|or|ya)(?![\w])))",
+            r"(?=\s*(?:$|[,.;!?)]|(?:ku|kku|ikku|ukku|ko|ki|ke|tak|la|varai|then|so|ok|okay"
+            r"|aa|nu|anu)(?![\w])|(?:or|ya)\s+(?:the\s+)?\d{1,2}\s*(?:st|nd|rd|th)?(?![\w])"
+            rf"(?!\s+{_COUNTED})))",
             _FLAGS,
         ),
     ),
@@ -377,6 +399,7 @@ def _one_date(found: list[DateCandidate], text: str) -> list[DateCandidate]:
                 list(day.notes),
             )  # fmt: skip
             if day.value.weekday() != said.value.weekday():
+                merged.alternatives = (said.value,)
                 merged.clash = (
                     f"{day.value:%d %b %Y} is a {day.value:%A}, but {said.value:%A} was said."
                 )
@@ -388,6 +411,7 @@ def _one_date(found: list[DateCandidate], text: str) -> list[DateCandidate]:
             fixed = DateCandidate(
                 b.value, a.start, b.end, text[a.start : b.end], b.year_spoken, b.kind, list(b.notes)
             )  # fmt: skip
+            fixed.alternatives = (a.value,)
             fixed.clash = (
                 f"Corrected while speaking: {a.value:%a %d %b %Y}, then {b.value:%a %d %b %Y}."
             )
@@ -399,6 +423,7 @@ def _one_date(found: list[DateCandidate], text: str) -> list[DateCandidate]:
             either = DateCandidate(
                 a.value, a.start, b.end, text[a.start : b.end], a.year_spoken, a.kind, list(a.notes)
             )  # fmt: skip
+            either.alternatives = (b.value,)
             either.clash = f"Two dates said: {a.value:%a %d %b %Y} or {b.value:%a %d %b %Y}."
             either.notes.append(either.clash)
             out.append(either)
@@ -417,7 +442,11 @@ def find_dates(text: str, today: date) -> list[DateCandidate]:
         for m in pat.finditer(text):
             if any(m.start() < e and s < m.end() for s, e in taken):
                 continue
-            cand = _resolve(kind, m, today)
+            if kind == "day_ko" and _COUNTED_BEFORE.search(
+                text[max(0, m.start() - 24) : m.start()]
+            ):
+                continue
+            cand = _resolve("day_only" if kind == "day_ko" else kind, m, today)
             if cand is None:
                 continue
             taken.append((m.start(), m.end()))

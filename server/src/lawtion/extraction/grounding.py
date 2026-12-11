@@ -31,7 +31,7 @@ def evidence_in(evidence: str | None, transcript: str) -> bool:
 def date_supported(value: date, evidence: str | None, transcript: str, today: date) -> bool:
     """The date must be one our own grammar can read out of the evidence (or transcript)."""
     for text in (evidence or "", transcript):
-        if any(c.value == value for c in find_dates(text, today)):
+        if any(c.names(value) for c in find_dates(text, today)):
             return True
     return False
 

@@ -231,3 +231,43 @@ def test_a_date_corrected_while_speaking_is_the_later_one_flagged() -> None:
     assert field.value == date(2027, 1, 15)
     assert field.status is FieldStatus.ambiguous
     assert any("Corrected while speaking" in f for f in flags)
+
+
+# --- From the code review of the 2026-12-11 changes ------------------------------------
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "accused 2 ko bail mila",  # a person, not the 2nd
+        "धारा 12 को हटाया",  # a section
+        "A 2 ko bail mila",
+        "जज ने दो तारीखें दीं",  # "two dates", not the 2nd
+        "Adjourned to 2nd or 3rd week of January",
+        "1st and 2nd accused absent",
+    ],
+)
+def test_counts_are_not_days(text: str) -> None:
+    assert find_dates(text, TODAY) == []
+
+
+def test_two_dates_offered_stay_ambiguous_from_the_ai_too() -> None:
+    from lawtion.domain.schemas import FieldStatus
+    from lawtion.extraction.grounding import date_supported
+    from lawtion.understand.llm import date_field
+
+    view = analysis_view("agli date Monday ya Tuesday")
+    field = date_field(view, "Monday ya Tuesday", TODAY)
+    assert field.status is FieldStatus.ambiguous  # the AI's span offers two dates
+    # Either date the lawyer offered is grounded in what was said
+    for day in (date(2026, 12, 14), date(2026, 12, 15)):
+        assert date_supported(day, "Monday ya Tuesday", view.original, TODAY)
+
+
+def test_a_voice_correction_with_two_dates_is_ambiguous() -> None:
+    from lawtion.corrections.grammar import _set_date
+    from lawtion.domain.schemas import FieldStatus, HearingDraft
+
+    draft = HearingDraft(transcript="x", hearing_date=TODAY)
+    assert _set_date(draft, "change the next date to Monday or Tuesday", TODAY)
+    assert draft.next_date.status is FieldStatus.ambiguous
