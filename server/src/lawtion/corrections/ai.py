@@ -69,14 +69,18 @@ def _describe(draft: HearingDraft) -> str:
 def _apply(draft: HearingDraft, patch: AiPatch, utterance: str, today: date) -> list[str]:
     said = utterance.strip()
     if patch.field == "next_date" and patch.next_date:
-        spoken = [c for c in find_dates(utterance, today) if c.value == patch.next_date]
+        spoken = [c for c in find_dates(utterance, today) if c.names(patch.next_date)]
         if not spoken:
             return []  # the model's date isn't one the lawyer said: refuse it
+        clash = spoken[0].clash  # "Monday or Tuesday": the lawyer picks, not the model
+        status = FieldStatus.inferred if spoken[0].inferred else FieldStatus.ok
         draft.next_date = Extracted(
             value=patch.next_date,
-            status=FieldStatus.inferred if spoken[0].inferred else FieldStatus.ok,
+            status=FieldStatus.ambiguous if clash else status,
             evidence=said,
-            note="Changed by voice (AI-understood).",
+            note=f"Changed by voice (AI-understood). {clash}"
+            if clash
+            else ("Changed by voice (AI-understood)."),
         )
         return ["next_date"]
     if patch.field == "outcome" and patch.outcome:

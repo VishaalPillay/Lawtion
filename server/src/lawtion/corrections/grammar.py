@@ -78,9 +78,10 @@ def _set_date(draft: HearingDraft, utterance: str, today: date) -> bool:
     if not cands or not _DATE_INTENT.search(utterance):
         return False
     pick = cands[-1]  # "not the 14th, the 15th" -> the last date said is the new one
+    status = FieldStatus.inferred if pick.inferred else FieldStatus.ok
     draft.next_date = Extracted(
         value=pick.value,
-        status=FieldStatus.inferred if pick.inferred else FieldStatus.ok,
+        status=FieldStatus.ambiguous if pick.clash else status,
         evidence=utterance.strip(),
         note=" ".join(pick.notes) or "Changed by the lawyer.",
     )

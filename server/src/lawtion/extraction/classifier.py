@@ -21,14 +21,14 @@ from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
-from lawtion.extraction.lexicon import MONTHS, WEEKDAYS
+from lawtion.extraction.lexicon import MODEL_MONTHS, MODEL_WEEKDAYS
 
 MODELS_DIR = Path(__file__).parent / "models"
 
 _MONTH_RE = re.compile(
-    rf"\b(?:{'|'.join(sorted(map(re.escape, MONTHS), key=len, reverse=True))})\b"
+    rf"\b(?:{'|'.join(sorted(map(re.escape, MODEL_MONTHS), key=len, reverse=True))})\b"
 )
-_WDAY_RE = re.compile(rf"\b(?:{'|'.join(WEEKDAYS)})\b")
+_WDAY_RE = re.compile(rf"\b(?:{'|'.join(MODEL_WEEKDAYS)})\b")
 _TOKEN = re.compile(r"[^\W\d_]+|\d+", re.UNICODE)
 # Placeholders the tokenizer keeps whole: dates say nothing about the outcome or owner.
 MONTH, WDAY, NUM = "xmonthx", "xwdayx", "xnumx"
