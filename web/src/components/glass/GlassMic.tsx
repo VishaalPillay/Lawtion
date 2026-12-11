@@ -15,6 +15,13 @@ export interface GlassControls {
   straighten: number;
   /** Voice level 0..1. Brightens the rim light while listening. */
   level: number;
+  /**
+   * Turn on the stand, in radians, on top of the sway. The mic looks the same every half
+   * turn (Math.PI), so it can come to rest at any multiple of that.
+   */
+  spin?: number;
+  /** True while the stage is fully covered (the docket slid over it): skip drawing frames. */
+  paused?: boolean;
 }
 
 /** Paints the scene the glass refracts, in CSS pixels. Called on mount, resize and font load. */
@@ -149,7 +156,7 @@ export function GlassMic({
       ctx3d.uniform2f(u.P, cur.x * 0.1 * (w / h) * loose, c.lift + cur.y * 0.04 * loose);
       ctx3d.uniform2f(
         u.A,
-        (Math.sin(t * 0.5) * 0.55 + cur.x * 0.8) * loose,
+        (Math.sin(t * 0.5) * 0.55 + cur.x * 0.8) * loose + (c.spin ?? 0),
         (0.12 + Math.sin(t * 0.37) * 0.06 - cur.y * 0.3) * loose,
       );
       ctx3d.uniform1f(u.Rr, roundness);
@@ -185,7 +192,7 @@ export function GlassMic({
     };
 
     const loop = (now: number) => {
-      draw(now);
+      if (!controls.current.paused) draw(now);
       raf = requestAnimationFrame(loop);
     };
     const start = () => {
