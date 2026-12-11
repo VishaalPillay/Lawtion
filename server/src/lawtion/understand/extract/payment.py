@@ -57,10 +57,11 @@ _METHODS: dict[PaymentMethod, re.Pattern[str]] = {
     ),
     # Not English "check" (a verb far more often than a cheque).
     PaymentMethod.cheque: re.compile(r"\b(?:cheques?|chq|chek|sek|kaasolai\w*)\b"),
-    PaymentMethod.bank: re.compile(
-        r"\b(?:neft|imps|rtgs|bank|baink|bainka|pengk|vangki\w*|bank account|account)\b"
-    ),
+    PaymentMethod.bank: re.compile(r"\b(?:neft|imps|rtgs|bank|baink|bainka|pengk|vangki\w*)\b"),
 }
+# "Came into my account" says where the money landed, not how it was sent: bank transfer only
+# when no other way was said ("GPay pannina 3000 akkavuntla vandhuduchu" is UPI).
+_ACCOUNT = re.compile(r"\b(?:account|akkavunt\w*|akkaunt\w*)\b")
 
 
 def _method(view: AnalysisView) -> Extracted[PaymentMethod]:
@@ -68,6 +69,8 @@ def _method(view: AnalysisView) -> Extracted[PaymentMethod]:
     said = {
         method: m for method, pattern in _METHODS.items() if (m := pattern.search(text)) is not None
     }
+    if not said and (m := _ACCOUNT.search(text)):
+        said[PaymentMethod.bank] = m
     if not said:
         return Extracted()
     if len(said) > 1:
@@ -143,8 +146,13 @@ def _day(view: AnalysisView, today: date) -> Extracted[date]:
 
 
 def _is_name_word(word: str) -> bool:
-    """A name word that isn't also a way of paying ("by UPI", "Google Pay")."""
-    return _plain_name_word(word) and not any(p.search(clean(word)) for p in _METHODS.values())
+    """A name word that isn't a way of paying ("by UPI", "Google Pay") or an account."""
+    bare = clean(word)
+    return (
+        _plain_name_word(word)
+        and not any(p.search(bare) for p in _METHODS.values())
+        and not _ACCOUNT.search(bare)
+    )
 
 
 # The client is before these: "X paid", "X ne", "X se" (when it isn't "UPI se").
@@ -158,6 +166,10 @@ _FILLERS = set(
     uh matlab basically actually toh to wo woh ye yeh dekho achha accha acha appuram ippo
     bhai arey arre
     """.split()  # noqa: SIM905
+)
+# A day opening the line is passed over too: "நேத்து மல்லிகா பத்தாயிரம் அனுப்பினாங்க".
+_DAY_WORD = re.compile(
+    r"yesterday|nettu|nethu|netthu|nerru|netru|nerthu|today|aaj|innaikku|inniki|innikku|inru|indru"
 )
 _NAME_AFTER = re.compile(r"^(?:from|by)$")
 # Between a name and its "se"/"ne": "Gaurav ki taraf se", "Kamal ke bhai ne".
@@ -212,7 +224,9 @@ def _client(view: AnalysisView) -> Extracted[str]:
     #    Fillers before it are skipped ("ஆமா அஸ்வின் ..."), and so is an opening sentence
     #    of payment words alone ("Fee received. Meena. 45,000."); at most two name words.
     start = 0
-    while start < len(words) - 1 and clean(words[start]) in _FILLERS:
+    while start < len(words) - 1 and (
+        clean(words[start]) in _FILLERS or _DAY_WORD.fullmatch(clean(words[start]))
+    ):
         start += 1
     opening = next((i for i, w in enumerate(words) if w.endswith(".")), None)
     if (
