@@ -19,6 +19,7 @@ from dataclasses import dataclass, field
 from datetime import date, timedelta
 
 from lawtion.extraction.lexicon import (
+    DAY_WORDS,
     MONTHS,
     NEGATIONS,
     NEXT_DATE_CUES,
@@ -59,11 +60,14 @@ def _alt(words: list[str]) -> str:
 _MONTH = rf"(?P<month>{_alt(list(MONTHS))})\.?"
 _ORD = _alt(list(ORDINALS))
 # Day suffixes: English st/nd/rd/th; Tamil -aam ("14ஆம்", "14aam") and "to" (-kku: "ஜனவரி
-# 8க்கு"). Not "am": "10am" is a time.
+# 8க்கு"). Not "am": "10am" is a time. Hindi and Tamil day words ("चौदह", "பதினைந்தாம்")
+# count only inside a pattern that also has a month or a date word.
+_DAY_WORD = _alt(list(DAY_WORDS))
 _DAY = (
     rf"(?:(?P<dnum>\d{{1,2}})(?!\d)(?:\s*(?:st|nd|rd|th)|aam|ஆம்|ம்)?(?:க்கு|kku|ku)?"
-    rf"|(?P<dword>{_ORD}))"
+    rf"|(?P<dword>{_ORD})|(?P<dnw>{_DAY_WORD})(?:க்கு|kku|ku)?)"
 )
+_DATE_WORD = r"(?:taariikh|taareekh|tareekh|tarikh|tarik|तारीख़|तारीख|teti|tethi|thethi|தேதி)"
 _YEAR = r"(?:,?\s*(?P<year>(?:19|20)\d{2})(?!\d))?"
 _WD = _alt(list(WEEKDAYS))
 _NUM = rf"(?:\d{{1,2}}|{_alt(list(NUMBER_WORDS))})"
@@ -92,7 +96,8 @@ PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     (
         "day_month",
         re.compile(
-            rf"{_L}(?:the\s+)?{_DAY}\s*(?:day\s+)?(?:of\s+)?(?:the\s+month\s+of\s+)?{_MONTH}{_R}{_YEAR}",
+            rf"{_L}(?:the\s+)?{_DAY}\s*(?:day\s+|{_DATE_WORD}\s+)?(?:of\s+)?(?:the\s+month\s+of\s+)?"
+            rf"{_MONTH}{_R}{_YEAR}",
             _FLAGS,
         ),
     ),
@@ -135,13 +140,31 @@ PATTERNS: list[tuple[str, re.Pattern[str]]] = [
         ),
     ),
     (
-        # "14 तारीख", "14ஆம் தேதி", "14 tareekh": a day with no month, said as a date.
+        # "14 तारीख", "14ஆம் தேதி", "14 tareekh", "चौदह तारीख", "பதினைந்தாம் தேதி": a day
+        # with no month, said as a date.
         "day_only",
         re.compile(
-            r"(?<![\w])(?P<dnum>\d{1,2})\s*(?:aam|m|ஆம்|ம்)?\s*"
-            r"(?:taariikh|tareekh|tarikh|tarik|तारीख|teti|tethi|தேதி)(?:க்கு|kku|ku|ko)?(?![\w])",
+            rf"(?<![\w])(?:(?P<dnum>\d{{1,2}})\s*(?:aam|m|ஆம்|ம்)?|(?P<dnw>{_DAY_WORD}))\s*"
+            rf"{_DATE_WORD}(?:க்கு|kku|ku|ko|को)?(?![\w])",
             _FLAGS,
         ),
+    ),
+    (
+        # "det 25", "teti 12", "agli date 10 hai", "तारीख 19": a date word, then the day.
+        # Not "date 10 days" or "date 11 baje".
+        "day_only",
+        re.compile(
+            rf"(?<![\w])(?:{_DATE_WORD}|date|det|डेट|டேட்)\s*(?::|-)?\s*(?P<dnum>\d{{1,2}})"
+            r"(?:\s*(?:st|nd|rd|th))?(?![\d\w./:])(?!\s+\d)"
+            r"(?!\s*(?:days?|din|weeks?|hafte|haftaa?|months?|mahine|vaaram|maasam|baje|mani"
+            r"|o'?clock|am|pm|minutes?|hours?|ghante|saal|years?|%|lakhs?|thousand|hazaa?r)(?![\w]))",
+            _FLAGS,
+        ),
+    ),
+    (
+        # Hindi "23 को", "ab 31 ko": on the 23rd. Not "11 baje".
+        "day_only",
+        re.compile(r"(?<![\w.,/])(?P<dnum>\d{1,2})\s*(?:ko|को)(?![\w])", _FLAGS),
     ),
     (
         # "to the 22nd", "on 5th", "next date 6th": a day with no month.
@@ -151,6 +174,18 @@ PATTERNS: list[tuple[str, re.Pattern[str]]] = [
             r"(?<![\w])(?:to|on|till|for|next\s+date(?:\s+is)?)\s+(?:the\s+)?(?P<dnum>\d{1,2})\s*(?:st|nd|rd|th)(?![\w])"
             r"(?!\s+(?:petitioner|respondent|defendant|plaintiff|witness|accused|floor|hall|"
             r"court|time|item|row|appeal|application))",
+            _FLAGS,
+        ),
+    ),
+    (
+        # A bare "adjourn 16th", "hearing 11 th", "judgment 31st" at the end of a clause, as
+        # Tanglish and Hinglish updates say it. Only before the end, a comma or a joining
+        # word, so "the 2nd petitioner" and "3rd week" stay unread.
+        "day_only",
+        re.compile(
+            r"(?<![\w])(?<!the\s)(?P<dnum>\d{1,2})\s*(?:st|nd|rd|th)"
+            r"(?=\s*(?:$|[,.;!?)]|(?:ku|kku|ikku|ukku|ko|ki|ke|tak|la|varai|and|then|so|ok|okay"
+            r"|aa|nu|anu)(?![\w])))",
             _FLAGS,
         ),
     ),
@@ -175,6 +210,8 @@ _TASK_MODAL = re.compile(
 def _day(m: re.Match[str]) -> int | None:
     if m.groupdict().get("dnum"):
         return int(m.group("dnum"))
+    if nw := m.groupdict().get("dnw"):
+        return DAY_WORDS.get(nw.lower())
     word = m.groupdict().get("dword")
     return ORDINALS.get(word.lower().replace("  ", " ")) if word else None
 
@@ -233,7 +270,9 @@ def _resolve(kind: str, m: re.Match[str], today: date) -> DateCandidate | None:
         value = _safe(nm.year, nm.month, d) if d else None
         notes.append("Read as the next calendar month.")
     elif kind == "day_only":
-        d = int(m.group("dnum"))
+        d = _day(m)
+        if d is None or not 1 <= d <= 31:
+            return None
         for months_ahead in (0, 1):
             base = _add_months(today.replace(day=1), months_ahead)
             cand = _safe(base.year, base.month, d)

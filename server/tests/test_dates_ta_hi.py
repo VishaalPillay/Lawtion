@@ -81,3 +81,60 @@ def test_the_models_read_only_the_words_they_were_trained_with() -> None:
 
     assert not any(f.startswith("w:xmonthx") for f in features("janavari 8kku"))
     assert any(f.startswith("w:xmonthx") for f in features("january 8"))
+
+
+@pytest.mark.parametrize(
+    ("text", "value"),
+    [
+        # Day numbers as words, next to a month or a date word
+        ("अगली तारीख चौदह जनवरी", date(2027, 1, 14)),
+        ("naii taariikh athaarah maarcha", date(2027, 3, 18)),
+        ("det 21 maarcha।", date(2027, 3, 21)),
+        ("अगली सुनवाई चार तारीख", date(2027, 1, 4)),
+        ("aadesh ke lie ikkiis taariikh", date(2026, 12, 21)),
+        ("அடுத்த தேதி பதினைந்தாம் தேதி ஜனவரி", date(2027, 1, 15)),
+        ("புது தேதி மார்ச் ஆறு", date(2027, 3, 6)),
+        ("ஒத்தி வச்சாங்க இருபத்தெட்டாம் தேதிக்கு", date(2026, 12, 28)),
+        ("இருபத்தி நாலாம் தேதி கேஸ்", date(2026, 12, 24)),
+        ("irupatti naalaam teti", date(2026, 12, 24)),
+        # A date word, then the day
+        ("ekatarafaa sunavaaii kii det 25", date(2026, 12, 25)),
+        ("அடுத்த தடவை, தேதி 12", date(2026, 12, 12)),
+        ("client ko batana hai ki agli date 10 hai", date(2027, 1, 10)),
+        # Hindi "on the Nth"
+        ("aaj Govind ka matter nahi chala, 22 ko", date(2026, 12, 22)),
+        ("रोशन लाल का मामला अब 5 को", date(2027, 1, 5)),
+        # A bare ordinal at the end of a clause
+        ("Thomas case adjourn 16th", date(2026, 12, 16)),
+        ("summons serve aagala, hearing 11 th", date(2026, 12, 11)),
+        ("defence evidence ku 5th, client ku sollanum", date(2027, 1, 5)),
+    ],
+)
+def test_reads_days_said_as_words_and_bare_days(text: str, value: date) -> None:
+    for view in (text, analysis_view(text).latin):
+        assert [c.value for c in find_dates(view, TODAY)] == [value], view
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "ek tareekh mili",  # "a date", not the 1st
+        "पहली तारीख पर आना",  # the first hearing, or the 1st?
+        "stay 4 vaaram",  # how long a stay lasts is not the next date
+        "chaar hafte mein jama karna",
+        "date 10 days baad",
+        "next date 11 baje",
+        "the 2nd petitioner absent",
+        "3rd week January la",
+        "1st respondent ku notice",
+        "11 baje aana hai",
+        "first date 26 12 2026",  # a spaced date is not the 26th of this month
+    ],
+)
+def test_lookalikes_are_not_a_day(text: str) -> None:
+    for view in (text, analysis_view(text).latin):
+        assert all(c.kind != "day_only" for c in find_dates(view, TODAY)), view
+
+
+def test_a_weekday_and_its_day_are_one_date() -> None:
+    assert [c.kind for c in find_dates("Tasks due Tuesday the 5th", TODAY)] == ["weekday"]

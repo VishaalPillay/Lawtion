@@ -40,7 +40,14 @@ MONTHS |= {
     "julai": 7, "aakast": 8, "agast": 8, "aagast": 8, "septampar": 9, "sitanbar": 9,
     "sitambar": 9, "aktopar": 10, "aktuubar": 10, "aktubar": 10, "navampar": 11,
     "navanbar": 11, "navambar": 11, "tisampar": 12, "disanbar": 12, "disambar": 12,
+    "ஃபெப்ரவரி": 2, "hpepravari": 2, "pepravari": 2,
 }  # fmt: skip
+# Before a "।" the Latin view keeps the final vowel ("21 maarcha", "28 disanbara").
+MONTHS |= {
+    w + "a": m
+    for w, m in list(MONTHS.items())
+    if w.isascii() and w not in MODEL_MONTHS and w[-1] not in "aeiou"  # not English names
+}
 
 # Full names only: "sat", "sun", "mon" are ordinary words too often.
 # Tamil weekdays count only with kizhamai ("day"): each bare name is also an everyday word
@@ -93,6 +100,77 @@ NUMBER_WORDS.update(
     {"a": 1, "an": 1, "ten": 10, "eleven": 11, "twelve": 12, "fifteen": 15, "twenty": 20,
      "couple of": 2, "few": 3}
 )  # fmt: skip
+
+# --- Day numbers said as words, in Hindi and Tamil ----------------------------------------
+# Read only next to a month name or a date word ("चौदह जनवरी", "athaarah maarch",
+# "பதினைந்தாம் தேதி", "மார்ச் ஆறு"), never alone. Script, its Latin view (what
+# `analysis_view` writes) and common typed spellings. Left out on purpose, because each also
+# means something else next to a date word: "ek / एक tareekh" (a date), "पहली तारीख" and
+# "முதல் தேதி" (the first hearing, or the 1st?), Tamil cardinal "one" ("something"), and
+# English-looking "do" (दो in script is read).
+_HI_DAY_WORDS: dict[int, list[str]] = {
+    2: ["दो"], 3: ["तीन", "tiin", "teen"], 4: ["चार", "chaar", "char"],
+    5: ["पांच", "पाँच", "paanch", "panch"], 6: ["छह", "छः", "chhah", "chhe", "chah"],
+    7: ["सात", "saat"], 8: ["आठ", "aath", "aat"], 9: ["नौ", "nau"], 10: ["दस", "das"],
+    11: ["ग्यारह", "gyaarah", "gyarah", "gyara"], 12: ["बारह", "baarah", "barah", "bara"],
+    13: ["तेरह", "terah", "tera"], 14: ["चौदह", "chaudah", "chaudha", "chauda"],
+    15: ["पंद्रह", "पन्द्रह", "pandrah", "pandra"], 16: ["सोलह", "solah", "sola"],
+    17: ["सत्रह", "satrah", "satra"], 18: ["अठारह", "athaarah", "atharah", "athara"],
+    19: ["उन्नीस", "unniis", "unnis"], 20: ["बीस", "biis", "bees", "bis"],
+    21: ["इक्कीस", "ikkiis", "ikkis"], 22: ["बाईस", "baaiis", "bais", "baees"],
+    23: ["तेईस", "teiis", "teis", "teyis"], 24: ["चौबीस", "chaubiis", "chaubis"],
+    25: ["पच्चीस", "pachchiis", "pachchis", "pachis"], 26: ["छब्बीस", "chhabbiis", "chhabbis"],
+    27: ["सत्ताईस", "sattaaiis", "sattais"], 28: ["अट्ठाईस", "atthaaiis", "atthais", "athais"],
+    29: ["उनतीस", "unatiis", "untis"], 30: ["तीस", "tiis", "tees"],
+    31: ["इकतीस", "ikatiis", "iktis", "iktees"],
+}  # fmt: skip
+_TA_DAY_WORDS: dict[int, list[str]] = {
+    1: ["ஒன்றாம்", "onraam", "onnaam"],
+    2: ["ரெண்டு", "இரண்டு", "இரண்டாம்", "ரெண்டாம்", "rentu", "irantu", "rentaam", "irantaam", "rendu", "randu", "rendaam"],
+    3: ["மூணு", "மூன்று", "மூன்றாம்", "மூணாம்", "muunu", "muunru", "muunraam", "muunaam", "moonu", "moonaam"],
+    4: ["நாலு", "நான்கு", "நான்காம்", "நாலாம்", "naalu", "naanku", "naankaam", "naalaam"],
+    5: ["அஞ்சு", "ஐந்து", "ஐந்தாம்", "அஞ்சாம்", "anysu", "aintu", "aintaam", "anysaam", "anju", "anjaam"],
+    6: ["ஆறு", "ஆறாம்", "aaru", "aaraam"], 7: ["ஏழு", "ஏழாம்", "ezhu", "ezhaam"],
+    8: ["எட்டு", "எட்டாம்", "ettu", "ettaam"],
+    9: ["ஒன்பது", "ஒன்பதாம்", "onpatu", "onpataam", "onbadhu", "onbathu", "onbadhaam"],
+    10: ["பத்து", "பத்தாம்", "pattu", "pattaam", "pathu", "pathaam"],
+    11: ["பதினொன்னு", "பதினொன்று", "பதினொன்றாம்", "patinonnu", "patinonru", "patinonraam", "padhinonnu"],
+    12: ["பன்னிரண்டு", "பன்னெண்டு", "பன்னிரண்டாம்", "pannirantu", "pannentu", "pannirantaam", "panirendu", "pannendu"],
+    13: ["பதிமூணு", "பதிமூன்று", "பதிமூன்றாம்", "patimuunu", "patimuunru", "patimuunraam", "padhimoonu"],
+    14: ["பதினாலு", "பதினான்கு", "பதினான்காம்", "patinaalu", "patinaanku", "patinaankaam", "padhinaalu"],
+    15: ["பதினஞ்சு", "பதினைந்து", "பதினைந்தாம்", "patinanysu", "patinaintu", "patinaintaam", "padhinanju", "padhinanjaam"],
+    16: ["பதினாறு", "பதினாறாம்", "patinaaru", "patinaaraam", "padhinaaru"],
+    17: ["பதினேழு", "பதினேழாம்", "patinezhu", "patinezhaam", "padhinezhu"],
+    18: ["பதினெட்டு", "பதினெட்டாம்", "patinettu", "patinettaam", "padhinettu"],
+    19: ["பத்தொன்பது", "பத்தொன்பதாம்", "pattonpatu", "pattonpataam", "pathonbadhu"],
+    20: ["இருபது", "இருபதாம்", "irupatu", "irupataam", "irubadhu", "irubathu"],
+    21: ["இருபத்தொன்னு", "இருபத்தொன்று", "இருபத்தொன்றாம்", "irupattonnu", "irupattonru", "irupattonraam"],
+    22: ["இருபத்திரண்டு", "இருபத்திரண்டாம்", "irupattirantu", "irupattirantaam"],
+    23: ["இருபத்திமூன்று", "இருபத்திமூன்றாம்", "irupattimuunru", "irupattimuunraam"],
+    24: ["இருபத்துநான்கு", "இருபத்துநான்காம்", "irupattunaanku", "irupattunaankaam"],
+    25: ["இருபத்தைந்து", "இருபத்தஞ்சு", "இருபத்தைந்தாம்", "irupattaintu", "irupattanysu", "irupattaintaam"],
+    26: ["இருபத்தாறு", "இருபத்தாறாம்", "irupattaaru", "irupattaaraam"],
+    27: ["இருபத்தேழு", "இருபத்தேழாம்", "irupattezhu", "irupattezhaam"],
+    28: ["இருபத்தெட்டு", "இருபத்தெட்டாம்", "irupattettu", "irupattettaam"],
+    29: ["இருபத்தொன்பது", "இருபத்தொன்பதாம்", "irupattonpatu", "irupattonpataam"],
+    30: ["முப்பது", "முப்பதாம்", "muppatu", "muppataam", "muppadhu", "muppathu"],
+    31: ["முப்பத்தொன்னு", "முப்பத்தொன்று", "முப்பத்தொன்றாம்", "muppattonnu", "muppattonru", "muppattonraam"],
+}  # fmt: skip
+DAY_WORDS: dict[str, int] = {
+    w: d for table in (_HI_DAY_WORDS, _TA_DAY_WORDS) for d, ws in table.items() for w in ws
+}
+# Tamil 21-29 and 31 are often said as two words ("இருபத்தி நாலாம்", "irupatti naalaam"):
+# the pair must be read whole, never as the 4th.
+_TA_TENS = {20: ["இருபத்தி", "இருபத்து", "irupatti", "irupattu", "irubathi", "irubadhu"],
+            30: ["முப்பத்தி", "முப்பத்து", "muppatti", "muppattu", "muppathi"]}  # fmt: skip
+DAY_WORDS |= {
+    f"{tens} {unit}": base + d
+    for base, prefixes in _TA_TENS.items()
+    for tens in prefixes
+    for d, units in _TA_DAY_WORDS.items()
+    if d <= (9 if base == 20 else 1)
+    for unit in [*units, *(["ஒன்னு", "onnu"] if d == 1 else [])]
+}
 
 # --- Where the next date is announced ---------------------------------------------------
 # A date right after one of these is almost certainly the next hearing date.
