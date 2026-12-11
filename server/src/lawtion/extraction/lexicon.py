@@ -215,6 +215,9 @@ PAST_CUES = [
     r"filed\s+on",
     r"since",
     r"ago",
+    # Hindi "previous"; Tamil "last date" only with its noun (bare "pona" also means "went")
+    r"pichh?(?:a)?l[ie]e?|pichh?le|पिछली|पिछले|पिछला",
+    r"pona\s+(?:date|teti|tethi|hearing|vaaydaa|vaayta|vaitha)|போன\s+(?:தேதி|வாய்தா|டேட்)",
 ]
 
 # --- Outcomes (checked in this priority order) ------------------------------------------

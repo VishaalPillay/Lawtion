@@ -203,3 +203,31 @@ def test_two_dates_offered_are_ambiguous(text: str) -> None:
 def test_tamil_illa_is_not_or() -> None:
     found = find_dates("Murugan case naalaikku illa Jan 14 ku adjourn", TODAY)
     assert all(c.clash is None for c in found)
+
+
+@pytest.mark.parametrize(
+    ("text", "value"),
+    [
+        ("pona date 5th, ippo 20th January ku pottanga", date(2027, 1, 20)),
+        ("pichli date 5 ko thi, ab 20 January ko", date(2027, 1, 20)),
+        ("पिछली तारीख 5 को थी, अब 20 जनवरी को", date(2027, 1, 20)),
+        ("court ku pona appo judge 20th January ku pottanga", date(2027, 1, 20)),  # "went"
+    ],
+)
+def test_the_previous_date_is_not_the_next_one(text: str, value: date) -> None:
+    from lawtion.extraction.rules import extract_next_date
+
+    field, _, _ = extract_next_date(text, TODAY, None)
+    assert field.value == value
+
+
+def test_a_date_corrected_while_speaking_is_the_later_one_flagged() -> None:
+    from lawtion.domain.schemas import FieldStatus
+    from lawtion.extraction.rules import extract_next_date
+
+    field, _, flags = extract_next_date(
+        "Adjourned to 14 January, actually 15 January.", TODAY, None
+    )
+    assert field.value == date(2027, 1, 15)
+    assert field.status is FieldStatus.ambiguous
+    assert any("Corrected while speaking" in f for f in flags)

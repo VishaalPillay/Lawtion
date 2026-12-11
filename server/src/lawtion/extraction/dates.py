@@ -341,6 +341,12 @@ def _resolve(kind: str, m: re.Match[str], today: date) -> DateCandidate | None:
 # "Tuesday the 12th", "12 January, Tuesday".
 _WITH_WEEKDAY = re.compile(r"^[\s,]*(?:(?:ko|को|ku|kku|the|on|அன்று)[\s,]+)?$", _FLAGS)
 _NAMED_DAY = {"absolute", "day_only", "numeric_dm", "next_month"}
+# "20th January, no wait, 22nd": the later one, flagged, so the lawyer checks the month.
+_CORRECTED = re.compile(
+    r"^[\s,.;-]*(?:no\s+wait|no\s+no|sorry|i\s+mean|correction|actually|nahi\s+nahi|matlab"
+    r"|illa\s+illa|illai\s+illai)[\s,.;-]+(?:it'?s\s+|it\s+is\s+|the\s+|to\s+)?$",
+    _FLAGS,
+)
 # "Monday or Tuesday": two dates offered. Not bare Tamil "illa": "naalaikku illa Jan 14" is
 # "not tomorrow, Jan 14".
 _EITHER = re.compile(
@@ -376,6 +382,17 @@ def _one_date(found: list[DateCandidate], text: str) -> list[DateCandidate]:
                 )
                 merged.notes.append(merged.clash)
             out.append(merged)
+            i += 2
+            continue
+        if b is not None and _CORRECTED.match(text[a.end : b.start]):
+            fixed = DateCandidate(
+                b.value, a.start, b.end, text[a.start : b.end], b.year_spoken, b.kind, list(b.notes)
+            )  # fmt: skip
+            fixed.clash = (
+                f"Corrected while speaking: {a.value:%a %d %b %Y}, then {b.value:%a %d %b %Y}."
+            )
+            fixed.notes.append(fixed.clash)
+            out.append(fixed)
             i += 2
             continue
         if b is not None and _EITHER.match(text[a.end : b.start]):
@@ -419,8 +436,13 @@ def _sentence_bounds(text: str, pos: int) -> tuple[int, int]:
 
 def score_candidates(text: str, today: date, cands: list[DateCandidate]) -> None:
     """How likely each candidate is the next hearing date. Mutates `score`."""
-    for c in cands:
+    prev_end = 0
+    for c in sorted(cands, key=lambda c: c.start):
         before = text[max(0, c.start - 60) : c.start]
+        # A past cue counts for the date right after it, never across another date ("pona
+        # date 5th, ippo 20th": only the 5th is past), and may sit inside the span ("date 5th").
+        since_prev = text[max(prev_end, c.start - 60) : c.start]
+        prev_end = c.end
         s_start, s_end = _sentence_bounds(text, c.start)
         sentence = text[s_start:s_end]
         score = 0
@@ -430,7 +452,8 @@ def score_candidates(text: str, today: date, cands: list[DateCandidate]) -> None
             score += 3
         if _SENTENCE_CUE.search(sentence) and not _NEGATION.search(sentence):
             score += 2
-        if _PAST_BEFORE.search(before) or re.search(r"\blast\b|\bprevious", sentence, _FLAGS):
+        past = _PAST_BEFORE.search(since_prev) or _PAST_BEFORE.search(since_prev + c.text)
+        if past or re.search(r"\blast\b|\bprevious", sentence, _FLAGS):
             score -= 6
         if _TASK_MODAL.search(text[s_start : c.start]) and score < 4:
             score -= 3  # "I need to check the cause list tomorrow" is a task deadline
