@@ -124,11 +124,42 @@ def _names(party: str) -> list[str]:
     return [n.lower() for n in _NAME_WORD.findall(party)]
 
 
-def _heard(name: str, words: set[str]) -> bool:
+_SOUNDS = [
+    (re.compile(r"ksh|ks|x"), "ts"),
+    (re.compile(r"nys"), "nj"),
+    (re.compile(r"([kgtdpbcsjz])h"), r"\1"),
+    (re.compile(r"[cs]"), "s"),
+    (re.compile(r"[kg]"), "k"),
+    (re.compile(r"[td]"), "t"),
+    (re.compile(r"[pbf]"), "p"),
+    (re.compile(r"[wv]"), "v"),
+    (re.compile(r"[iy]+"), "i"),
+    (re.compile(r"ee+"), "i"),
+    (re.compile(r"oo+"), "u"),
+    (re.compile(r"(.)\1+"), r"\1"),
+]  # fmt: skip  (no final-vowel rule: Selvi and Selva, Kamal and Kamala are different people)
+
+
+def sound_key(name: str) -> str:
+    """A rough sound of a name, for names heard in Tamil or Hindi script: Tamil writes one
+    letter for k/g, t/d, p/b and s/ch, and the Latin view doubles long vowels, so "கோபால்"
+    reads "kopaal" and "பாரதி" "paarati". Gopal and kopaal share the key "kopal"."""
+    key = name.lower()
+    for pat, rep in _SOUNDS:
+        key = pat.sub(rep, key)
+    return key
+
+
+def _heard(name: str, words: set[str], *, by_sound: bool = False) -> bool:
     """A party name in what was said, allowing for how STT misspells Indian names:
-    Saravanan as "Sarvanan", Karthik as "Karpik", "Ramesh Suresh" run into "Rameshiresh"."""
+    Saravanan as "Sarvanan", Karthik as "Karpik", "Ramesh Suresh" run into "Rameshiresh".
+    `by_sound`: also by `sound_key`, for words read from Tamil or Hindi script."""
     if name in words:
         return True
+    if by_sound and len(name) >= 4:
+        key = sound_key(name)
+        if any(len(w) >= 4 and sound_key(w) == key for w in words):
+            return True
     for w in words:
         # Near misses only for longer words with the same first letter: "sure" is not Suresh.
         close = abs(len(w) - len(name)) <= 3 and fuzz.ratio(name, w)
@@ -161,9 +192,10 @@ def _score(
         )
     # No explicit reference: does any distinctive party name appear in what was said?
     words = {w.lower() for w in _NAME_WORD.findall(text)}
+    by_sound = not text.isascii()
 
     def said(party: str) -> list[str]:
-        return [n for n in _names(party) if _heard(n, words)]
+        return [n for n in _names(party) if _heard(n, words, by_sound=by_sound)]
 
     pet_hits, res_hits = said(case.petitioner), said(case.respondent)
     # A name from each side ("the Lakshmi Karthik matter") picks the case out, like
@@ -209,6 +241,12 @@ def match_case(
 
     ref = find_case_reference(transcript)
     text = " ".join(transcript.split())
+    if not text.isascii():
+        # Names said in Tamil or Hindi script are compared in the Latin view ("செல்வி" is
+        # "selvi"), next to the original words.
+        from lawtion.understand.normalise import analysis_view  # it reads extraction, not us
+
+        text = f"{text} {analysis_view(text).latin}"
     shared = _shared_names(cases)
     scored = sorted(((_score(ref, c, text, shared), c) for c in cases), key=lambda x: -x[0])
     candidates = [
