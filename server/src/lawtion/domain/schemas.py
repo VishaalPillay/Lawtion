@@ -481,6 +481,14 @@ class FeeKind(StrEnum):
     fixed = "fixed"
 
 
+class AdvanceStatus(StrEnum):
+    """Whether an advance has changed hands. Naming an advance is not paying it."""
+
+    paid = "paid"
+    not_paid = "not_paid"
+    not_said = "not_said"  # shown flagged; never taken as paid
+
+
 class ContactRole(StrEnum):
     family = "family"
     surety = "surety"
@@ -538,7 +546,13 @@ class NewCaseDraft(BaseModel):
     case_number: Extracted[str] = Field(default_factory=Extracted[str])
     next_date: Extracted[date] = Field(default_factory=Extracted[date])
     fee: FeeAgreementDraft = Field(default_factory=FeeAgreementDraft)
-    advance_paid_paise: Extracted[int] = Field(default_factory=Extracted[int])
+    advance_paise: Extracted[int] = Field(
+        default_factory=Extracted[int], description="The advance named, whether or not it is paid."
+    )
+    advance_status: Extracted[AdvanceStatus] = Field(
+        default_factory=Extracted[AdvanceStatus],
+        description="Paid only when the lawyer said so. `not_said` is ambiguous, for them to set.",
+    )
     contacts: list[ContactDraft] = Field(default_factory=list)
 
 
