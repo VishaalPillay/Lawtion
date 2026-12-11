@@ -138,3 +138,31 @@ def test_lookalikes_are_not_a_day(text: str) -> None:
 
 def test_a_weekday_and_its_day_are_one_date() -> None:
     assert [c.kind for c in find_dates("Tasks due Tuesday the 5th", TODAY)] == ["weekday"]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Adjourned to Tuesday, 12 January for evidence.",
+        "Next date is Tuesday 12th January.",
+        "posted to 12 January, Tuesday",
+        "agli date Tuesday ko 12 Jan lagi hai",
+        "next date Tuesday 12th January",
+    ],
+)
+def test_a_weekday_said_with_its_date_is_one_date(text: str) -> None:
+    # Not "next Tuesday" (15 Dec) as a second date: 12 Jan 2027 is a Tuesday.
+    found = find_dates(text, TODAY)
+    assert [(c.value, c.clash) for c in found] == [(date(2027, 1, 12), None)]
+
+
+def test_a_weekday_that_does_not_fit_its_date_is_flagged_not_guessed() -> None:
+    from lawtion.domain.schemas import FieldStatus
+    from lawtion.extraction.rules import extract_next_date
+
+    found = find_dates("Adjourned to Monday, 12 January.", TODAY)
+    assert [c.value for c in found] == [date(2027, 1, 12)]
+    assert found[0].clash == "12 Jan 2027 is a Tuesday, but Monday was said."
+    field, _, flags = extract_next_date("Adjourned to Monday, 12 January.", TODAY, None)
+    assert field.status is FieldStatus.ambiguous
+    assert any("but Monday was said" in f for f in flags)

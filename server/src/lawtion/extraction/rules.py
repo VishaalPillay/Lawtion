@@ -162,10 +162,12 @@ def extract_next_date(
         only = neutral[0]
         flags.append(f"Next date {only.value:%d %b %Y} guessed (no 'adjourned to'): check it.")
         notes = [*only.notes, "Only future date in the update; no posting words around it."]
+        if only.clash:
+            flags.append(f"Check the next date: {only.clash}")
         return (
             Extracted(
                 value=only.value,
-                status=FieldStatus.inferred,
+                status=FieldStatus.ambiguous if only.clash else FieldStatus.inferred,
                 evidence=only.text.strip().rstrip("."),
                 note=" ".join(notes),
             ),
@@ -183,6 +185,9 @@ def extract_next_date(
     notes = list(best.notes)
     status = FieldStatus.inferred if best.inferred else FieldStatus.ok
 
+    if best.clash:
+        status = FieldStatus.ambiguous
+        flags.append(f"Check the next date: {best.clash}")
     if rivals:
         status = FieldStatus.ambiguous
         options = ", ".join(f"{c.value:%a %d %b %Y}" for c in [best, *rivals])

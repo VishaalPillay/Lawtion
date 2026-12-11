@@ -40,6 +40,7 @@ class DateCandidate:
     kind: str  # absolute | day_only | next_month | weekday | duration | tomorrow
     notes: list[str] = field(default_factory=list)
     score: int = 0
+    clash: str | None = None  # said with a weekday that doesn't fall on it
 
     @property
     def inferred(self) -> bool:
@@ -318,6 +319,47 @@ def _resolve(kind: str, m: re.Match[str], today: date) -> DateCandidate | None:
     return DateCandidate(value, m.start(), m.end(), text, year_spoken, kind, notes)
 
 
+# Between a weekday and the date it names: "Tuesday, 12 January", "Tuesday ko 12 Jan",
+# "Tuesday the 12th", "12 January, Tuesday".
+_WITH_WEEKDAY = re.compile(r"^[\s,]*(?:(?:ko|को|ku|kku|the|on|அன்று)[\s,]+)?$", _FLAGS)
+_NAMED_DAY = {"absolute", "day_only", "numeric_dm", "next_month"}
+
+
+def _one_date(found: list[DateCandidate], text: str) -> list[DateCandidate]:
+    """A weekday said next to a date is the same day, not a second date: keep the date.
+    If the weekday doesn't fall on it, keep the date with a clash note, never a guess."""
+    out: list[DateCandidate] = []
+    i = 0
+    while i < len(found):
+        a = found[i]
+        b = found[i + 1] if i + 1 < len(found) else None
+        pair = (
+            b is not None
+            and {a.kind, b.kind} & {"weekday"}
+            and (
+                (a.kind == "weekday" and b.kind in _NAMED_DAY)
+                or (b.kind == "weekday" and a.kind in _NAMED_DAY)
+            )
+        )
+        if b is not None and pair and _WITH_WEEKDAY.match(text[a.end : b.start]):
+            day, said = (b, a) if a.kind == "weekday" else (a, b)
+            merged = DateCandidate(
+                day.value, a.start, b.end, text[a.start : b.end], day.year_spoken, day.kind,
+                list(day.notes),
+            )  # fmt: skip
+            if day.value.weekday() != said.value.weekday():
+                merged.clash = (
+                    f"{day.value:%d %b %Y} is a {day.value:%A}, but {said.value:%A} was said."
+                )
+                merged.notes.append(merged.clash)
+            out.append(merged)
+            i += 2
+            continue
+        out.append(a)
+        i += 1
+    return out
+
+
 def find_dates(text: str, today: date) -> list[DateCandidate]:
     """Every date-like span in the text, resolved against today. Non-overlapping."""
     taken: list[tuple[int, int]] = []
@@ -331,7 +373,7 @@ def find_dates(text: str, today: date) -> list[DateCandidate]:
                 continue
             taken.append((m.start(), m.end()))
             found.append(cand)
-    return sorted(found, key=lambda c: c.start)
+    return _one_date(sorted(found, key=lambda c: c.start), text)
 
 
 def _sentence_bounds(text: str, pos: int) -> tuple[int, int]:
