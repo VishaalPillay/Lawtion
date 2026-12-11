@@ -15,9 +15,10 @@ from collections.abc import Sequence
 from datetime import date
 from typing import Any, Literal
 
-from pydantic import BaseModel, ValidationError
+from pydantic import BaseModel, Field, ValidationError
 
 from lawtion.domain.schemas import (
+    AdvanceStatus,
     CaseCandidate,
     CaseType,
     DraftTask,
@@ -39,9 +40,14 @@ from lawtion.domain.schemas import (
 )
 from lawtion.extraction.merge import merge_field
 from lawtion.providers.base import LlmProvider, ProviderError
+from lawtion.understand.extract import advance
 from lawtion.understand.extract.hearing import DRAFT_LANGUAGE
+from lawtion.understand.extract.names import clean
+from lawtion.understand.extract.new_case import name_word
 from lawtion.understand.normalise import (
     AnalysisView,
+    analysis_view,
+    latin_words,
     parse_amount,
     parse_date,
     parse_phone,
@@ -51,6 +57,8 @@ MAX_CANDIDATES = 5
 NOT_SAID = "The AI pointed at words that weren't said: check it."
 UNREADABLE = "Couldn't read a value from these words: type it."
 GUESSED = "Read by AI from these words: check it."
+FULLER = "AI read the fuller name: check it."
+_NAMES = ("client_name", "petitioner", "respondent")
 
 # --- What the model returns -------------------------------------------------------------
 
@@ -97,6 +105,9 @@ class SpanNewCase(BaseModel):
     appearance_fee_span: str | None = None
     total_fee_span: str | None = None
     advance_span: str | None = None
+    advance_paid_span: str | None = Field(
+        default=None, description="Words saying whether the advance has been paid or not."
+    )
 
 
 class SpanPayment(BaseModel):
@@ -147,7 +158,29 @@ def strict_schema(model: type[BaseModel]) -> dict[str, object]:
             out["additionalProperties"] = False
         return out
 
-    return tighten(model.model_json_schema())
+    schema = tighten(model.model_json_schema())
+    defs: dict[str, Any] = schema.get("$defs", {})
+
+    def inline_enums(node: Any) -> Any:
+        """Groq's strict mode rejects `anyOf: [{$ref: SomeEnum}, {type: null}]` (the branches
+        aren't told apart by a key set), so a nullable enum is written out as one enum."""
+        if isinstance(node, list):
+            return [inline_enums(v) for v in node]
+        if not isinstance(node, dict):
+            return node
+        branches = node.get("anyOf")
+        if isinstance(branches, list) and len(branches) == 2:
+            refs = [b for b in branches if isinstance(b, dict) and "$ref" in b]
+            nulls = [b for b in branches if b == {"type": "null"}]
+            if len(refs) == 1 and len(nulls) == 1:
+                target = defs.get(str(refs[0]["$ref"]).rsplit("/", 1)[-1], {})
+                if "enum" in target:
+                    rest = {k: v for k, v in node.items() if k != "anyOf"}
+                    kind = target.get("type", "string")
+                    return {**rest, "type": [kind, "null"], "enum": [*target["enum"], None]}
+        return {k: inline_enums(v) for k, v in node.items()}
+
+    return inline_enums(schema)
 
 
 # --- The call ---------------------------------------------------------------------------
@@ -266,6 +299,16 @@ def choice_field[T](view: AnalysisView, value: T | None, evidence: str | None) -
     return Extracted(value=value, status=FieldStatus.inferred, evidence=evidence, note=GUESSED)
 
 
+def advance_field(view: AnalysisView, span: str | None) -> Extracted[AdvanceStatus]:
+    """The model only points at the words; whether they say paid is read by our rule."""
+    if not span or not view.said(span):
+        return Extracted()
+    read = advance.at_words(view, span)
+    if read is None:
+        return Extracted()
+    return Extracted(value=read, status=FieldStatus.inferred, evidence=span, note=GUESSED)
+
+
 # --- Merging into the rules draft -------------------------------------------------------
 
 
@@ -301,17 +344,38 @@ def apply_payment(
     return new
 
 
+def _is_fuller(mine: str, other: str) -> bool:
+    """Is `other` the same name said in full: it holds `mine`, whole words in order, and
+    every extra word could be part of a name ("Arun" -> "Arun Prakash")."""
+    short = [clean(w) for w in latin_words(analysis_view(mine))]
+    words = latin_words(analysis_view(other))
+    long = [clean(w) for w in words]
+    holds = any(long[i : i + len(short)] == short for i in range(len(long) - len(short) + 1))
+    return len(short) < len(long) <= 4 and holds and all(name_word(w) for w in words)
+
+
 def apply_new_case(
     draft: NewCaseDraft, out: SpanNewCase, view: AnalysisView, today: date, flags: list[str]
 ) -> NewCaseDraft:
     new = draft.model_copy(deep=True)
+    names = {
+        "petitioner": text_field(view, out.petitioner_span),
+        "respondent": text_field(view, out.respondent_span),
+        "client_name": text_field(view, out.client_name_span),
+    }
+    # The rules can stop a name early, and merging would keep their part of it.
+    for name in _NAMES:
+        mine: Extracted[str] = getattr(new, name)
+        said = names[name]
+        if mine.value and said.value and _is_fuller(mine.value, said.value):
+            update = {"status": FieldStatus.inferred, "note": FULLER}
+            setattr(new, name, said.model_copy(update=update))
+            del names[name]
     _fill(
         new,
         {
-            "petitioner": text_field(view, out.petitioner_span),
-            "respondent": text_field(view, out.respondent_span),
+            **names,
             "our_side": choice_field(view, out.our_side, out.our_side_evidence),
-            "client_name": text_field(view, out.client_name_span),
             "client_phone": phone_field(view, out.client_phone_span),
             "client_language": choice_field(
                 view, out.client_language, out.client_language_evidence
@@ -322,10 +386,18 @@ def apply_new_case(
             "court_hall": text_field(view, out.court_hall_span),
             "case_number": text_field(view, out.case_number_span),
             "next_date": date_field(view, out.next_date_span, today),
-            "advance_paid_paise": amount_field(view, out.advance_span),
+            "advance_paise": amount_field(view, out.advance_span),
         },
         flags,
     )
+    # Rules that heard nothing take the model's words; rules that heard paid or not paid are
+    # only ever disagreed with, never overturned.
+    paid = advance_field(view, out.advance_paid_span)
+    heard = new.advance_status
+    if paid.value and (heard.value is None or heard.note == advance.NOT_SAID):
+        new.advance_status = paid
+    elif paid.value and heard.value is not AdvanceStatus.not_said:
+        new.advance_status = merge_field(heard, paid, "advance_status", flags)
     _fill(
         new.fee,
         {

@@ -1,0 +1,18 @@
+# Paid, not paid or not said, in other words than regressions.jsonl: written before the advance
+# rules existed. Fictional names; Tamil and Hindi need a native speaker's check.
+{"id": "adv2-en-pending", "lang": "en", "text": "New client Meena, divorce, 4000 advance is still pending.", "expected": {"client_name": "Meena", "case_type": "family", "advance": 4000, "advance_status": "not_paid"}}
+{"id": "adv2-en-handed-over", "lang": "en", "text": "New client Meena, divorce, she handed over 4000 as advance.", "expected": {"client_name": "Meena", "case_type": "family", "advance": 4000, "advance_status": "paid"}}
+{"id": "adv2-en-will-transfer", "lang": "en", "text": "New client Meena, divorce, advance 4000, she'll transfer it on Monday.", "expected": {"client_name": "Meena", "case_type": "family", "advance": 4000, "advance_status": "not_paid"}}
+{"id": "adv2-en-collected", "lang": "en", "text": "New client Meena, divorce, I collected an advance of 4000.", "expected": {"client_name": "Meena", "case_type": "family", "advance": 4000, "advance_status": "paid"}}
+{"id": "adv2-en-to-be-paid", "lang": "en", "text": "New client Meena, divorce, advance of 4000 to be paid next week.", "expected": {"client_name": "Meena", "case_type": "family", "advance": 4000, "advance_status": "not_paid"}}
+{"id": "adv2-en-agreed", "lang": "en", "text": "New client Meena, divorce, we agreed on 4000 advance.", "expected": {"client_name": "Meena", "case_type": "family", "advance": 4000, "advance_status": "not_said"}}
+{"id": "adv2-hien-mil-gaya", "lang": "hi_en", "text": "Naya client Sunil, bail, advance 4000 mil gaya", "expected": {"client_name": "Sunil", "case_type": "criminal", "advance": 4000, "advance_status": "paid"}}
+{"id": "adv2-hien-nahi-mila", "lang": "hi_en", "text": "Naya client Sunil, bail, advance 4000 abhi tak nahi mila", "expected": {"client_name": "Sunil", "case_type": "criminal", "advance": 4000, "advance_status": "not_paid"}}
+{"id": "adv2-hien-kal-denge", "lang": "hi_en", "text": "Naya client Sunil, bail, advance 4000 kal denge", "expected": {"client_name": "Sunil", "case_type": "criminal", "advance": 4000, "advance_status": "not_paid"}}
+{"id": "adv2-hien-le-liya", "lang": "hi_en", "text": "Naya client Sunil, bail, 4000 advance le liya", "expected": {"client_name": "Sunil", "case_type": "criminal", "advance": 4000, "advance_status": "paid"}}
+{"id": "adv2-hi-baaki", "lang": "hi", "text": "नया क्लाइंट सुनील, जमानत, 4000 एडवांस बाकी है", "expected": {"client_name": "सुनील", "case_type": "criminal", "advance": 4000, "advance_status": "not_paid"}}
+{"id": "adv2-hi-jama", "lang": "hi", "text": "नया क्लाइंट सुनील, जमानत, एडवांस 4000 जमा कर दिया", "expected": {"client_name": "सुनील", "case_type": "criminal", "advance": 4000, "advance_status": "paid"}}
+{"id": "adv2-taen-vaangiten", "lang": "ta_en", "text": "Pudhu client Meena, divorce, advance 4000 vaangiten", "expected": {"client_name": "Meena", "case_type": "family", "advance": 4000, "advance_status": "paid"}}
+{"id": "adv2-taen-apram", "lang": "ta_en", "text": "Pudhu client Meena, divorce, advance 4000 apram tharaennu sonnaanga", "expected": {"client_name": "Meena", "case_type": "family", "advance": 4000, "advance_status": "not_paid"}}
+{"id": "adv2-ta-vaangiten", "lang": "ta", "text": "புது கிளையன்ட் மீனா, விவாகரத்து, அட்வான்ஸ் 4000 வாங்கிட்டேன்", "expected": {"client_name": "மீனா", "case_type": "family", "advance": 4000, "advance_status": "paid"}}
+{"id": "adv2-ta-next-week", "lang": "ta", "text": "புது கிளையன்ட் மீனா, விவாகரத்து, அட்வான்ஸ் 4000 அடுத்த வாரம் தருவாங்க", "expected": {"client_name": "மீனா", "case_type": "family", "advance": 4000, "advance_status": "not_paid"}}

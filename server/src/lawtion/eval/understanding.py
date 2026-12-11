@@ -99,9 +99,21 @@ def words(text: str) -> str:
 
 
 _RUPEES = {"appearance_fee", "total_fee", "advance", "amount"}
-_NAMES = {"client_name", "petitioner", "respondent", "court_name", "case_number", "name"}
+_NAMES = {
+    "client_name",
+    "petitioner",
+    "respondent",
+    "court_name",
+    "case_number",
+    "name",
+    "category",
+}
 # Filling one of these when the line didn't say it is inventing.
-_NEVER_INVENTED = _RUPEES | (_NAMES - {"court_name"}) | {"client_phone", "next_date", "occurred_on"}
+_NEVER_INVENTED = (
+    _RUPEES
+    | (_NAMES - {"court_name", "category"})  # both are only checked where a line lists them
+    | {"client_phone", "next_date", "occurred_on", "advance_status"}
+)
 
 
 def _matches(name: str, want: Any, got: Any) -> bool:
@@ -133,10 +145,12 @@ _INTAKE: dict[str, Getter] = {
     "client_language": lambda d: d.client_language,
     "court_name": lambda d: d.court_name,
     "case_number": lambda d: d.case_number,
+    "category": lambda d: d.category,
     "next_date": lambda d: d.next_date,
     "appearance_fee": lambda d: d.fee.appearance_fee_paise,
     "total_fee": lambda d: d.fee.total_paise,
-    "advance": lambda d: d.advance_paid_paise,
+    "advance": lambda d: d.advance_paise,
+    "advance_status": lambda d: d.advance_status,
 }
 _PAYMENT: dict[str, Getter] = {
     "client_name": lambda d: d.client_name,

@@ -13,6 +13,7 @@ from lawtion.domain.schemas import (
     NewCaseDraft,
     OurSide,
 )
+from lawtion.understand import llm
 from lawtion.understand.extract.new_case import draft
 from lawtion.understand.normalise import analysis_view, latin_words
 
@@ -34,7 +35,7 @@ def test_a_full_intake_is_read() -> None:
     assert (card.our_side.value, card.our_side.status) == (OurSide.petitioner, FieldStatus.inferred)
     assert (card.case_type.value, card.case_type.status) == (CaseType.family, FieldStatus.inferred)
     assert card.fee.total_paise.value == 2_000_000
-    assert card.advance_paid_paise.value == 500_000
+    assert card.advance_paise.value == 500_000
     assert card.fee.kind.value is FeeKind.fixed
     assert card.next_date.value == date(2026, 12, 21)
     assert card.client_language.value is Language.ta
@@ -132,13 +133,105 @@ def test_the_case_type_from_what_the_matter_is(text: str, kind: CaseType) -> Non
 @pytest.mark.parametrize(
     "text",
     [
-        "accused is in police custody",  # custody alone is not a family case
+        "custody of the documents",  # custody alone is not a family case
         "I will defend him",  # "will" is not a will
         "New client Ravi",
     ],
 )
 def test_no_case_type_without_a_matter_word(text: str) -> None:
     assert _card(text).case_type.status is FieldStatus.missing
+
+
+@pytest.mark.parametrize(
+    ("text", "kind"),
+    [
+        ("she wants to sue him", CaseType.civil),
+        ("he wants his money back", CaseType.civil),
+        ("claiming damages", CaseType.civil),
+        ("paise wapas lene hain", CaseType.civil),
+        ("consumer complaint", CaseType.civil),
+        ("accused is in police custody", CaseType.criminal),
+        ("complaint given, FIR registered", CaseType.criminal),
+    ],
+)
+def test_the_case_type_follows_the_lawyers_words(text: str, kind: CaseType) -> None:
+    assert _card(text).case_type.value is kind
+
+
+def test_assault_with_a_money_claim_is_for_the_lawyer_to_pick() -> None:
+    card = _card("Selvam assaulted my client, he is suing for damages")
+    assert (card.case_type.value, card.case_type.status) == (None, FieldStatus.ambiguous)
+    assert card.case_type.note is not None
+    assert "check it" in card.case_type.note
+    assert (card.category.value, card.category.status) == (
+        "assaulted, damages",
+        FieldStatus.inferred,
+    )
+
+
+@pytest.mark.parametrize(
+    ("text", "matter"),
+    [
+        ("Crl MP 498A", "498A"),
+        ("cheque bounce case", "cheque bounce"),
+        ("he is suing him for money", "money"),
+        ("नया क्लाइंट अनिल, तलाक का केस", "तलाक"),
+        ("New client Ravi, police case", None),
+    ],
+)
+def test_the_matter_is_what_the_dispute_is_about_as_said(text: str, matter: str | None) -> None:
+    assert _card(text).category.value == matter
+
+
+@pytest.mark.parametrize(
+    ("text", "lang", "client"),
+    [
+        ("my client is basically Arun Prakash", InputLanguage.en, "Arun Prakash"),
+        ("the client is actually a person called Meena Das", InputLanguage.en, "Meena Das"),
+        ("client like, one Ravi Teja", InputLanguage.en, "Ravi Teja"),
+        ("client vandhu Kavitha Raman, divorce", InputLanguage.ta_en, "Kavitha Raman"),
+        ("client hai na Anil Kumar, bail", InputLanguage.hi_en, "Anil Kumar"),
+        ("என் கிளையன்ட் வந்து கவிதா ராமன், ஜாமீன்", InputLanguage.ta, "கவிதா ராமன்"),
+        ("मेरा क्लाइंट है अनिल कुमार, जमानत", InputLanguage.hi, "अनिल कुमार"),
+        ("My client Arun Prakash. Versus Selvam Raj.", InputLanguage.en, "Arun Prakash"),
+        ("client Meena Lakshmi Sundaram versus Ravi", InputLanguage.en, "Meena Lakshmi Sundaram"),
+        ("client Arun Prakash opposite party Selvam Raj", InputLanguage.en, "Arun Prakash"),
+        # the second name is the other party, not more of the client's
+        ("client Chandrasekar Kaveri mela case", InputLanguage.ta_en, "Chandrasekar"),
+        ("client Dinesh Padma opposite party", InputLanguage.en, "Dinesh"),
+    ],
+)
+def test_the_whole_name_past_any_filler(text: str, lang: InputLanguage, client: str) -> None:
+    assert _card(text, lang).client_name.value == client
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "my client is basically coming on Monday",
+        "client actually wants a divorce",
+        "client vandhu sonnaanga",  # "the client came and said"
+        "கிளையன்ட் வந்து சொன்னாங்க",
+    ],
+)
+def test_a_filler_does_not_turn_a_verb_into_a_name(text: str) -> None:
+    assert _card(text).client_name.value is None
+
+
+def test_a_fuller_name_from_the_ai_beats_part_of_it() -> None:
+    text = "new client Arun, his full name is Arun Prakash"
+    card = _card(text)
+    assert card.client_name.value == "Arun"
+    spans = llm.SpanNewCase(client_name_span="Arun Prakash")
+    fuller = llm.apply_new_case(card, spans, analysis_view(text), TODAY, []).client_name
+    assert (fuller.value, fuller.status) == ("Arun Prakash", FieldStatus.inferred)
+
+
+def test_a_longer_ai_span_that_is_not_a_name_changes_nothing() -> None:
+    text = "new client Arun wants divorce"
+    spans = llm.SpanNewCase(client_name_span="Arun wants divorce")
+    out = llm.apply_new_case(_card(text), spans, analysis_view(text), TODAY, [])
+    assert out.client_name.value == "Arun"
 
 
 def test_words_of_two_kinds_of_case_are_flagged() -> None:
@@ -168,12 +261,12 @@ def test_each_amount_takes_its_nearest_fee_word(
     rupees = lambda paise: None if paise is None else paise // 100  # noqa: E731
     assert rupees(card.fee.total_paise.value) == total
     assert rupees(card.fee.appearance_fee_paise.value) == appearance
-    assert rupees(card.advance_paid_paise.value) == advance
+    assert rupees(card.advance_paise.value) == advance
 
 
 def test_an_amount_without_a_fee_word_is_not_read() -> None:
     card = _card("Kaveri lent 10000 to Vijay, recovery case")
-    for field in (card.fee.total_paise, card.fee.appearance_fee_paise, card.advance_paid_paise):
+    for field in (card.fee.total_paise, card.fee.appearance_fee_paise, card.advance_paise):
         assert field.status is FieldStatus.missing
 
 
@@ -259,3 +352,90 @@ def test_hindi_script_divorce_and_recovery_and_cheating_have_a_kind() -> None:
     assert _card("naya client Faisal, cheating", InputLanguage.hi_en).case_type.value is (
         CaseType.criminal
     )
+
+
+def test_free_speech_names_the_client_the_other_party_and_the_matter() -> None:
+    """The way a lawyer talked into the mic, with made-up names (2026-12-11)."""
+    card = _card(
+        "So I got a case today and my client is Arvind Menon and the opposition party is "
+        "Prakash Iyer. So the case is basically a family dispute, Prakash Iyer hit my client. "
+        "So, and my client wants to take action."
+    )
+    assert card.client_name.value == "Arvind Menon"
+    assert (card.petitioner.value, card.respondent.value) == ("Arvind Menon", "Prakash Iyer")
+    assert (card.case_type.value, card.case_type.status) == (CaseType.family, FieldStatus.inferred)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Prakash Iyer attacked my client, punched him in the face.",
+        "Prakash Iyer says my client is coming on Monday.",
+        "Prakash Iyer knows the client is Tamil speaking.",
+        "I met Prakash Iyer and my client lost money.",
+    ],
+)
+def test_a_word_after_client_that_is_no_name_is_left_empty(text: str) -> None:
+    assert _card(text).client_name.value is None
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "New client Arvind. The opposing party is Prakash Iyer.",
+        "New client Arvind and the opponent is Prakash Iyer.",
+        "New client Arvind, the opposition party is Prakash Iyer hit him.",
+    ],
+)
+def test_other_words_for_the_other_party(text: str) -> None:
+    assert _card(text).respondent.value == "Prakash Iyer"
+
+
+STORY = (
+    "My client is Arun Prakash and he came to me for a complaint, Selvam tried to stab him. "
+    "He wants him in jail and getting money for the damage. I've asked an advance of ten "
+    "thousand rupees, which hasn't been paid yet, and an appearance fee of two thousand five "
+    "hundred rupees per court appearance. Arun Prakash versus Selvam Raj."
+)
+
+
+def test_a_story_told_to_the_mic_fills_the_whole_card() -> None:
+    card = _card(STORY)
+    assert card.our_side.value is OurSide.complainant
+    assert (card.case_type.value, card.case_type.status) == (
+        CaseType.criminal,
+        FieldStatus.ambiguous,
+    )
+    assert card.category.value == "stab, damage"
+    assert card.fee.appearance_fee_paise.value == 250_000
+    assert card.fee.total_paise.value is None
+    assert card.advance_paise.value == 1_000_000
+    assert card.advance_status.value is not None
+    assert card.advance_status.value.value == "not_paid"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "appearance fee of 2500 rupees",
+        "hearing fee 2500",
+        "2500 rupees per court appearance",
+        "fee 2500 for each hearing",
+    ],
+)
+def test_a_fee_charged_each_time(text: str) -> None:
+    card = _card(text)
+    assert card.fee.appearance_fee_paise.value == 250_000
+    assert card.fee.total_paise.value is None
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "police complaint given and a recovery suit to file",  # two steps
+        "he stabbed my client, she wants money back",  # what happened, no criminal step
+    ],
+)
+def test_case_type_is_left_empty_when_both_could_be_meant(text: str) -> None:
+    card = _card(text)
+    assert (card.case_type.value, card.case_type.status) == (None, FieldStatus.ambiguous)

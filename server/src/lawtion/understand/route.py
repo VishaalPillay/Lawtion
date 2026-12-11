@@ -115,6 +115,62 @@ _AUX_SUBJECT = re.compile(
     r"(?:i|we|my|our|the|there|any|anyone|he|she|they|it|you)\b",
     _I,
 )
+# Something is asked, wherever the words are said. `Cues.question` above reads only the start
+# of the line and is a model input (§8.8); this one is for routing alone. A false hit only
+# leaves the model to decide, so it can be generous.
+_ASKS = re.compile(
+    r"^\W*(?:(?:right|so|okay|ok|um|uh|hey|sir|bhai|basically|actually|sunna|ek\s+second)\b\W*)*"
+    r"(?:what|when|who|whom|whose|which|where|why|how|tell\s+me|show\s+me|list|did|does|do|is|are"
+    r"|am|was|were|any|can|could|should|shall|will|would|has|have)\b"
+    r"|\b(?:what\s+(?:date|is|was|about)|which\s+date|when(?:\s+is|'s)|tell\s+me"
+    r"|check\s+(?:if|whether)|(?:date|status|hearing)\s+please|please\s+(?:tell|check|say|show)"
+    # Hinglish
+    r"|kyaa?|kia|kab|kaun|kon|kis|kita?n[aei]\w*|kyu+n|kahaa?n?|kaise|bata\s?(?:o|iye|do)"
+    # Tanglish
+    r"|ep+(?:o+|a|odhu)|y?enna|yaar\w*|evvalavu|evl?[ao]|enga|eppadi|sol+u(?:nga)?"
+    r"|(?:aach|aayiduch|vandh?uch|irukk|aagum|podalaam|pannalaam)aa?)\b",
+    _I,
+)
+_ASKS_NATIVE = re.compile(  # what the Latin view spells differently, and Tamil's "-ஆ"
+    "कहाँ|क्यों|बताओ|बताइ|(?:ச்சா|ததா|ருக்கா|குமா|லாமா|ங்களா|டுமா)(?=[\\s.!,]|$)"
+)
+
+
+def _asks(view: AnalysisView) -> bool:
+    return (
+        "?" in view.original
+        or bool(_ASKS.search(view.latin))
+        or bool(_ASKS_NATIVE.search(view.original))
+    )
+
+
+def _says_a_date(view: AnalysisView) -> bool:
+    anyway = date(2000, 1, 1)  # only whether a date was said, not which
+    return any(find_dates(text, anyway) for text in (view.original, view.latin))
+
+
+def _reports_a_date(view: AnalysisView) -> bool:
+    """A date is stated and nothing is asked: "the next date is changed to 1 January"."""
+    return _says_a_date(view) and not _asks(view)
+
+
+# A client being taken on, told as a story with no "new case" in it. For routing only: the
+# intent model's "new case" input stays as it was trained.
+_INTRODUCES = re.compile(
+    r"\b(?:my|our)\s+client(?:'s\s+name)?\s+is\b"
+    r"|\bi(?:'ve|\s+have)\s+taken\s+(?:up\s+)?(?:this|the|a)\s+(?:case|matter)\b"
+    r"|\b(?:come|came)\s+to\s+(?:me|my\s+(?:office|chamber))\s+(?:for|with|about|wanting)\b"
+    r"|\bmeraa?\s+(?:client|klaaint)\s+hai\b"
+    r"|\b(?:en|enga)\s+(?:client|kilaiyant)\b|\b(?:client|kilaiyant)\s+(?:vandhu|vantu)\b",
+    _I,
+)
+# Not "advance" or "fee" alone: a payment says those too.
+_OTHER_SIDE_OR_TERMS = re.compile(
+    r"\b(?:versus|vs|opposing\s+party|opposite\s+party|other\s+side|khilaa?(?:ph|f)|mela"
+    r"|etir\s+tarappu|vipakshii|against(?!\s+the\s+(?:balance|fee|amount|dues))"
+    r"|per\s+(?:court\s+)?(?:appearance|hearing)|appearance\s+fee)\b",
+    _I,
+)
 
 
 @dataclass(frozen=True)
@@ -227,6 +283,17 @@ def buttons_for(
     return tuple(dict.fromkeys(ordered))[:2]
 
 
+def _takes_on_a_client(view: AnalysisView, cues: Cues) -> bool:
+    """Someone introduced as a client, with the other side or the terms, and nothing of a
+    hearing and nothing asked."""
+    return bool(
+        _INTRODUCES.search(view.latin)
+        and _OTHER_SIDE_OR_TERMS.search(view.latin)
+        and not (cues.outcome or cues.duty or cues.question or "?" in view.original)
+        and not _says_a_date(view)
+    )
+
+
 def route(
     view: AnalysisView,
     *,
@@ -259,21 +326,40 @@ def route(
     top, p = ranked[0], proba[ranked[0]]
     margin = p - (proba[ranked[1]] if len(ranked) > 1 else 0.0)
     guess = None if top == OTHER else Intent(top)
+    sure = p >= thresholds.sure_p and margin >= thresholds.sure_margin
+    if guess and candidates == [guess] and sure:
+        return decided(guess, p, UnderstandSource.model)
+    # The story of a new client wins unless the model is sure it is something else.
+    if _takes_on_a_client(view, cues) and not (sure and guess is not Intent.new_case):
+        return decided(
+            Intent.new_case, p, UnderstandSource.rules, "Read as new case: change if not."
+        )
+    # A next-date word with nothing else of a hearing (no date, outcome or duty) is no hearing
+    # rule: "no case order yet", "wants a protection order". A sure model decides, key or not.
     if (
         guess
-        and candidates == [guess]
-        and p >= thresholds.sure_p
-        and margin >= thresholds.sure_margin
+        and guess is not Intent.hearing_update
+        and sure
+        and candidates == [Intent.hearing_update]
+        and not (cues.outcome or cues.duty or _says_a_date(view))
     ):
-        return decided(guess, p, UnderstandSource.model)
+        if guess is Intent.question:
+            return decided(guess, p, UnderstandSource.model)
+        words = guess.value.replace("_", " ")
+        return decided(guess, p, UnderstandSource.model, f"Read as {words}: change if not.")
     if guess and not ai_available:
-        sure = p >= thresholds.sure_p and margin >= thresholds.sure_margin
         # A question goes straight to its answer only with a question cue, a sure model, or
         # advice (always refused): a fragment like "next date" gets the two buttons instead.
         # Advice counts only when no rule points elsewhere: "IA argue panniten, order Friday"
         # is an update, not a request for strategy.
         advice = _asks_for_advice(view) and not candidates
-        if candidates == [Intent.question] or (guess is Intent.question and (sure or advice)):
+        # A hearing rule is not overruled into a question either: however sure the model, a
+        # stated date with nothing asked gets the buttons. With no date, "Selvi next date"
+        # is still asking, so the model decides.
+        report = Intent.hearing_update in candidates and _reports_a_date(view)
+        if candidates == [Intent.question] or (
+            guess is Intent.question and (sure or advice) and not report
+        ):
             return decided(Intent.question, p, UnderstandSource.model)
         # A sure model also wins over one money or intake rule: the money rule fires on every
         # intake that mentions an advance, and asking then costs the lawyer a tap for nothing.
