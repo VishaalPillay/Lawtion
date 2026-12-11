@@ -1,13 +1,16 @@
 import { useNavigate } from "@tanstack/react-router";
 import { Plus, Search, X } from "lucide-react";
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { EmptyState } from "@/components/layout/Page";
+import { WordmarkFooter } from "@/components/layout/WordmarkFooter";
 import { Sheet } from "@/components/ui/Sheet";
 import { byNextDate, daysUntil, searchCases, useDiary } from "@/features/diary/diary";
+import { gsap, riseLetters, ScrollTrigger, useMotion } from "@/lib/gsap";
 import { cn } from "@/lib/utils";
 import { AddCaseForm } from "./AddCaseForm";
+import { isDue } from "./CaseCard";
+import { CaseDeck } from "./CaseDeck";
 import { CaseFile } from "./CaseFile";
-import { CaseShelf } from "./CaseShelf";
 
 type Filter = "next" | "all";
 const FILTERS: { value: Filter; label: string }[] = [
@@ -18,9 +21,9 @@ const FILTERS: { value: Filter; label: string }[] = [
 const files = (n: number) => (n === 1 ? "1 file" : `${n} files`);
 
 /**
- * Cases: the files on the lawyer's shelf, soonest hearing first, then each one as a manila
- * folder with its last outcome stamped on. Search takes case numbers the way lawyers say
- * them ("412/2025", "os 412") and party, client or hall names.
+ * Cases: every file as a deck of cards to flick through, soonest hearing first, then the
+ * register below it, row by row. Search takes case numbers the way lawyers say them
+ * ("412/2025", "os 412") and party, client or hall names.
  */
 export function CasesPage() {
   const navigate = useNavigate();
@@ -30,6 +33,14 @@ export function CasesPage() {
   const [filter, setFilter] = useState<Filter>("next");
   const [adding, setAdding] = useState(false);
   const searchId = useId();
+  const root = useRef<HTMLElement>(null);
+  const loaded = Boolean(data);
+
+  useMotion(root, () => {
+    const h1 = root.current?.querySelector("h1");
+    if (h1) riseLetters(h1, 0.05);
+    gsap.from("[data-lift]", { y: 18, autoAlpha: 0, stagger: 0.1, delay: 0.2 });
+  }, [loaded]);
 
   const all = [...(data?.cases ?? [])].sort(byNextDate);
   const searching = query.trim().length > 0;
@@ -41,21 +52,50 @@ export function CasesPage() {
         return d !== null && d >= 0 && d <= 7;
       });
 
+  // The register piles up: as each file slides over the one before, that one settles back
+  // into the pile and falls into soft shade, still paper. Never dark enough to read as a
+  // black slab on the black desk.
+  const listKey = cases.map((c) => c.id).join();
+  useMotion(root, () => {
+    const stack = gsap.utils.toArray<HTMLElement>("[data-stack]");
+    stack.forEach((li, i) => {
+      const next = stack[i + 1];
+      const card = li.firstElementChild;
+      if (!next || !card) return;
+      // fromTo, not to: a filter tweened from "none" starts at brightness(0), so the file
+      // would flash black the moment the next one began to slide over it.
+      gsap.fromTo(
+        card,
+        { scale: 1, filter: "brightness(1)" },
+        {
+          scale: 0.94,
+          filter: "brightness(0.78)",
+          ease: "none",
+          scrollTrigger: { trigger: next, start: "top 70%", end: "top 6%", scrub: true },
+        },
+      );
+    });
+    ScrollTrigger.refresh();
+  }, [listKey]);
+
   return (
-    <main className="mx-auto max-w-md px-6 pt-[calc(env(safe-area-inset-top)+20px)] pb-36">
-      <header className="flex min-h-11 items-center justify-between gap-4">
-        <h1 className="text-[46px] leading-none font-display tracking-[-0.02em]">Cases</h1>
+    <main ref={root} className="mx-auto max-w-md px-6 pt-[calc(env(safe-area-inset-top)+16px)]">
+      <header className="flex min-h-11 items-start justify-between gap-4">
+        <h1 className="pt-1 text-[52px] leading-[0.95] font-extralight tracking-[-0.045em]">
+          case <em className="font-serif text-[58px] font-normal tracking-[-0.01em]">files.</em>
+        </h1>
         <button
           type="button"
+          data-lift
           onClick={() => setAdding(true)}
-          className="flex h-11 items-center gap-1.5 rounded-full bg-accent pr-[18px] pl-3.5 text-[15px] font-medium text-on-accent transition-transform duration-300 ease-spring active:scale-96"
+          className="mt-1 flex h-12 shrink-0 items-center gap-1.5 rounded-full bg-accent pr-[18px] pl-3.5 text-[15px] font-medium text-on-accent transition-transform duration-300 ease-spring active:scale-96"
         >
           <Plus aria-hidden="true" className="size-[18px]" />
           File a case
         </button>
       </header>
 
-      <div className="relative mt-3.5">
+      <div data-lift className="relative mt-5">
         <label htmlFor={searchId} className="sr-only">
           Search cases
         </label>
@@ -70,7 +110,7 @@ export function CasesPage() {
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Case no., party or client"
           enterKeyHint="search"
-          className="h-13 w-full appearance-none rounded-full border border-line bg-pill pr-12 pl-12 text-left text-[17px] text-ink outline-none backdrop-blur-[18px] placeholder:text-ink-dim focus:border-ink [&::-webkit-search-cancel-button]:hidden"
+          className="h-13 w-full appearance-none rounded-full border border-pill-line bg-pill pr-12 pl-12 text-left text-[17px] text-ink outline-none backdrop-blur-[18px] placeholder:text-ink-dim focus:border-ink [&::-webkit-search-cancel-button]:hidden"
         />
         {searching && (
           <button
@@ -86,35 +126,44 @@ export function CasesPage() {
 
       {!searching && all.length > 0 && (
         <>
-          <div className="mt-5 flex items-baseline justify-between">
-            <h2 className="text-[21px] font-display">On your shelf</h2>
-            <span className="text-[15px] font-medium text-ink-dim">
-              {files(all.length)}
-              {data?.demo ? " · fictional demo" : ""}
-            </span>
-          </div>
-          <CaseShelf cases={all} now={now} />
+          <p data-lift className="mt-5 text-[15px] font-medium text-ink-dim">
+            {files(all.length)}
+            {data?.demo ? " · fictional demo" : ""}
+          </p>
+          <CaseDeck cases={all} now={now} />
 
-          <div role="radiogroup" aria-label="Show" className="mt-[18px] flex gap-2">
-            {FILTERS.map((f) => {
-              const on = filter === f.value;
-              return (
-                // biome-ignore lint/a11y/useSemanticElements: chip-style radio, 44px tap target.
-                <button
-                  key={f.value}
-                  type="button"
-                  role="radio"
-                  aria-checked={on}
-                  onClick={() => setFilter(f.value)}
-                  className={cn(
-                    "min-h-11 rounded-full border px-4 text-[15px] font-medium transition-colors duration-300",
-                    on ? "border-accent bg-accent text-on-accent" : "border-line bg-pill text-ink",
-                  )}
-                >
-                  {f.label}
-                </button>
-              );
-            })}
+          <div className="mt-8 flex items-center justify-between gap-3">
+            <h2 className="text-[30px] leading-[1.1] font-light tracking-[-0.03em]">register</h2>
+            <div
+              role="radiogroup"
+              aria-label="Show"
+              className="relative flex rounded-full border border-pill-line bg-pill p-1"
+            >
+              <span
+                aria-hidden="true"
+                className="absolute top-1 left-1 h-10 w-[92px] rounded-full bg-accent transition-transform duration-500 ease-spring"
+                style={{ transform: `translateX(${filter === "all" ? 92 : 0}px)` }}
+              />
+              {FILTERS.map((f) => {
+                const on = filter === f.value;
+                return (
+                  // biome-ignore lint/a11y/useSemanticElements: segmented radio, 44px tap target.
+                  <button
+                    key={f.value}
+                    type="button"
+                    role="radio"
+                    aria-checked={on}
+                    onClick={() => setFilter(f.value)}
+                    className={cn(
+                      "relative h-10 w-[92px] rounded-full text-[15px] font-medium transition-colors duration-300",
+                      on ? "text-on-accent" : "text-ink",
+                    )}
+                  >
+                    {f.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </>
       )}
@@ -138,14 +187,31 @@ export function CasesPage() {
           </EmptyState>
         </div>
       ) : (
-        <ul aria-label="Case files" className="mt-6 flex flex-col gap-4">
+        <ul aria-label="Case files" className="mt-2 flex flex-col gap-4">
           {cases.map((c, i) => (
-            <CaseFile key={c.id} c={c} now={now} index={i} />
+            <CaseFile
+              key={c.id}
+              c={c}
+              now={now}
+              index={i}
+              ember={i === cases.findIndex((x) => isDue(x, now))}
+            />
           ))}
         </ul>
       )}
 
-      <Sheet open={adding} title="File a case" onClose={() => setAdding(false)}>
+      <WordmarkFooter />
+
+      <Sheet
+        open={adding}
+        title="File a case"
+        heading={
+          <>
+            a new <em className="font-serif text-[38px] font-normal tracking-[-0.01em]">file.</em>
+          </>
+        }
+        onClose={() => setAdding(false)}
+      >
         {adding && (
           <AddCaseForm
             onAdded={(caseId) => {
