@@ -138,7 +138,7 @@ describe("ConfirmCard", () => {
       "no, next date is Monday",
     );
     expect(screen.getByText("7")).toBeInTheDocument();
-    expect(screen.getByText(/changed by your correction/)).toBeInTheDocument();
+    expect(screen.getByText(/just changed: check it/)).toBeInTheDocument();
     expect(onConfirm).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole("button", { name: "Confirm and save" }));

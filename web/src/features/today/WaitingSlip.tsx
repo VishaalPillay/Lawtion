@@ -12,9 +12,9 @@ export function WaitingSlip({ items, online }: { items: OutboxItem[]; online: bo
   return (
     <section
       aria-label="Updates waiting on this phone"
-      className="relative mx-[18px] mt-4 flex items-center gap-3 rounded-[22px] bg-paper py-3 pr-3 pl-5"
+      className="relative mt-4 flex items-center gap-3 rounded-[24px] border border-pill-line bg-raised py-3 pr-3 pl-5"
     >
-      <span aria-hidden="true" className="absolute inset-y-3 left-0 w-1 rounded-full bg-capsule" />
+      <span aria-hidden="true" className="absolute inset-y-4 left-0 w-1 rounded-full bg-ember" />
       <div className="min-w-0 flex-1">
         <p className="text-[16px] font-semibold">{count} waiting on this phone</p>
         <p className="text-[14px] leading-[1.4] font-medium text-ink-dim">
@@ -31,7 +31,7 @@ export function WaitingSlip({ items, online }: { items: OutboxItem[]; online: bo
         <Link
           to="/capture"
           search={{ outbox: first.id, ...(first.caseId ? { case: first.caseId } : {}) }}
-          className="flex min-h-11 shrink-0 items-center rounded-full bg-ink px-4 text-[15px] font-semibold text-on-accent"
+          className="flex min-h-12 shrink-0 items-center rounded-full bg-ember px-4 text-[15px] font-semibold text-on-ember transition-transform duration-300 ease-spring active:scale-95"
         >
           Check now
         </Link>

@@ -6,6 +6,9 @@
 @import "@fontsource/noto-sans-devanagari/devanagari-600.css";
 @import "@fontsource/doto/latin-600.css";
 @import "@fontsource/doto/latin-900.css";
+@import "@fontsource/instrument-serif/latin-400-italic.css";
+@import "@fontsource/kalam/latin-400.css";
+@import "@fontsource/kalam/latin-700.css";
 
 /* Federo (headings) and Caveat (margin notes), trimmed: see src/assets/fonts/README.md. */
 @font-face {
@@ -24,71 +27,92 @@
 }
 
 /*
- * LAWTION design tokens: Nikhil's Style 2, Calm mood
+ * LAWTION design tokens: "Black coat", Nikhil's Style 2 Night mood with Clean's restraint
  * (https://claude.ai/artifact/HNz9K8ToiNjLwxvXibHLNv). Build from these roles, never raw hex.
+ * The advocate's coat is the ground, the white bands are the ink, and one bold colour, ember,
+ * takes over whole areas when something is the lawyer's to do.
  *
- * ground      fog page field          surface   raised cards, inputs
- * ink         all text and icons      ink-dim   secondary text (4.5:1 on ground and surface)
- * accent      primary button, selected segment (a fill; on-accent goes on it)
+ * ground      near-black page field        surface / raised   sheets, cards, inputs
+ * ink         all text and icons           ink-dim   secondary text (4.5:1 on ground, surface, raised)
+ * accent      off-white fill: nav indicator, selected segment, primary button (on-accent on it)
+ * ember       the one bold colour, used big: today's hearing, the record button (on-ember on it)
  * pill        frosted pills (with backdrop-blur-glass and a 1px pill-line edge)
- * portal      the field you land on after the welcome portal
+ * led         amber dot-matrix numbers, like a court hall's display board
  * glow-*      only ever blurred, behind the glass or inside capsules
- * danger / positive mean state and always come with a word.
- * caution     LAWTION addition (Style 2 has none): inferred or ambiguous fields on the
- *             confirm card. State only, always with a word.
+ * danger / positive / caution mean state and always come with a word.
  *
- * Law layer (LAWTION, on top of Calm): the paper things of a district court.
- * manila / manila-deep / kraft  case files, tickets, diary pages, folder tabs
- * paper       cause lists and notebook slips      shelf / shelf-edge  the file shelf
- * on-manila-dim  secondary text on manila (5.9:1)
- * stamp       violet rubber-stamp ink: outcome stamps, seals, the lawyer's pen notes
- * highlight   highlighter yellow, behind the lawyer's own line on a cause list
- * font-dots   Doto dot-matrix, for court board numbers (item no., counts, case numbers)
- * font-hand   Caveat, for handwritten margin notes. Short notes only, never content.
+ * The paper names below (manila, paper, stamp...) are the old court-desk layer, kept as dark
+ * equivalents so screens not yet redesigned stay readable on black.
  * `static` so every role is emitted as a CSS variable: the glass reads them to paint its scene.
  */
 @theme static {
-  --color-ground: #e6e9e6;
-  --color-surface: #f3f4f1;
-  --color-ink: #1a1c1b;
-  --color-ink-dim: #5e6563;
-  --color-type-giant: #1a1c1b;
-  --color-pill: rgb(255 255 255 / 0.42);
-  --color-pill-line: rgb(255 255 255 / 0.75);
-  --color-on-pill: #1a1c1b;
-  --color-accent: #1a1c1b;
-  --color-on-accent: #f2f4f2;
-  --color-portal: #f3f4f1;
-  --color-on-portal: #1a1c1b;
-  --color-line: rgb(26 28 27 / 0.18);
-  --color-capsule: #c93a17;
+  --color-ground: #0b0b0c;
+  --color-surface: #161618;
+  --color-raised: #1f1f22;
+  --color-ink: #ededed;
+  --color-ink-dim: #8c8c8c;
+  --color-type-giant: #ededed;
+  --color-pill: rgb(255 255 255 / 0.07);
+  --color-pill-line: rgb(255 255 255 / 0.14);
+  --color-on-pill: #ededed;
+  --color-accent: #ededed;
+  --color-on-accent: #0b0b0c;
+  --color-ember: #ff5b22;
+  --color-on-ember: #0b0b0c;
+  --color-led: #ffb35c;
+  --color-portal: #131315;
+  --color-on-portal: #ededed;
+  --color-line: rgb(237 237 237 / 0.14);
+  --color-capsule: #2a1208;
   --color-on-capsule: #ffffff;
-  --color-glow-warm: #ff7a3d;
+  --color-glow-warm: #ff6a2b;
   --color-glow-amber: #ffb35c;
-  --color-glow-cool: #3fa393;
-  --color-danger: #a3300f;
-  --color-positive: #1e6b3a;
-  --color-caution: #8a5a00;
+  --color-glow-cool: #2f5f57;
+  --color-danger: #ff8a6a;
+  --color-positive: #7bd88f;
+  --color-caution: #f2c14e;
 
-  --color-manila: #e8d7ae;
-  --color-manila-deep: #d9c38e;
-  --color-kraft: #cfae73;
-  --color-paper: #fbf8f1;
-  --color-parchment: #f3ead6;
-  --color-shelf: #b89b5e;
-  --color-shelf-edge: #cfb37a;
-  --color-on-manila-dim: #5a4a2a;
-  --color-stamp: #6b3fa0;
-  --color-highlight: #f7d774;
-  /* Decorative only (redacted cause-list rows); never for text the lawyer needs to read. */
-  --color-ink-faint: #8a908e;
+  --color-manila: #221f19;
+  --color-manila-deep: #2b261d;
+  --color-kraft: #3a3124;
+  --color-paper: #1a1a1c;
+  --color-parchment: #1d1b17;
+  --color-shelf: #3a3124;
+  --color-shelf-edge: #4a3f2d;
+  --color-on-manila-dim: #b9ad94;
+  --color-stamp: #ff5b22;
+  --color-highlight: #5a2a14;
+  /* Decorative only (redacted rows); never for text the lawyer needs to read. */
+  --color-ink-faint: #5a5a5e;
+
+  /*
+   * Real paper, only where the object is real: a case file is a buff file board tied with
+   * cotton tape, its cover a printed form written on in blue-black pen, stamped in red ink.
+   * On the board, print and pen read at 6:1 or better and pencil at 4.5:1.
+   */
+  --color-board: #c9a978;
+  --color-board-edge: #9c7f53;
+  --color-sheet: #ece5d2;
+  --color-sheet-edge: #c9bea2;
+  --color-print: #33271a;
+  --color-pen: #1c2a55;
+  --color-pencil: #423e37;
+  --color-tape: #eee8da;
+  --color-tag: #2e6a46;
+  --color-stamp-ink: #c23a12;
 
   --font-sans:
     "Host Grotesk Variable", "Noto Sans Tamil", "Noto Sans Devanagari", system-ui, sans-serif;
-  /* Headings: Federo's flared, serif-less display letters (one weight, 400). */
-  --font-display: "Federo", "Noto Sans Tamil", "Noto Sans Devanagari", Georgia, serif;
+  /* Headings: the same thin grotesk. The one italic word in a headline uses font-serif. */
+  --font-display:
+    "Host Grotesk Variable", "Noto Sans Tamil", "Noto Sans Devanagari", system-ui, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
   --font-dots: "Doto", ui-monospace, monospace;
   --font-hand: "Caveat", "Segoe Print", cursive;
+  /* What the advocate writes on a file cover: Kalam, an Indian hand (Indian Type Foundry). */
+  --font-pen: "Kalam", "Caveat", cursive;
+  /* Printed on a file-cover form: the press set it in a narrow, slightly old-fashioned face. */
+  --font-print: "Federo", "Host Grotesk Variable", serif;
 
   --radius-card: 28px;
   --radius-glass: 32px;
@@ -106,8 +130,28 @@
   #root {
     min-height: 100%;
   }
+  html {
+    color-scheme: dark;
+    background: var(--color-ground);
+  }
   body {
     @apply bg-ground text-ink antialiased;
+    /* Wider than a phone (the projector): the column stands between two soft glows. */
+    @media (min-width: 768px) {
+      background:
+        radial-gradient(
+          42vw 42vw at 10% 16%,
+          color-mix(in srgb, var(--color-glow-warm) 18%, transparent),
+          transparent 70%
+        ),
+        radial-gradient(
+          38vw 38vw at 90% 86%,
+          color-mix(in srgb, var(--color-glow-cool) 45%, transparent),
+          transparent 70%
+        ),
+        var(--color-ground);
+      background-attachment: fixed;
+    }
     -webkit-tap-highlight-color: transparent;
     overscroll-behavior-y: none;
   }
@@ -190,5 +234,82 @@
   scrollbar-width: none;
   &::-webkit-scrollbar {
     display: none;
+  }
+}
+
+/* Lenis smooth scroll (wheel and trackpad; touch keeps the phone's own scroll). */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+/* Equaliser bars on the briefing link: a quiet hint that it talks. */
+@keyframes eq {
+  0%,
+  100% {
+    transform: scaleY(0.3);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@utility animate-eq {
+  animation: eq 900ms ease-in-out infinite;
+  transform-origin: bottom;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/*
+ * File board: a fine grain plus long fibres running across, laid over the board colour.
+ * Both are SVG noise, so they cost no image request and scale crisply.
+ */
+@utility grain {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.008 .5' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .24 0 0 0 0 .13 0 0 0 1.1 -.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .14 0 0 0 0 .07 0 0 0 .6 -.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+
+/* Rubber-stamp ink: mostly solid, worn where the pad was dry. Masks whatever it is on. */
+@utility ink {
+  --ink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='i'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.6' numOctaves='2' seed='9'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.6 2.15'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23i)'/%3E%3C/svg%3E");
+  -webkit-mask-image: var(--ink);
+  mask-image: var(--ink);
+  -webkit-mask-size: 150px;
+  mask-size: 150px;
+}
+
+/* Cotton file tape: a fine weave across its width. */
+@utility weave {
+  background-image:
+    repeating-linear-gradient(90deg, rgb(0 0 0 / 0.07) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(0deg, rgb(255 255 255 / 0.12) 0 1px, transparent 1px 4px);
+}
+
+/* The standby light on the nav mic: a slow ring, like a recorder that is ready. */
+@keyframes ping-slow {
+  0% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  80%,
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+@utility animate-ping-slow {
+  animation: ping-slow 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
   }
 }
