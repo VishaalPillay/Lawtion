@@ -6,9 +6,11 @@ a Latin reading of it, with an alignment map back to the original so evidence is
 the lawyer's own script. Nothing is translated.
 
 The parsers are what turn words into values, for the rules AND for the LLM's spans (D47).
-TODO(ta, hi): number words (rendu aayiram, dedh lakh, saade), digit words for phones, and
-the date words of §8.7 (naalanniki, agle hafte, kal with a tense cue). Today these read
-English and digits; anything else stays missing or ambiguous.
+Hindi and Tamil money words ("dedh hazaar", "saade teen hazaar", ezhaayiram, "oru latsam")
+are read for the LLM's spans and the payment card (`find_amounts(spoken=True)`).
+TODO(ta, hi): digit words for phones, and the date words of §8.7 (naalanniki, agle hafte,
+kal with a tense cue). Today these read English and digits; anything else stays missing
+or ambiguous.
 """
 
 import re
@@ -181,9 +183,12 @@ _NOT_MONEY_AFTER = {"no", "number", "section", "item", "hall", "court", "pw", "d
 def parse_number(words: list[str]) -> Decimal | None:
     """["two", "thousand", "five", "hundred"] -> 2500; ["1.5", "lakh"] -> 150000."""
     total = current = Decimal(0)
+    plus = Decimal(0)  # Hindi "saade teen hazaar" 3,500; "sava" +1/4; "paune do hazaar" 1,750
     for i, word in enumerate(words):
-        if _NUMERIC.fullmatch(word):
-            current += Decimal(word.replace(",", "").rstrip("."))
+        if word in _FRACTION_WORDS:
+            plus = _FRACTION_WORDS[word]
+        elif _NUMERIC.fullmatch(word.rstrip("&")):
+            current += Decimal(word.rstrip("&").replace(",", "").rstrip("."))
         elif word in _WORD_VALUES:
             current += _WORD_VALUES[word]
         elif word == "half":
@@ -193,28 +198,177 @@ def parse_number(words: list[str]) -> Decimal | None:
         elif word in {"a", "an"}:
             current = current or Decimal(1)  # "a thousand"; "half a lakh" keeps its half
         elif word == "hundred":
-            current = (current or Decimal(1)) * 100
+            current = ((current or Decimal(1)) + plus) * 100
+            plus = Decimal(0)
         elif word in _SCALES:
-            total += (current or Decimal(1)) * _SCALES[word]
-            current = Decimal(0)
+            current = (current or Decimal(1)) + plus
+            total += current * _SCALES[word]
+            current, plus = Decimal(0), Decimal(0)
         else:
             return None
     return total + current
 
 
 def _is_number(word: str) -> bool:
-    return bool(_NUMERIC.fullmatch(word)) or word in _WORD_VALUES or word == "half"
+    return bool(_NUMERIC.fullmatch(word.rstrip("&"))) or word in _WORD_VALUES or word == "half"
 
 
-def _number_runs(tokens: list[re.Match[str]]) -> list[tuple[int, int]]:
+# Hindi and Tamil money words, read in the Latin view (and as typed in Hinglish and
+# Tanglish). Each word becomes ONE English word or figure, so token offsets don't move.
+# "Weak" words ("do", "saath", "oru", "aaru") are ordinary words too, so they count only
+# with a scale word right after them: "do laakh", "saath hazaar", "oru latsam".
+_SPOKEN_SCALES = {
+    **dict.fromkeys(("hazaar", "hazar", "hajaar", "hajar", "hazzar", "haajar"), "thousand"),
+    **dict.fromkeys(("laakh", "lakh", "lac", "lakhs"), "lakh"),
+    **dict.fromkeys(("karor", "karod", "karoda", "crore"), "crore"),
+    "sau": "hundred",
+    **dict.fromkeys(("aayiram", "ayiram", "aayram"), "thousand"),
+    **dict.fromkeys(("nuuru", "nooru", "nuru"), "hundred"),
+    **dict.fromkeys(("latsam", "latcham", "laksham", "lacham", "latsham"), "lakh"),
+}
+_SPOKEN_CURRENCY = {
+    "rupaye", "rupae", "rupaiye", "rupaiya", "rupiya", "rupay", "ruupaay",
+    "ruupaai", "rubaay", "rooba", "ruba", "rubai", "roobai", "rupaa", "ruupaa",
+}  # fmt: skip
+_WEAK_VALUES = {
+    # Hindi
+    **dict.fromkeys(("ek",), "1"),
+    **dict.fromkeys(("do",), "2"),
+    **dict.fromkeys(("tiin", "teen"), "3"),
+    **dict.fromkeys(("chaar", "char"), "4"),
+    **dict.fromkeys(("paanch", "panch"), "5"),
+    **dict.fromkeys(("chhah", "chhe", "chah", "chhai"), "6"),
+    **dict.fromkeys(("saat",), "7"),
+    **dict.fromkeys(("aath", "aat"), "8"),
+    **dict.fromkeys(("nau",), "9"),
+    **dict.fromkeys(("das",), "10"),
+    **dict.fromkeys(("gyaarah", "gyarah"), "11"),
+    **dict.fromkeys(("baarah", "barah"), "12"),
+    **dict.fromkeys(("terah",), "13"),
+    **dict.fromkeys(("chaudah", "chaudaa"), "14"),
+    **dict.fromkeys(("pandrah", "pandra"), "15"),
+    **dict.fromkeys(("solah", "sola"), "16"),
+    **dict.fromkeys(("satrah", "satra"), "17"),
+    **dict.fromkeys(("athaarah", "atharah", "athara"), "18"),
+    **dict.fromkeys(("biis", "bees", "bis"), "20"),
+    **dict.fromkeys(("pachchiis", "pachchis", "pachees", "pachis"), "25"),
+    **dict.fromkeys(("tiis", "tees"), "30"),
+    **dict.fromkeys(("paintiis", "paintis"), "35"),
+    **dict.fromkeys(("chaaliis", "chaalis", "chalis", "chaalees", "chalees"), "40"),
+    **dict.fromkeys(("pachaas", "pachas"), "50"),
+    **dict.fromkeys(("saath",), "60"),
+    **dict.fromkeys(("sattar",), "70"),
+    **dict.fromkeys(("assii", "assi"), "80"),
+    **dict.fromkeys(("nabbe",), "90"),
+    **dict.fromkeys(("derh", "dedh"), "1.5"),
+    **dict.fromkeys(("dhaaii", "dhaai", "dhai", "dhaii", "adhai"), "2.5"),
+    **dict.fromkeys(("saarhe", "saadhe", "sadhe", "saade", "sade"), "saade"),
+    **dict.fromkeys(("savaa", "sava", "sawa", "savva"), "sava"),
+    **dict.fromkeys(("paune", "pone", "paone"), "paune"),
+    # Tamil
+    **dict.fromkeys(("oru", "onnu", "onru"), "1"),
+    **dict.fromkeys(("rendu", "randu", "irandu", "irantu", "rentu"), "2"),
+    **dict.fromkeys(("muunu", "moonu", "muunru", "moonru"), "3"),
+    **dict.fromkeys(("naalu", "nalu"), "4"),
+    **dict.fromkeys(("anju", "ainthu", "aintu", "ainju"), "5"),
+    **dict.fromkeys(("aaru",), "6"),
+    **dict.fromkeys(("ezhu", "elu"), "7"),
+    **dict.fromkeys(("ettu",), "8"),
+    **dict.fromkeys(("ombodhu", "onbadhu", "onpatu", "onpathu"), "9"),
+    **dict.fromkeys(("pathu", "pattu"), "10"),
+    **dict.fromkeys(
+        ("pathinaindhu", "pathinainthu", "patinaintu", "pathinanju", "padinanju"), "15"
+    ),
+    **dict.fromkeys(("irupathu", "irupatu"), "20"),
+    **dict.fromkeys(("muppathu", "muppatu"), "30"),
+    **dict.fromkeys(("naarpathu", "naarpatu"), "40"),
+    **dict.fromkeys(("aimbathu", "aimpatu", "aimpathu", "ainbadhu", "aimbadhu", "ambathu"), "50"),
+}
+_FRACTION_WORDS = {"saade": Decimal("0.5"), "sava": Decimal("0.25"), "paune": Decimal("-0.25")}
+# Tamil says thousands and hundreds as one word: ஏழாயிரம் (ezhaayiram) 7000, ஐநூறு 500.
+# Keys are spelling-folded (`_fold`): doubled letters collapsed, th/dh/zh -> t/d/l.
+_TA_COMPOUNDS = {
+    **dict.fromkeys(("irantayiram", "irandayiram", "rendayiram", "rentayiram", "randayiram"), 2000),
+    **dict.fromkeys(("muvayiram", "munrayiram", "mundrayiram"), 3000),
+    **dict.fromkeys(("nalayiram", "nankayiram"), 4000),
+    **dict.fromkeys(("aiyayiram", "ayayiram", "aintayiram", "anjayiram", "ainjayiram"), 5000),
+    **dict.fromkeys(("arayiram",), 6000),
+    **dict.fromkeys(("elayiram",), 7000),
+    **dict.fromkeys(("etayiram",), 8000),
+    **dict.fromkeys(("onpatayiram", "onbatayiram", "ombatayiram"), 9000),
+    **dict.fromkeys(("patayiram",), 10000),
+    **dict.fromkeys(
+        ("patinaintayiram", "padinaintayiram", "patinanjayiram", "patinanysayiram"), 15000
+    ),
+    **dict.fromkeys(("irupatayiram", "irubatayiram"), 20000),
+    **dict.fromkeys(
+        ("irupataintayiram", "irubataintayiram", "irupatanysayiram", "irupatanjayiram"), 25000
+    ),
+    **dict.fromkeys(("mupatayiram", "mubatayiram"), 30000),
+    **dict.fromkeys(("narpatayiram", "narbatayiram"), 40000),
+    **dict.fromkeys(("aimpatayiram", "aimbatayiram"), 50000),
+    **dict.fromkeys(("irunuru",), 200),
+    **dict.fromkeys(("munuru",), 300),
+    **dict.fromkeys(("nanuru",), 400),
+    **dict.fromkeys(("ainuru",), 500),
+    **dict.fromkeys(("arunuru",), 600),
+    **dict.fromkeys(("elunuru",), 700),
+    **dict.fromkeys(("anjunuru", "aynuru"), 500),
+    **dict.fromkeys(("enuru", "etunuru"), 800),
+    **dict.fromkeys(("tolayiram",), 900),
+}
+
+
+def _fold(word: str) -> str:
+    word = word.replace("zh", "l").replace("th", "t").replace("dh", "d")
+    return re.sub(r"(.)\1+", r"\1", word)
+
+
+def _ta_compound(word: str) -> str | None:
+    """ஏழாயிரம் -> "7000". The "and" form (ரெண்டாயிரத்து ஐநூறு, 2,500) ends in "&" so the
+    hundreds after it join the same amount."""
+    key = _fold(word).replace("noru", "nuru")  # ettunooru, ettunuuru
+    joined = key.endswith("ayiratu")
+    if joined:
+        key = key[: -len("ayiratu")] + "ayiram"
+    value = _TA_COMPOUNDS.get(key) or (1000 if joined and key == "ayiram" else None)
+    return None if value is None else f"{value}&" if joined else str(value)
+
+
+def _english_words(words: list[str]) -> list[str]:
+    """Hindi and Tamil money words as the English the parser reads, one word for one."""
+    out = list(words)
+    for i, word in enumerate(words):
+        if word in _SPOKEN_SCALES:
+            out[i] = _SPOKEN_SCALES[word]
+        elif word in _SPOKEN_CURRENCY:
+            out[i] = "rupees"
+        elif (whole := _ta_compound(word)) is not None:
+            out[i] = whole
+    scale = {"hundred", *_SCALES}
+    for i in reversed(range(len(words))):  # right to left: "saade teen hazaar"
+        after = out[i + 1] if i + 1 < len(out) else ""
+        value = _WEAK_VALUES.get(words[i])
+        if not value:
+            continue
+        fraction = value in _FRACTION_WORDS  # "saade" needs a number after it, the rest a scale
+        if (fraction and _is_number(after)) or (not fraction and after in scale):
+            out[i] = value
+    return out
+
+
+def _number_runs(words: list[str]) -> list[tuple[int, int]]:
     """Index ranges [i, j) of consecutive tokens that read as one number."""
-    words = [t.group() for t in tokens]
     scale = {"hundred", *_SCALES}
     runs: list[tuple[int, int]] = []
     i = 0
     while i < len(words):
         follows = words[i + 1] if i + 1 < len(words) else ""
-        starts = _is_number(words[i]) or words[i] in scale - {"k"}
+        starts = (
+            _is_number(words[i])
+            or words[i] in scale - {"k"}
+            or (words[i] in _FRACTION_WORDS and _is_number(follows))
+        )
         if not (starts or (words[i] in {"a", "an"} and (follows in scale or follows == "half"))):
             i += 1
             continue
@@ -225,6 +379,10 @@ def _number_runs(tokens: list[re.Match[str]]) -> list[tuple[int, int]]:
                 word in scale
                 or word in _WORD_VALUES
                 or word == "half"
+                # "saade 3 hazaar"; "2 lakh 50 thousand" (one amount, not two)
+                or (_NUMERIC.fullmatch(word) and words[j - 1] in _FRACTION_WORDS)
+                or (_NUMERIC.fullmatch(word) and words[j - 1].endswith("&"))
+                or (_NUMERIC.fullmatch(word) and words[j - 1] in scale and after in scale)
                 # "two thousand and fifty", "one and a half"; not "500 and five days later"
                 or (word == "and" and words[j - 1] in scale and after in _WORD_VALUES)
                 or (word == "and" and words[j + 1 : j + 3] == ["a", "half"])
@@ -247,14 +405,21 @@ class Amount:
     cued: bool  # said with ₹ or "rupees"
 
 
-def find_amounts(text: str) -> list[Amount]:
+def find_amounts(text: str, *, spoken: bool = False) -> list[Amount]:
     """Numbers that read as money: said with ₹ or rupees, or large enough and not a date,
     year, case number, section or phone number. Whether money changed hands is the
-    router's job, not this one's."""
+    router's job, not this one's.
+
+    `spoken` also reads the Hindi and Tamil money words ("pandrah hazaar", ezhaayiram).
+    Off for the router: the intent model was trained on the English-only reading, and
+    switching it changed 8 of 1,200 held-out routings, 5 for the worse (2026-12-11).
+    Turn it on there when the model is retrained."""
     tokens = list(_TOKEN.finditer(text.lower()))
     words = [t.group() for t in tokens]
+    if spoken:
+        words = _english_words(words)
     found: list[Amount] = []
-    for i, j in _number_runs(tokens):
+    for i, j in _number_runs(words):
         value = parse_number(words[i:j])
         if value is None or value <= 0:
             continue
@@ -283,11 +448,12 @@ def parse_amount(span: str) -> int | None:
     """Paise from words already known to name an amount (the LLM's span). None unless the
     span holds exactly one number."""
     tokens = list(_TOKEN.finditer(analysis_view(span).latin.lower()))
-    runs = _number_runs(tokens)
+    words = _english_words([t.group() for t in tokens])
+    runs = _number_runs(words)
     if len(runs) != 1:
         return None
     i, j = runs[0]
-    value = parse_number([t.group() for t in tokens[i:j]])
+    value = parse_number(words[i:j])
     return int(value * 100) if value and value > 0 else None
 
 

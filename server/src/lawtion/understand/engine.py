@@ -125,7 +125,7 @@ class _Run:
             return new_case.draft(self.req.transcript, language)
         has_diary = self.env.workspace_id is not None or self.case_id is not None
         if intent is Intent.payment:
-            paid = payment.draft(self.req.transcript, language)
+            paid = payment.draft(self.req.transcript, language, self.today)
             if has_diary:
                 paid.case_match = await self.match(self.case_id)
             return paid
