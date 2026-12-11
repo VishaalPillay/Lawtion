@@ -360,7 +360,10 @@ CODEMIX_TASKS: list[tuple[TaskOwner, str, str | None]] = [
     (TaskOwner.client, r"client\s+(?:kitta|kita|ku|kku)\b.*\b(?:sollanum|varanum|vara\s+sollu)", None),
     # "Client rent receipts kondu varanum", as Whisper writes it: "Kudunthu Varunam".
     (TaskOwner.client, r"client\s+(?P<obj>[A-Za-z][A-Za-z\s]+?)[\s,]+(?:kondu|kond|kondhu|kudun?thu|kodun?thu)\s*(?:var|vaa)\w*", "Bring {obj}"),
-    (TaskOwner.client, r"client\s+(?:ko|se)\s+(?P<obj>.+?)\s+(?:lana|laana|le\s+aana)\s+(?:hai|hoga|padega)", "Bring {obj}"),
+    (TaskOwner.client, r"client\s+(?:ko|se)\s+(?P<obj>.+?)\s+(?:lana|laana|lane|laane|laani|le\s+aana)\s+(?:hai|hain|hoga|honge|padega|padenge)", "Bring {obj}"),
+    # The same in Devanagari, as Hindi speech-to-text writes it: "क्लाइंट को डॉक्युमेंट्स लाने हैं".
+    (TaskOwner.client, r"(?:क्लाइंट|क्लाइएंट|मुवक्किल)\s+(?:को|से)\s+(?P<obj>.+?)\s+(?:लाना|लाने|लानी|ले\s+आना)\s+(?:है|हैं|होगा|होंगे|पड़ेगा|पड़ेंगे)", "Bring {obj}"),
+    (TaskOwner.client, r"(?:क्लाइंट|क्लाइएंट|मुवक्किल)\s+(?:को|से)\s+(?P<obj>.+?)\s+(?:देना|देने|जमा\s+करना)\s+(?:है|हैं|होगा|होंगे|पड़ेगा|पड़ेंगे)", "Submit {obj}"),
     (TaskOwner.client, r"client\s+(?:ko|se)\s+(?P<obj>.+?)\s+(?:dena|jama\s+karna)\s+(?:hai|hoga|padega)", "Submit {obj}"),
     (TaskOwner.client, r"client\s+(?:ko|se)\b.*\b(?:aana|karna)\s+(?:hai|hoga|padega)", None),
     (TaskOwner.client, r"(?:கட்சிக்காரர்|வாடிக்கையாளர்|மனுதாரர்)\S*.*வேண்டும்", None),
@@ -368,6 +371,10 @@ CODEMIX_TASKS: list[tuple[TaskOwner, str, str | None]] = [
     (TaskOwner.lawyer, r"நான்\S*.*வேண்டும்", None),
     (TaskOwner.lawyer, r"\bnaan\b.*\b(?:pannanum|seyyanum|file\s+pannanum)", None),
     (TaskOwner.lawyer, r"\bmujhe\b.*\b(?:hai|hoga|padega)", None),
+    # No subject in Hinglish is the lawyer's own: "written statement file karna hai". A
+    # part naming someone else ("… ko", "… se") is left to the patterns above. Commas don't
+    # split clauses, so this reads the last comma-separated part.
+    (TaskOwner.lawyer, r"(?:^|,\s*)(?![^,]*\b(?:ko|se|judge|court)\b)(?P<obj>[a-z][a-z\s]*?)\s+file\s+(?:karna|karni|karne)\s+(?:hai|hain|hoga|padega)$", "File {obj}"),
 ]  # fmt: skip
 
 # Voice notes often drop the subject: "Ask client to bring the deed", "File memo tomorrow".

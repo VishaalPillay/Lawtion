@@ -128,7 +128,7 @@ CI (`.github/workflows/ci.yml`) runs all of the above plus `alembic check`, a co
 
 **Proposed, not signed off:** Railway hosting, database changes (ledger, sessions, action log, push), web push, the UPI page (ARCHITECTURE §20).
 
-**Known issues:** the session cookie is the workspace UUID (fix proposed, D42); `matching/cases.py` matches script names through the Latin view and a sound key (2026-12-11, ARCHITECTURE §8.6), but still misses a few (Lakshmi as லட்சுமி), and its near-miss rule lets Rajesh/Ramesh/Rakesh find each other when only one is in the diary (ARCHITECTURE §8.6).
+**Known issues:** the session cookie is the workspace UUID (fix proposed, D42); `matching/cases.py` matches script names through the Latin view and a sound key (2026-12-11, ARCHITECTURE §8.6), but still misses a few (Joseph as ஜோசப்), and its near-miss rule lets Rajesh/Ramesh/Rakesh find each other when only one is in the diary (ARCHITECTURE §8.6).
 
 ## Conventions
 
