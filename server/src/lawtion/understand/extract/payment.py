@@ -43,6 +43,7 @@ from lawtion.understand.normalise import (
     analysis_view,
     find_amounts,
     find_phones,
+    latin_words,
 )
 
 # --- Method -------------------------------------------------------------------------------
@@ -69,16 +70,18 @@ def _method(view: AnalysisView) -> Extracted[PaymentMethod]:
         method: m for method, pattern in _METHODS.items() if (m := pattern.search(text)) is not None
     }
     if not said:
-        return Extracted()
+        return Extracted[PaymentMethod]()
     if len(said) > 1:
         words = ", ".join(view.original_span(m.start(), m.end()) for m in said.values())
-        return Extracted(
+        return Extracted[PaymentMethod](
             status=FieldStatus.ambiguous,
             evidence=words,
             note=f"More than one way of paying was said ({words}): pick one.",
         )
     method, m = next(iter(said.items()))
-    return Extracted(value=method, status=FieldStatus.ok, evidence=view.original_span(*m.span()))
+    return Extracted[PaymentMethod](
+        value=method, status=FieldStatus.ok, evidence=view.original_span(*m.span())
+    )
 
 
 # --- Amount -------------------------------------------------------------------------------
@@ -102,16 +105,16 @@ def _amount(view: AnalysisView) -> Extracted[int]:
     found = _money(view)
     values = list(dict.fromkeys(a.paise for a in found))
     if not values:
-        return Extracted()
+        return Extracted[int]()
     if len(values) > 1:
         said = " and ".join(_rupees(v) for v in values)
-        return Extracted(
+        return Extracted[int](
             status=FieldStatus.ambiguous,
             evidence=", ".join(view.original_span(a.start, a.end) for a in found),
             note=f"More than one amount was said ({said}): pick the one paid.",
         )
     first = found[0]
-    return Extracted(
+    return Extracted[int](
         value=values[0], status=FieldStatus.ok, evidence=view.original_span(first.start, first.end)
     )
 
@@ -129,14 +132,16 @@ def _day(view: AnalysisView, today: date) -> Extracted[date]:
     text = view.latin.lower()
     for pattern, back in ((_DAY_BEFORE, 2), (_YESTERDAY, 1)):
         if m := pattern.search(text):
-            return Extracted(
+            return Extracted[date](
                 value=today - timedelta(days=back),
                 status=FieldStatus.ok,
                 evidence=view.original_span(*m.span()),
             )
     if m := _TODAY.search(text):
-        return Extracted(value=today, status=FieldStatus.ok, evidence=view.original_span(*m.span()))
-    return Extracted()
+        return Extracted[date](
+            value=today, status=FieldStatus.ok, evidence=view.original_span(*m.span())
+        )
+    return Extracted[date]()
 
 
 # --- Client name --------------------------------------------------------------------------
@@ -165,9 +170,9 @@ _LINKS = {"ke", "ki", "ka", "kii", "kaa", "taraf", "taraph", "or", "aur"}
 
 
 def _client(view: AnalysisView) -> Extracted[str]:
-    words = view.latin.split()
+    words = latin_words(view)
     if len(words) != len(view.tokens):  # never expected; don't guess on a misaligned view
-        return Extracted()
+        return Extracted[str]()
     amounts = _money(view)
     # Money and phone numbers are never a name: "Salma madam balance two thousand paid".
     numbers = [(a.start, a.end) for a in amounts] + [
@@ -230,7 +235,7 @@ def _client(view: AnalysisView) -> Extracted[str]:
         skippable = NOT_NAME | HONORIFIC | {""}
         if 0 <= first_amount - end <= 3 and all(w in skippable for w in between):
             return name_from(view, words, start, end)
-    return Extracted()
+    return Extracted[str]()
 
 
 def draft(transcript: str, language: InputLanguage, today: date) -> PaymentDraft:

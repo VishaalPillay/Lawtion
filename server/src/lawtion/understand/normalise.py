@@ -136,6 +136,25 @@ def analysis_view(transcript: str) -> AnalysisView:
     return AnalysisView(original=transcript, latin=" ".join(parts), tokens=tuple(tokens))
 
 
+_TRAILING = re.compile(r"[.,!?;:।'\")\]]+$")
+
+
+def latin_words(view: AnalysisView) -> list[str]:
+    """The Latin view one word per token, with punctuation kept off the transliteration:
+    "क्लाइंट," is "klaaint," here, but "klaainta," in `view.latin` (the trailing comma hides
+    the word's end, so Hindi keeps its unwritten "a"). The card readers use this; the router
+    keeps `view.latin`, which the intent model was trained on, until it is retrained (the
+    fix moved 2 of 413 hold-out routings, 2026-12-11)."""
+    out: list[str] = []
+    for token in view.tokens:
+        word = view.original[token.start : token.end]
+        if (tail := _TRAILING.search(word)) and tail.start() > 0:
+            out.append(transliterate(word[: tail.start()]) + tail.group())
+        else:
+            out.append(transliterate(word))
+    return out
+
+
 # --- Numbers and amounts ----------------------------------------------------------------
 
 _ONES = [
@@ -279,11 +298,20 @@ _WEAK_VALUES = {
     **dict.fromkeys(
         ("pathinaindhu", "pathinainthu", "patinaintu", "pathinanju", "padinanju"), "15"
     ),
-    **dict.fromkeys(("irupathu", "irupatu"), "20"),
-    **dict.fromkeys(("muppathu", "muppatu"), "30"),
-    **dict.fromkeys(("naarpathu", "naarpatu"), "40"),
+    **dict.fromkeys(("patinonnu", "pathinonnu"), "11"),
+    **dict.fromkeys(("pannendu", "pannirantu", "pannirendu"), "12"),
+    **dict.fromkeys(("irupathu", "irupatu", "irubadhu", "irubathu", "irupadhu"), "20"),
+    **dict.fromkeys(("muppathu", "muppatu", "muppadhu"), "30"),
+    **dict.fromkeys(("naarpathu", "naarpatu", "naarpadhu"), "40"),
+    **dict.fromkeys(("arubathu", "arupatu", "arubadhu"), "60"),
+    **dict.fromkeys(("ezhubathu", "elupatu", "ezhubadhu"), "70"),
+    **dict.fromkeys(("enbathu", "enpatu", "enbadhu"), "80"),
     **dict.fromkeys(("aimbathu", "aimpatu", "aimpathu", "ainbadhu", "aimbadhu", "ambathu"), "50"),
 }
+_TA_THOUSAND = {"aayiram", "ayiram", "aayram"}
+# Tamil number words end in -u ("pathinettu", "tonnooru"): one before aayiram that we can't
+# read means the amount can't be read either.
+_UNREAD_TA_NUMBER = re.compile(r"[a-z]+(?:u|hu|du|tu)")
 _FRACTION_WORDS = {"saade": Decimal("0.5"), "sava": Decimal("0.25"), "paune": Decimal("-0.25")}
 # Tamil says thousands and hundreds as one word: ஏழாயிரம் (ezhaayiram) 7000, ஐநூறு 500.
 # Keys are spelling-folded (`_fold`): doubled letters collapsed, th/dh/zh -> t/d/l.
@@ -339,6 +367,10 @@ def _english_words(words: list[str]) -> list[str]:
     """Hindi and Tamil money words as the English the parser reads, one word for one."""
     out = list(words)
     for i, word in enumerate(words):
+        # "pathinettu aayiram" with a number word we don't know: not "1,000". Left unread.
+        unread = i and words[i - 1] not in _WEAK_VALUES
+        if word in _TA_THOUSAND and unread and _UNREAD_TA_NUMBER.fullmatch(words[i - 1]):
+            continue
         if word in _SPOKEN_SCALES:
             out[i] = _SPOKEN_SCALES[word]
         elif word in _SPOKEN_CURRENCY:

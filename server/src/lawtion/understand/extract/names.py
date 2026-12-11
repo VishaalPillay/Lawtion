@@ -96,8 +96,8 @@ def name_from(view: AnalysisView, words: list[str], first: int, last: int) -> Ex
             text = text[: -len(suffix)]
             break
     if strip_from(words[last]) and text.isascii():
-        text = text[: -strip_from(words[last])]
-    return Extracted(value=text, status=FieldStatus.inferred, evidence=text, note=NAME_NOTE)
+        text = text[: -strip_from(words[last])].rstrip("-")
+    return Extracted[str](value=text, status=FieldStatus.inferred, evidence=text, note=NAME_NOTE)
 
 
 def run_back(words: list[str], end: int, is_name: Callable[[str], bool] = is_name_word) -> int:
