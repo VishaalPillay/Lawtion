@@ -1,0 +1,27 @@
+# Round 2 (2026-12-11): written before the payment rules were run on them, not tuned on
+# afterwards. Fictional. Tamil and Hindi lines need a native speaker's check.
+{"id": "r2-en-phonepe", "lang": "en", "text": "Received 7,500 from Gopal by PhonePe", "expected": {"client_name": "Gopal", "amount": 7500, "method": "upi"}}
+{"id": "r2-en-cash-yesterday", "lang": "en", "text": "Shanthi gave 2000 in cash yesterday", "expected": {"client_name": "Shanthi", "amount": 2000, "method": "cash", "occurred_on": "2026-12-09"}}
+{"id": "r2-en-cheque-mr", "lang": "en", "text": "Got a cheque of 15,000 from Mr. Venkat", "expected": {"client_name": "Venkat", "amount": 15000, "method": "cheque"}}
+{"id": "r2-en-neft-words", "lang": "en", "text": "Babu transferred twelve thousand to my account by NEFT", "expected": {"client_name": "Babu", "amount": 12000, "method": "bank"}}
+{"id": "r2-en-part-payment", "lang": "en", "text": "Part payment of 3,000 came from Lalitha", "expected": {"client_name": "Lalitha", "amount": 3000}}
+{"id": "r2-hi-phonepe", "lang": "hi", "text": "राजू ने तीन हज़ार रुपये फोनपे से भेजे", "expected": {"client_name": "राजू", "amount": 3000, "method": "upi"}}
+{"id": "r2-hi-cash-se", "lang": "hi", "text": "कल्पना से पाँच हज़ार नकद मिले", "expected": {"client_name": "कल्पना", "amount": 5000, "method": "cash"}}
+{"id": "r2-hi-cheque", "lang": "hi", "text": "मोहन ने दो हज़ार का चेक दिया", "expected": {"client_name": "मोहन", "amount": 2000, "method": "cheque"}}
+{"id": "r2-hi-ji", "lang": "hi", "text": "सलमा जी ने 1500 रुपये दिए", "expected": {"client_name": "सलमा", "amount": 1500}}
+{"id": "r2-hi-saade", "lang": "hi", "text": "विकास ने साढ़े चार हज़ार गूगल पे किए", "expected": {"client_name": "विकास", "amount": 4500, "method": "upi"}}
+{"id": "r2-ta-cash", "lang": "ta", "text": "கணேசன் மூவாயிரம் ரூபாய் கேஷா கொடுத்தார்", "expected": {"client_name": "கணேசன்", "amount": 3000, "method": "cash"}}
+{"id": "r2-ta-kitta-gpay", "lang": "ta", "text": "பிரியா கிட்ட இருந்து ஐயாயிரம் ஜிபே ல வந்துச்சு", "expected": {"client_name": "பிரியா", "amount": 5000, "method": "upi"}}
+{"id": "r2-ta-cheque", "lang": "ta", "text": "ரவி 2,000 ரூபாய் செக் கொடுத்தாரு", "expected": {"client_name": "ரவி", "amount": 2000, "method": "cheque"}}
+{"id": "r2-ta-yesterday-first", "lang": "ta", "text": "நேத்து மல்லிகா பத்தாயிரம் ரூபாய் அனுப்பினாங்க", "expected": {"client_name": "மல்லிகா", "amount": 10000, "occurred_on": "2026-12-09"}}
+{"id": "r2-ta-account", "lang": "ta", "text": "சுரேஷ் அக்கவுண்ட்ல இருபதாயிரம் போட்டாரு", "expected": {"client_name": "சுரேஷ்", "amount": 20000, "method": "bank"}}
+{"id": "r2-taen-cash", "lang": "ta_en", "text": "Murali 4000 cash kuduthaaru", "expected": {"client_name": "Murali", "amount": 4000, "method": "cash"}}
+{"id": "r2-taen-kitta-words", "lang": "ta_en", "text": "Deepa kitta irundhu rendu aayiram GPay la vandhuchu", "expected": {"client_name": "Deepa", "amount": 2000, "method": "upi"}}
+{"id": "r2-taen-nethu-neft", "lang": "ta_en", "text": "Saravanan nethu anju aayiram NEFT pannaaru", "expected": {"client_name": "Saravanan", "amount": 5000, "method": "bank", "occurred_on": "2026-12-09"}}
+{"id": "r2-taen-fees", "lang": "ta_en", "text": "Revathi 1,500 fees kattitaanga", "expected": {"client_name": "Revathi", "amount": 1500}}
+{"id": "r2-taen-cheque-la", "lang": "ta_en", "text": "Karthik cheque la 8000 kuduthaan", "expected": {"client_name": "Karthik", "amount": 8000, "method": "cheque"}}
+{"id": "r2-hien-cash", "lang": "hi_en", "text": "Sunil ne 6000 cash diye", "expected": {"client_name": "Sunil", "amount": 6000, "method": "cash"}}
+{"id": "r2-hien-dedh-paytm", "lang": "hi_en", "text": "Neha se dedh hazaar Paytm pe mile", "expected": {"client_name": "Neha", "amount": 1500, "method": "upi"}}
+{"id": "r2-hien-kal-bank", "lang": "hi_en", "text": "Kal Arjun ne 10k bank transfer kiya", "expected": {"client_name": "Arjun", "amount": 10000, "method": "bank", "occurred_on": "2026-12-09"}}
+{"id": "r2-hien-cheque-se", "lang": "hi_en", "text": "Farhan ne cheque se 25,000 diye", "expected": {"client_name": "Farhan", "amount": 25000, "method": "cheque"}}
+{"id": "r2-hien-se-upi", "lang": "hi_en", "text": "Pinky se 3 hazaar mile UPI se", "expected": {"client_name": "Pinky", "amount": 3000, "method": "upi"}}
