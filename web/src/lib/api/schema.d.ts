@@ -414,6 +414,12 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         /**
+         * AdvanceStatus
+         * @description Whether an advance has changed hands. Naming an advance is not paying it.
+         * @enum {string}
+         */
+        AdvanceStatus: "paid" | "not_paid" | "not_said";
+        /**
          * Answer
          * @description Built only from the lawyer's own diary rows. Never stored.
          */
@@ -914,6 +920,22 @@ export interface components {
              */
             case_id?: string | null;
         };
+        /** Extracted[AdvanceStatus] */
+        Extracted_AdvanceStatus_: {
+            value?: components["schemas"]["AdvanceStatus"] | null;
+            /** @default missing */
+            status: components["schemas"]["FieldStatus"];
+            /**
+             * Evidence
+             * @description Transcript span the value came from. Required unless missing.
+             */
+            evidence?: string | null;
+            /**
+             * Note
+             * @description Why it is inferred/ambiguous, for the UI.
+             */
+            note?: string | null;
+        };
         /** Extracted[CaseStage] */
         Extracted_CaseStage_: {
             value?: components["schemas"]["CaseStage"] | null;
@@ -1290,7 +1312,10 @@ export interface components {
             case_number?: components["schemas"]["Extracted_str_"];
             next_date?: components["schemas"]["Extracted_date_"];
             fee?: components["schemas"]["FeeAgreementDraft"];
-            advance_paid_paise?: components["schemas"]["Extracted_int_"];
+            /** @description The advance named, whether or not it is paid. */
+            advance_paise?: components["schemas"]["Extracted_int_"];
+            /** @description Paid only when the lawyer said so. `not_said` is ambiguous, for them to set. */
+            advance_status?: components["schemas"]["Extracted_AdvanceStatus_"];
             /** Contacts */
             contacts?: components["schemas"]["ContactDraft"][];
         };

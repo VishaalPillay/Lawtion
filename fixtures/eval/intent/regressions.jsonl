@@ -1,0 +1,23 @@
+# Routing mistakes found in real testing, with made-up names, and the questions next to them
+# that must stay questions. Never copied into training data.
+{"id": "reg-en-update-date-changed", "lang": "en", "text": "I have an update on Selvam Raj's case. The next date has been changed to 1st of January 2027.", "intent": "hearing_update"}
+{"id": "reg-en-update-moved", "lang": "en", "text": "Update on Arun Prakash's matter, the date has been moved to 12th January.", "intent": "hearing_update"}
+{"id": "reg-en-update-shifted", "lang": "en", "text": "There's an update on Meena Sundaram's case, the hearing got shifted to 8th February.", "intent": "hearing_update"}
+{"id": "reg-en-update-opening-only", "lang": "en", "text": "I have an update on Farooq Ali's case.", "intent": "hearing_update"}
+{"id": "reg-taen-update", "lang": "ta_en", "text": "Selvam Raj case pathi oru update, next date January 5-kku maathitaanga.", "intent": "hearing_update"}
+{"id": "reg-ta-update", "lang": "ta", "text": "அருண் பிரகாஷ் கேஸ் பத்தி ஒரு அப்டேட், தேதியை ஜனவரி 12க்கு மாத்திட்டாங்க.", "intent": "hearing_update"}
+{"id": "reg-hi-update", "lang": "hi", "text": "अरुण प्रकाश के केस का एक अपडेट है, तारीख बदलकर 12 जनवरी कर दी गई है।", "intent": "hearing_update"}
+{"id": "reg-hien-update", "lang": "hi_en", "text": "Selvam Raj ke case ka ek update hai, date shift hoke 5 January ho gayi hai.", "intent": "hearing_update"}
+{"id": "reg-en-asks-next-day", "lang": "en", "text": "When is Selvam next day?", "intent": "question"}
+{"id": "reg-en-asks-any-update", "lang": "en", "text": "Any update on Arun Prakash's case?", "intent": "question"}
+{"id": "reg-en-asks-date-changed", "lang": "en", "text": "Has the date been changed for Meena Sundaram's case?", "intent": "question"}
+{"id": "reg-en-asks-moved-monday", "lang": "en", "text": "Was Selvam Raj's case moved to Monday?", "intent": "question"}
+{"id": "reg-taen-asks-next-date", "lang": "ta_en", "text": "Selvam Raj next date eppo", "intent": "question"}
+{"id": "reg-ta-asks-date-changed", "lang": "ta", "text": "மீனா கேஸ் தேதி மாத்திட்டாங்களா?", "intent": "question"}
+{"id": "reg-hi-asks-date-changed", "lang": "hi", "text": "क्या अरुण प्रकाश के केस की तारीख बदल गई है?", "intent": "question"}
+{"id": "reg-hien-asks-shifted", "lang": "hi_en", "text": "Arun Prakash ka case kis date pe shift hua", "intent": "question"}
+{"id": "reg-en-story-new-case", "lang": "en", "text": "Arun Prakash versus Selvam Raj. My client is Arun Prakash and Arun Prakash has came to me for a complaint regarding Selvam trying to stab him and verbally abusing and harassing my client. So I have taken this case, haven't done any work regarding putting this to court yet, so no case order, case number. My client has requested me to take action on putting him into jail and getting money for all the damage he caused. So on that, I've asked an advance of ten thousand rupees, which hasn't been paid yet, and an appearance fee of two thousand five hundred rupees per court appearance.", "intent": "new_case"}
+{"id": "reg-en-protection-order-intake", "lang": "en", "text": "Kavitha Raman has come to me wanting a protection order against her husband, fee 5,000 per appearance, advance not paid.", "intent": "new_case"}
+{"id": "reg-hien-protection-order-intake", "lang": "hi_en", "text": "Naya client Meena Sundaram, protection order chahiye, fees 8000, advance 2000 baad mein degi", "intent": "new_case"}
+{"id": "reg-en-order-passed", "lang": "en", "text": "Judge passed the interim order in Selvam Raj's matter, our side got the stay.", "intent": "hearing_update"}
+{"id": "reg-en-no-order-adjourned", "lang": "en", "text": "No order today in Meena Sundaram's case, it was adjourned.", "intent": "hearing_update"}

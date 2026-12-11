@@ -1,0 +1,123 @@
+# Round 14 (2026-12-11): hand-written contrast pairs. A lawyer announcing a change ('I have an update on X's case', 'the date has been moved / shifted / posted to ...') is a hearing update; asking about the same thing ('any update?', 'has the date moved?') is a question. All five languages; fictional.
+{"lang": "en", "label": "hearing_update", "text": "I have an update on Karthik's case, the next hearing is now on 14th March."}
+{"lang": "en", "label": "hearing_update", "text": "I've got an update in the Lakshmi Narayanan matter, it has been posted to 3rd February."}
+{"lang": "en", "label": "hearing_update", "text": "Here is an update for Imran Sheikh's case. The date got shifted to next Wednesday."}
+{"lang": "en", "label": "hearing_update", "text": "update on sunita rao matter date changed to 22nd april"}
+{"lang": "en", "label": "hearing_update", "text": "Quick update about Deepak Verma's file, they have moved the hearing to the 9th."}
+{"lang": "en", "label": "hearing_update", "text": "One update to record: Anitha's matter got posted to 18th January for counter."}
+{"lang": "en", "label": "hearing_update", "text": "I want to update Murugesan's case, the date was changed from 4th to 11th May."}
+{"lang": "en", "label": "hearing_update", "text": "Pooja Mishra's matter got posted to Friday."}
+{"lang": "en", "label": "hearing_update", "text": "Ravi Teja's case has been moved to 27th February."}
+{"lang": "en", "label": "hearing_update", "text": "The hearing in Balaji Traders is rescheduled to 6th March."}
+{"lang": "en", "label": "hearing_update", "text": "Date shifted for Meenakshi's maintenance case, now it is 2nd June."}
+{"lang": "en", "label": "hearing_update", "text": "So there's a change in Farida's matter, the court advanced it to Monday."}
+{"lang": "en", "label": "hearing_update", "text": "I have an update on the Gopalan partition suit."}
+{"lang": "en", "label": "hearing_update", "text": "there is an update in Revathi's case"}
+{"lang": "en", "label": "hearing_update", "text": "Let me give you an update on Suresh Babu's bail matter."}
+{"lang": "en", "label": "hearing_update", "text": "Please update Hameed's case: next date is now 16th August."}
+{"lang": "en", "label": "hearing_update", "text": "update the date in Vasanthi's case to 5th July"}
+{"lang": "en", "label": "hearing_update", "text": "Change in date for Prabhu, it was pushed to 30th September."}
+{"lang": "en", "label": "question", "text": "Do I have any update on Karthik's case?"}
+{"lang": "en", "label": "question", "text": "is there an update in the Lakshmi Narayanan matter"}
+{"lang": "en", "label": "question", "text": "Has the hearing been moved for Imran Sheikh?"}
+{"lang": "en", "label": "question", "text": "did Sunita Rao's matter get posted anywhere"}
+{"lang": "en", "label": "question", "text": "What is the latest update on Deepak Verma?"}
+{"lang": "en", "label": "question", "text": "was the date changed in Anitha's case"}
+{"lang": "en", "label": "question", "text": "has Prabhu's date shifted or not"}
+{"lang": "en", "label": "question", "text": "To which date was Revathi's case moved?"}
+{"lang": "ta_en", "label": "hearing_update", "text": "Karthik case-ku oru update irukku, hearing March 14-kku maathiyaachu."}
+{"lang": "ta_en", "label": "hearing_update", "text": "Lakshmi Narayanan matter update, February 3-kku post pannitaanga."}
+{"lang": "ta_en", "label": "hearing_update", "text": "oru update sollanum, Imran Sheikh case date next Wednesday-kku maarirukku"}
+{"lang": "ta_en", "label": "hearing_update", "text": "Sunita Rao case-la date change aayiduchu, ippo April 22."}
+{"lang": "ta_en", "label": "hearing_update", "text": "Deepak case hearing-a 9th-kku thalli vechutaanga."}
+{"lang": "ta_en", "label": "hearing_update", "text": "Anitha matter January 18-kku posting aagirukku, counter-kaaga."}
+{"lang": "ta_en", "label": "hearing_update", "text": "Murugesan case date 4th-la irundhu 11th May-kku shift pannaanga."}
+{"lang": "ta_en", "label": "hearing_update", "text": "Ravi Teja case-ai February 27-kku move pannitaanga."}
+{"lang": "ta_en", "label": "hearing_update", "text": "Gopalan partition suit pathi oru update irukku."}
+{"lang": "ta_en", "label": "hearing_update", "text": "Revathi case-la oru update kudukkuren"}
+{"lang": "ta_en", "label": "hearing_update", "text": "Hameed case next date August 16 nu update pannu."}
+{"lang": "ta_en", "label": "hearing_update", "text": "Vasanthi matter-ku date maathi July 5 kuduthirukaanga"}
+{"lang": "ta_en", "label": "question", "text": "Karthik case-la edhaavadhu update irukka?"}
+{"lang": "ta_en", "label": "question", "text": "Lakshmi Narayanan matter date maathinaangala"}
+{"lang": "ta_en", "label": "question", "text": "Imran Sheikh case endha date-kku post aachu?"}
+{"lang": "ta_en", "label": "question", "text": "Sunita Rao case date shift aayiducha"}
+{"lang": "ta_en", "label": "question", "text": "Deepak hearing eppo-kku thalli vechaanga"}
+{"lang": "ta_en", "label": "question", "text": "Prabhu case pathi latest update enna?"}
+{"lang": "ta", "label": "hearing_update", "text": "கார்த்திக் கேஸ்ல ஒரு அப்டேட், விசாரணை மார்ச் 14க்கு மாத்தியாச்சு."}
+{"lang": "ta", "label": "hearing_update", "text": "லட்சுமி நாராயணன் வழக்கு பிப்ரவரி 3க்கு போஸ்ட் ஆயிருக்கு, அதை அப்டேட் பண்ணு."}
+{"lang": "ta", "label": "hearing_update", "text": "இம்ரான் கேஸ் தேதி அடுத்த புதன்கிழமைக்கு மாறிடுச்சு."}
+{"lang": "ta", "label": "hearing_update", "text": "சுனிதா வழக்கில் தேதி மாற்றப்பட்டிருக்கு, இப்போ ஏப்ரல் 22."}
+{"lang": "ta", "label": "hearing_update", "text": "தீபக் கேஸை 9ஆம் தேதிக்கு தள்ளி வச்சிட்டாங்க."}
+{"lang": "ta", "label": "hearing_update", "text": "அனிதா வழக்கு ஜனவரி 18க்கு ஒத்திவைக்கப்பட்டது."}
+{"lang": "ta", "label": "hearing_update", "text": "முருகேசன் கேஸ்ல வாய்தா மே 11க்கு மாத்திக் குடுத்தாங்க."}
+{"lang": "ta", "label": "hearing_update", "text": "கோபாலன் பாகப்பிரிவினை வழக்கு பத்தி ஒரு அப்டேட் இருக்கு."}
+{"lang": "ta", "label": "hearing_update", "text": "ரேவதி கேஸ்ல ஒரு அப்டேட் சொல்றேன்"}
+{"lang": "ta", "label": "hearing_update", "text": "ஹமீது வழக்கின் அடுத்த தேதி ஆகஸ்ட் 16 என்று மாத்திக்கோ."}
+{"lang": "ta", "label": "hearing_update", "text": "வசந்தி கேஸ் ஹியரிங் ஜூலை 5க்கு ஷிஃப்ட் ஆயிடுச்சு"}
+{"lang": "ta", "label": "question", "text": "கார்த்திக் கேஸ்ல ஏதாவது அப்டேட் இருக்கா?"}
+{"lang": "ta", "label": "question", "text": "லட்சுமி நாராயணன் வழக்கு தேதி மாறிடுச்சா"}
+{"lang": "ta", "label": "question", "text": "இம்ரான் கேஸ் எந்த தேதிக்கு போஸ்ட் ஆச்சு?"}
+{"lang": "ta", "label": "question", "text": "தீபக் விசாரணையை எப்போதைக்கு தள்ளி வச்சாங்க"}
+{"lang": "ta", "label": "question", "text": "பிரபு கேஸ் பத்தி கடைசி அப்டேட் என்ன?"}
+{"lang": "ta", "label": "question", "text": "அனிதா வழக்கில் தேதி மாற்றினார்களா?"}
+{"lang": "hi", "label": "hearing_update", "text": "कार्तिक के केस में एक अपडेट है, सुनवाई अब 14 मार्च को है।"}
+{"lang": "hi", "label": "hearing_update", "text": "लक्ष्मी नारायणन का मामला 3 फरवरी के लिए पोस्ट हो गया है, अपडेट कर लो।"}
+{"lang": "hi", "label": "hearing_update", "text": "इमरान शेख के केस की तारीख अगले बुधवार को शिफ्ट हो गई।"}
+{"lang": "hi", "label": "hearing_update", "text": "सुनीता राव के मामले में तारीख बदल गई है, अब 22 अप्रैल है।"}
+{"lang": "hi", "label": "hearing_update", "text": "दीपक वर्मा की पेशी 9 तारीख तक आगे बढ़ा दी गई।"}
+{"lang": "hi", "label": "hearing_update", "text": "अनीता का केस 18 जनवरी पर लग गया है जवाब के लिए।"}
+{"lang": "hi", "label": "hearing_update", "text": "मुरुगेसन के मुकदमे की तारीख 4 से बदलकर 11 मई कर दी।"}
+{"lang": "hi", "label": "hearing_update", "text": "गोपालन के बंटवारे वाले केस पर एक अपडेट देना है।"}
+{"lang": "hi", "label": "hearing_update", "text": "रेवती के केस का अपडेट लिख लो"}
+{"lang": "hi", "label": "hearing_update", "text": "हमीद के मामले की अगली तारीख 16 अगस्त कर दीजिए।"}
+{"lang": "hi", "label": "hearing_update", "text": "वसंती की सुनवाई टलकर 5 जुलाई हो गई है"}
+{"lang": "hi", "label": "question", "text": "कार्तिक के केस में कोई अपडेट है क्या?"}
+{"lang": "hi", "label": "question", "text": "लक्ष्मी नारायणन के मामले की तारीख बदली क्या"}
+{"lang": "hi", "label": "question", "text": "इमरान का केस किस तारीख पर लगा है?"}
+{"lang": "hi", "label": "question", "text": "दीपक की पेशी कब तक आगे बढ़ी"}
+{"lang": "hi", "label": "question", "text": "प्रभु के केस का ताज़ा अपडेट क्या है?"}
+{"lang": "hi", "label": "question", "text": "क्या अनीता की सुनवाई टल गई है?"}
+{"lang": "hi_en", "label": "hearing_update", "text": "Karthik ke case mein ek update hai, hearing ab 14 March ko hai."}
+{"lang": "hi_en", "label": "hearing_update", "text": "Lakshmi Narayanan ka matter 3 February ke liye post ho gaya, update kar lo."}
+{"lang": "hi_en", "label": "hearing_update", "text": "Imran Sheikh ki date next Wednesday pe shift ho gayi."}
+{"lang": "hi_en", "label": "hearing_update", "text": "sunita rao wale case me date badal gayi hai ab 22 april"}
+{"lang": "hi_en", "label": "hearing_update", "text": "Deepak ki peshi 9 tareekh tak aage badha di."}
+{"lang": "hi_en", "label": "hearing_update", "text": "Anitha ka case 18 January pe lag gaya hai counter ke liye."}
+{"lang": "hi_en", "label": "hearing_update", "text": "Murugesan matter ki tareekh 4 se badalke 11 May kar di."}
+{"lang": "hi_en", "label": "hearing_update", "text": "Gopalan partition suit pe ek update dena hai."}
+{"lang": "hi_en", "label": "hearing_update", "text": "Revathi ke case ka update note karo"}
+{"lang": "hi_en", "label": "hearing_update", "text": "Hameed ke matter ki next date 16 August kar dijiye."}
+{"lang": "hi_en", "label": "hearing_update", "text": "Vasanthi ki hearing prepone hoke 5 July ho gayi hai"}
+{"lang": "hi_en", "label": "question", "text": "Karthik ke case mein koi update hai kya?"}
+{"lang": "hi_en", "label": "question", "text": "Lakshmi Narayanan matter ki date badli kya"}
+{"lang": "hi_en", "label": "question", "text": "Imran ka case kis tareekh pe laga hai"}
+{"lang": "hi_en", "label": "question", "text": "Deepak ki peshi kab tak aage badhi?"}
+{"lang": "hi_en", "label": "question", "text": "Prabhu ke case ka latest update batao"}
+{"lang": "hi_en", "label": "question", "text": "kya Anitha ki hearing shift ho gayi hai"}
+{"lang": "en", "label": "question", "text": "Karthik cheque case next sitting"}
+{"lang": "en", "label": "question", "text": "sunita rao matter next date"}
+{"lang": "en", "label": "question", "text": "Was Karthik's case posted to 14th March?"}
+{"lang": "en", "label": "question", "text": "was imran sheikh moved to wednesday"}
+{"lang": "en", "label": "question", "text": "Is Deepak Verma's hearing on the 9th?"}
+{"lang": "en", "label": "question", "text": "Did they shift Anitha to 18th January?"}
+{"lang": "ta_en", "label": "question", "text": "Karthik rent case next vaaydha"}
+{"lang": "ta_en", "label": "question", "text": "Sunita Rao matter next date"}
+{"lang": "ta_en", "label": "question", "text": "Sunita case April 22-kku maathinaangala?"}
+{"lang": "ta_en", "label": "question", "text": "Anitha matter January 18 thaane"}
+{"lang": "ta_en", "label": "question", "text": "Deepak case 9th-kku thalli vechaangala"}
+{"lang": "ta", "label": "question", "text": "கார்த்திக் காசோலை வழக்கு அடுத்த விசாரணை தேதி"}
+{"lang": "ta", "label": "question", "text": "சுனிதா வழக்கு அடுத்த தேதி"}
+{"lang": "ta", "label": "question", "text": "ரேவதி ஜாமீன் மனு அடுத்த வாய்தா"}
+{"lang": "ta", "label": "question", "text": "கார்த்திக் கேஸ் மார்ச் 14க்கு மாத்தினாங்களா?"}
+{"lang": "ta", "label": "question", "text": "தீபக் விசாரணை 9ஆம் தேதிதானா"}
+{"lang": "ta", "label": "question", "text": "அனிதா வழக்கு ஜனவரி 18க்கு போயிடுச்சா?"}
+{"lang": "hi", "label": "question", "text": "कार्तिक के किराए वाले मुकदमे की अगली पेशी"}
+{"lang": "hi", "label": "question", "text": "सुनीता मामले की अगली तारीख"}
+{"lang": "hi", "label": "question", "text": "क्या कार्तिक का केस 14 मार्च को लगा है?"}
+{"lang": "hi", "label": "question", "text": "इमरान की तारीख बुधवार हो गई क्या"}
+{"lang": "hi", "label": "question", "text": "दीपक की पेशी 9 तारीख को ही है न?"}
+{"lang": "hi_en", "label": "question", "text": "Karthik maintenance wale case ki agli peshi"}
+{"lang": "hi_en", "label": "question", "text": "Sunita matter agli date"}
+{"lang": "hi_en", "label": "question", "text": "Karthik ka case 14 March ko post hua kya?"}
+{"lang": "hi_en", "label": "question", "text": "Deepak ki peshi 9 tareekh ko hi hai na"}
+{"lang": "hi_en", "label": "question", "text": "Anitha ka matter 18 January pe chala gaya kya"}

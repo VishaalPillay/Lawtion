@@ -24,6 +24,7 @@ import structlog
 
 from lawtion.domain.schemas import InputLanguage
 from lawtion.providers.base import ProviderError, StreamingSttProvider, Transcript
+from lawtion.speech.tidy import tidy
 
 log = structlog.get_logger()
 
@@ -124,7 +125,7 @@ async def _session(
             async def listen() -> None:
                 async for event in session.events():
                     text = heard.add(event)
-                    await send({"type": "partial", "text": text})
+                    await send({"type": "partial", "text": tidy(text)})
 
             async with asyncio.TaskGroup() as tasks:
                 speaking = tasks.create_task(speak())
@@ -161,7 +162,7 @@ async def relay(
                 failure = e
                 best = max(best, heard.text, key=len)
                 continue
-            text = heard.text or best
+            text = tidy(heard.text or best)
             await send({"type": "final", "text": text})
             return text
     finally:
@@ -169,6 +170,7 @@ async def relay(
         with contextlib.suppress(asyncio.CancelledError, Exception):
             await filling
     if best:
+        best = tidy(best)
         await send({"type": "final", "text": best})
         return best
     await send({"type": "error", "message": failure.client_message})

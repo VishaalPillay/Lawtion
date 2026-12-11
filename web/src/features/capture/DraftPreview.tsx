@@ -33,6 +33,11 @@ const FEE_KIND: Record<string, string> = {
   per_stage: "By stage",
   fixed: "Fixed fee",
 };
+const ADVANCE_STATUS: Record<string, string> = {
+  paid: "Paid",
+  not_paid: "Not paid yet",
+  not_said: "Not clear",
+};
 const METHOD: Record<string, string> = {
   cash: "Cash",
   upi: "UPI",
@@ -176,7 +181,8 @@ export function IntakePreview({ draft, ...frame }: PreviewProps & { draft: NewCa
     draft.next_date,
     fee?.total_paise,
     fee?.appearance_fee_paise,
-    draft.advance_paid_paise,
+    draft.advance_paise,
+    draft.advance_status,
   ]);
   return (
     <Frame
@@ -253,9 +259,16 @@ export function IntakePreview({ draft, ...frame }: PreviewProps & { draft: NewCa
           optional
         />
         <Row
-          label="Advance paid today"
-          field={draft.advance_paid_paise}
-          text={shown(draft.advance_paid_paise, rupees)}
+          label="Advance"
+          field={draft.advance_paise}
+          text={shown(draft.advance_paise, rupees)}
+          optional
+        />
+        <Row
+          label="Advance received?"
+          field={draft.advance_status}
+          text={shown(draft.advance_status, (s) => ADVANCE_STATUS[s] ?? s)}
+          missingText="No advance mentioned"
           optional
         />
       </Section>
