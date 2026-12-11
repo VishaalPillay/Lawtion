@@ -1,7 +1,7 @@
 import { Link, useParams } from "@tanstack/react-router";
 import { format, parseISO } from "date-fns";
 import { ChevronLeft, CircleCheck, Mic, Phone } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Stamp } from "@/components/law/Stamp";
 import { EmptyState, Page } from "@/components/layout/Page";
 import { SectionTitle } from "@/components/layout/SectionTitle";
@@ -18,6 +18,7 @@ import { NotebookSlip } from "@/features/diary/NotebookSlip";
 import { LANGUAGES } from "@/features/messages/compose";
 import { displayPhone } from "@/features/messages/whatsapp";
 import { cn } from "@/lib/utils";
+import { useFileLanding } from "./openFile";
 
 const backLink =
   "flex h-11 items-center gap-1.5 rounded-full border border-line bg-pill pr-[18px] pl-3 text-[15px] font-medium text-ink backdrop-blur-[18px]";
@@ -88,6 +89,9 @@ export function CaseDetailView({
   now: Date;
   onToggleTask: (taskId: string) => void;
 }) {
+  const page = useRef<HTMLElement>(null);
+  // Opened from a file on the Cases desk: the page lands over the opening file.
+  useFileLanding(page);
   const c = diary.cases.find((x) => x.id === caseId);
   if (!c) {
     return (
@@ -109,7 +113,10 @@ export function CaseDetailView({
   const language = LANGUAGES.find((l) => l.value === c.clientLanguage)?.name;
 
   return (
-    <main className="mx-auto max-w-md px-6 pt-[calc(env(safe-area-inset-top)+20px)] pb-36">
+    <main
+      ref={page}
+      className="mx-auto max-w-md px-6 pt-[calc(env(safe-area-inset-top)+20px)] pb-36"
+    >
       <header className="flex min-h-11 items-center">
         <Link to="/cases" className={backLink}>
           <ChevronLeft aria-hidden="true" className="size-[18px]" />
