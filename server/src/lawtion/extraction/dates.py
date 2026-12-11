@@ -121,6 +121,13 @@ PATTERNS: list[tuple[str, re.Pattern[str]]] = [
         ),
     ),
     (
+        # "Monday the 15th": the day said, checked against the weekday said with it.
+        "weekday_day",
+        re.compile(
+            rf"{_L}(?P<wd>{_WD})[\s,]+the\s+(?P<dnum>\d{{1,2}})\s*(?:st|nd|rd|th)(?![\w])", _FLAGS
+        ),
+    ),
+    (
         "weekday",
         re.compile(
             rf"{_L}(?:(?P<mod>next|this|coming|upcoming|following|on|atutta|adutha|அடுத்த|agale|agle"
@@ -242,6 +249,7 @@ def _add_months(start: date, months: int) -> date:
 def _resolve(kind: str, m: re.Match[str], today: date) -> DateCandidate | None:
     text = m.group(0)
     notes: list[str] = []
+    said_wd: int | None = None
     year_spoken = False
     value: date | None = None
 
@@ -270,7 +278,9 @@ def _resolve(kind: str, m: re.Match[str], today: date) -> DateCandidate | None:
         nm = _add_months(today.replace(day=1), 1)
         value = _safe(nm.year, nm.month, d) if d else None
         notes.append("Read as the next calendar month.")
-    elif kind == "day_only":
+    elif kind in {"day_only", "weekday_day"}:
+        said_wd = WEEKDAYS[m.group("wd").lower()] if kind == "weekday_day" else None
+        kind = "day_only"
         d = _day(m)
         if d is None or not 1 <= d <= 31:
             return None
@@ -316,7 +326,12 @@ def _resolve(kind: str, m: re.Match[str], today: date) -> DateCandidate | None:
 
     if value is None:
         return None
-    return DateCandidate(value, m.start(), m.end(), text, year_spoken, kind, notes)
+    cand = DateCandidate(value, m.start(), m.end(), text, year_spoken, kind, notes)
+    if said_wd is not None and value.weekday() != said_wd:
+        said = date(2024, 1, 1) + timedelta(days=said_wd)  # 1 Jan 2024 was a Monday
+        cand.clash = f"{value:%d %b %Y} is a {value:%A}, but {said:%A} was said."
+        cand.notes.append(cand.clash)
+    return cand
 
 
 # Between a weekday and the date it names: "Tuesday, 12 January", "Tuesday ko 12 Jan",

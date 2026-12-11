@@ -137,7 +137,12 @@ def test_lookalikes_are_not_a_day(text: str) -> None:
 
 
 def test_a_weekday_and_its_day_are_one_date() -> None:
-    assert [c.kind for c in find_dates("Tasks due Tuesday the 5th", TODAY)] == ["weekday"]
+    found = find_dates("Tasks due Tuesday the 5th", TODAY)
+    assert [(c.value, c.clash) for c in found] == [(date(2027, 1, 5), None)]
+    found = find_dates("Adjourned to Monday the 15th.", TODAY)  # 15 Dec 2026 is a Tuesday
+    assert [(c.value, c.clash) for c in found] == [
+        (date(2026, 12, 15), "15 Dec 2026 is a Tuesday, but Monday was said.")
+    ]
 
 
 @pytest.mark.parametrize(
