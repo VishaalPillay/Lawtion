@@ -171,3 +171,35 @@ def test_a_weekday_that_does_not_fit_its_date_is_flagged_not_guessed() -> None:
     field, _, flags = extract_next_date("Adjourned to Monday, 12 January.", TODAY, None)
     assert field.status is FieldStatus.ambiguous
     assert any("but Monday was said" in f for f in flags)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Adjourned to the 2nd week of January.",  # a week, not the 2nd
+        "Adjourned to Monday week",  # the Monday after next, not this one
+        "Adjourned to Friday after next",
+        "Adjourned to 31st February",  # no such day: unread, not moved to this month
+    ],
+)
+def test_vague_or_impossible_dates_are_left_for_the_lawyer(text: str) -> None:
+    from lawtion.extraction.rules import extract_next_date
+
+    field, _, flags = extract_next_date(text, TODAY, None)
+    assert field.value is None
+    assert any("not found" in f for f in flags)
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["Adjourned to Monday or Tuesday", "agli date Monday ya Tuesday", "12th or 13th January"],
+)
+def test_two_dates_offered_are_ambiguous(text: str) -> None:
+    found = find_dates(text, TODAY)
+    assert len(found) == 1
+    assert (found[0].clash or "").startswith("Two dates said")
+
+
+def test_tamil_illa_is_not_or() -> None:
+    found = find_dates("Murugan case naalaikku illa Jan 14 ku adjourn", TODAY)
+    assert all(c.clash is None for c in found)

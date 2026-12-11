@@ -59,6 +59,7 @@ def _alt(words: list[str]) -> str:
 
 
 _MONTH = rf"(?P<month>{_alt(list(MONTHS))})\.?"
+_MONTH_ANY = rf"(?:{_alt(list(MONTHS))})"
 _ORD = _alt(list(ORDINALS))
 # Day suffixes: English st/nd/rd/th; Tamil -aam ("14ஆம்", "14aam") and "to" (-kku: "ஜனவரி
 # 8க்கு"). Not "am": "10am" is a time. Hindi and Tamil day words ("चौदह", "பதினைந்தாம்")
@@ -133,7 +134,8 @@ PATTERNS: list[tuple[str, re.Pattern[str]]] = [
             rf"{_L}(?:(?P<mod>next|this|coming|upcoming|following|on|atutta|adutha|அடுத்த|agale|agle"
             rf"|अगले)\s+)?(?P<nw>(?:next\s+week|atutta\s+vaaram|adutha\s+vaaram|அடுத்த\s+வாரம்"
             rf"|agale\s+haphte|agle\s+hafte|agle\s+hafta|अगले\s+हफ्ते|अगले\s+हफ़्ते)\s+)?"
-            rf"(?P<wd>{_WD}){_R}(?P<nw2>\s+next\s+week)?",
+            rf"(?P<wd>{_WD}){_R}(?P<nw2>\s+next\s+week)?"
+            r"(?!\s+(?:week|after\s+next|fortnight)\b)",
             _FLAGS,
         ),
     ),
@@ -181,7 +183,8 @@ PATTERNS: list[tuple[str, re.Pattern[str]]] = [
         re.compile(
             r"(?<![\w])(?:to|on|till|for|next\s+date(?:\s+is)?)\s+(?:the\s+)?(?P<dnum>\d{1,2})\s*(?:st|nd|rd|th)(?![\w])"
             r"(?!\s+(?:petitioner|respondent|defendant|plaintiff|witness|accused|floor|hall|"
-            r"court|time|item|row|appeal|application))",
+            r"court|time|item|row|appeal|application|week|weeks|half|quarter))"
+            rf"(?!\s*(?:of\s+)?{_MONTH_ANY}(?![\w]))",
             _FLAGS,
         ),
     ),
@@ -193,7 +196,7 @@ PATTERNS: list[tuple[str, re.Pattern[str]]] = [
         re.compile(
             r"(?<![\w])(?<!the\s)(?P<dnum>\d{1,2})\s*(?:st|nd|rd|th)"
             r"(?=\s*(?:$|[,.;!?)]|(?:ku|kku|ikku|ukku|ko|ki|ke|tak|la|varai|and|then|so|ok|okay"
-            r"|aa|nu|anu)(?![\w])))",
+            r"|aa|nu|anu|or|ya)(?![\w])))",
             _FLAGS,
         ),
     ),
@@ -338,6 +341,11 @@ def _resolve(kind: str, m: re.Match[str], today: date) -> DateCandidate | None:
 # "Tuesday the 12th", "12 January, Tuesday".
 _WITH_WEEKDAY = re.compile(r"^[\s,]*(?:(?:ko|को|ku|kku|the|on|அன்று)[\s,]+)?$", _FLAGS)
 _NAMED_DAY = {"absolute", "day_only", "numeric_dm", "next_month"}
+# "Monday or Tuesday": two dates offered. Not bare Tamil "illa": "naalaikku illa Jan 14" is
+# "not tomorrow, Jan 14".
+_EITHER = re.compile(
+    r"^\s*,?\s*(?:or|ya|या|illana|illanna|allathu|அல்லது)\s+(?:on\s+|the\s+)?$", _FLAGS
+)
 
 
 def _one_date(found: list[DateCandidate], text: str) -> list[DateCandidate]:
@@ -368,6 +376,15 @@ def _one_date(found: list[DateCandidate], text: str) -> list[DateCandidate]:
                 )
                 merged.notes.append(merged.clash)
             out.append(merged)
+            i += 2
+            continue
+        if b is not None and _EITHER.match(text[a.end : b.start]):
+            either = DateCandidate(
+                a.value, a.start, b.end, text[a.start : b.end], a.year_spoken, a.kind, list(a.notes)
+            )  # fmt: skip
+            either.clash = f"Two dates said: {a.value:%a %d %b %Y} or {b.value:%a %d %b %Y}."
+            either.notes.append(either.clash)
+            out.append(either)
             i += 2
             continue
         out.append(a)
