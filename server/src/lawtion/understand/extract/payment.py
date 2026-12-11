@@ -26,6 +26,17 @@ from lawtion.domain.schemas import (
     PaymentDraft,
     PaymentMethod,
 )
+from lawtion.understand.extract.names import (
+    HONORIFIC,
+    NOT_NAME,
+    RELATIVE,
+    TITLES,
+    clean,
+    name_from,
+    run_back,
+    strip_from,
+)
+from lawtion.understand.extract.names import is_name_word as _plain_name_word
 from lawtion.understand.normalise import (
     Amount,
     AnalysisView,
@@ -33,8 +44,6 @@ from lawtion.understand.normalise import (
     find_amounts,
     find_phones,
 )
-
-NAME_NOTE = "Name read from what you said: check it."
 
 # --- Method -------------------------------------------------------------------------------
 
@@ -132,46 +141,12 @@ def _day(view: AnalysisView, today: date) -> Extracted[date]:
 
 # --- Client name --------------------------------------------------------------------------
 
-# Words that are never (part of) a name here, in the Latin view, lower case. Grouped by
-# what they are, not by line seen: payment words, function words, honorifics, relatives.
-_NOT_NAME = set(
-    """
-    a an the and or but so to of in on at for by with from my me i he she his her him we our
-    you your they their them it its this that is was were has have had will would be been
-    okay ok yes no not just also only now then today yesterday tomorrow morning evening
-    received receive got get paid pay pays paying gave give given sent send transferred
-    transfer deposited deposit credited credit came come brought handed collected took
-    payment payments fee fees fess amount money balance advance part full installment
-    instalment rupees rupee rs inr cash cheque upi gpay phonepe paytm bank account neft imps
-    rtgs online receipt number case hearing appearance remaining pending later next new
-    sir madam mam mr mrs ms dr client clients side behalf
-    actually basically matlab toh to bhai haan ha accha acha achha arey arre um umm uh
-    ne se ka ki ke ko ne mein me par pe aur bhi hai he hain tha thi the ho gaya gayi gaye
-    diya diye die di de dena mila mile mili milaa milii aaya aayaa aaj kal abhi ab pehle
-    phir baad liye liya lie wala wali wale unki unka unke uski uska uske usne usi apni apna
-    fees phiis pement peshii peshi kist kisht kisth hissa baaki baki puraa pura jii ji
-    taraph taraf saath kar karke kiya kiye kii kaa
-    avar avanga avangka avanka avaru avan aval taan thaan than tan naan enakku ennoda
-    kitta kitte kittai iruntu irundhu irunthu vantussu vandhuchu vanthuchu vantatu
-    kotuttaar kotuttaangka kuduthaanga kuduthaaru koduthaanga koduthaar kuduthaar
-    kattinaaru kattinaar kattinaanga anuppinaar anuppinaanga anuppinatu pannitaaru
-    pannitaanga panninaaru vaangkinen vaanginen vaangitten panam hpiis fees ku ukku
-    adhu athu idhu ithu inniki innaikku nettu nethu inru amount la le
-    bad baad baat turant wo woh yeh ye mujhe mujhko wahi vahi usi isi chuke chuka kaafi
-    hisaab after before came then outside inside near towards via less aama aamaa ama
-    paakki baakki bakki atvaans advaans shri smt appuram ippo ipo sari tavanai thavanai
-    mutal mudhal irantaavatu rentaavatu motta mottam kanakku muulamaa moolama
-    mm mmm hmm hm aang aan ang haa court kort kortt adaalat office chamber hall hue hua hui
-    pelans pelens balans google phone g net
-    """.split()  # noqa: SIM905 (a word block reads better than 300 quoted strings)
-)
-_HONORIFIC = {"ji", "jii", "sir", "saab", "sahab", "madam", "amma", "anna", "akka", "garu"}
-_RELATIVE = {
-    "wife", "husband", "son", "daughter", "brother", "sister", "father", "mother", "mom",
-    "dad", "uncle", "aunt", "bhai", "bhaaii", "behen", "bahan", "beti", "betii", "beta",
-    "betaa", "bete", "patni", "patnii", "pati", "maa", "papa", "manaivi", "makan", "makal",
-    "tampi", "thambi", "annan", "appa",
-}  # fmt: skip
+
+def _is_name_word(word: str) -> bool:
+    """A name word that isn't also a way of paying ("by UPI", "Google Pay")."""
+    return _plain_name_word(word) and not any(p.search(clean(word)) for p in _METHODS.values())
+
+
 # The client is before these: "X paid", "X ne", "X se" (when it isn't "UPI se").
 _NAME_BEFORE = re.compile(
     r"^(?:paid|pays|gave|has|sent|transferred|deposited|ne|se|kitta|kitte|kittai|taan|thaan)$"
@@ -185,64 +160,8 @@ _FILLERS = set(
     """.split()  # noqa: SIM905
 )
 _NAME_AFTER = re.compile(r"^(?:from|by)$")
-_TITLES = {"mr", "mrs", "ms", "dr", "shri", "smt", "sri", "thiru", "tirumati"}
 # Between a name and its "se"/"ne": "Gaurav ki taraf se", "Kamal ke bhai ne".
 _LINKS = {"ke", "ki", "ka", "kii", "kaa", "taraf", "taraph", "or", "aur"}
-_TA_FROM = ("கிட்டயிருந்து", "கிட்டருந்து", "கிட்டே", "கிட்ட", "கிட்டை")
-_LATIN_FROM = ("kittairundhu", "kittairuntu", "kitte", "kitta", "kittai")
-
-
-def _clean(word: str) -> str:
-    """Lower case, edge punctuation and a possessive off: "Dhanapal's," -> dhanapal."""
-    return re.sub(r"['\u2019]s$", "", word.lower().strip('.,!?;:"()₹-/।')).strip("'\u2019")
-
-
-def _is_name_word(word: str) -> bool:
-    bare = _clean(word)
-    return (
-        bool(bare)
-        and bare.replace("'", "").isalpha()  # D'Souza
-        and not bare.endswith(("kku", "fees", "feesku"))  # Tamil "to/for": kesukku, feesku
-        and not bare.startswith(("fee", "hpiis", "phiis"))
-        and bare not in _NOT_NAME
-        and bare not in _HONORIFIC
-        and bare not in _RELATIVE
-        and not any(p.search(bare) for p in _METHODS.values())
-    )
-
-
-def _strip_from(latin: str) -> int:
-    """How many Latin letters at the end of a word are an attached "from" (isakkimuttukitta)."""
-    bare = _clean(latin)
-    for suffix in _LATIN_FROM:
-        if bare.endswith(suffix) and len(bare) > len(suffix) + 2:
-            return len(suffix)
-    return 0
-
-
-def _name_from(view: AnalysisView, words: list[str], first: int, last: int) -> Extracted[str]:
-    """The original words behind tokens first..last (inclusive), possessive and attached
-    "from" taken off: "Dhanapal's" -> Dhanapal; இசக்கிமுத்துகிட்ட -> இசக்கிமுத்து."""
-    tokens = view.tokens[first : last + 1]
-    text = view.original[tokens[0].start : tokens[-1].end].strip(".,!?;:'\"()-।")
-    text = re.sub(r"['\u2019]s$", "", text)
-    for suffix in _TA_FROM:
-        if text.endswith(suffix) and len(text) > len(suffix) + 1:
-            text = text[: -len(suffix)]
-            break
-    if _strip_from(words[last]) and text.isascii():
-        text = text[: -_strip_from(words[last])]
-    return Extracted(value=text, status=FieldStatus.inferred, evidence=text, note=NAME_NOTE)
-
-
-def _run_back(words: list[str], end: int) -> int:
-    """First index of the run of name words that ends at `end` (at most 2 words: "X Y ne")."""
-    start = end
-    while start > 0 and end - start < 1 and _is_name_word(words[start - 1]):
-        if re.search(r"[.,!?;:।]$", words[start - 1]):
-            break
-        start -= 1
-    return start
 
 
 def _client(view: AnalysisView) -> Extracted[str]:
@@ -260,9 +179,9 @@ def _client(view: AnalysisView) -> Extracted[str]:
     ]
     # 1. "from X", "by X" (not "by UPI"); "from Mr. Ansari" -> Ansari.
     for i, word in enumerate(words[:-1]):
-        if not _NAME_AFTER.match(_clean(word)):
+        if not _NAME_AFTER.match(clean(word)):
             continue
-        while i + 2 < len(words) and _clean(words[i + 1]) in _TITLES:
+        while i + 2 < len(words) and clean(words[i + 1]) in TITLES:
             i += 1
         if _is_name_word(words[i + 1]):
             j = i + 1
@@ -273,33 +192,33 @@ def _client(view: AnalysisView) -> Extracted[str]:
                 and not re.search(r"[.,!?;:।]$", words[j])
             ):
                 j += 1
-            return _name_from(view, words, i + 1, j)
+            return name_from(view, words, i + 1, j)
     for i, word in enumerate(words):
-        bare = _clean(word)
+        bare = clean(word)
         # 2. "X paid", "X ne", "X se", "X kitta", and "X's wife paid", "X ke bhai ne".
         if i and _NAME_BEFORE.match(bare):
             end = i - 1
-            while end > 0 and _clean(words[end]) in _RELATIVE | _HONORIFIC | _LINKS:
+            while end > 0 and clean(words[end]) in RELATIVE | HONORIFIC | _LINKS:
                 end -= 1
             if bare == "se" and not _is_name_word(words[end]):
                 continue
             if _is_name_word(words[end]):
-                return _name_from(view, words, _run_back(words, end), end)
+                return name_from(view, words, run_back(words, end, _is_name_word), end)
         # 3. A name with "from" attached: இசக்கிமுத்துகிட்ட, isakkimuttukitta.
-        if _strip_from(word) and _is_name_word(bare[: -_strip_from(word)]):
-            return _name_from(view, words, i, i)
+        if strip_from(word) and _is_name_word(bare[: -strip_from(word)]):
+            return name_from(view, words, i, i)
     # 4. A name opening the sentence before the amount: "Ramesh 3,000 GPay pannitaaru",
     #    "ஆயிஷா 2500 கொடுத்தாங்க". Only when the amount follows within two words.
     #    Fillers before it are skipped ("ஆமா அஸ்வின் ..."), and so is an opening sentence
     #    of payment words alone ("Fee received. Meena. 45,000."); at most two name words.
     start = 0
-    while start < len(words) - 1 and _clean(words[start]) in _FILLERS:
+    while start < len(words) - 1 and clean(words[start]) in _FILLERS:
         start += 1
     opening = next((i for i, w in enumerate(words) if w.endswith(".")), None)
     if (
         opening is not None
         and opening < 3
-        and all(_clean(w) in _NOT_NAME for w in words[start : opening + 1])
+        and all(clean(w) in NOT_NAME for w in words[start : opening + 1])
     ):
         start = opening + 1
     if amounts and _is_name_word(words[start]):
@@ -307,10 +226,10 @@ def _client(view: AnalysisView) -> Extracted[str]:
         while end + 1 < len(words) and end < start + 1 and _is_name_word(words[end + 1]):
             end += 1
         first_amount = next(i for i, t in enumerate(view.tokens) if t.latin_end > amounts[0].start)
-        between = [_clean(w) for w in words[end + 1 : first_amount]]
-        skippable = _NOT_NAME | _HONORIFIC | {""}
+        between = [clean(w) for w in words[end + 1 : first_amount]]
+        skippable = NOT_NAME | HONORIFIC | {""}
         if 0 <= first_amount - end <= 3 and all(w in skippable for w in between):
-            return _name_from(view, words, start, end)
+            return name_from(view, words, start, end)
     return Extracted()
 
 
