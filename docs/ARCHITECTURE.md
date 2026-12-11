@@ -617,7 +617,7 @@ Training data follows D19: ~400 generated, judge-checked fictional examples per 
 
 ## 9. Answering questions
 
-**Status:** `day_schedule`, `next_date`, the `unknown` reply and the `advice` refusal are [BUILT], in English. `money_owed` and `earnings` answer that money isn't recorded yet. The other query types, Tamil and Hindi templates and LLM rephrasing are [NEXT].
+**Status:** `day_schedule`, `next_date`, the `unknown` reply and the `advice` refusal are [BUILT], in English. **The advice rule reads Hindi and Tamil too [BUILT] 2026-12-11** (`understand/extract/question.py`): the English rule's own ideas (advice, strategy, chances, "is it worth it", "what do you think", will we win / lose) in the Latin view and as typed. It is a backstop under the trained model. Left out because they also occur in updates: Tamil "vaayppu" (a court gives a "last chance") and a past "we won". Across all 25,591 training and readable eval intent lines, it matches no hearing update, payment, new case or other line; the router totals and the question eval are unchanged on every set; and through the engine it catches one Hindi advice line that was slipping through on dev2 ("अपील करने का कोई फायदा है क्या"). `money_owed` and `earnings` answer that money isn't recorded yet. The other query types, Tamil and Hindi templates and LLM rephrasing are [NEXT].
 
 The AI never queries the database. A question maps to one **fixed query type**; the server runs a workspace-scoped Python query function; the answer is built from the returned rows only.
 
