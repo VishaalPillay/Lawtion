@@ -71,7 +71,7 @@ NAME_NOTE_CLIENT = "Client read from what you said: check it."
 
 _TYPES: dict[CaseType, re.Pattern[str]] = {
     CaseType.family: re.compile(
-        r"\b(?:divorce|vivaakarattu\w*|talaa[kq]\w*|maintenance|mentenens\w*|meyintenans\w*"
+        r"\b(?:divorce|divors|vivaakarattu\w*|talaa[kq]\w*|maintenance|mentenens\w*|meyintenans\w*"
         r"|jiivanaamsam\w*|jeevanamsam\w*|bharana-poshan\w*|bharan[ -]poshan\w*"
         r"|child custody|custody of (?:the )?(?:child|children|son|daughter|kids?)|kastadii"
         r"|guardianship|conjugal|family court|kutumpa|hmop|phaimilii|domestic violence"
@@ -81,10 +81,10 @@ _TYPES: dict[CaseType, re.Pattern[str]] = {
         r"\b(?:bail|anticipatory|jamaanat\w*|jaamiin\w*|munjaamiin\w*|fir|ndps|quash\w*"
         r"|cheque bounce|check bounce|chek baauns|chek pavuns\w*|ni act|138|theft|chorii"
         r"|tiruttu\w*|maarapiit|murder|assault|criminal|kriminal|kiriminal|dowry|dahej"
-        r"|varatatsanai\w*|police case|pcr|498a)\b"
+        r"|varatatsanai\w*|police case|pcr|498a|cheating|dhokhaa\w*)\b"
     ),
     CaseType.civil: re.compile(
-        r"\b(?:suit|recovery|eviction|bedakhalii|rent|vaatakai|property|partition|injunction"
+        r"\b(?:suit|recovery|rikavarii?|eviction|bedakhalii|rent|vaatakai|property|partition|injunction"
         r"|specific performance|sale deed|gift deed|probate|declaration|land|zameen|zamiin"
         r"|jameen|jamiin|sivil"
         r"|civil|consumer|mact|motor accident|cottu|sottu|sotthu|encroachment|paartiishan"
@@ -144,10 +144,15 @@ _INTAKE_WORDS = set(
     first next sir madam our we us i my me will defend notice received husband wife
     mera meraa mere meri merii hamara hamaraa humara ye yeh wo woh unka unki unke
     wants want wanted needs need came come comes has have had is was wants to file engaged
-    ni act sec section ipc crpc bns bnss under
+    ni act sec section ipc crpc bns bnss under paas up took taking accepted ek minat minute
+    matalab entrii notis suno suniye dekho achchhaa achchaa acha achha accha yaanii majistret
+    magistrate judge jaj
     """.split()  # noqa: SIM905
 )
-_CLIENT_AFTER = {"client", "clint", "klaaint", "kalaaint", "kilaiyant", "katsikkaarar"}
+_CLIENT_AFTER = {
+    "client", "clint", "klaaint", "kalaaint", "kilaiyant", "katsikkaarar", "muvakkil",
+    "muvakkila",
+}  # fmt: skip
 _ENGAGED = re.compile(r"^(?:engaged|retained|instructed|hired)$")
 # "vakalat" and "matter" name the client only as "new vakalat X", "vakalat from X",
 # "naya matter X": "vakalat sign ki" and "vakalat vaangiten" are not names.
@@ -280,7 +285,72 @@ def _client(view: AnalysisView, words: list[str]) -> Extracted[str]:
             return Extracted[str](
                 value=text, status=FieldStatus.inferred, evidence=text, note=NAME_NOTE_CLIENT
             )
-    return Extracted[str]()
+    return _client_by_case(view, words) or Extracted[str]()
+
+
+_CASE_NOUNS = {
+    "case", "cases", "kes", "kesa", "matter", "maamalaa", "maamlaa", "mamla", "file", "phail",
+    "phaail", "phaaila", "suit", "claim", "petition", "complaint", "appeal", "mukadamaa",
+    "yaachikaa", "daavaa", "daava",
+}  # fmt: skip
+_OF = {"ka", "ki", "ke", "kaa", "kii"}
+_FOR = {"liye", "lie", "liya"}
+# "X has engaged me", "X wants to file", "X walked in", "X came to the chamber".
+_ARRIVED = {
+    ("has", "engaged"), ("wants", "to"), ("walked", "in"), ("came", "in"), ("came", "to"),
+    ("came", "with"), ("came", "for"),
+}  # fmt: skip
+
+
+def _client_by_case(view: AnalysisView, words: list[str]) -> Extracted[str] | None:
+    """The client from whose case it is, for lines with no client word: "Irfan ka naya MACT
+    case", "Thomas sir's consumer complaint", "रीता गुप्ता की प्रॉपर्टी की फाइल", "भूपेंद्र
+    के लिए नया केस", "Selvi has engaged me". Never through a relative ("Srinivas's brother
+    came" is the brother, whose name wasn't said) or a party cue ("Rekha ke khilaf")."""
+    for i, word in enumerate(words):
+        bare = clean(word)
+        nxt = [clean(w) for w in words[i + 1 : i + 5]]
+        if not nxt or nxt[0] in RELATIVE | _PARTY_AFTER_NAME | _AGAINST_AFTER:
+            continue
+        # "चेक बाउंस का केस", "tenancy ka matter": a case word straight after "ka" makes the
+        # word before it the subject, not a person; a name is followed by more ("X ka naya
+        # case", "X ki property ki file").
+        case_follows = (
+            any(w in _CASE_NOUNS for w in nxt)
+            and nxt[0] not in _CASE_NOUNS
+            and not _END.search(word)
+        )
+        end: int | None = None
+        if bare in _OF and i and case_follows and nxt[0] not in _FOR:
+            end = i - 1  # "Irfan ka", "आयशा बेगम जी का"
+        elif (
+            bare in _FOR
+            and i >= 2
+            and clean(words[i - 1]) == "ke"
+            and case_follows
+            # not a verb: "नोटिस भेजने के लिए केस" is a case "for sending a notice"
+            and not clean(words[i - 2]).endswith("ne")
+        ):
+            end = i - 2  # "X ke liye naya case"
+        elif word.lower().endswith(("'s", "\u2019s")) and case_follows:
+            stem = word[:-2]
+            if clean(stem) in HONORIFIC and i:  # "Thomas sir's"
+                end = i - 1
+            elif _name_word(stem):
+                return name_from(view, words, run_back(words, i, _name_word), i)
+        elif (bare, nxt[0]) in _ARRIVED and i:
+            end = i - 1
+        # "cheque bounce ka naya case", "डिवोर्स का नया मामला": the kind of case, not a name.
+        topic = " ".join(clean(w) for w in words[max(0, (end or 0) - 1) : (end or 0) + 1])
+        if end is not None and any(p.search(topic) for p in _TYPES.values()):
+            continue
+        if (
+            end is not None
+            and end >= 0
+            and (found := _name_before(view, words, end, skip=False)) is not None
+        ):
+            return found
+    return None
 
 
 def _parties(

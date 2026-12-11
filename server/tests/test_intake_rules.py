@@ -216,3 +216,46 @@ def test_a_relative_word_is_not_part_of_the_name() -> None:
 def test_land_in_hindi_script_is_civil() -> None:
     card = _card("रेखा की जमीन का मामला, फीस 5000", InputLanguage.hi)
     assert card.case_type.value is CaseType.civil
+
+
+@pytest.mark.parametrize(
+    ("said", "lang", "client"),
+    [
+        ("Irfan ka naya MACT claim case, fees 4000", InputLanguage.hi_en, "Irfan"),
+        ("Took on Leela's eviction petition, opposite party is Ravi.", InputLanguage.en, "Leela"),
+        ("I accepted Thomas sir's consumer complaint.", InputLanguage.en, "Thomas"),
+        ("रेणु शर्मा की प्रॉपर्टी की फाइल आज खोली", InputLanguage.hi, "रेणु शर्मा"),
+        ("गीता के लिए नया केस, इंजंक्शन", InputLanguage.hi, "गीता"),
+        ("Kiran has engaged me for a partition suit.", InputLanguage.en, "Kiran"),
+        ("Arul walked in wanting an eviction petition.", InputLanguage.en, "Arul"),
+        ("नया मुवक्किल फ़रज़ाना, डिवोर्स का केस", InputLanguage.hi, "फ़रज़ाना"),
+    ],
+)
+def test_the_client_from_whose_case_it_is(said: str, lang: InputLanguage, client: str) -> None:
+    assert _card(said, lang).client_name.value == client
+
+
+@pytest.mark.parametrize(
+    ("said", "lang"),
+    [
+        # the kind of case, not a person
+        ("cheque bounce ka naya case", InputLanguage.hi_en),
+        ("रिकवरी का केस, फीस 5000", InputLanguage.hi),
+        # the other side
+        ("Rekha ke khilaf naya case", InputLanguage.hi_en),
+        # a relative whose name wasn't said
+        ("Srinivas's brother came to file a sale deed suit", InputLanguage.en),
+        # a case "for sending a notice"
+        ("मैंने नोटिस भेजने के लिए केस ले लिया", InputLanguage.hi),
+    ],
+)
+def test_no_client_is_made_up_from_other_words(said: str, lang: InputLanguage) -> None:
+    assert _card(said, lang).client_name.value is None
+
+
+def test_hindi_script_divorce_and_recovery_and_cheating_have_a_kind() -> None:
+    assert _card("डिवोर्स का केस", InputLanguage.hi).case_type.value is CaseType.family
+    assert _card("रिकवरी का केस", InputLanguage.hi).case_type.value is CaseType.civil
+    assert _card("naya client Faisal, cheating", InputLanguage.hi_en).case_type.value is (
+        CaseType.criminal
+    )
