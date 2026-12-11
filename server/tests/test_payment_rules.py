@@ -141,3 +141,15 @@ def test_nothing_is_read_from_a_line_with_no_payment_words() -> None:
     card = _card("Matter adjourned")
     for field in (card.client_name, card.amount_paise, card.method, card.occurred_on):
         assert field.status is FieldStatus.missing
+
+
+def test_a_day_opening_the_line_is_passed_over_for_the_name() -> None:
+    assert _card("நேத்து கலா ஐயாயிரம் கொடுத்தாங்க", InputLanguage.ta).client_name.value == "கலா"
+    assert _card("Yesterday Ravi 2,000 GPay").client_name.value == "Ravi"
+
+
+def test_an_account_is_where_money_landed_not_how_it_was_sent() -> None:
+    assert _card("Ravi paid 3000 by GPay, came in my account").method.value is PaymentMethod.upi
+    card = _card("Ravi 3000 அக்கவுண்ட்ல போட்டாரு", InputLanguage.ta_en)
+    assert card.method.value is PaymentMethod.bank
+    assert card.client_name.value == "Ravi"
