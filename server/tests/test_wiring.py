@@ -321,7 +321,9 @@ def test_ws_relays_partial_and_final(keyed: TestClient, monkeypatch: pytest.Monk
             ws.receive_json()
     assert seen["language"] is InputLanguage.ta
     assert [e.name for e in seen["engines"]] == ["sarvam"]
-    assert "Ramesh Kumar" in seen["keyterms"]  # the demo diary's names, with consent
+    # Court words only: the mic wasn't opened from a case, so no diary names go out.
+    assert "vakalat" in seen["keyterms"]
+    assert "Ramesh Kumar" not in seen["keyterms"]
     assert seen["audio"] == b"\x00\x01" * 8
 
 

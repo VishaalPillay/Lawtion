@@ -28,6 +28,7 @@ from lawtion.config import get_settings
 from lawtion.domain.schemas import InputLanguage
 from lawtion.providers.base import ProviderError, SttEvent, Transcript
 from lawtion.providers.factory import stt_engine
+from lawtion.speech.tidy import tidy
 from lawtion.understand.extract.question import query_type
 from lawtion.understand.normalise import analysis_view
 from lawtion.understand.route import Intent, load_intent_model, route
@@ -126,7 +127,7 @@ async def stream(
         result.error = f"{type(e).__name__}: {e}"
     if ended:
         result.final_after_end_s = round(time.monotonic() - ended[0], 2)
-    result.transcript = transcript.text
+    result.transcript = tidy(transcript.text)  # as the relay sends it
     return result
 
 

@@ -11,6 +11,7 @@ from pathlib import Path
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from lawtion.domain.schemas import (
+    AdvanceStatus,
     CaseType,
     InputLanguage,
     Intent,
@@ -59,10 +60,12 @@ class IntakeExpected(_Strict):
     client_language: Language | None = None
     court_name: Said | None = None
     case_number: Said | None = None
+    category: Said | None = None  # the matter
     next_date: date | None = None
     appearance_fee: int | None = None  # rupees, as are the next two
     total_fee: int | None = None
     advance: int | None = None
+    advance_status: AdvanceStatus | None = None
 
 
 class IntakeLine(Line):

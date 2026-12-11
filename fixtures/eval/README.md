@@ -28,16 +28,18 @@ or a repeated `id` stops the run.
 | `expected` | The other three sets, below |
 
 - **intake:** `client_name`, `petitioner`, `respondent`, `client_phone` (`+91…`), `case_type`,
-  `our_side`, `client_language`, `court_name`, `case_number`, `next_date`, `appearance_fee`,
-  `total_fee`, `advance`
+  `our_side`, `client_language`, `court_name`, `case_number`, `category` (the matter),
+  `next_date`, `appearance_fee`, `total_fee`, `advance` (the amount named), `advance_status`
+  (`paid`, `not_paid` or `not_said`; list it whenever an advance is named)
 - **payment:** `client_name`, `amount`, `method`, `occurred_on`
 - **question:** `query_type` (required), `name`, `day`
 
 Money is in **rupees**. A name may be a list when more than one reading is right
 (`["செல்வி", "செல்வியின்"]`).
 
-**List everything that was said.** For names, parties, phone numbers, case numbers, amounts
-and dates, a value the app fills that the line doesn't list counts against "nothing invented".
+**List everything that was said.** For names, parties, phone numbers, case numbers, amounts,
+dates and whether an advance was paid, a value the app fills that the line doesn't list counts
+against "nothing invented". `court_name` and `category` are checked only where listed.
 
 The Tamil and Hindi lines need a native speaker's check.
 

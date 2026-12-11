@@ -1232,6 +1232,16 @@
   },
   "components": {
     "schemas": {
+      "AdvanceStatus": {
+        "type": "string",
+        "enum": [
+          "paid",
+          "not_paid",
+          "not_said"
+        ],
+        "title": "AdvanceStatus",
+        "description": "Whether an advance has changed hands. Naming an advance is not paying it."
+      },
       "Answer": {
         "properties": {
           "answer_text": {
@@ -2545,6 +2555,50 @@
         ],
         "title": "ExtractRequest"
       },
+      "Extracted_AdvanceStatus_": {
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AdvanceStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/FieldStatus",
+            "default": "missing"
+          },
+          "evidence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence",
+            "description": "Transcript span the value came from. Required unless missing."
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note",
+            "description": "Why it is inferred/ambiguous, for the UI."
+          }
+        },
+        "type": "object",
+        "title": "Extracted[AdvanceStatus]"
+      },
       "Extracted_CaseStage_": {
         "properties": {
           "value": {
@@ -3460,8 +3514,13 @@
           "fee": {
             "$ref": "#/components/schemas/FeeAgreementDraft"
           },
-          "advance_paid_paise": {
-            "$ref": "#/components/schemas/Extracted_int_"
+          "advance_paise": {
+            "$ref": "#/components/schemas/Extracted_int_",
+            "description": "The advance named, whether or not it is paid."
+          },
+          "advance_status": {
+            "$ref": "#/components/schemas/Extracted_AdvanceStatus_",
+            "description": "Paid only when the lawyer said so. `not_said` is ambiguous, for them to set."
           },
           "contacts": {
             "items": {

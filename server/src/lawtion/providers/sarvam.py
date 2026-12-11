@@ -36,6 +36,10 @@ REALTIME_WS = "wss://api.sarvam.ai/speech-to-text-realtime/ws"
 LANG_CODES = {Language.en: "en-IN", Language.ta: "ta-IN", Language.hi: "hi-IN"}
 TRANSLATE_MAX_CHARS = 1000  # mayura:v1 limit (sarvam-translate:v1 allows 2000)
 KEYTERMS_MAX, KEYTERM_CHARS = 50, 64  # realtime limits, `saaras:v4` only
+# How long a pause ends a stretch of speech (Saaras' default is 1,000 ms). A lawyer stops to
+# think; longer stretches gave fewer broken sentences and better spelling (2026-12-11). It
+# doesn't delay the end: `end` finishes the last stretch at once.
+SILENCE_MS = 2500
 # Input language -> (language_code, mode). Neither mode is verbatim.
 REALTIME_LANGS: dict[InputLanguage, tuple[str, str]] = {
     InputLanguage.en: ("en-IN", "transcribe"),
@@ -137,6 +141,7 @@ def realtime_url(
 ) -> str:
     code, mode = REALTIME_LANGS[language]  # `mode` shapes final transcripts only
     params = {"language_code": code, "mode": mode, "sample_rate": "16000", "encoding": "linear16"}
+    params["silence_duration_ms"] = str(SILENCE_MS)
     if model:
         params["model"] = model
     terms = trim_keyterms(keyterms, count=KEYTERMS_MAX, chars=KEYTERM_CHARS)
@@ -187,6 +192,7 @@ class _SarvamSession:
             raise ProviderError(f"sarvam realtime send failed: {type(e).__name__}") from e
 
     async def events(self) -> AsyncIterator[SttEvent]:
+        shown = 0  # the length of the last partial passed on for this stretch
         try:
             async for raw in self._socket:
                 try:
@@ -196,7 +202,13 @@ class _SarvamSession:
                 kind = message.get("event")
                 if kind in ("transcript.partial", "transcript.final"):
                     text = str(message.get("text") or "")
-                    yield SttEvent(text, committed=kind == "transcript.final")
+                    committed = kind == "transcript.final"
+                    # Saaras re-reads a stretch and sends it again from the first letters:
+                    # passed on, the words on screen would keep vanishing and regrowing.
+                    if not committed and len(text) < shown * 0.9:
+                        continue
+                    shown = 0 if committed else len(text)
+                    yield SttEvent(text, committed=committed)
                 elif kind == "error":
                     self._check(message)
                 elif kind == "session.end":

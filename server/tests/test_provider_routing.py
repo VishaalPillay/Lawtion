@@ -3,7 +3,6 @@ mic's deadline, strict mode and the shared HTTP clients. Keys here are made up."
 
 import asyncio
 import json
-from datetime import date
 from typing import Any
 from uuid import uuid4
 
@@ -28,7 +27,7 @@ from lawtion.providers.factory import (
 )
 from lawtion.providers.openai_compat import OpenAICompatLlm
 from lawtion.providers.registry import get_capabilities
-from lawtion.speech.keyterms import session_keyterms
+from lawtion.speech.keyterms import COURT_WORDS, session_keyterms
 
 
 def make(**values: Any) -> Settings:
@@ -103,8 +102,10 @@ def test_capabilities_without_keys_say_why_for_each_language() -> None:
         assert status.detail == "sarvam: key not set; using browser"
 
 
-def test_keyterms_put_the_open_case_and_todays_names_first() -> None:
-    def case(name: str, next_date: date | None) -> CaseSummary:
+def test_keyterms_name_only_the_case_the_mic_was_opened_from() -> None:
+    """A hint pulls what was heard towards itself, so other diary names stay out."""
+
+    def case(name: str) -> CaseSummary:
         return CaseSummary(
             id=uuid4(),
             case_number=f"O.S. {name}",
@@ -112,14 +113,12 @@ def test_keyterms_put_the_open_case_and_todays_names_first() -> None:
             petitioner=name,
             respondent=f"{name} other",
             status="active",
-            next_date=next_date,
         )
 
-    today = date(2026, 12, 10)
-    later, due, opened = case("Later", None), case("Due", today), case("Open", None)
-    terms = session_keyterms([later, due, opened], today=today, case_id=opened.id)
-    assert terms[:3] == ["Open", "Open other", "O.S. Open"]
-    assert terms.index("Due") < terms.index("vakalat") < terms.index("Later")
+    other, opened = case("Other"), case("Open")
+    terms = session_keyterms([other, opened], case_id=opened.id)
+    assert terms == ["Open", "Open other", "O.S. Open", *COURT_WORDS]
+    assert session_keyterms([other, opened]) == list(COURT_WORDS)
 
 
 # --- LLM main and backup -----------------------------------------------------------------

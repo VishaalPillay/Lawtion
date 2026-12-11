@@ -138,7 +138,7 @@ async def stt_stream(
     if sample_rate != 16000:
         return await _fail(ws, "Only 16 kHz audio is supported")
     context, _ = await cache.get(session, workspace.id)
-    keyterms = session_keyterms(context.cases, today=engine.today_in_india(), case_id=case_id)
+    keyterms = session_keyterms(context.cases, case_id=case_id)
 
     async def incoming() -> AsyncIterator[bytes | str]:
         while True:

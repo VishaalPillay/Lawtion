@@ -43,6 +43,7 @@ NOT_NAME = set(
     paakki baakki bakki atvaans advaans shri smt appuram ippo ipo sari tavanai thavanai
     mutal mudhal irantaavatu rentaavatu motta mottam kanakku muulamaa moolama
     mm mmm hmm hm aang aan ang haa court kort kortt adaalat office chamber hall hue hua hui
+    vantu vandhu vandu
     pelans pelens balans google phone g net
     """.split()  # noqa: SIM905 (a word block reads better than 300 quoted strings)
 )
