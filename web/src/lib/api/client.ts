@@ -11,3 +11,12 @@ export type Schemas = components["schemas"];
 export type HearingDraft = Schemas["HearingDraft"];
 export type Capabilities = Schemas["Capabilities"];
 export type FieldStatus = Schemas["FieldStatus"];
+
+/** The one mic (POST /api/understand, ARCHITECTURE §8.7). */
+export type UnderstandResult = Schemas["UnderstandResult"];
+export type UnderstandChoice = Schemas["UnderstandChoice"];
+export type NewCaseDraft = Schemas["NewCaseDraft"];
+export type PaymentDraft = Schemas["PaymentDraft"];
+export type QuestionPlan = Schemas["QuestionPlan"];
+export type Answer = Schemas["Answer"];
+export type InputLanguage = Schemas["InputLanguage"];

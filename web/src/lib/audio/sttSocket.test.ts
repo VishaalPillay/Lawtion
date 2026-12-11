@@ -23,6 +23,9 @@ class FakeSocket {
 
 const handlers = { onPartial: vi.fn(), onFinal: vi.fn(), onError: vi.fn() };
 
+const say = (msg: unknown) =>
+  FakeSocket.last.onmessage?.({ data: JSON.stringify(msg) } as MessageEvent);
+
 describe("openSttSocket", () => {
   afterEach(() => vi.unstubAllGlobals());
 
@@ -45,5 +48,29 @@ describe("openSttSocket", () => {
     FakeSocket.last.readyState = FakeSocket.OPEN;
     FakeSocket.last.onopen?.();
     expect(FakeSocket.last.sent).toEqual([JSON.stringify({ type: "stop" })]);
+  });
+
+  it("passes on what the words meant, then the AI check's changed fields", () => {
+    vi.stubGlobal("WebSocket", FakeSocket);
+    const onUnderstood = vi.fn();
+    const onPatch = vi.fn();
+    openSttSocket("en", { ...handlers, onUnderstood, onPatch });
+    const result = { intent: "payment", confidence: 0.9, ai_pending: true };
+    say({ type: "final", text: "Murugan paid 2000" });
+    say({ type: "understood", result });
+    say({ type: "patch", changed: { amount_paise: 200000, flags: [] }, result });
+    expect(onUnderstood).toHaveBeenCalledWith(result);
+    expect(onPatch).toHaveBeenCalledWith(result, ["amount_paise", "flags"]);
+  });
+
+  it("treats the server closing after the final as done, not an error", () => {
+    vi.stubGlobal("WebSocket", FakeSocket);
+    const onError = vi.fn();
+    const onDone = vi.fn();
+    openSttSocket("en", { ...handlers, onError, onDone });
+    say({ type: "final", text: "What do I have tomorrow" });
+    FakeSocket.last.onclose?.();
+    expect(onDone).toHaveBeenCalledOnce();
+    expect(onError).not.toHaveBeenCalled();
   });
 });
