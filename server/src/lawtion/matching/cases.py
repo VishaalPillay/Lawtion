@@ -129,6 +129,9 @@ _SOUNDS = [
     (re.compile(r"nys"), "nj"),
     (re.compile(r"([kgtdpbcsjz])h"), r"\1"),
     (re.compile(r"[cs]"), "s"),
+    # Tamil writes "ksh" before m/n/v with a vowel in between: லட்சுமி "latsumi" is Lakshmi,
+    # லட்சுமணன் "latsumanan" is Lakshmanan.
+    (re.compile(r"tsu(?=[mnv])"), "ts"),
     (re.compile(r"[kg]"), "k"),
     (re.compile(r"[td]"), "t"),
     (re.compile(r"[pbf]"), "p"),

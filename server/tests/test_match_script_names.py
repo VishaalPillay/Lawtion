@@ -63,7 +63,13 @@ def test_a_name_not_on_the_roster_finds_nothing(text: str) -> None:
 def test_different_names_keep_different_sounds() -> None:
     for a, b in [("selvi", "selva"), ("kamal", "kamala"), ("ram", "ramu"), ("mani", "mano")]:
         assert sound_key(a) != sound_key(b)
-    for a, b in [("gopal", "kopaal"), ("bharathi", "paarati"), ("deepak", "tiipak")]:
+    for a, b in [
+        ("gopal", "kopaal"),
+        ("bharathi", "paarati"),
+        ("deepak", "tiipak"),
+        ("lakshmi", "latsumi"),  # லட்சுமி
+        ("lakshmanan", "latsumanan"),  # லட்சுமணன்
+    ]:
         assert sound_key(a) == sound_key(b)
 
 
@@ -89,3 +95,14 @@ def test_spellings_of_one_name_match(said: str, case: int) -> None:
 def test_a_different_final_vowel_is_another_person(said: str, not_case: int) -> None:
     # Selva is not Selvi (it may be Selvam's short name), Kamal is not Kamala.
     assert matched(said) != UUID(int=not_case)
+
+
+def test_lakshmi_in_tamil_script_finds_her_case() -> None:
+    cases = [
+        CaseRecord(id=UUID(int=1), title="Lakshmi vs Prakash", petitioner="Lakshmi Devi",
+                   respondent="Prakash"),
+        CaseRecord(id=UUID(int=2), title="Ganesh vs Mohan", petitioner="Ganesh",
+                   respondent="Mohan"),
+    ]  # fmt: skip
+    found = match_case("லட்சுமி கேஸ் பிப்ரவரி பத்துக்கு adjourn ஆயிடுச்சு", cases)
+    assert (found.status, found.case_id) == (CaseMatchStatus.matched, UUID(int=1))

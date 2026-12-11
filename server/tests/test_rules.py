@@ -257,3 +257,37 @@ def test_tanglish_bring_as_whisper_spells_it() -> None:
     assert [(t.owner.value, t.description) for t in d.tasks] == [
         (TaskOwner.client, "Bring rent receipts")
     ]
+
+
+def test_hindi_client_task_in_devanagari() -> None:
+    d = extract_rules(
+        "राजेश का केस अगली तारीख बीस जनवरी। क्लाइंट को रसीदें लाने हैं।",
+        today=date(2026, 12, 11),
+        language=Language.hi,
+    )
+    assert [(t.owner.value, t.description) for t in d.tasks] == [(TaskOwner.client, "Bring रसीदें")]
+
+
+def test_hinglish_plural_client_task() -> None:
+    d = extract_rules(
+        "Client ko rent receipts laane hain.", today=date(2026, 12, 11), language=Language.en
+    )
+    assert [(t.owner.value, t.description) for t in d.tasks] == [
+        (TaskOwner.client, "Bring rent receipts")
+    ]
+
+
+def test_hinglish_task_with_no_subject_is_the_lawyers() -> None:
+    d = extract_rules(
+        "Sunil wale case mein hearing ho gayi, next date 5 March, vakalat file karna hai.",
+        today=date(2026, 12, 11),
+        language=Language.en,
+    )
+    assert [(t.owner.value, t.description) for t in d.tasks] == [(TaskOwner.lawyer, "File vakalat")]
+
+
+def test_hinglish_file_task_for_someone_else_is_not_the_lawyers() -> None:
+    d = extract_rules(
+        "Opposite party se reply file karna hai.", today=date(2026, 12, 11), language=Language.en
+    )
+    assert all(t.owner.value is not TaskOwner.lawyer for t in d.tasks)

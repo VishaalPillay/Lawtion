@@ -16,7 +16,8 @@
 - **category** (the card's "Matter"): what the dispute is about, in the words said ("assault,
   damages", "498A"), `inferred`.
 - **fees**: each amount takes the nearest fee word: advance / एडवांस / முன்பணம்; per
-  appearance / har peshi; fee / total / agreed / तय. An amount with no fee word is not read.
+  appearance / har peshi; fee / फ़ीस / பீஸ் / total / agreed / तय. An amount with no fee
+  word is not read.
 - **next_date**: only a date with a hearing word ("next date", "hearing 18 December ko",
   "pehli peshi 18 March"), read by the hearing card's date rules.
 - **client_language**: "messages in Hindi", "Tamil pesuvaanga", "unki bhasha hindi".
@@ -199,7 +200,7 @@ def _matter(view: AnalysisView) -> Extracted[str]:
 
 
 def _phone(view: AnalysisView) -> Extracted[str]:
-    found = [p for p in find_phones(view.latin) if p.number]
+    found = [p for p in find_phones(view.latin, spoken=True) if p.number]
     numbers = list(dict.fromkeys(p.number for p in found))
     if not numbers:
         return Extracted[str]()
@@ -656,6 +657,8 @@ _TOTAL = {
     "fees",
     "phiis",
     "hpiis",
+    "fiis",  # फ़ीस
+    "piis",  # பீஸ் (Tamil has no "f")
     "total",
     "agreed",
     "tay",
@@ -678,12 +681,13 @@ def _cue(words: list[str], k: int) -> str | None:
     # "appearance fee of 2,500", "2,500 per court appearance": one fee, charged each time
     before = clean(words[k - 1]) if k else ""
     each = bare in {"per", "each", "every"} and {clean(w) for w in words[k + 1 : k + 3]} & _SITTINGS
-    named = before in {"appearance", "hearing"} and bare.startswith(("fee", "hpiis", "phiis"))
+    fee_word = bare.startswith(("fee", "hpiis", "phiis", "fiis", "piis"))
+    named = before in {"appearance", "hearing"} and fee_word
     if _APPEARANCE.match(pair) or bare == "appearance" or each or named:
         return "appearance"
     if bare in advance.ADVANCE_WORDS:
         return "advance"
-    if bare in _TOTAL or bare.startswith(("hpiis", "phiis", "fee")):
+    if bare in _TOTAL or bare.startswith(("hpiis", "phiis", "fiis", "piis", "fee")):
         return "total"
     return None
 
@@ -721,7 +725,7 @@ def _fees(
 ) -> tuple[dict[str, Extracted[int]], set[int], set[int]]:
     """The fees by kind, then the tokens of the advance amount and of amounts with no fee
     word (for reading whether the advance was paid)."""
-    phones = find_phones(view.latin)
+    phones = find_phones(view.latin, spoken=True)
     amounts: list[tuple[Amount, tuple[int, int]]] = []
     for a in find_amounts(view.latin, spoken=True):
         if not a.cued and any(p.start < a.end and a.start < p.end for p in phones):
@@ -834,7 +838,7 @@ def draft(transcript: str, language: InputLanguage, today: date) -> NewCaseDraft
     if len(words) != len(view.tokens):  # never expected; don't guess on a misaligned view
         return card
     numbers = [(a.start, a.end) for a in find_amounts(view.latin, spoken=True)] + [
-        (p.start, p.end) for p in find_phones(view.latin)
+        (p.start, p.end) for p in find_phones(view.latin, spoken=True)
     ]
     named = [
         "" if any(t.latin_start < end and start < t.latin_end for start, end in numbers) else w
