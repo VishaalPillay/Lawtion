@@ -73,7 +73,7 @@ export function InstallCard() {
   return (
     <section
       aria-label="Install LAWTION"
-      className="mx-[18px] mt-4 flex items-center gap-3 rounded-[22px] bg-surface py-3 pr-2 pl-5"
+      className="mt-4 flex items-center gap-3 rounded-[24px] border border-pill-line bg-raised py-3 pr-2 pl-5"
     >
       <div className="min-w-0 flex-1">
         <p className="text-[16px] font-semibold">Put LAWTION on your home screen</p>
