@@ -116,7 +116,7 @@ class PaymentReader:
 
     async def complete_json(self, *, user: str, **_: object) -> str:
         spans: dict[str, object] = {
-            "client_name_span": "Murugan" if "Murugan paid" in user else None,
+            "client_name_span": "Murugan" if "Murugan" in user else None,
             "candidate_index": None,
             "amount_span": "2,000" if "2,000" in user else None,
             "method": None,
@@ -128,13 +128,18 @@ class PaymentReader:
 
 
 async def test_ai_run_shows_what_it_fixed() -> None:
-    lines = [line for line in load(FIXTURES / "payment", SetName.payment) if line.id == "en-upi"]
+    # The rules read the amount and the method here, but not the name: the AI adds it.
+    lines = [
+        line.model_copy(update={"text": "2,000 came by UPI, it was Murugan"})
+        for line in load(FIXTURES / "payment", SetName.payment)
+        if line.id == "en-upi"
+    ]
     llm = understanding.CountingLlm(PaymentReader())
     rules = await understanding.run(lines, llm=None)
     ai = await understanding.run(lines, llm=llm)
     text = understanding.report("payment", len(lines), rules, ai)
     assert "rules + LLM" in text
-    assert "Fixed by the AI: en-upi (client_name), en-upi (amount)" in text
+    assert "Fixed by the AI: en-upi (client_name)" in text
     assert "Broken by the AI: nothing" in text
     assert llm.summary() == "AI calls: 1, failed: 0"
 

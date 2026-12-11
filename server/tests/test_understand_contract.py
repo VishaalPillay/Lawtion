@@ -10,6 +10,7 @@ from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
 from lawtion.domain.schemas import (
+    FieldStatus,
     HearingDraft,
     Intent,
     NewCaseDraft,
@@ -24,9 +25,11 @@ def test_understand_works_without_a_session(client: TestClient) -> None:
     assert res.status_code == 200
     out = UnderstandResult.model_validate(res.json())
     assert out.intent is Intent.payment
-    # The rules don't fill the payment card yet: nothing is offered as if it were read.
+    # Read by the rules, with no key: the amount said, and the name for the lawyer to check.
     assert out.payment is not None
-    assert out.payment.amount_paise.value is None
+    assert out.payment.amount_paise.value == 200_000
+    assert out.payment.client_name.status is FieldStatus.inferred
+    assert out.payment.method.status is FieldStatus.missing  # not said
     assert (out.new_case, out.hearing, out.answer) == (None, None, None)
 
 
