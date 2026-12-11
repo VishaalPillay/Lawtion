@@ -1,39 +1,38 @@
-import { Link } from "@tanstack/react-router";
-import { Stamp } from "@/components/law/Stamp";
 import type { DiaryCase } from "@/features/diary/diary";
-import { hearingDateLine, outcomeStamp, shortCaseNo } from "@/features/diary/format";
+import { CaseCard } from "./CaseCard";
+import { wobble } from "./paper";
+
+/** How far each file sits below the one before it once they pile up. */
+const STEP = 12;
 
 /**
- * A case as a manila file: the case number on the folder tab, the next hearing in full, and
- * the last outcome stamped on the cover ("Filed" until a hearing is recorded).
+ * A file in the register: the same tied bundle as the deck, each laid down a touch crooked
+ * the way files land on a desk. They stick as you scroll, each sliding over the last, so the
+ * register piles up (CasesPage settles the covered ones back into the shadow of the pile).
  */
-export function CaseFile({ c, now, index }: { c: DiaryCase; now: Date; index: number }) {
-  const odd = index % 2 === 1;
-  const meta = [
-    c.courtHall,
-    c.item ? `item ${c.item}` : null,
-    c.purpose && `for ${c.purpose.toLowerCase()}`,
-  ]
-    .filter(Boolean)
-    .join(" · ");
+export function CaseFile({
+  c,
+  now,
+  index,
+  ember = false,
+}: {
+  c: DiaryCase;
+  now: Date;
+  index: number;
+  ember?: boolean;
+}) {
   return (
-    <li className="relative pt-4">
-      <Link to="/cases/$caseId" params={{ caseId: c.id }} className="block">
-        <span className="absolute top-0 left-0 flex h-5 items-center rounded-t-xl bg-manila-deep px-3.5 font-dots text-[13px] font-black">
-          {shortCaseNo(c.caseNumber)}
-        </span>
-        <span className="relative flex min-h-[104px] flex-col rounded-[0_20px_20px_20px] bg-manila px-4 pt-3.5 pb-4">
-          <span className="pr-28 text-lg leading-snug font-semibold">{c.title}</span>
-          <span className="mt-0.5 text-sm font-medium text-on-manila-dim">{meta}</span>
-          <span className="mt-2 text-sm font-semibold">{hearingDateLine(c.nextDate, now)}</span>
-          <span aria-hidden="true" className="absolute top-4 right-3.5">
-            <Stamp tilt={odd ? 6 : -8} className="opacity-90">
-              {outcomeStamp(c.history[0]?.outcome)}
-            </Stamp>
-          </span>
-          <span className="sr-only">Last outcome: {outcomeStamp(c.history[0]?.outcome)}</span>
-        </span>
-      </Link>
+    <li
+      data-stack
+      className="sticky h-[430px] pt-7"
+      style={{ top: `calc(env(safe-area-inset-top) + 4px + ${Math.min(index, 6) * STEP}px)` }}
+    >
+      <div
+        className="h-full origin-top"
+        style={{ transform: `rotate(${(wobble(c.id, 11) - 0.5) * 1.6}deg)` }}
+      >
+        <CaseCard c={c} now={now} ember={ember} />
+      </div>
     </li>
   );
 }

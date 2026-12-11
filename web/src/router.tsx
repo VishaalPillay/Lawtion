@@ -6,7 +6,9 @@ import {
   redirect,
   useRouterState,
 } from "@tanstack/react-router";
+import { useLayoutEffect } from "react";
 import { BottomNav } from "@/components/layout/BottomNav";
+import { DesktopRails } from "@/components/layout/DesktopRails";
 import { UpdateToast } from "@/components/layout/UpdateToast";
 import { BriefingPage } from "@/features/briefing/BriefingPage";
 import { CaseDetailPage } from "@/features/cases/CaseDetailPage";
@@ -16,6 +18,7 @@ import { WelcomePage } from "@/features/onboarding/WelcomePage";
 import { TasksPage } from "@/features/tasks/TasksPage";
 import { TodayPage } from "@/features/today/TodayPage";
 import { useCapabilities } from "@/lib/api/queries";
+import { scrollToTop, useSmoothScroll } from "@/lib/smoothScroll";
 import { CapturePage } from "@/routes/CapturePage";
 import { SettingsPage } from "@/routes/SettingsPage";
 
@@ -25,9 +28,17 @@ const NO_NAV = ["/welcome", "/capture", "/settings"];
 function RootLayout() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   useCapabilities(); // fetched on any screen, so it's ready before the mic is tapped
+  useSmoothScroll();
+  // Each screen opens at its top (Lenis keeps its own position, so tell it too).
+  useLayoutEffect(() => {
+    if (pathname) scrollToTop();
+  }, [pathname]);
   return (
     <>
-      <Outlet />
+      {pathname !== "/welcome" && <DesktopRails />}
+      <div className="md:relative md:z-10 md:mx-auto md:min-h-svh md:max-w-md md:border-x md:border-line md:bg-ground">
+        <Outlet />
+      </div>
       {!NO_NAV.includes(pathname) && <BottomNav />}
       {/* Never offered mid-capture: updating reloads the page, which can drop the mic. */}
       {pathname !== "/capture" && <UpdateToast />}

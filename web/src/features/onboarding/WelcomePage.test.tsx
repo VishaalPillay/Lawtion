@@ -28,6 +28,14 @@ describe("Welcome", () => {
     expect(screen.getByText("Demo cases are fictional.")).toBeInTheDocument();
   });
 
+  it("opens the diary at once when motion is reduced (no door to swell)", () => {
+    const onFinish = vi.fn();
+    render(<Welcome onFinish={onFinish} />);
+    fireEvent.click(screen.getByRole("button", { name: /Open the demo diary/ }));
+    expect(onFinish).toHaveBeenCalledOnce();
+    expect(document.getElementById("handoff")).toBeNull();
+  });
+
   it("enters by swipe on the hero, with a tap fallback that never skips the story", () => {
     const onFinish = vi.fn();
     render(<Welcome onFinish={onFinish} />);
