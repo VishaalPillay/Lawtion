@@ -46,12 +46,18 @@ NOT_NAME = set(
     pelans pelens balans google phone g net
     """.split()  # noqa: SIM905 (a word block reads better than 300 quoted strings)
 )
-HONORIFIC = {"ji", "jii", "sir", "saab", "sahab", "madam", "amma", "anna", "akka", "garu"}
+HONORIFIC = {
+    "ji", "jii", "sir", "saab", "sahab", "saahab", "saahib", "madam", "amma", "anna", "akka",
+    "garu",
+}  # fmt: skip
 RELATIVE = {
     "wife", "husband", "son", "daughter", "brother", "sister", "father", "mother", "mom",
     "dad", "uncle", "aunt", "bhai", "bhaaii", "behen", "bahan", "beti", "betii", "beta",
     "betaa", "bete", "patni", "patnii", "pati", "maa", "papa", "manaivi", "makan", "makal",
-    "tampi", "thambi", "annan", "appa",
+    "tampi", "thambi", "annan", "appa", "kanavar", "kanavan", "purushan", "maamiyaar",
+    "maamanaar", "thangachi", "thangai", "sasur", "saas", "devar", "bhabhi", "bhaabhii",
+    "chacha", "chaachaa", "mama", "maamaa", "bachche", "bachcha", "bachchon", "bachchii",
+    "child", "children", "kuzhandhai", "kulandhai",
 }  # fmt: skip
 TITLES = {"mr", "mrs", "ms", "dr", "shri", "smt", "sri", "thiru", "tirumati"}
 TA_FROM = ("கிட்டயிருந்து", "கிட்டருந்து", "கிட்டே", "கிட்ட", "கிட்டை")
@@ -69,7 +75,7 @@ def is_name_word(word: str) -> bool:
         bool(bare)
         and bare.replace("'", "").isalpha()  # D'Souza
         and not bare.endswith(("kku", "fees", "feesku"))  # Tamil "to/for": kesukku, feesku
-        and not bare.startswith(("fee", "hpiis", "phiis"))
+        and not bare.startswith(("fee", "hpiis", "phiis", "court", "kort"))  # கோர்ட்ல, courtla
         and bare not in NOT_NAME
         and bare not in HONORIFIC
         and bare not in RELATIVE
@@ -96,8 +102,8 @@ def name_from(view: AnalysisView, words: list[str], first: int, last: int) -> Ex
             text = text[: -len(suffix)]
             break
     if strip_from(words[last]) and text.isascii():
-        text = text[: -strip_from(words[last])]
-    return Extracted(value=text, status=FieldStatus.inferred, evidence=text, note=NAME_NOTE)
+        text = text[: -strip_from(words[last])].rstrip("-")
+    return Extracted[str](value=text, status=FieldStatus.inferred, evidence=text, note=NAME_NOTE)
 
 
 def run_back(words: list[str], end: int, is_name: Callable[[str], bool] = is_name_word) -> int:
