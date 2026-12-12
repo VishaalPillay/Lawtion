@@ -101,7 +101,7 @@ Prerequisites: Docker, Node 24 LTS (`.nvmrc`), pnpm 12 (`npm i -g pnpm@12.23.0`)
 | Whole app, like the judges run it | `docker compose up --build` → http://localhost:3000 (`LAWTION_PORT=3100 docker compose up` if 3000 is busy) |
 | DB only, for local dev | `LAWTION_DB_PORT=5432 docker compose up -d db` |
 | API with reload | `cd server && uv run alembic upgrade head && uv run uvicorn lawtion.main:app --reload --port 8000` |
-| PWA dev server | `cd web && pnpm install && pnpm dev` → :5173 (proxies `/api` and `/ws` to :8000) |
+| PWA dev server | `cd web && pnpm install && pnpm dev` → :5173 (proxies `/api` and `/ws` to the docker compose app on :3000; set `LAWTION_API_URL=http://localhost:8000` for uvicorn) |
 | Regenerate the TS API client | `cd web && pnpm gen:api` (after ANY backend schema/route change; commit the output) |
 | New migration | `cd server && uv run alembic revision --autogenerate -m "..."`, then review it |
 | Server checks | DB up, then `cd server && uv run ruff format . && uv run ruff check . && uv run pyright && uv run pytest` (API tests use their own `lawtion_test` database) |

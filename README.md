@@ -36,6 +36,16 @@ Open **http://localhost:3000**. The first build takes a few minutes. Postgres st
 - **Port 3000 busy?** Run `LAWTION_PORT=3100 docker compose up` and open http://localhost:3100.
 - **Start over:** `docker compose down -v` clears the database.
 
+**Working on the screens (teammates):** keep the app above running, then in a second terminal:
+
+```bash
+cd web
+pnpm install   # once, and after a pull that changes package.json
+npm run dev    # http://localhost:5173, live reload; /api and /ws go to the app on :3000
+```
+
+Pull new server code? Run `docker compose up -d --build` again. API keys go in a root `.env` (copy `.env.example`); both commands read it.
+
 ### Hackathon requirements
 
 | Requirement | How this repo meets it |
@@ -212,7 +222,7 @@ AI is used only while the workspace's AI consent is on (Settings). Demo diaries 
 |---|---|
 | Database for local dev | `LAWTION_DB_PORT=5432 docker compose up -d db` (or put `LAWTION_DB_PORT=5432` in `.env`) |
 | API with reload | `cd server && uv run alembic upgrade head && uv run uvicorn lawtion.main:app --reload --port 8000` |
-| PWA dev server | `cd web && pnpm install && pnpm dev` → http://localhost:5173 (proxies `/api` and `/ws` to :8000) |
+| PWA dev server | `cd web && pnpm install && pnpm dev` → http://localhost:5173 (proxies `/api` and `/ws` to the docker compose app on :3000; set `LAWTION_API_URL=http://localhost:8000` for uvicorn) |
 | Server checks | `cd server && uv run ruff check . && uv run pyright && uv run pytest` |
 | Web checks | `cd web && pnpm lint && pnpm typecheck && pnpm test && pnpm build` |
 | Extraction eval | `cd server && uv run lawtion-eval` |
