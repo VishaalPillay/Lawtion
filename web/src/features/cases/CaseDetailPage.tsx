@@ -1,4 +1,4 @@
-import { Link, useParams } from "@tanstack/react-router";
+import { Link, useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import { format, parseISO } from "date-fns";
 import { ChevronLeft, CircleCheck, Mic, Phone, Plus } from "lucide-react";
 import { useRef, useState } from "react";
@@ -80,11 +80,16 @@ export function CaseDetailView({
   caseId,
   now,
   onToggleTask,
+  remind,
+  onRemindShown,
 }: {
   diary: Diary;
   caseId: string;
   now: Date;
   onToggleTask: (taskId: string) => void;
+  /** A hearing whose fee reminder opens at once (from the 7 pm push). */
+  remind?: string;
+  onRemindShown?: () => void;
 }) {
   const page = useRef<HTMLElement>(null);
   const [addingTask, setAddingTask] = useState(false);
@@ -149,7 +154,7 @@ export function CaseDetailView({
         <AddTaskForm caseId={c.id} onDone={() => setAddingTask(false)} />
       </Sheet>
 
-      <CaseMoney c={c} />
+      <CaseMoney c={c} remind={remind} onRemindShown={onRemindShown} />
 
       {c.clientName && (
         <section className="mt-8">
@@ -253,9 +258,23 @@ export function CaseDetailView({
 
 export function CaseDetailPage() {
   const { caseId } = useParams({ from: "/cases/$caseId" });
+  const { remind } = useSearch({ from: "/cases/$caseId" });
+  const navigate = useNavigate();
   const { data } = useDiary();
   const toggleTask = useToggleTask();
   const [now] = useState(() => new Date());
   if (!data) return null;
-  return <CaseDetailView diary={data} caseId={caseId} now={now} onToggleTask={toggleTask} />;
+  return (
+    <CaseDetailView
+      diary={data}
+      caseId={caseId}
+      now={now}
+      onToggleTask={toggleTask}
+      remind={remind}
+      // Shown once: Back or a reload doesn't open it again.
+      onRemindShown={() =>
+        void navigate({ to: "/cases/$caseId", params: { caseId }, search: {}, replace: true })
+      }
+    />
+  );
 }

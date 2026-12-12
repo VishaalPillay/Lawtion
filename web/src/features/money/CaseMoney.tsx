@@ -1,5 +1,5 @@
 import { CircleCheck } from "lucide-react";
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { PrimaryButton } from "@/components/ui/PillButton";
 import { Segmented } from "@/components/ui/Segmented";
 import { Sheet } from "@/components/ui/Sheet";
@@ -41,8 +41,23 @@ export function feeText(fee: CaseFee): string {
  * The case's money on its page: what the client owes, the fee, each unpaid appearance with
  * Paid and Remind, and the payments received. Every change is the lawyer's tap.
  */
-export function CaseMoney({ c }: { c: DiaryCase }) {
+export function CaseMoney({
+  c,
+  remind,
+  onRemindShown,
+}: {
+  c: DiaryCase;
+  remind?: string;
+  onRemindShown?: () => void;
+}) {
   const [open, setOpen] = useState<Open | null>(null);
+  // Opened from the 7 pm push: straight to that hearing's reminder, if it's still unpaid.
+  useEffect(() => {
+    if (!remind) return;
+    const hearing = c.history.find((h) => h.id === remind && h.fee && !h.fee.paid);
+    if (hearing) setOpen({ kind: "remind", hearing });
+    onRemindShown?.();
+  }, [remind, c.history, onRemindShown]);
   const close = () => setOpen(null);
   const balance = c.balancePaise;
   // Settled overall (say, one payment for several hearings): nothing left to chase.

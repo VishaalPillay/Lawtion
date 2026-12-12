@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Page } from "@/components/layout/Page";
 import { resetOnboarding } from "@/features/onboarding/onboarding";
 import { INSTALL_LABEL, IosInstallSheet } from "@/features/settings/InstallApp";
+import { NotificationsSection } from "@/features/settings/Notifications";
 import {
   useCapabilities,
   useDeleteWorkspace,
@@ -125,6 +126,8 @@ export function SettingsPage() {
           {(setConsent.error ?? remove.error)?.message}
         </p>
       )}
+
+      <NotificationsSection onInstall={() => setSteps(true)} />
 
       <h2 className="mt-8 mb-2 text-[21px] leading-[1.2] font-display">This device</h2>
       <ul className="border-b border-line">
