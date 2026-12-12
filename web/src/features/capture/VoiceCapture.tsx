@@ -1,9 +1,9 @@
-import { CircleAlert, Keyboard, X } from "lucide-react";
+import { Check, ChevronDown, CircleAlert, Keyboard, X } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { type GlassControls, GlassMic } from "@/components/glass/GlassMic";
 import { Dial } from "@/components/law/Dial";
 import { FrostedPill } from "@/components/ui/PillButton";
-import { Segmented } from "@/components/ui/Segmented";
+import { Sheet } from "@/components/ui/Sheet";
 import {
   type Engine,
   type Listening,
@@ -12,6 +12,7 @@ import {
   type SpeechLang,
   savedSpeechLang,
   saveSpeechLang,
+  speechLangLabel,
   startListening,
   type Understanding,
 } from "@/lib/audio/speech";
@@ -34,6 +35,8 @@ const MIC_CENTRE = -0.02;
 const FOCAL = 1.9;
 /** How fast the mic turns while listening, in radians a second: in a quiet room, and added at full voice. */
 const SPIN_IDLE = 0.9;
+/** How long "Starting again in …" stays before the usual line comes back, in ms. */
+const AGAIN_MS = 2200;
 const SPIN_LOUD = 3.4;
 
 interface Fit {
@@ -73,6 +76,8 @@ interface VoiceCaptureProps {
   understanding: string | null;
   /** A failure from understanding, shown under the transcript. */
   problem: string | null;
+  /** Start listening as soon as the screen opens, without waiting for a tap on the mic. */
+  listenNow?: boolean;
   onClose: () => void;
   onType: (soFar: string) => void;
   /** `understanding` is the server's reading from the speech socket, when it sends one. */
@@ -80,18 +85,44 @@ interface VoiceCaptureProps {
 }
 
 /** The words so far, the newest one lit in ember as it lands. */
-function Words({ text }: { text: string }) {
+/** One line of the words, in px: the box is sized in whole lines of this. */
+const LINE = 33;
+
+/**
+ * The words as they come, newest in ember. When there are more than fit, only the last
+ * `lines` whole lines show (never half a line cut at the top), and the first of them fades a
+ * little to say there is more above.
+ */
+function Words({ text, lines }: { text: string; lines: number | null }) {
   const words = text.trim().split(/\s+/);
   const last = words.pop();
+  const box = useRef<HTMLDivElement>(null);
+  const [more, setMore] = useState(false);
+  useLayoutEffect(() => {
+    const el = box.current;
+    setMore(!!el && lines !== null && el.scrollHeight > el.clientHeight + 1);
+  });
   return (
-    <p className="text-[24px] leading-[1.38] font-light tracking-[-0.015em] text-ink">
-      {words.length > 0 && `${words.join(" ")} `}
-      <span className="text-ember">{last}</span>
-      <span
-        aria-hidden="true"
-        className="ml-1 inline-block h-[0.9em] w-[2px] translate-y-[0.12em] animate-pulse bg-ember"
-      />
-    </p>
+    <div
+      ref={box}
+      className={cn(
+        "flex flex-col justify-end overflow-hidden",
+        more &&
+          lines !== null &&
+          lines > 1 &&
+          "[mask-image:linear-gradient(to_bottom,rgb(0_0_0/0.3),black_33px)]",
+      )}
+      style={lines === null ? undefined : { maxHeight: lines * LINE }}
+    >
+      <p className="shrink-0 text-[24px] leading-[33px] font-light tracking-[-0.015em] text-ink">
+        {words.length > 0 && `${words.join(" ")} `}
+        <span className="text-ember">{last}</span>
+        <span
+          aria-hidden="true"
+          className="ml-1 inline-block h-[0.9em] w-[2px] translate-y-[0.12em] animate-pulse bg-ember"
+        />
+      </p>
+    </div>
   );
 }
 
@@ -106,6 +137,7 @@ export function VoiceCapture({
   chosen,
   understanding,
   problem,
+  listenNow = false,
   onClose,
   onType,
   onHeard,
@@ -115,6 +147,16 @@ export function VoiceCapture({
   const [partial, setPartial] = useState("");
   const [error, setError] = useState<SpeechErrorKind | null>(null);
   const [elapsed, setElapsed] = useState(0);
+  /** Set for a moment after the language changed mid-listen: the mic started again in it. */
+  const [again, setAgain] = useState<SpeechLang | null>(null);
+  /** Bumped on each restart: the dial runs its comet round once. */
+  const [rearm, setRearm] = useState(0);
+  /** The language sheet is open. */
+  const [choosing, setChoosing] = useState(false);
+  /** It opened while the mic was listening: the language picked starts it again. */
+  const resume = useRef(false);
+  const againTimer = useRef(0);
+  const subtitle = useRef<HTMLParagraphElement>(null);
   const session = useRef<Listening | null>(null);
   const startedAt = useRef(0);
   const level = useRef(0);
@@ -163,7 +205,10 @@ export function VoiceCapture({
         },
       },
     );
-    const h1 = root.current?.querySelector("h1");
+    // Letters rise out of their line for a word heading. "Listening" (opened already
+    // listening, from the tab bar) carries its recording light, which splitting would tear
+    // from the word, so it lifts in whole with the rest instead.
+    const h1 = root.current?.querySelector("h1:not([data-lift])");
     if (h1) riseLetters(h1, 0.15);
     gsap.from("[data-tick]", {
       autoAlpha: 0,
@@ -233,9 +278,11 @@ export function VoiceCapture({
     controls.current.level = value;
   };
 
-  const begin = () => {
+  /** Start listening, in `speaking` (the chosen language unless a new one was just picked). */
+  const begin = (speaking: SpeechLang = lang) => {
     // Runs inside the tap: iOS only starts the mic and recognition from a user gesture.
     setError(null);
+    setAgain(null);
     setPartial("");
     setElapsed(0);
     startedAt.current = performance.now();
@@ -243,7 +290,7 @@ export function VoiceCapture({
     tick();
     session.current = startListening(
       engine,
-      lang,
+      speaking,
       {
         onPartial: setPartial,
         onLevel: setLevel,
@@ -252,7 +299,7 @@ export function VoiceCapture({
           session.current = null;
           setLevel(0);
           setListening(false);
-          onHeard(transcript, lang, understanding);
+          onHeard(transcript, speaking, understanding);
         },
         onError: (kind) => {
           session.current = null;
@@ -265,6 +312,76 @@ export function VoiceCapture({
     );
   };
 
+  // Opened from the tab bar's mic: listen straight away. The tap that opened this screen is
+  // only a moment old, so iOS still counts it as the gesture that may start the mic; if the
+  // phone refuses anyway, the usual message asks for a tap. StrictMode's second mount cancels
+  // the first session and starts this one again, which is what a fresh screen should do.
+  const listenOnOpen = useRef(listenNow);
+  const beginRef = useRef(begin);
+  beginRef.current = begin;
+  useEffect(() => {
+    if (listenOnOpen.current) beginRef.current();
+  }, []);
+
+  /**
+   * The mic started again in another language. Three cues, all at once and done within a
+   * second: an ember comet runs once round the dial (the stopwatch re-arming, back to 00:00),
+   * the glass mic makes a quick half turn as if to face the new language, and the line under
+   * the heading says "Starting again in தமிழ்." for a couple of seconds.
+   */
+  const restarted = (l: SpeechLang) => {
+    setRearm((n) => n + 1);
+    setAgain(l);
+    window.clearTimeout(againTimer.current);
+    againTimer.current = window.setTimeout(() => setAgain(null), AGAIN_MS);
+    if (reducedMotion()) return;
+    const c = controls.current;
+    gsap.to(c, { spin: (c.spin ?? 0) + Math.PI, duration: 0.8, ease: "settle", overwrite: "auto" });
+  };
+
+  useEffect(() => () => window.clearTimeout(againTimer.current), []);
+
+  const openLanguages = () => {
+    // Words heard so far would come out garbled in another language, and the mic must not
+    // stop on a pause and send them while the lawyer is choosing: stop listening first.
+    resume.current = listening;
+    if (listening) {
+      session.current?.cancel();
+      session.current = null;
+      setLevel(0);
+      setListening(false);
+    }
+    setChoosing(true);
+  };
+
+  const pick = (l: SpeechLang) => {
+    setChoosing(false);
+    setLang(l);
+    saveSpeechLang(l);
+    // Opened mid-listen: start again in the language picked. This tap starts the mic, as
+    // iOS needs.
+    if (resume.current) {
+      resume.current = false;
+      begin(l);
+      restarted(l);
+    }
+  };
+
+  // The line under the heading rises in whenever what it says changes (not on the first
+  // paint: the entrance already lifts it in).
+  const line = busy ? "busy" : listening ? (again ? `again:${again}` : "listening") : "idle";
+  const firstLine = useRef(line);
+  useEffect(() => {
+    if (line === firstLine.current) return;
+    firstLine.current = "";
+    if (!subtitle.current || reducedMotion()) return;
+    gsap.fromTo(
+      subtitle.current,
+      { y: 10, autoAlpha: 0 },
+      { y: 0, autoAlpha: 1, duration: 0.45, ease: "settle", overwrite: true },
+    );
+  }, [line]);
+
   const tap = () => {
     if (busy) return;
     if (listening) session.current?.stop();
@@ -272,12 +389,34 @@ export function VoiceCapture({
   };
 
   const shown = understanding ?? partial;
+
+  // How many whole lines of words fit above the dial, after room for a problem line.
+  const wordsBox = useRef<HTMLElement>(null);
+  const alertLine = useRef<HTMLParagraphElement>(null);
+  const [lines, setLines] = useState<number | null>(null);
+  const hasAlert = !!(error || problem);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: re-measure when the alert comes or goes.
+  useLayoutEffect(() => {
+    const box = wordsBox.current;
+    if (!box) return;
+    const measure = () => {
+      if (box.clientHeight === 0) return setLines(null); // not laid out (tests)
+      const alert = alertLine.current ? alertLine.current.offsetHeight + 12 : 0;
+      setLines(Math.max(1, Math.floor((box.clientHeight - 16 - alert) / LINE)));
+    };
+    measure();
+    if (typeof ResizeObserver !== "function") return;
+    const watch = new ResizeObserver(measure);
+    watch.observe(box);
+    if (alertLine.current) watch.observe(alertLine.current);
+    return () => watch.disconnect();
+  }, [hasAlert]);
   const seconds = listening ? Math.min(60, Math.floor(elapsed / 1000) + 1) : 0;
 
   return (
     <main
       ref={root}
-      className="relative mx-auto flex min-h-svh max-w-md flex-col pt-[calc(env(safe-area-inset-top)+16px)] pb-[calc(env(safe-area-inset-bottom)+22px)]"
+      className="relative mx-auto flex h-svh max-w-md flex-col overflow-hidden pt-[calc(env(safe-area-inset-top)+16px)] pb-[calc(env(safe-area-inset-bottom)+22px)]"
     >
       <GlassMic
         className="absolute inset-0"
@@ -300,23 +439,23 @@ export function VoiceCapture({
         <FrostedPill
           onClick={onClose}
           aria-label="Close"
-          className="w-11 shrink-0 justify-center border-pill-line px-0"
+          className="size-[54px] shrink-0 justify-center border-pill-line px-0"
         >
           <X aria-hidden="true" className="size-5" />
         </FrostedPill>
-        <Segmented
-          label="Language you are speaking"
-          options={SPEECH_LANGS}
-          value={lang}
-          onChange={(l) => {
-            setLang(l);
-            saveSpeechLang(l);
-          }}
-          className={listening || busy ? "pointer-events-none opacity-50" : undefined}
-        />
+        <FrostedPill
+          onClick={openLanguages}
+          disabled={busy}
+          aria-label={`Language: ${speechLangLabel(lang)}`}
+          aria-haspopup="dialog"
+          className="h-[54px] gap-2 border-pill-line pr-4 pl-5 text-[16px] disabled:opacity-50"
+        >
+          {speechLangLabel(lang)}
+          <ChevronDown aria-hidden="true" className="size-[18px] opacity-60" />
+        </FrostedPill>
       </div>
 
-      <header className="relative mt-7 px-6">
+      <header className="relative mt-7 px-6 text-center">
         {/* Each heading is keyed: the first one's letters are split for the rise-in, so a
             change of state must replace the whole line, never patch text GSAP has moved. */}
         {busy ? (
@@ -326,7 +465,8 @@ export function VoiceCapture({
         ) : listening ? (
           <h1
             key="listening"
-            className="flex items-center gap-3 text-[42px] leading-[1] font-extralight tracking-[-0.045em]"
+            data-lift
+            className="flex items-center justify-center gap-3 text-[42px] leading-[1] font-extralight tracking-[-0.045em]"
           >
             <span aria-hidden="true" className="relative flex size-3">
               <span className="absolute inset-0 animate-ping-slow rounded-full bg-ember" />
@@ -344,74 +484,90 @@ export function VoiceCapture({
             <em className="font-serif text-[46px] font-normal tracking-[-0.01em]">update.</em>
           </h1>
         )}
-        <p data-lift className="mt-2 text-[15px] leading-[1.45] font-medium text-ink-dim">
-          {busy
-            ? "Reading it into the diary."
-            : listening
-              ? "Stops by itself when you pause."
-              : chosen
-                ? `${chosen.caseNumber} · ${chosen.courtHall}`
-                : "The case, what happened, the next date, who does what."}
+        <p
+          ref={subtitle}
+          data-lift
+          aria-live="polite"
+          className="mt-2 text-[15px] leading-[1.45] font-medium text-balance text-ink-dim"
+        >
+          {busy ? null : listening && again ? (
+            <>
+              Starting again in <span className="text-ember">{speechLangLabel(again)}</span>.
+            </>
+          ) : listening ? (
+            "Stops by itself when you pause."
+          ) : chosen ? (
+            `${chosen.caseNumber} · ${chosen.courtHall}`
+          ) : null}
         </p>
       </header>
 
-      <section
-        aria-label="What you said"
-        aria-live="polite"
-        className={cn(
-          "relative mt-5 min-h-[136px] px-6 transition-opacity duration-500",
-          busy && "opacity-60",
-        )}
-      >
-        {shown ? (
-          <Words text={shown} />
-        ) : (
-          <p data-lift className="relative pl-8 text-[19px] leading-[1.5] text-ink-dim">
-            <span
-              aria-hidden="true"
-              className="absolute -top-3 left-0 font-serif text-[56px] leading-none text-ember"
-            >
-              “
-            </span>
-            {listening
-              ? "Listening…"
-              : "For example: Ramesh versus Suresh, adjourned to eighteenth January for evidence. Client to bring the rent receipts."}
-          </p>
-        )}
-        {(error || problem) && (
-          <p
-            role="alert"
-            className="mt-3 flex gap-2 text-[15px] leading-[1.45] font-medium text-danger"
-          >
-            <CircleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-            {error ? ERRORS[error] : `${problem}. Your words are kept; try again or type.`}
-          </p>
-        )}
-      </section>
-
-      <div ref={dial} className="relative min-h-[300px] flex-1">
-        <Dial
-          seconds={seconds}
-          level={listening ? level : undefined}
+      {/* The dial sits centred between the heading and the typing button, two equal spaces
+          round it. The space above holds the words and any problem: centred while they fit,
+          the newest line kept in view once they don't. Neither space changes size as the
+          lawyer talks, so the dial (and the glass mic fitted inside it) never jumps. On a
+          short phone the space below gives way first, then the dial, so a problem always
+          has room for three lines. */}
+      <div className="relative flex min-h-0 flex-1 flex-col">
+        <section
+          ref={wordsBox}
+          aria-label="What you said"
+          aria-live="polite"
           className={cn(
-            "pointer-events-none absolute top-1/2 left-1/2 size-[min(88vw,92%,400px)] -translate-x-1/2 -translate-y-1/2",
-            busy && "animate-[spin_9s_linear_infinite]",
+            "flex flex-[1_1_96px] flex-col overflow-hidden px-6 py-2 text-center transition-opacity duration-500",
+            // A problem needs its two lines plus one line of words: the dial gives way.
+            hasAlert ? "min-h-[124px]" : "min-h-[84px]",
+            busy && "opacity-60",
           )}
-        />
-        <button
-          type="button"
-          onClick={tap}
-          disabled={busy}
-          aria-label={listening ? "Stop and check" : "Start speaking"}
-          aria-pressed={listening}
-          className="absolute top-1/2 left-1/2 aspect-square w-[min(56vw,62%)] -translate-x-1/2 -translate-y-1/2 rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
-        />
+        >
+          <div className="my-auto">
+            {shown && <Words text={shown} lines={lines} />}
+            {hasAlert && (
+              <p
+                ref={alertLine}
+                role="alert"
+                className={cn(
+                  "text-[15px] leading-[1.45] font-medium text-balance text-danger",
+                  shown && "mt-3",
+                )}
+              >
+                <CircleAlert
+                  aria-hidden="true"
+                  className="mr-1.5 inline size-4 -translate-y-px align-middle"
+                />
+                {error ? ERRORS[error] : `${problem}. Your words are kept; try again or type.`}
+              </p>
+            )}
+          </div>
+        </section>
+
+        <div
+          ref={dial}
+          className="relative mx-auto aspect-square min-h-0 w-[min(88vw,400px)] shrink"
+        >
+          <Dial
+            seconds={seconds}
+            rearm={rearm}
+            level={listening ? level : undefined}
+            className={cn(
+              "pointer-events-none absolute inset-0 size-full",
+              busy && "animate-[spin_9s_linear_infinite]",
+            )}
+          />
+          <button
+            type="button"
+            onClick={tap}
+            disabled={busy}
+            aria-label={listening ? "Stop and check" : "Start speaking"}
+            aria-pressed={listening}
+            className="absolute top-1/2 left-1/2 aspect-square h-[64%] -translate-x-1/2 -translate-y-1/2 rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
+          />
+        </div>
+
+        <div aria-hidden="true" className="min-h-0 flex-[1_4_96px]" />
       </div>
 
-      <div data-lift className="relative flex items-center justify-between gap-3 px-6 pt-3">
-        <p className="text-[15px] leading-[1.4] font-medium text-ink-dim">
-          {busy ? "Hold on a second…" : listening ? "Tap the mic to stop" : "Tap the mic and speak"}
-        </p>
+      <div data-lift className="relative flex justify-center px-6 pt-3">
         <FrostedPill
           disabled={busy}
           onClick={() => {
@@ -426,6 +582,49 @@ export function VoiceCapture({
           Type instead
         </FrostedPill>
       </div>
+
+      <Sheet
+        open={choosing}
+        title="Language you are speaking"
+        heading={
+          <>
+            speaking <em className="font-serif font-normal">in</em>
+          </>
+        }
+        onClose={() => {
+          setChoosing(false);
+          resume.current = false;
+        }}
+      >
+        <div
+          role="radiogroup"
+          aria-label="Language you are speaking"
+          className="mt-3 border-t border-line"
+        >
+          {SPEECH_LANGS.map((o) => {
+            const on = o.value === lang;
+            return (
+              // biome-ignore lint/a11y/useSemanticElements: rows that pick at once, like the segmented pill.
+              <button
+                key={o.value}
+                type="button"
+                role="radio"
+                aria-checked={on}
+                onClick={() => pick(o.value)}
+                className="flex min-h-14 w-full items-center gap-3 border-b border-line text-left active:bg-ink/5"
+              >
+                <span className="flex flex-1 items-baseline gap-2.5">
+                  <span className="text-[21px] leading-[1.2] font-light tracking-[-0.01em]">
+                    {o.label}
+                  </span>
+                  {o.name && <span className="text-[15px] font-medium text-ink-dim">{o.name}</span>}
+                </span>
+                {on && <Check aria-hidden="true" className="size-5 text-ember" />}
+              </button>
+            );
+          })}
+        </div>
+      </Sheet>
     </main>
   );
 }

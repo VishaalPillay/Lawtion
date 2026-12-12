@@ -2,8 +2,6 @@ import { Link } from "@tanstack/react-router";
 import { format, parseISO } from "date-fns";
 import { ChevronLeft } from "lucide-react";
 import { useEffect, useState } from "react";
-import { JusticeScale } from "@/components/law/JusticeScale";
-import { Scribble } from "@/components/law/Scribble";
 import { Segmented } from "@/components/ui/Segmented";
 import {
   type Diary,
@@ -18,16 +16,18 @@ import { NotebookSlip } from "@/features/diary/NotebookSlip";
 import { courtCounts, type TaskView, tasksByCase } from "./tasks";
 
 const VIEWS: { value: TaskView; label: string }[] = [
-  { value: "yours", label: "Your court" },
-  { value: "theirs", label: "Their court" },
+  { value: "yours", label: "Your side" },
+  { value: "theirs", label: "Other side" },
   { value: "done", label: "Done" },
 ];
 
 const EMPTY: Record<TaskView, { title: string; note: string }> = {
-  yours: { title: "No objections.", note: "Nothing waiting on you or your clients." },
-  theirs: { title: "All quiet.", note: "Nothing pending with the other side." },
-  done: { title: "Nothing sustained yet.", note: "Ticked tasks land here." },
+  yours: { title: "Nothing to do.", note: "Nothing waiting on you or your clients." },
+  theirs: { title: "Nothing pending.", note: "Nothing waiting on the other side." },
+  done: { title: "Nothing ticked yet.", note: "Tasks you tick off show here." },
 };
+
+const tasks = (n: number) => (n === 1 ? "1 task" : `${n} tasks`);
 
 function hearingLabel(c: DiaryCase, now: Date): string | null {
   const d = daysUntil(c, now);
@@ -38,9 +38,9 @@ function hearingLabel(c: DiaryCase, now: Date): string | null {
 }
 
 /**
- * Tasks: whose court is the ball in? The scales weigh open tasks as cricket balls; below,
- * each case's tasks on a torn notebook slip. Ticking one stamps it SUSTAINED in place, and
- * the toast offers to overrule.
+ * Every task, in plain words: your side's (you and your clients), the other side's, and the
+ * ones already done, each case's on a torn notebook slip. Ticking one keeps it in place, and
+ * the toast offers to undo it.
  */
 export function TasksView({
   diary,
@@ -86,29 +86,27 @@ export function TasksView({
         <ChevronLeft aria-hidden="true" className="size-[18px]" />
         Today
       </Link>
-      <h1 className="text-[40px] leading-none font-display tracking-[-0.02em] animate-lift-in">
-        Whose court <br />
-        is the ball in?
+      <h1 className="text-[52px] leading-[0.95] font-extralight tracking-[-0.045em] animate-lift-in">
+        your <em className="font-serif text-[58px] font-normal tracking-[-0.01em]">tasks.</em>
       </h1>
-
-      <JusticeScale yours={counts.yours} theirs={counts.theirs} />
+      <p className="mt-3 text-[16px] leading-[1.45] font-medium">
+        {tasks(counts.yours)} for you and your clients.{" "}
+        <span className="text-ink-dim">{tasks(counts.theirs)} waiting on the other side.</span>
+      </p>
 
       <Segmented
         label="Show tasks"
         options={VIEWS}
         value={view}
         onChange={changeView}
-        className="mt-2.5"
+        className="mt-6"
       />
 
       <div className="mt-[22px] flex flex-col gap-5">
         {groups.length === 0 ? (
-          <div className="relative rounded-[18px] bg-paper px-6 py-7">
+          <div className="rounded-[18px] bg-paper px-6 py-7">
             <p className="text-[26px] leading-tight font-display">{EMPTY[view].title}</p>
             <p className="mt-1 text-[15px] font-medium text-ink-dim">{EMPTY[view].note}</p>
-            {view === "yours" && (
-              <Scribble className="absolute right-5 bottom-4">ball's in theirs</Scribble>
-            )}
           </div>
         ) : (
           groups.map((g) => (
@@ -147,7 +145,7 @@ export function TasksView({
           className="fixed inset-x-6 bottom-[calc(env(safe-area-inset-bottom)+98px)] z-20 mx-auto flex max-w-[calc(28rem-48px)] items-center justify-between gap-2.5 rounded-full bg-ink py-1.5 pr-1.5 pl-[18px] text-on-accent"
         >
           <p className="min-w-0 truncate text-[15px] font-medium">
-            <b className="font-bold">Sustained.</b> {ticked.description}
+            <b className="font-bold">Done.</b> {ticked.description}
           </p>
           <button
             type="button"
@@ -157,7 +155,7 @@ export function TasksView({
             }}
             className="min-h-11 shrink-0 rounded-full bg-on-accent px-4 text-sm font-semibold text-ink"
           >
-            Overrule
+            Undo
           </button>
         </div>
       )}

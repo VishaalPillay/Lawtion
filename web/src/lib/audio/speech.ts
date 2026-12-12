@@ -1,4 +1,4 @@
-import type { UnderstandResult } from "@/lib/api/client";
+import type { InputLanguage, UnderstandResult } from "@/lib/api/client";
 import { AutoStop, type StopReason } from "./autoStop";
 import { createAudioContext, type Mic, openMic } from "./mic";
 import { openSttSocket } from "./sttSocket";
@@ -14,14 +14,21 @@ import { getRecognizer, transcriptOf } from "./webSpeech";
  * recognition inside a user gesture.
  */
 
-export type SpeechLang = "en" | "ta" | "mix";
+/** The language the lawyer is speaking: the server's five input languages. */
+export type SpeechLang = InputLanguage;
 export type Engine = "stream" | "browser" | "none";
 
-export const SPEECH_LANGS: { value: SpeechLang; label: string }[] = [
-  { value: "en", label: "EN" },
-  { value: "ta", label: "தமிழ்" },
-  { value: "mix", label: "Tanglish" },
+/** In the order the mic offers them. `name` is the language in English, for scripts. */
+export const SPEECH_LANGS: { value: SpeechLang; label: string; name?: string }[] = [
+  { value: "en", label: "English" },
+  { value: "ta", label: "தமிழ்", name: "Tamil" },
+  { value: "ta_en", label: "Tanglish" },
+  { value: "hi", label: "हिंदी", name: "Hindi" },
+  { value: "hi_en", label: "Hinglish" },
 ];
+
+export const speechLangLabel = (lang: SpeechLang) =>
+  SPEECH_LANGS.find((l) => l.value === lang)?.label ?? lang;
 
 const LANG_KEY = "lawtion.speechLang.v1";
 
@@ -29,9 +36,10 @@ const LANG_KEY = "lawtion.speechLang.v1";
 export function savedSpeechLang(): SpeechLang {
   try {
     const v = window.localStorage.getItem(LANG_KEY);
-    return v === "en" || v === "ta" || v === "mix" ? v : "mix";
+    if (v === "mix") return "ta_en"; // saved before Hindi came in
+    return SPEECH_LANGS.find((l) => l.value === v)?.value ?? "ta_en";
   } catch {
-    return "mix";
+    return "ta_en";
   }
 }
 
@@ -118,16 +126,29 @@ export function pickEngine(
   return hasRecognizer ? "browser" : "none";
 }
 
-// The input languages (`en`, `ta`, `ta_en`) also get `understood`/`patch` after the final;
-// the older values get the transcript only (server: speech/relay.py, D49).
-const UNDERSTAND_LANG: Record<SpeechLang, string> = { en: "en", ta: "ta", mix: "ta_en" };
-const STREAM_LANG: Record<SpeechLang, string> = { en: "en-IN", ta: "ta-IN", mix: "codemix" };
+// Sent as an input language (`en`, `ta`, `ta_en`, `hi`, `hi_en`), the socket also sends
+// `understood`/`patch` after the final; the older values get the transcript only (server:
+// speech/relay.py, D49). Hinglish has no older value: a transcript-only listen sends `hi_en`
+// too, and ignores the reading that comes with it.
+const STREAM_LANG: Record<SpeechLang, string> = {
+  en: "en-IN",
+  ta: "ta-IN",
+  ta_en: "codemix",
+  hi: "hi-IN",
+  hi_en: "hi_en",
+};
 /** The rules answer comes in milliseconds; past this, ask over HTTP instead. */
 const UNDERSTOOD_WAIT_MS = 3_000;
 /** The AI check has a 2 s budget on the server (D51); past this, keep the rules answer. */
 const CHECK_WAIT_MS = 5_000;
-// The browser has no Tanglish model; Indian English copes best with mixed speech.
-const BROWSER_LANG: Record<SpeechLang, string> = { en: "en-IN", ta: "ta-IN", mix: "en-IN" };
+// The browser has no Tanglish or Hinglish model; Indian English copes best with mixed speech.
+const BROWSER_LANG: Record<SpeechLang, string> = {
+  en: "en-IN",
+  ta: "ta-IN",
+  ta_en: "en-IN",
+  hi: "hi-IN",
+  hi_en: "en-IN",
+};
 
 export function startListening(
   engine: Exclude<Engine, "none">,
@@ -225,7 +246,7 @@ function listenStream(lang: SpeechLang, events: SpeechEvents, understand: boolea
     events.onError(kind);
   };
 
-  const socket = openSttSocket((understand ? UNDERSTAND_LANG : STREAM_LANG)[lang], {
+  const socket = openSttSocket(understand ? lang : STREAM_LANG[lang], {
     onPartial: (text) => {
       // Whisper re-reads the audio every few seconds and resends the partial, often with only
       // punctuation or capitals changed: only more words mean the lawyer is still talking

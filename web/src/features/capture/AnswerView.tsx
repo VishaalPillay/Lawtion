@@ -11,8 +11,8 @@ import { HeardWords, ResultHeader } from "./ResultHeader";
 
 /**
  * A question to the diary ("What do I have tomorrow?"): the server's answer, built only from
- * the lawyer's own rows, shown and read aloud. Nothing here writes. A request for advice gets
- * the server's refusal, marked as such.
+ * the lawyer's own rows, shown, and read aloud when the lawyer taps for it. Nothing here
+ * writes. A request for advice gets the server's refusal, marked as such.
  */
 export function AnswerView({
   transcript,
@@ -50,13 +50,10 @@ export function AnswerView({
     setReading(false);
   };
 
-  // Spoken as soon as it arrives: the mic tap was the gesture. If the phone refuses (iOS can),
-  // the button below starts it.
+  // Never spoken by itself: the server's voice is a paid call, so it reads only on the
+  // lawyer's tap. A new answer or leaving the screen stops one still being read.
   // biome-ignore lint/correctness/useExhaustiveDependencies: once per answer.
-  useEffect(() => {
-    if (voice) read();
-    return () => stop.current?.();
-  }, [answer]);
+  useEffect(() => quiet, [answer]);
 
   const refused = plan?.query_type === "advice";
 
@@ -64,7 +61,6 @@ export function AnswerView({
     <main className="mx-auto flex min-h-svh max-w-md flex-col px-6 pt-[calc(env(safe-area-inset-top)+20px)] pb-[calc(env(safe-area-inset-bottom)+24px)]">
       <ResultHeader
         title="From your diary"
-        lead="Answered only from what your diary holds."
         onEditWords={onEditWords}
         onClose={onClose}
         aside={

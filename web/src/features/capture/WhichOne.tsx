@@ -27,12 +27,7 @@ export function WhichOne({
 }) {
   return (
     <main className="mx-auto flex min-h-svh max-w-md flex-col px-6 pt-[calc(env(safe-area-inset-top)+20px)] pb-[calc(env(safe-area-inset-bottom)+24px)]">
-      <ResultHeader
-        title="Which did you mean?"
-        lead="It could be either. Pick one and check the card; nothing is saved yet."
-        onEditWords={onEditWords}
-        onClose={onClose}
-      />
+      <ResultHeader title="Which did you mean?" onEditWords={onEditWords} onClose={onClose} />
       <HeardWords transcript={transcript} />
 
       {/* The question's answers sit in the bottom third, where the thumb is. */}

@@ -13,8 +13,9 @@ const intake: NewCaseDraft = { transcript: "New case, Murugan against Selvam" } 
 const paid: PaymentDraft = { transcript: "Murugan paid 2,000" } as PaymentDraft;
 
 describe("inputLanguageOf", () => {
-  it("sends Tanglish as ta_en", () => {
-    expect(inputLanguageOf("mix")).toBe("ta_en");
+  it("sends the mic's language as the input language", () => {
+    expect(inputLanguageOf("ta_en")).toBe("ta_en");
+    expect(inputLanguageOf("hi_en")).toBe("hi_en");
     expect(inputLanguageOf("ta")).toBe("ta");
     expect(inputLanguageOf("en")).toBe("en");
   });

@@ -34,24 +34,30 @@ async function renderTasks() {
     history: createMemoryHistory({ initialEntries: ["/"] }),
   });
   render(<RouterProvider router={router} />);
-  await screen.findByRole("heading", { name: "Whose court is the ball in?" });
+  await screen.findByRole("heading", { name: "your tasks." });
 }
 
-const scale = () => screen.getByRole("region", { name: "Open tasks by whose court" });
+/** The plain count under the heading. */
+const summary = () =>
+  screen.getByText(
+    (_, el) => el?.tagName === "P" && /for you and your clients/.test(el.textContent ?? ""),
+  );
 
 describe("Tasks", () => {
-  it("weighs your court against theirs and opens on yours", async () => {
+  it("counts each side's tasks in plain words and opens on yours", async () => {
     await renderTasks();
-    expect(within(scale()).getByText("03")).toBeInTheDocument();
-    expect(within(scale()).getByText("01")).toBeInTheDocument();
-    expect(screen.getByRole("radio", { name: "Your court" })).toBeChecked();
+    expect(summary()).toHaveTextContent(
+      "3 tasks for you and your clients. 1 task waiting on the other side.",
+    );
+    expect(screen.queryByText(/whose court/i)).not.toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: "Your side" })).toBeChecked();
     expect(screen.getAllByRole("checkbox")).toHaveLength(3);
     expect(screen.getByRole("region", { name: "Ramesh vs Suresh" })).toBeInTheDocument();
   });
 
-  it("shows the opposite party's tasks under their court, and done ones apart", async () => {
+  it("shows the opposite party's tasks under the other side, and done ones apart", async () => {
     await renderTasks();
-    fireEvent.click(screen.getByRole("radio", { name: "Their court" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Other side" }));
     expect(
       screen.getByRole("checkbox", { name: /File the counter affidavit/ }),
     ).toBeInTheDocument();
@@ -60,16 +66,16 @@ describe("Tasks", () => {
     expect(screen.getByRole("checkbox", { name: /allotment letter/ })).toBeChecked();
   });
 
-  it("sustains a tick in place, and overrules it", async () => {
+  it("keeps a tick in place, and undoes it", async () => {
     await renderTasks();
     const ramesh = screen.getByRole("region", { name: "Ramesh vs Suresh" });
     const box = within(ramesh).getByRole("checkbox", { name: /Bring the rent receipts/ });
     fireEvent.click(box);
     expect(box).toBeChecked();
-    expect(within(scale()).getByText("02")).toBeInTheDocument();
-    expect(screen.getByText("Sustained.")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Overrule" }));
-    expect(within(scale()).getByText("03")).toBeInTheDocument();
+    expect(summary()).toHaveTextContent(/^2 tasks for you and your clients/);
+    expect(screen.getByText("Done.")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+    expect(summary()).toHaveTextContent(/^3 tasks for you and your clients/);
     expect(screen.getByRole("checkbox", { name: /Bring the rent receipts/ })).not.toBeChecked();
   });
 });
