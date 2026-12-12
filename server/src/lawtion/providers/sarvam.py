@@ -22,6 +22,7 @@ import structlog
 from lawtion.domain.schemas import InputLanguage, Language
 from lawtion.providers import http
 from lawtion.providers.base import (
+    ConnectError,
     KeyNotSetError,
     ProviderError,
     SttEvent,
@@ -40,6 +41,9 @@ KEYTERMS_MAX, KEYTERM_CHARS = 50, 64  # realtime limits, `saaras:v4` only
 # think; longer stretches gave fewer broken sentences and better spelling (2026-12-11). It
 # doesn't delay the end: `end` finishes the last stretch at once.
 SILENCE_MS = 2500
+# A live socket normally opens in under half a second, but on a poor Wi-Fi it took up to 8.6 s
+# (2026-12-13). Waiting costs nothing that was said: the audio is kept and replayed.
+CONNECT_TIMEOUT_S = 8
 # Input language -> (language_code, mode). Neither mode is verbatim.
 REALTIME_LANGS: dict[InputLanguage, tuple[str, str]] = {
     InputLanguage.en: ("en-IN", "transcribe"),
@@ -169,7 +173,7 @@ def websocket_connect(url: str, headers: dict[str, str]) -> AbstractAsyncContext
     # The URL carries client names as keyterms: the library must never print it.
     quiet = logging.getLogger("lawtion.stt.socket")
     quiet.setLevel(logging.WARNING)
-    return connect(url, additional_headers=headers, open_timeout=5, logger=quiet)  # type: ignore[return-value]
+    return connect(url, additional_headers=headers, open_timeout=CONNECT_TIMEOUT_S, logger=quiet)  # type: ignore[return-value]
 
 
 class _SarvamSession:
@@ -253,7 +257,7 @@ class SarvamStreamingStt:
             status = getattr(getattr(e, "response", None), "status_code", None)
             if status in (401, 403):
                 raise KeyNotSetError("sarvam rejected the key") from e
-            raise ProviderError(f"sarvam realtime failed to connect: {type(e).__name__}") from e
+            raise ConnectError(f"sarvam realtime failed to connect: {type(e).__name__}") from e
         try:
             yield _SarvamSession(socket)
         finally:

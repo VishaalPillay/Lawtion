@@ -9,9 +9,9 @@ Matches the protocol the web client speaks (web/src/lib/audio/README.md):
     server -> text   {"type":"final","text"}    exactly once
     server -> text   {"type":"error","message"} only if nothing was heard
 
-The engines are tried in order. The audio is kept in memory while the session runs, so when
-one fails the next hears it from the start; it is never stored or logged, and the vendors'
-keys never reach the browser.
+The engines are tried in order, and one whose socket failed quickly is tried once more. The
+audio is kept in memory while the session runs, so whoever tries next hears it from the start;
+it is never stored or logged, and the vendors' keys never reach the browser.
 """
 
 import asyncio
@@ -23,7 +23,12 @@ from typing import Any
 import structlog
 
 from lawtion.domain.schemas import InputLanguage
-from lawtion.providers.base import ProviderError, StreamingSttProvider, Transcript
+from lawtion.providers.base import (
+    ConnectError,
+    ProviderError,
+    StreamingSttProvider,
+    Transcript,
+)
 from lawtion.speech.tidy import tidy
 
 log = structlog.get_logger()
@@ -34,6 +39,8 @@ Send = Callable[[ClientEvent], Awaitable[None]]
 SAMPLE_RATE = 16_000
 MAX_SECONDS = 150  # past the web client's own 120 s cap: never buffer without bound
 FINISH_TIMEOUT_S = 10.0  # after the last frame, an engine that hasn't finished has failed
+CONNECT_TRIES = 2  # per engine
+RETRY_WITHIN_S = 3.0  # a connection that failed this fast is tried again; a slow one isn't
 
 # Client `lang` -> input language. The three older values stay accepted (§7.2).
 CLIENT_LANGS: dict[str, InputLanguage] = {
@@ -154,17 +161,24 @@ async def relay(
     failure = ProviderError("no speech engine")
     try:
         for engine in engines:
-            heard = Transcript()
-            try:
-                await _session(engine, audio, send, heard, language, keyterms)
-            except ProviderError as e:
-                log.warning("stt_engine_failed", engine=engine.name, error=str(e))
-                failure = e
-                best = max(best, heard.text, key=len)
-                continue
-            text = tidy(heard.text or best)
-            await send({"type": "final", "text": text})
-            return text
+            for attempt in range(1, CONNECT_TRIES + 1):
+                heard = Transcript()
+                started = asyncio.get_running_loop().time()
+                try:
+                    await _session(engine, audio, send, heard, language, keyterms)
+                except ProviderError as e:
+                    log.warning(
+                        "stt_engine_failed", engine=engine.name, attempt=attempt, error=str(e)
+                    )
+                    failure = e
+                    best = max(best, heard.text, key=len)
+                    quick = asyncio.get_running_loop().time() - started < RETRY_WITHIN_S
+                    if isinstance(e, ConnectError) and quick:
+                        continue
+                    break
+                text = tidy(heard.text or best)
+                await send({"type": "final", "text": text})
+                return text
     finally:
         filling.cancel()
         with contextlib.suppress(asyncio.CancelledError, Exception):

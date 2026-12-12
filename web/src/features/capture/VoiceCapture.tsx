@@ -147,6 +147,10 @@ export function VoiceCapture({
   const [partial, setPartial] = useState("");
   const [error, setError] = useState<SpeechErrorKind | null>(null);
   const [elapsed, setElapsed] = useState(0);
+  /** Stopped, and waiting for the last words to come back. */
+  const [finishing, setFinishing] = useState(false);
+  /** Set while the phone's own recognizer is listening instead of live transcription. */
+  const [phone, setPhone] = useState<"only" | "took-over" | null>(null);
   /** Set for a moment after the language changed mid-listen: the mic started again in it. */
   const [again, setAgain] = useState<SpeechLang | null>(null);
   /** Bumped on each restart: the dial runs its comet round once. */
@@ -283,6 +287,8 @@ export function VoiceCapture({
     // Runs inside the tap: iOS only starts the mic and recognition from a user gesture.
     setError(null);
     setAgain(null);
+    setPhone(null);
+    setFinishing(false);
     setPartial("");
     setElapsed(0);
     startedAt.current = performance.now();
@@ -294,6 +300,8 @@ export function VoiceCapture({
       {
         onPartial: setPartial,
         onLevel: setLevel,
+        onPhoneRecognizer: (tookOver) => setPhone(tookOver ? "took-over" : "only"),
+        onStopping: () => setFinishing(true),
         onEnd: ({ transcript, understanding }) => {
           tick();
           session.current = null;
@@ -369,7 +377,18 @@ export function VoiceCapture({
 
   // The line under the heading rises in whenever what it says changes (not on the first
   // paint: the entrance already lifts it in).
-  const line = busy ? "busy" : listening ? (again ? `again:${again}` : "listening") : "idle";
+  const tookOver = phone === "took-over";
+  const line = busy
+    ? "busy"
+    : listening
+      ? finishing
+        ? "finishing"
+        : tookOver
+          ? "took-over"
+          : again
+            ? `again:${again}`
+            : "listening"
+      : "idle";
   const firstLine = useRef(line);
   useEffect(() => {
     if (line === firstLine.current) return;
@@ -490,10 +509,19 @@ export function VoiceCapture({
           aria-live="polite"
           className="mt-2 text-[15px] leading-[1.45] font-medium text-balance text-ink-dim"
         >
-          {busy ? null : listening && again ? (
+          {busy ? null : listening && finishing ? (
+            "Getting your last words…"
+          ) : listening && tookOver ? (
+            <span className="text-caution">
+              Live transcription didn't connect, so this phone's own is listening. It is less
+              accurate: say it again from the start.
+            </span>
+          ) : listening && again ? (
             <>
               Starting again in <span className="text-ember">{speechLangLabel(again)}</span>.
             </>
+          ) : listening && phone ? (
+            "This phone's own speech recognition is listening. Stops when you pause."
           ) : listening ? (
             "Stops by itself when you pause."
           ) : chosen ? (

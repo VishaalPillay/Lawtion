@@ -7,7 +7,8 @@ import { getRecognizer, transcriptOf } from "./webSpeech";
 /**
  * One way to listen, whichever engine does the work:
  *   stream  — our AudioWorklet → WS /ws/stt → Sarvam (when the server has a key). If it
- *             fails before any words come back, it hands over to `browser` mid-recording.
+ *             fails before any words come back, it hands over to `browser` mid-recording
+ *             and says so; the next tap tries the stream again.
  *   browser — the phone's own Web Speech recognition (zero keys)
  *   none    — no voice here: the screen goes straight to typing
  * `startListening` must be called synchronously from the tap: iOS only starts audio and
@@ -86,6 +87,13 @@ export interface SpeechEvents {
   onLevel: (level: number) => void;
   onEnd: (heard: Heard) => void;
   onError: (kind: SpeechErrorKind) => void;
+  /**
+   * The phone's own recognizer is listening, not live transcription. `tookOver`: the stream
+   * failed before any words came back, so what was said until now is lost.
+   */
+  onPhoneRecognizer?: (tookOver: boolean) => void;
+  /** Live transcription was told to stop; the last words are still on their way. */
+  onStopping?: () => void;
 }
 
 export interface ListenOptions {
@@ -104,25 +112,21 @@ export interface Listening {
 }
 
 /**
- * Set once the stream has failed before hearing anything (no relay yet, or it dropped).
- * For the rest of this visit the phone's own recognizer does the work instead.
+ * Set when the stream failed and the phone's recognizer then wouldn't start outside a tap
+ * (iOS). The next tap goes straight to it; the one after tries the stream again.
  */
-let streamDown = false;
-
-/** Whether the stream has failed this visit. */
-export const isStreamDown = () => streamDown;
+let skipStreamOnce = false;
 
 /** Tests only: forget that the stream failed. */
 export function resetStreamHealth() {
-  streamDown = false;
+  skipStreamOnce = false;
 }
 
 export function pickEngine(
   streamConfigured: boolean,
   hasRecognizer = getRecognizer() !== null,
-  down = streamDown,
 ): Engine {
-  if (streamConfigured && !(down && hasRecognizer)) return "stream";
+  if (streamConfigured) return "stream";
   return hasRecognizer ? "browser" : "none";
 }
 
@@ -139,6 +143,11 @@ const STREAM_LANG: Record<SpeechLang, string> = {
 };
 /** The rules answer comes in milliseconds; past this, ask over HTTP instead. */
 const UNDERSTOOD_WAIT_MS = 3_000;
+/**
+ * How long to wait for the final words after the stop. On a slow connection they take several
+ * seconds, and the live words shown until then are rough: giving up early keeps those.
+ */
+const FINAL_WAIT_MS = 10_000;
 /** The AI check has a 2 s budget on the server (D51); past this, keep the rules answer. */
 const CHECK_WAIT_MS = 5_000;
 // The browser has no Tanglish or Hinglish model; Indian English copes best with mixed speech.
@@ -156,11 +165,14 @@ export function startListening(
   events: SpeechEvents,
   options: ListenOptions = {},
 ): Listening {
-  // The page picked its engine before the stream failed; check again on every tap.
-  const useStream = engine === "stream" && pickEngine(true) === "stream";
-  return useStream
-    ? listenStream(lang, events, options.understand ?? false)
-    : listenBrowser(lang, events);
+  if (engine === "stream") {
+    if (!(skipStreamOnce && getRecognizer() !== null)) {
+      return listenStream(lang, events, options.understand ?? false);
+    }
+    skipStreamOnce = false;
+  }
+  events.onPhoneRecognizer?.(false);
+  return listenBrowser(lang, events);
 }
 
 /**
@@ -279,14 +291,21 @@ function listenStream(lang: SpeechLang, events: SpeechEvents, understand: boolea
   // straight to it, because pickEngine skips the stream from now on.
   const fallBack = () => {
     if (over) return;
-    streamDown = true;
     if (stopping || getRecognizer() === null) return fail("network");
     over = true;
     clearInterval(ticker);
     mic?.stop();
     mic = null;
     socket.close();
-    fallback = listenBrowser(lang, events);
+    events.onPhoneRecognizer?.(true);
+    fallback = listenBrowser(lang, {
+      ...events,
+      onError: (kind) => {
+        // It wouldn't start outside the tap (iOS): start it inside the next one.
+        if (kind !== "no-speech") skipStreamOnce = true;
+        events.onError(kind);
+      },
+    });
   };
 
   let pendingReason: StopReason | "tap" = "tap";
@@ -298,8 +317,13 @@ function listenStream(lang: SpeechLang, events: SpeechEvents, understand: boolea
     mic?.stop();
     mic = null;
     socket.finish();
-    // If the final never comes, keep what was heard rather than lose it.
-    waitTimer = window.setTimeout(() => end(reason), 4_000);
+    events.onStopping?.();
+    // If the final never comes, keep what was heard rather than lose it. With nothing heard,
+    // say the connection failed: an empty update would look like the lawyer said nothing.
+    waitTimer = window.setTimeout(
+      () => (transcript ? end(reason) : fail("network")),
+      FINAL_WAIT_MS,
+    );
   };
 
   openMic(ctx, {
