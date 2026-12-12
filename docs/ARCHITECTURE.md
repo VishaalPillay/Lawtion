@@ -130,7 +130,7 @@ Unknown or ambiguous values are **flagged, never guessed**. Dates are always sho
 | 5 | **Client message** | After saving a hearing | A ready message in Tamil, Hindi or English, shared on WhatsApp by one tap; optional fee line with UPI link | Message: [BUILT]. Fee line + UPI: [NEXT] |
 | 6 | **Ask the diary** | Night before, corridor, a client on the phone | Spoken answers: tomorrow's cases, a case's next date, who owes me, earnings, tasks due | Briefing page with read-aloud: [BUILT]. Spoken Q&A: [NEXT] |
 | 7 | **Day view with notes** | Morning, between hearings | Per day, per case: what it is for, who must appear, papers to carry | [NEXT] |
-| 8 | **Money: your diary is your bill** | Intake, after hearings, when paid | Fees accrue from hearings; payments by voice; balances; receipts; a year total | Per-appearance fee, accrual, payments, "paid?" and the fee reminder: [BUILT] on the server (D57). Web screens, 7 pm push, stages, receipts, totals: [NEXT] |
+| 8 | **Money: your diary is your bill** | Intake, after hearings, when paid | Fees accrue from hearings; payments by voice; balances; receipts; a year total | Per-appearance fee, accrual, payments, "paid?", the fee reminder, the web screens and the 7 pm push: [BUILT] (D57, D58). Stages, receipts, totals: [NEXT] |
 | 9 | **Evening check** | ~7 pm, as court ends | "You had 9 hearings today; 2 have no update." Passed dates flagged | [NEXT] |
 | 10 | **Reminders** | Evening and morning | Push notifications to the lawyer, tied to each case; one tap to message the client from one | [NEXT] |
 | 11 | **Tasks** | From hearings, ticked when done | Grouped by owner: me, client, other side | [BUILT] |
@@ -703,7 +703,7 @@ The AI never queries the database. A question maps to one **fixed query type**; 
 
 ## 10. Money: your diary is your bill
 
-**Status: [BUILT] on the server (2026-12-12, D57):** the fee agreed at intake (and changed later), the appearance fee charged by each saved hearing, "yes, paid" for a hearing, payments with gap-free receipts, the fee reminder (item 8). **[NEXT]:** the web screens for them, the 7 pm reminder (item 6), stages (item 3), the UPI line (item 5), money questions (item 7), receipts and year totals (item 9).
+**Status: [BUILT] (2026-12-12, D57, D58):** the fee agreed at intake (and changed later), the appearance fee charged by each saved hearing, "yes, paid" for a hearing, payments with gap-free receipts, the fee reminder (item 8), and on the web: the fee on the intake card, the add-case form and the case page (balance, Paid and Remind per unpaid hearing, record a payment), the "I appeared" switch on the confirm card, "Did {client} pay?" after saving, the payment card's save (the lawyer names the hearing it pays, if any), Today's "fees not paid yet", and the 7 pm push (item 6; §12). **[NEXT]:** stages (item 3), the UPI line (item 5), money questions (item 7), receipts and year totals (item 9).
 
 The lawyer never "does accounts". Fees follow from what they already say.
 
@@ -774,7 +774,8 @@ Notifications reach **only the lawyer**. Clients hear only from the lawyer's own
 - **Planner:** each tick finds workspaces whose local time has passed a reminder time and inserts `notification` rows with a `dedup_key` (e.g. `evening_check:2026-12-10`, `hearing_tomorrow:<case_id>:2026-12-11`) using `ON CONFLICT DO NOTHING`.
 - **Sender:** claims due rows with `FOR UPDATE SKIP LOCKED`, sends via web push (VAPID, `pywebpush`), marks `sent` / `failed`, deletes a subscription on HTTP 404/410.
 - **Housekeeping on the same tick:** purge sent notifications after 30 days; sweep demo workspaces older than 7 days.
-- **Demo workspaces never get notifications.**
+- **A diary gets pushes only on phones its lawyer signed up** (Settings, then the browser's own prompt). Every diary is a demo one until sign-in (R3), so demo diaries get them too, but only that way (D58); the subscription goes when the diary is deleted or swept.
+- **Built so far (D58):** the `fee_due` reminder only, one push per unpaid appearance (`dedup_key` `fee_due:<hearing_id>`), planned at 19:00 IST for hearings held and saved that day before 19:00; checked again just before sending, retried 3 times, 5 minutes apart. Subscriptions are accepted only on the browsers' own push-service hosts, so the server never posts to an address a client made up. The tick runs only when VAPID keys are set.
 - **The app must stay always-on**: if the host sleeps it, reminders stop (another reason for D38).
 - **iOS:** web push works only for apps added to the home screen (iOS 16.4+). The install prompt is part of onboarding; with no subscription the app shows "notifications off".
 - **Keys:** `LAWTION_VAPID_PUBLIC_KEY`, `LAWTION_VAPID_PRIVATE_KEY`, `LAWTION_VAPID_SUBJECT`. Missing → `/api/capabilities` says "key not set" and the feature is hidden.
@@ -932,8 +933,9 @@ FastAPI → OpenAPI → `pnpm gen:api` → typed client in `web/src/lib/api/`. G
 | POST | `/api/payments/{id}/message` | Receipt text in the client's language (shared by tap); the hearing fee reminder is built (§14.1) |
 | GET | `/api/day?date=` | Day view: hearings by hall, notes, tasks due, fees due |
 | PUT | `/api/cases/{id}/notes/{day}` | Upsert a day note (`action_id`) |
-| POST, DELETE | `/api/push/subscription` | Register / remove this phone's web-push subscription |
-| GET | `/api/push/public-key` | The VAPID public key (or "key not set") |
+| POST, DELETE | `/api/push/subscription` | Register / remove this phone's web-push subscription **[BUILT]** |
+| GET | `/api/push/public-key` | The VAPID public key (or null: "key not set") **[BUILT]** |
+| POST | `/api/push/test` | "Notifications are on", sent to this diary's phones right after turning them on **[BUILT]** |
 | PATCH | `/api/workspace` (extended) | `lawyer_name`, `upi_vpa`, `upi_payee_name`, reminder times, `notifications_on` |
 | GET | `/pay/{token}` | Public UPI page (§10.2): opens the UPI app or shows a QR; lawyer name + amount only **[PROPOSED]** |
 | POST | `/api/drafts/correct` (extended) | Also accepts `NewCaseDraft` and `PaymentDraft` |
@@ -977,7 +979,7 @@ FastAPI → OpenAPI → `pnpm gen:api` → typed client in `web/src/lib/api/`. G
 - Visual system: Style 2 Calm (https://claude.ai/artifact/HNz9K8ToiNjLwxvXibHLNv), colour roles in `web/src/styles.css` (never raw hex), `caution` amber for inferred/ambiguous; law layer in `components/law/`; glass mic in `components/glass/`.
 
 ### 15.5 PWA
-Manifest (maskable icons, standalone, shortcut to `/capture`), Apple touch icons and launch screens, update prompt, Android install prompt and iOS "Add to Home Screen" sheet **[BUILT]**. **[NEXT]**: push handler in `sw.ts` (show the notification, open the right screen on tap), permission asked only after install on iOS.
+Manifest (maskable icons, standalone, shortcut to `/capture`), Apple touch icons and launch screens, update prompt, Android install prompt and iOS "Add to Home Screen" sheet **[BUILT]**. Push handler in `sw.ts` (show the notification, open the right screen on tap: an open window is routed in place, never reloaded) and the permission asked only after install on iOS **[BUILT]** (D58).
 
 ---
 
@@ -1070,7 +1072,7 @@ No `.env`, no keys. The `app` container migrates (`alembic upgrade head`) and se
 | `LAWTION_TTS_PROVIDER`, `LAWTION_TTS_MODEL`, `LAWTION_TTS_VOICE` | `sarvam` / unset | Read-aloud voice | [BUILT] |
 | `LAWTION_ROUTER_SURE_P`, `LAWTION_ROUTER_SURE_MARGIN`, `LAWTION_ROUTER_ACCEPT_P` | `0.85` / `0.30` / `0.60` | When the intent model counts as sure, and what is accepted with no key (§8.1); unused until the model is trained | [BUILT] |
 | `LAWTION_ROUTER_MODEL` | unset → `LAWTION_LLM_MODEL` | A smaller model just for intent, if the eval allows | [NEXT] |
-| `LAWTION_VAPID_PUBLIC_KEY`, `LAWTION_VAPID_PRIVATE_KEY`, `LAWTION_VAPID_SUBJECT` | unset | Web push; missing → "key not set" | [NEXT] |
+| `LAWTION_VAPID_PUBLIC_KEY`, `LAWTION_VAPID_PRIVATE_KEY`, `LAWTION_VAPID_SUBJECT` | unset, unset, `https://lawtion.vercel.app` | Web push (the 7 pm fee reminder); a pair from `uv run lawtion-vapid-keys`; missing → "key not set" | [BUILT] |
 | `LAWTION_PUBLIC_BASE_URL` | request host | Absolute links in messages (`/pay/{token}`) | [NEXT] |
 | `LAWTION_SCHEDULER` | `on` | Turn the in-app scheduler off (tests, extra replicas) | [NEXT] |
 
@@ -1161,6 +1163,7 @@ Never lower eval accuracy without saying so in the PR.
 | D55 | 2026-12-10 | Inside the mic's 2 s, the main LLM gets 60% of the time and the backup the rest; a quick failure hands over at once | A slow main must still leave the backup time to answer | An equal split; running both at once (twice the cost and data sent) |
 | D56 | 2026-12-10 | Proposed in PR #56 (agreed once merged): with no key, a sure intent model wins over a single money or intake rule, with a "Read as …" header; hearing rules (outcome, date, duty) are never overruled | On blind4, 23 of 25 asks were the money rule firing on intakes that mention an advance while the model was right; 88.0% → 96.4%, no new wrong card on any set | Always ask on a rule conflict (D50 as written); let a sure model overrule any one rule (also overruled court duties such as "directed to pay") |
 | D57 | 2026-12-12 | Money, first part: a per-appearance fee in the case file (set at intake, changeable), charged by each saved hearing the lawyer appeared at; after saving, "Did {client} pay the ₹X?" (Yes records it, No drafts a reminder in the client's language for the lawyer to share); a 7 pm IST push on the hearing day, once per unpaid appearance, with an in-app reminder when no VAPID key is set. Accepts D40 (append-only ledger in paise) for this; `action_id` only on payments until D41 | Nikhil's flow for the lawyer's livelihood, with Vishaal's go-ahead to connect the web to the backend (2026-12-12); the ledger keeps every rupee explainable | Fees as a column on the hearing; a balance column on the case; asking only in the evening |
+| D58 | 2026-12-12 | The 7 pm fee push (D57) is built on D39 (a `notification` queue in Postgres and an in-process tick under an advisory lock) and D43 (VAPID, `pywebpush`, no names in payloads), for this one reminder only. Demo diaries get it too, but only on a phone the lawyer signed up in Settings (§12.2 said demo workspaces never get notifications). Subscriptions only on the browsers' push-service hosts | Every diary is a demo one until sign-in (R3), so the rule as written meant nobody, judges included, would ever get the reminder; signing up is the lawyer's own tap and the browser's prompt either way. Nikhil decided; for Vishaal to confirm in the PR | Keep the rule (push unseen until R3); a push vendor; a hosted cron |
 
 ### Proposed (not yet signed off: hosting, database, money, sessions, push and UPI; discuss before building on them)
 | # | Date | Proposal | Why | Alternatives considered |

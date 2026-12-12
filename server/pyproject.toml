@@ -7,6 +7,7 @@ dependencies = [
     "alembic>=1.20.1",
     "asyncpg>=0.32.0",
     "babel>=2.19.0",
+    "cryptography>=51.0.1",
     "dateparser>=1.5.1",
     "fastapi>=0.165.0",
     "httpx>=0.29.0",
@@ -14,6 +15,7 @@ dependencies = [
     "pydantic>=2.14.4",
     "pydantic-settings>=2.16.3",
     "python-multipart>=0.0.34",
+    "pywebpush>=2.5.0",
     "pyyaml>=6.0.4",
     "rapidfuzz>=3.14.6",
     "sqlalchemy[asyncio]>=2.1.9",
@@ -29,6 +31,7 @@ lawtion-ml-intent-datagen = "lawtion.eval.ml_intent_datagen:main"
 lawtion-ml-intent-train = "lawtion.eval.ml_intent_train:main"
 lawtion-ml-train = "lawtion.eval.ml_train:main"
 lawtion-stt-probe = "lawtion.eval.stt_probe:main"
+lawtion-vapid-keys = "lawtion.scheduler.keys:main"
 lawtion-openapi = "lawtion.scripts:dump_openapi"
 
 [build-system]

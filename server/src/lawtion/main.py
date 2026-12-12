@@ -1,7 +1,8 @@
 """FastAPI app factory. Serves /api, (later) /ws, and the built SPA on one origin."""
 
+import asyncio
 from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 from typing import Any
 
 from fastapi import FastAPI
@@ -14,6 +15,7 @@ from lawtion.api import (
     drafts,
     hearings,
     payments,
+    push,
     session,
     speech,
     stt,
@@ -26,6 +28,7 @@ from lawtion.config import get_settings
 from lawtion.domain.schemas import PatchEvent, PreviewEvent, UnderstoodEvent
 from lawtion.log import configure_logging
 from lawtion.providers import http
+from lawtion.scheduler import tick
 from lawtion.spa import SPAStaticFiles
 
 
@@ -52,9 +55,14 @@ def _publish_socket_events(app: FastAPI) -> None:
 @asynccontextmanager
 async def _lifespan(_app: FastAPI) -> AsyncIterator[None]:
     http.open_clients()  # one per AI vendor, reused by every request
+    scheduler = tick.start(get_settings())  # the 7 pm reminder; None without VAPID keys
     try:
         yield
     finally:
+        if scheduler is not None:
+            scheduler.cancel()
+            with suppress(asyncio.CancelledError):
+                await scheduler
         await http.close_clients()
 
 
@@ -78,6 +86,7 @@ def create_app() -> FastAPI:
     app.include_router(hearings.router, prefix="/api")
     app.include_router(tasks.router, prefix="/api")
     app.include_router(payments.router, prefix="/api")
+    app.include_router(push.router, prefix="/api")
     app.include_router(briefing.router, prefix="/api")
     app.include_router(diary.router, prefix="/api")
     app.include_router(speech.router, prefix="/api")

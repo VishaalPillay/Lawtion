@@ -3,6 +3,7 @@ import { RouterProvider } from "@tanstack/react-router";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { listenForInstall } from "@/lib/pwa/install";
+import { listenForPushTaps } from "@/lib/pwa/push";
 import { registerServiceWorker } from "@/lib/pwa/register";
 import { router } from "@/router";
 import "@/styles.css";
@@ -20,6 +21,8 @@ const queryClient = new QueryClient({
 
 // Before the first render: Chrome offers install once, early.
 listenForInstall();
+// A tap on the 7 pm reminder while the app is open goes to that case, with no reload.
+listenForPushTaps((url) => void router.navigate({ href: url }));
 
 const root = document.getElementById("root");
 if (!root) throw new Error("#root missing");
