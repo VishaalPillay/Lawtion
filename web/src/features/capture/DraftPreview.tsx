@@ -1,11 +1,19 @@
-import { FolderInput, Mic, Plus } from "lucide-react";
+import { CircleCheck, FolderInput, Mic, Plus } from "lucide-react";
 import { type ReactNode, type Ref, useEffect, useMemo, useRef, useState } from "react";
 import { Stamp } from "@/components/law/Stamp";
 import { PrimaryButton, SecondaryButton } from "@/components/ui/PillButton";
+import { Segmented } from "@/components/ui/Segmented";
 import { Sheet } from "@/components/ui/Sheet";
 import { longDate } from "@/features/confirm/draft";
 import { FieldStatusBadge } from "@/features/confirm/FieldStatusBadge";
-import { useAddCase } from "@/features/diary/diary";
+import { useAddCase, useDiary } from "@/features/diary/diary";
+import {
+  METHODS,
+  newActionId,
+  type PaymentMethod,
+  paiseFromText,
+  useRecordPayment,
+} from "@/features/money/money";
 import type { FieldStatus, PaymentDraft } from "@/lib/api/client";
 import { gsap, reducedMotion } from "@/lib/gsap";
 import { cn } from "@/lib/utils";
@@ -30,14 +38,6 @@ interface Value<T> {
   status?: FieldStatus;
   note?: string | null;
 }
-
-const METHOD: Record<string, string> = {
-  cash: "Cash",
-  upi: "UPI",
-  bank: "Bank transfer",
-  cheque: "Cheque",
-  other: "Other",
-};
 
 const shown = <T,>(v: Value<T> | undefined, label: (x: T) => string = String): string | null =>
   v?.value == null ? null : label(v.value);
@@ -322,17 +322,40 @@ export function IntakePreview({
   );
 }
 
-/** "Murugan paid 2,000 by UPI": the line the mic would add to that case's account. */
+/**
+ * "Murugan paid 2,000 by UPI": the line the mic adds to that case's account once the lawyer
+ * taps Record. A payment belongs to one case: when the words fit more than one (or none),
+ * the lawyer picks it. The amount and how it was paid are never guessed: if not heard, the
+ * lawyer types or picks them before Record lights up.
+ */
 export function PaymentPreview({ draft, ...frame }: PreviewProps & { draft: PaymentDraft }) {
   const match = draft.case_match;
   const candidates = match?.candidates ?? [];
+  const diaryCases = useDiary().data?.cases ?? [];
+  const [caseId, setCaseId] = useState<string | null>(
+    match?.status === "matched" ? (match.case_id ?? null) : null,
+  );
+  const heardAmount = draft.amount_paise?.value ?? null;
+  const [amountText, setAmountText] = useState("");
+  const [method, setMethod] = useState<PaymentMethod | null>(draft.method?.value ?? null);
+  const [actionId] = useState(newActionId);
+  const [hearingId, setHearingId] = useState<string | null>(null);
+  const record = useRecordPayment();
+  const amount = heardAmount ?? paiseFromText(amountText);
+  // A payment counts against a hearing's fee only when the lawyer says which: never guessed.
+  const unpaid =
+    diaryCases.find((c) => c.id === caseId)?.history.filter((h) => h.fee && !h.fee.paid) ?? [];
+  const choices =
+    match?.status === "matched"
+      ? []
+      : candidates.length > 0
+        ? candidates.map((c) => ({ id: c.case_id, title: c.title, number: c.case_number ?? "" }))
+        : diaryCases.map((c) => ({ id: c.id, title: c.title, number: c.caseNumber }));
   const matched = candidates.find((c) => c.case_id === match?.case_id);
   const caseText =
     match?.status === "matched" && matched
       ? [matched.title, matched.case_number].filter(Boolean).join(" · ")
-      : match?.status === "ambiguous"
-        ? candidates.map((c) => c.title).join(" or ")
-        : null;
+      : null;
   const caseField: Value<unknown> = {
     value: caseText,
     status:
@@ -340,34 +363,165 @@ export function PaymentPreview({ draft, ...frame }: PreviewProps & { draft: Paym
     note: match?.status === "ambiguous" ? "More than one case fits" : null,
   };
   const empty = nothingRead([draft.client_name, draft.amount_paise, draft.method]) && !caseText;
+  const blocker = !caseId
+    ? "Pick the case to record it"
+    : amount === null
+      ? "Add the amount to record it"
+      : method === null
+        ? "Pick how it was paid"
+        : null;
+
+  // Only the lawyer's tap records it.
+  const save = () => {
+    if (blocker || !caseId || amount === null || method === null) return;
+    record.mutate({
+      case_id: caseId,
+      amount_paise: amount,
+      method,
+      occurred_on: draft.occurred_on?.value ?? null,
+      note: draft.note?.value ?? null,
+      hearing_entry_id: hearingId,
+      action_id: actionId,
+    });
+  };
+
+  const action = record.data ? (
+    <>
+      <p
+        className="flex items-center justify-center gap-2 text-[17px] font-medium text-positive"
+        aria-live="polite"
+      >
+        <CircleCheck aria-hidden="true" className="size-5" />
+        Recorded · receipt No. {record.data.receipt_no}
+      </p>
+      <PrimaryButton onClick={frame.onClose}>Done</PrimaryButton>
+    </>
+  ) : (
+    <>
+      {record.isError && (
+        <p role="alert" className="text-center text-[15px] leading-[1.45] font-medium text-danger">
+          {record.error.message}. Nothing was saved.
+        </p>
+      )}
+      <PrimaryButton onClick={save} disabled={blocker !== null || record.isPending}>
+        {record.isPending
+          ? "Recording…"
+          : (blocker ?? `Record ${amount !== null ? rupees(amount) : "it"}`)}
+      </PrimaryButton>
+    </>
+  );
+
   return (
-    <Frame title="Payment" transcript={draft.transcript} empty={empty} {...frame}>
+    <Frame title="Payment" transcript={draft.transcript} empty={empty} action={action} {...frame}>
       {/* The one focal thing here: the amount, as big as it goes. */}
       <div className="mt-6 rounded-[28px] bg-surface p-6">
-        <div className="flex items-start justify-between gap-3">
-          <span
-            className={
-              draft.amount_paise?.value != null
-                ? "text-[64px] leading-[0.9] font-display tracking-[-0.02em]"
-                : "text-[34px] leading-[1.1] font-display text-ink-dim"
-            }
-          >
-            {shown(draft.amount_paise, rupees) ?? "Amount not heard"}
-          </span>
-          <FieldStatusBadge status={draft.amount_paise?.status ?? "missing"} />
-        </div>
-        {draft.amount_paise?.note && (
-          <p className="mt-2 text-[15px] font-medium text-ink-dim">{draft.amount_paise.note}</p>
+        {heardAmount !== null ? (
+          <>
+            <div className="flex items-start justify-between gap-3">
+              <span className="text-[64px] leading-[0.9] font-display tracking-[-0.02em]">
+                {rupees(heardAmount)}
+              </span>
+              <FieldStatusBadge status={draft.amount_paise?.status ?? "missing"} />
+            </div>
+            {draft.amount_paise?.note && (
+              <p className="mt-2 text-[15px] font-medium text-ink-dim">{draft.amount_paise.note}</p>
+            )}
+          </>
+        ) : (
+          <label className="flex flex-col gap-2">
+            <span className="text-[15px] font-medium text-ink-dim">Amount not heard: type it</span>
+            <span className="flex items-baseline gap-1">
+              <span className="text-[40px] leading-none font-display text-ink-dim">₹</span>
+              <input
+                inputMode="numeric"
+                value={amountText}
+                onChange={(e) => setAmountText(e.target.value.replace(/[^\d,]/g, "").slice(0, 10))}
+                placeholder="2,000"
+                aria-label="Amount in rupees"
+                className="w-full min-w-0 bg-transparent text-[56px] leading-none font-display outline-none placeholder:text-ink-dim/40"
+              />
+            </span>
+          </label>
         )}
       </div>
       <Section title="Details">
         <Row label="From" field={draft.client_name} text={shown(draft.client_name)} />
-        <Row label="Case" field={caseField} text={caseText} />
-        <Row
-          label="Paid by"
-          field={draft.method}
-          text={shown(draft.method, (m) => METHOD[m] ?? m)}
-        />
+        {caseText ? (
+          <Row label="Case" field={caseField} text={caseText} />
+        ) : (
+          <li className="border-t border-line py-3">
+            <p className="text-[15px] font-medium text-ink-dim">
+              {match?.status === "ambiguous" ? "Which case is it for?" : "Which case?"}
+            </p>
+            <fieldset className="mt-2 flex flex-col gap-2">
+              <legend className="sr-only">Case</legend>
+              {choices.map((c) => (
+                <label
+                  key={c.id}
+                  className={cn(
+                    "flex min-h-14 cursor-pointer flex-col justify-center rounded-[20px] border px-4 py-2 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ink",
+                    caseId === c.id ? "border-ember bg-ember/10" : "border-line",
+                  )}
+                >
+                  <input
+                    type="radio"
+                    name="payment-case"
+                    value={c.id}
+                    checked={caseId === c.id}
+                    onChange={() => {
+                      setCaseId(c.id);
+                      setHearingId(null);
+                    }}
+                    className="sr-only"
+                  />
+                  <span className="text-[17px] font-medium">{c.title}</span>
+                  {c.number && (
+                    <span className="text-[15px] font-medium text-ink-dim">{c.number}</span>
+                  )}
+                </label>
+              ))}
+            </fieldset>
+          </li>
+        )}
+        <li className="border-t border-line py-3">
+          <p className="mb-2 text-[15px] font-medium text-ink-dim">
+            Paid by{draft.method?.value ? "" : " · not heard"}
+          </p>
+          <Segmented label="Paid by" options={METHODS} value={method} onChange={setMethod} />
+        </li>
+        {unpaid.length > 0 && (
+          <li className="border-t border-line py-3">
+            <p className="text-[15px] font-medium text-ink-dim">For a hearing still unpaid?</p>
+            <fieldset className="mt-2 flex flex-col gap-2">
+              <legend className="sr-only">For a hearing still unpaid?</legend>
+              {[
+                ...unpaid.map((h) => ({
+                  id: h.id,
+                  text: `${rupees(h.fee?.amountPaise ?? 0)} for ${longDate(h.date)}`,
+                })),
+                { id: "", text: "Not for one hearing" },
+              ].map((o) => (
+                <label
+                  key={o.id || "none"}
+                  className={cn(
+                    "flex min-h-12 cursor-pointer items-center rounded-[20px] border px-4 py-2 text-[17px] font-medium has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ink",
+                    (hearingId ?? "") === o.id ? "border-ember bg-ember/10" : "border-line",
+                  )}
+                >
+                  <input
+                    type="radio"
+                    name="payment-hearing"
+                    value={o.id}
+                    checked={(hearingId ?? "") === o.id}
+                    onChange={() => setHearingId(o.id || null)}
+                    className="sr-only"
+                  />
+                  {o.text}
+                </label>
+              ))}
+            </fieldset>
+          </li>
+        )}
         <Row label="On" field={draft.occurred_on} text={shown(draft.occurred_on, longDate)} />
         <Row label="Note" field={draft.note} text={shown(draft.note)} optional />
       </Section>

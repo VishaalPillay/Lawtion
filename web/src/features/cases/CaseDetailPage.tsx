@@ -1,10 +1,12 @@
 import { Link, useParams } from "@tanstack/react-router";
 import { format, parseISO } from "date-fns";
-import { ChevronLeft, CircleCheck, Mic, Phone } from "lucide-react";
+import { ChevronLeft, CircleCheck, Mic, Phone, Plus } from "lucide-react";
 import { useRef, useState } from "react";
 import { Stamp } from "@/components/law/Stamp";
 import { EmptyState, Page } from "@/components/layout/Page";
 import { SectionTitle } from "@/components/layout/SectionTitle";
+import { Sheet } from "@/components/ui/Sheet";
+import { rupees } from "@/features/capture/intent";
 import {
   type Diary,
   type DiaryCase,
@@ -17,6 +19,8 @@ import { outcomeStamp, stampDay } from "@/features/diary/format";
 import { NotebookSlip } from "@/features/diary/NotebookSlip";
 import { LANGUAGES } from "@/features/messages/compose";
 import { displayPhone } from "@/features/messages/whatsapp";
+import { CaseMoney } from "@/features/money/CaseMoney";
+import { AddTaskForm } from "@/features/tasks/AddTaskForm";
 import { cn } from "@/lib/utils";
 import { useFileLanding } from "./openFile";
 
@@ -83,6 +87,7 @@ export function CaseDetailView({
   onToggleTask: (taskId: string) => void;
 }) {
   const page = useRef<HTMLElement>(null);
+  const [addingTask, setAddingTask] = useState(false);
   // Opened from a file on the Cases desk: the page lands over the opening file.
   useFileLanding(page);
   const c = diary.cases.find((x) => x.id === caseId);
@@ -124,12 +129,27 @@ export function CaseDetailView({
 
       <NextHearing c={c} now={now} />
 
-      {tasks.length > 0 && (
-        <section className="mt-8">
-          <SectionTitle title="Tasks" />
-          <NotebookSlip tasks={tasks} onToggle={onToggleTask} />
-        </section>
-      )}
+      <section className="mt-8">
+        <SectionTitle
+          title="Tasks"
+          action={
+            <button
+              type="button"
+              onClick={() => setAddingTask(true)}
+              className="flex h-11 items-center gap-1.5 rounded-full border border-line bg-pill pr-4 pl-3 text-[15px] font-medium text-ink"
+            >
+              <Plus aria-hidden="true" className="size-[18px]" />
+              Add a task
+            </button>
+          }
+        />
+        {tasks.length > 0 && <NotebookSlip tasks={tasks} onToggle={onToggleTask} />}
+      </section>
+      <Sheet open={addingTask} title="Add a task" onClose={() => setAddingTask(false)}>
+        <AddTaskForm caseId={c.id} onDone={() => setAddingTask(false)} />
+      </Sheet>
+
+      <CaseMoney c={c} />
 
       {c.clientName && (
         <section className="mt-8">
@@ -199,6 +219,18 @@ export function CaseDetailView({
                         Court directed: {dir}
                       </span>
                     ))}
+                    {(h.fee || !h.appeared) && (
+                      <span
+                        className={cn(
+                          "text-[13px] font-medium",
+                          h.fee && !h.fee.paid ? "text-ember" : "text-ink-dim",
+                        )}
+                      >
+                        {h.fee
+                          ? `Fee ${rupees(h.fee.amountPaise)} · ${h.fee.paid ? "paid" : "due"}`
+                          : "Did not appear · no fee"}
+                      </span>
+                    )}
                     <span
                       className={cn(
                         "mt-1 flex items-center gap-1 text-[13px] font-medium",

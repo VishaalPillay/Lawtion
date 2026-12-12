@@ -9,6 +9,7 @@ import {
   demoDiary,
   greeting,
   groupByCourt,
+  NO_MONEY,
   newCaseFrom,
   type ScheduledCase,
   searchCases,
@@ -88,6 +89,7 @@ describe("Today agenda", () => {
       item: null,
       purpose: "",
       history: [],
+      ...NO_MONEY,
     });
     const groups = groupByCourt([c("a", "Hall 10"), c("b", "Hall 2"), c("c", "Hall 2")]);
     expect(groups.map((g) => [g.courtHall, g.cases.length])).toEqual([

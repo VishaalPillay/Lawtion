@@ -22,6 +22,7 @@ import { useOnline } from "@/lib/offline/network";
 import { useOutbox } from "@/lib/offline/outbox";
 import { scrollToTarget } from "@/lib/smoothScroll";
 import { cn } from "@/lib/utils";
+import { DuesSlip } from "./DuesSlip";
 import { homeScene } from "./homeScene";
 import { NextBoard } from "./NextBoard";
 import { TodoList } from "./TodoList";
@@ -358,6 +359,7 @@ export function TodayView({
         )}
 
         <WaitingSlip items={waiting} online={online} />
+        <DuesSlip diary={diary} />
         <InstallCard />
 
         <WeekStrip cases={diary.cases} now={now} />
