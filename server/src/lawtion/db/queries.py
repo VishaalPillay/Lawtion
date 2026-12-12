@@ -469,10 +469,10 @@ async def add_case(session: AsyncSession, workspace_id: UUID, data: CaseCreate) 
     """A new case, its client and contacts, its fee, and a paid advance as a payment with a
     receipt: one transaction."""
     client_id: UUID | None = None
-    if data.client_name:
+    if data.client_name or data.client_phone:
         client = Client(
             workspace_id=workspace_id,
-            name=data.client_name.strip(),
+            name=data.client_name,
             phone_e164=data.client_phone,
             preferred_language=data.client_language,
         )
@@ -486,7 +486,7 @@ async def add_case(session: AsyncSession, workspace_id: UUID, data: CaseCreate) 
         case_number_norm=normalise_case_number(data.case_number),
         petitioner=petitioner,
         respondent=respondent,
-        title=f"{petitioner} vs {respondent}",
+        title=_title(petitioner, respondent),
         category=data.category,
         court_name=data.court_name,
         court_hall=data.court_hall,
@@ -506,8 +506,8 @@ async def add_case(session: AsyncSession, workspace_id: UUID, data: CaseCreate) 
     for contact in data.contacts:
         person = Client(
             workspace_id=workspace_id,
-            name=contact.name.strip(),
-            phone_e164=_clean(contact.phone),
+            name=contact.name,
+            phone_e164=contact.phone,
             preferred_language=data.client_language,
         )
         session.add(person)
@@ -518,7 +518,7 @@ async def add_case(session: AsyncSession, workspace_id: UUID, data: CaseCreate) 
                 case_id=case.id,
                 client_id=person.id,
                 role=contact.role,
-                relation=_clean(contact.relation),
+                relation=contact.relation,
             )
         )
     if data.fee is not None:
@@ -548,16 +548,19 @@ def _clean(text: str | None) -> str | None:
     return text.strip() or None if text else None
 
 
+def _title(petitioner: str, respondent: str) -> str:
+    return f"{petitioner} vs {respondent}"
+
+
 def _agreement(
     workspace_id: UUID, case_id: UUID, fee: FeeAgreementIn, advance_paise: int | None = None
 ) -> FeeAgreement:
-    per_appearance = fee.kind is FeeKind.per_appearance
     return FeeAgreement(
         workspace_id=workspace_id,
         case_id=case_id,
         kind=fee.kind,
-        appearance_fee_paise=fee.appearance_fee_paise if per_appearance else None,
-        total_paise=None if per_appearance else fee.total_paise,
+        appearance_fee_paise=fee.appearance_fee_paise,
+        total_paise=fee.total_paise,
         advance_paise=advance_paise,
         effective_from=today_ist(),
     )
@@ -587,11 +590,10 @@ async def set_fee(
     if case is None:
         return None
     current = await _current_fee(session, workspace_id, case_id)
-    advance = current.advance_paise if current else case.advance_paise
     if current is not None:
         current.superseded_at = datetime.now(UTC)
         await session.flush()  # the partial unique index allows one current row
-    session.add(_agreement(workspace_id, case_id, fee, advance))
+    session.add(_agreement(workspace_id, case_id, fee, case.advance_paise))
     await session.commit()
     return await get_case_detail(session, workspace_id, case_id)
 
@@ -601,13 +603,33 @@ class NoClientError(Exception):
 
 
 # Patch field -> where it lives on the client (every other field is the case's own).
-_CLIENT_FIELDS = {"client_phone": "phone_e164", "client_language": "preferred_language"}
+_CLIENT_FIELDS = {
+    "client_name": "name",
+    "client_phone": "phone_e164",
+    "client_language": "preferred_language",
+}
+
+
+async def _case_contact(
+    session: AsyncSession, workspace_id: UUID, case_id: UUID, contact_id: UUID
+) -> CaseContact | None:
+    result = await session.execute(
+        select(CaseContact)
+        .where(
+            CaseContact.workspace_id == workspace_id,
+            CaseContact.case_id == case_id,
+            CaseContact.id == contact_id,
+        )
+        .options(joinedload(CaseContact.client))
+    )
+    return result.scalar_one_or_none()
 
 
 async def patch_case(
     session: AsyncSession, workspace_id: UUID, case_id: UUID, patch: CasePatch
 ) -> CaseDetail | None:
-    """Only the fields sent change. Each real change is kept on the case, with what it was."""
+    """Only the fields sent change. Each real change is kept on the case, with what it was.
+    None if the case (or the contact named) is not in this workspace."""
     case = await session.scalar(
         select(Case)
         .where(Case.workspace_id == workspace_id, Case.id == case_id)
@@ -615,18 +637,28 @@ async def patch_case(
     )
     if case is None:
         return None
-    sent = patch.model_dump(exclude_unset=True)
+    sent = patch.model_dump(exclude_unset=True, exclude={"contact"})
+    contact: CaseContact | None = None
+    if patch.contact is not None:
+        contact = await _case_contact(session, workspace_id, case_id, patch.contact.id)
+        if contact is None:
+            return None
     client: Client | None = None
     if sent.keys() & _CLIENT_FIELDS.keys():
         client = await session.scalar(
             select(Client).where(Client.workspace_id == workspace_id, Client.id == case.client_id)
         )
         if client is None:
-            raise NoClientError
+            if "client_name" not in sent or not (patch.client_name or patch.client_phone):
+                raise NoClientError
+            client = Client(workspace_id=workspace_id, preferred_language=Language.en)
+            session.add(client)
+            await session.flush()
+            case.client_id = client.id
     at = datetime.now(UTC).isoformat()
     changes: list[dict[str, object]] = []
 
-    def change(target: Case | Client, attr: str, name: str, value: object) -> None:
+    def change(target: Case | Client | CaseContact, attr: str, name: str, value: object) -> None:
         old = getattr(target, attr)
         if old == value:
             return
@@ -651,6 +683,17 @@ async def patch_case(
             change(case, "next_item_no", "next_item_no", None)
         if name == "case_number":
             case.case_number_norm = normalise_case_number(case.case_number)
+    if any(c["field"] in ("petitioner", "respondent") for c in changes):
+        case.title = _title(case.petitioner, case.respondent)
+    if "advance_paise" in sent:
+        fee = await _current_fee(session, workspace_id, case_id)
+        if fee is not None:  # the fee on record names the same advance
+            fee.advance_paise = patch.advance_paise
+    if patch.contact is not None and contact is not None:
+        change(contact.client, "name", "contact_name", patch.contact.name)
+        change(contact.client, "phone_e164", "contact_phone", patch.contact.phone)
+        change(contact, "role", "contact_role", patch.contact.role)
+        change(contact, "relation", "contact_relation", patch.contact.relation)
     if changes:
         case.corrections = [*case.corrections, *changes]
         await session.commit()

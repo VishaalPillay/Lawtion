@@ -479,7 +479,7 @@ export function withChosenCase(draft: HearingDraft, tapped: TappedCase | undefin
 
   const mine: CaseCandidate = {
     case_id: tapped.id,
-    case_number: tapped.caseNumber,
+    case_number: tapped.caseNumber || null,
     title: tapped.title,
     score: 1,
   };

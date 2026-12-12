@@ -7,7 +7,7 @@
 Speak for ten seconds after a hearing. LAWTION files the case diary and drafts the client's
 update in the client's own language.
 
-**[Demo video](https://youtu.be/iCu7irKQo9U)** · **[Live demo](https://lawtion.vercel.app)** · **[Pitch deck](https://drive.google.com/file/d/1822dJVPvd_kIV4Cte3mjk4AJVodHhIPk/view?usp=sharing)** · [Run it locally](#run-it-locally) · [Try the flow](#try-the-flow-in-two-minutes) · [Architecture](docs/ARCHITECTURE.md)
+**[Demo video](https://youtu.be/iCu7irKQo9U)** · **[Live demo](https://lawtion.vercel.app)** · **[Pitch deck](docs/pitch-deck/lawtion-pitch-deck.pdf)** · [Run it locally](#run-it-locally) · [Try the flow](#try-the-flow-in-two-minutes) · [Architecture](docs/ARCHITECTURE.md)
 
 <a href="https://youtu.be/iCu7irKQo9U"><img src="https://i.ytimg.com/vi/iCu7irKQo9U/hqdefault.jpg" width="480" alt="Watch the LAWTION demo video on YouTube"></a>
 
@@ -73,6 +73,41 @@ All cases, clients and phone numbers in the demo are fictional. Every visitor ge
    - **Settings**: the AI consent switch and **Delete my data**
 
 The [live demo](https://lawtion.vercel.app) runs the same image with Groq and Sarvam keys set, so speech goes through the server there. Open it on a phone: the mic needs HTTPS, which the live link has. The first visit can take a few seconds while the server wakes.
+
+## Pitch deck
+
+All 13 slides are below. To download the deck, use the PDF: [docs/pitch-deck/lawtion-pitch-deck.pdf](docs/pitch-deck/lawtion-pitch-deck.pdf).
+
+<details open>
+<summary><b>The slides</b> (click to fold)</summary>
+
+![Slide 1: lawtion, your voice munshi](docs/pitch-deck/slide-01.webp)
+
+![Slide 2, the problem: after every hearing, a lawyer does the same job twice](docs/pitch-deck/slide-02.webp)
+
+![Slide 3, the solution: one spoken update does both jobs](docs/pitch-deck/slide-03.webp)
+
+![Slide 4, the app: built for the corridor, one thumb, one mic](docs/pitch-deck/slide-04.webp)
+
+![Slide 5, guardrails: an assistant, not an AI lawyer](docs/pitch-deck/slide-05.webp)
+
+![Slide 6, who it's for: the lawyer who is their own small business](docs/pitch-deck/slide-06.webp)
+
+![Slide 7, dependencies: what it runs on, and what happens if it stops](docs/pitch-deck/slide-07.webp)
+
+![Slide 8, cost and pricing: cheap to run, free to start](docs/pitch-deck/slide-08.webp)
+
+![Slide 9, launch plan: from one corridor in Chennai to every district court](docs/pitch-deck/slide-09.webp)
+
+![Slide 10, proof: it works today, with or without AI keys](docs/pitch-deck/slide-10.webp)
+
+![Slide 11, roadmap: next, for the finale](docs/pitch-deck/slide-11.webp)
+
+![Slide 12, the team: Team Claude Coders](docs/pitch-deck/slide-12.webp)
+
+![Slide 13: speak once, diary filed, client told](docs/pitch-deck/slide-13.webp)
+
+</details>
 
 ## The problem
 
@@ -246,6 +281,7 @@ fixtures/
   eval/               hearing updates with expected fields, and the classifiers' train and test sets
   seed/demo.yaml      the fictional demo diary
 docs/                 architecture and decision log, work plan
+  pitch-deck/         the pitch deck as a PDF, and each slide as an image for this README
 Dockerfile            one image: builds the PWA, then serves it and the API on port 3000
 docker-compose.yml    the app and Postgres
 .env.example          every optional setting, with comments
@@ -268,4 +304,4 @@ It won't give legal advice, predict outcomes, draft pleadings, invent court orde
 
 ---
 
-<sub>Docs: [System design, owners & roadmap](docs/ARCHITECTURE.md) · [Team conventions (CLAUDE.md)](CLAUDE.md). All demo data is fictional.</sub>
+<sub>Docs: [System design, owners & roadmap](docs/ARCHITECTURE.md) · [Pitch deck (PDF)](docs/pitch-deck/lawtion-pitch-deck.pdf) · [Team conventions (CLAUDE.md)](CLAUDE.md). All demo data is fictional.</sub>

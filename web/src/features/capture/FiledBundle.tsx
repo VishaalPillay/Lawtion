@@ -25,9 +25,13 @@ export function FiledBundle({ file }: { file: NewCase }) {
         </span>
         <span className="mt-3 flex items-baseline gap-2">
           <Printed>No.</Printed>
-          <span className="font-pen text-[27px] leading-none font-bold tracking-[-0.01em] text-pen">
-            {shortCaseNo(file.caseNumber)}
-          </span>
+          {file.caseNumber ? (
+            <span className="font-pen text-[27px] leading-none font-bold tracking-[-0.01em] text-pen">
+              {shortCaseNo(file.caseNumber)}
+            </span>
+          ) : (
+            <span className="font-pen text-[17px] leading-none text-pencil">no number yet</span>
+          )}
         </span>
         <span className="mt-3.5 flex flex-col">
           <PenLine size="lg" label="Petitioner">

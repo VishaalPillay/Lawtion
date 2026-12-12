@@ -525,7 +525,7 @@ export function VoiceCapture({
           ) : listening ? (
             "Stops by itself when you pause."
           ) : chosen ? (
-            `${chosen.caseNumber} · ${chosen.courtHall}`
+            [chosen.caseNumber, chosen.courtHall].filter(Boolean).join(" · ")
           ) : null}
         </p>
       </header>

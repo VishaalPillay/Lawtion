@@ -27,12 +27,12 @@ export interface HearingFee {
 
 /** The fee agreed for a case. Money is integer paise, shown as rupees only on screen. */
 export interface CaseFee {
-  kind: Schemas["FeeKind"];
+  /** Null: not clear yet how it is charged, so nothing is. */
+  kind: Schemas["FeeKind"] | null;
   /** Charged each time the lawyer appears, when the kind is per appearance. */
   eachPaise: number | null;
   /** The whole fee, when it is fixed or per stage. */
   totalPaise: number | null;
-  advancePaise: number | null;
 }
 
 /** One line of a case's money: a fee charged (positive) or a payment (negative). */
@@ -66,10 +66,25 @@ export interface HearingEntry {
   fee: HearingFee | null;
 }
 
+/** Someone else connected to a case. */
+export interface CaseContact {
+  id: string;
+  /** "" when only their phone is known so far. */
+  name: string;
+  role: Schemas["ContactRole"];
+  relation: string;
+  /** E.164, or "" when not on record. */
+  phone: string;
+}
+
 export interface DiaryCase {
   id: string;
+  /** "" until it has one: a matter can be taken on before it is filed. */
   caseNumber: string;
   title: string;
+  /** Both parties in full, where the title may shorten them; "" on an older kept copy. */
+  petitioner: string;
+  respondent: string;
   category: string;
   courtName: string;
   courtHall: string;
@@ -86,7 +101,18 @@ export interface DiaryCase {
   history: HearingEntry[];
   ourSide: Schemas["OurSide"] | null;
   caseType: Schemas["CaseType"] | null;
+  /** The other side's own phone: E.164, or "" when not on record. */
+  oppositePartyPhone: string;
   oppositeAdvocate: string;
+  /** E.164, or "" when not on record. */
+  oppositeAdvocatePhone: string;
+  /** What the client alleges, in the lawyer's words. */
+  allegations: string[];
+  /** The advance agreed, and whether it is on record as paid. Null: none agreed. */
+  advancePaise: number | null;
+  advancePaid: boolean | null;
+  /** Other people connected to the case: family, surety, witness. */
+  contacts: CaseContact[];
   fee: CaseFee | null;
   /** Fees charged so far, payments so far, and what the client owes (negative: in credit). */
   billedPaise: number;
@@ -331,9 +357,17 @@ type BareCase = Omit<DiaryCase, keyof typeof NO_MONEY | "history"> & {
 
 /** A case's details before any fee or money is on record. */
 export const NO_MONEY = {
+  petitioner: "",
+  respondent: "",
   ourSide: null,
   caseType: null,
+  oppositePartyPhone: "",
   oppositeAdvocate: "",
+  oppositeAdvocatePhone: "",
+  allegations: [],
+  advancePaise: null,
+  advancePaid: null,
+  contacts: [],
   fee: null,
   billedPaise: 0,
   paidPaise: 0,
@@ -365,6 +399,8 @@ export function caseFromApi(c: Schemas["CaseDetail"]): DiaryCase {
     id: c.id,
     caseNumber: c.case_number ?? "",
     title: c.title,
+    petitioner: c.petitioner,
+    respondent: c.respondent,
     category: c.category ?? "",
     courtName: c.court_name ?? "",
     courtHall: c.court_hall ?? "",
@@ -391,6 +427,18 @@ export function caseFromApi(c: Schemas["CaseDetail"]): DiaryCase {
     ourSide: c.our_side ?? null,
     caseType: c.case_type ?? null,
     oppositeAdvocate: c.opposite_advocate ?? "",
+    oppositeAdvocatePhone: c.opposite_advocate_phone ?? "",
+    oppositePartyPhone: c.opposite_party_phone ?? "",
+    allegations: c.allegations ?? [],
+    advancePaise: c.advance_paise ?? null,
+    advancePaid: c.advance_paid ?? null,
+    contacts: (c.contacts ?? []).map((p) => ({
+      id: p.id,
+      name: p.name ?? "",
+      role: p.role ?? "other",
+      relation: p.relation ?? "",
+      phone: p.phone ?? "",
+    })),
     fee: c.fee ? feeFromApi(c.fee) : null,
     billedPaise: c.billed_paise ?? 0,
     paidPaise: c.paid_paise ?? 0,
@@ -410,10 +458,9 @@ export function caseFromApi(c: Schemas["CaseDetail"]): DiaryCase {
 
 export function feeFromApi(f: Schemas["FeeAgreementOut"]): CaseFee {
   return {
-    kind: f.kind,
+    kind: f.kind ?? null,
     eachPaise: f.appearance_fee_paise ?? null,
     totalPaise: f.total_paise ?? null,
-    advancePaise: f.advance_paise ?? null,
   };
 }
 
@@ -454,7 +501,11 @@ export async function fetchDiaryKeepingCopy(): Promise<Diary> {
     return diary;
   } catch (e) {
     const kept = diaryCopy<Diary>();
-    if (kept && isNetworkFailure(e)) return { ...kept.diary, savedAt: kept.savedAt };
+    if (kept && isNetworkFailure(e)) {
+      // A copy kept by an older version of the app may lack details added since.
+      const cases = kept.diary.cases.map((c) => ({ ...NO_MONEY, ...c }));
+      return { ...kept.diary, cases, savedAt: kept.savedAt };
+    }
     throw e;
   }
 }
@@ -469,6 +520,7 @@ export function useDiary() {
 }
 
 export interface NewCase {
+  /** "" when it has none yet. */
   caseNumber: string;
   petitioner: string;
   respondent: string;
@@ -481,8 +533,11 @@ export interface NewCase {
   nextDate: string | null;
   ourSide?: Schemas["OurSide"] | null;
   caseType?: Schemas["CaseType"] | null;
+  oppositePartyPhone?: string;
   oppositeAdvocate?: string;
   oppositeAdvocatePhone?: string;
+  /** What the client alleges, in the lawyer's words. */
+  allegations?: string[];
   /** The fee agreed, if one was said or typed. */
   fee?: Schemas["FeeAgreementIn"] | null;
   /** An advance named; a payment only when `advancePaid`. */
@@ -507,6 +562,8 @@ export function newCaseFrom(input: NewCase, id: string): DiaryCase {
     purpose: "",
     history: [],
     ...NO_MONEY,
+    petitioner: input.petitioner.trim(),
+    respondent: input.respondent.trim(),
   };
 }
 
@@ -521,7 +578,7 @@ export function useAddCase() {
         await withSession(() =>
           api.POST("/api/cases", {
             body: {
-              case_number: input.caseNumber.trim(),
+              case_number: orNull(input.caseNumber),
               petitioner: input.petitioner.trim(),
               respondent: input.respondent.trim(),
               category: orNull(input.category),
@@ -533,8 +590,10 @@ export function useAddCase() {
               next_date: input.nextDate,
               our_side: input.ourSide ?? null,
               case_type: input.caseType ?? null,
+              opposite_party_phone: orNull(input.oppositePartyPhone ?? ""),
               opposite_advocate: orNull(input.oppositeAdvocate ?? ""),
               opposite_advocate_phone: orNull(input.oppositeAdvocatePhone ?? ""),
+              allegations: input.allegations ?? [],
               fee: input.fee ?? null,
               advance_paise: input.advancePaise ?? null,
               // Naming an advance is not paying it: only the lawyer's "paid" records a payment.
@@ -554,12 +613,38 @@ export function useAddCase() {
   });
 }
 
+/** Add or correct details of a saved case: only the fields in `patch` change. */
+export function useUpdateCase() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (v: { caseId: string; patch: Schemas["CasePatch"] }) =>
+      ok(
+        await withSession(() =>
+          api.PATCH("/api/cases/{case_id}", {
+            params: { path: { case_id: v.caseId } },
+            body: v.patch,
+          }),
+        ),
+        "save the change",
+      ),
+    onSuccess: (saved) => {
+      // On every screen straight away; the reload then brings anything else it touched.
+      const changed = caseFromApi(saved);
+      client.setQueryData<Diary>(
+        diaryKey(),
+        (d) => d && { ...d, cases: d.cases.map((c) => (c.id === changed.id ? changed : c)) },
+      );
+      return client.invalidateQueries({ queryKey: ["diary"] });
+    },
+  });
+}
+
 const fold = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
 
 /**
  * Find cases the way lawyers say them: "412/2025", "os 412", "ramesh", "hall 4". Every word
- * of the query must appear somewhere in the case number, parties, client, court or category,
- * ignoring dots, slashes and spaces. Server search (pg_trgm) replaces this with the Cases API.
+ * of the query must appear somewhere in the case number, parties, client, court, category or
+ * allegations, ignoring dots, slashes and spaces. Server search (pg_trgm) replaces this with the Cases API.
  */
 export function searchCases(cases: DiaryCase[], query: string): DiaryCase[] {
   const words = query
@@ -569,7 +654,15 @@ export function searchCases(cases: DiaryCase[], query: string): DiaryCase[] {
   if (words.length === 0) return cases;
   return cases.filter((c) => {
     const haystack = fold(
-      [c.caseNumber, c.title, c.clientName, c.courtName, c.courtHall, c.category].join(" "),
+      [
+        c.caseNumber,
+        c.title,
+        c.clientName,
+        c.courtName,
+        c.courtHall,
+        c.category,
+        ...c.allegations,
+      ].join(" "),
     );
     return words.every((w) => haystack.includes(w));
   });

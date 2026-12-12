@@ -162,10 +162,76 @@ def test_the_clients_phone_and_the_other_sides_phone_stay_apart(demo: TestClient
 
 
 def test_a_client_detail_needs_a_client(demo: TestClient) -> None:
-    case = file(demo, client_name=None)
+    case = file(demo, client_name=None, client_phone=None)
     r = demo.patch(f"/api/cases/{case['id']}", json={"client_phone": "98000 00052"})
     assert r.status_code == 409
     assert patch(demo, case["id"], {"court_hall": "Hall 2"})["court_hall"] == "Hall 2"
+
+
+def test_a_client_added_later_comes_with_their_name_or_their_phone(demo: TestClient) -> None:
+    case = file(demo, client_name=None, client_phone=None)
+    both = {"client_name": "Devi Murugesan", "client_phone": "98000 00052", "client_language": "ta"}
+    after = patch(demo, case["id"], both)
+    assert {k: after[k] for k in both} == {**both, "client_phone": "+919800000052"}
+    unnamed = file(demo, client_name=None, client_phone=None)
+    after = patch(demo, unnamed["id"], {"client_name": None, "client_phone": "98000 00053"})
+    assert (after["client_name"], after["client_phone"]) == (None, "+919800000053")
+    nobody = file(demo, client_name=None, client_phone=None)
+    r = demo.patch(f"/api/cases/{nobody['id']}", json={"client_name": " "})
+    assert r.status_code == 409
+
+
+def test_a_client_phone_is_kept_before_the_name(demo: TestClient) -> None:
+    case = file(demo, client_name=None)
+    assert (case["client_name"], case["client_phone"]) == (None, "+919800000041")
+    # Everything that names the client still works without one.
+    hearing = demo.post(
+        "/api/hearings",
+        json={
+            "case_id": case["id"],
+            "hearing_date": "2026-12-11",
+            "outcome": "adjourned",
+            "next_date": "2027-01-15",
+            "raw_transcript": "Adjourned to 15 January.",
+        },
+    ).json()
+    message = demo.post(f"/api/hearings/{hearing['id']}/message", json={"language": "ta"})
+    assert message.status_code == 200
+    assert "None" not in message.json()["body"]
+    assert demo.get("/api/briefing").status_code == 200
+
+
+def test_correcting_a_party_renames_the_case_and_never_clears_it(
+    demo: TestClient, test_engine: AsyncEngine
+) -> None:
+    case = file(demo)
+    after = patch(demo, case["id"], {"respondent": "Sundaram Traders", "category": "Maintenance"})
+    assert after["title"] == "Devi Murugesan vs Sundaram Traders"
+    assert after["category"] == "Maintenance"
+    changed = ("respondent", "Sundaram Pillai", "Sundaram Traders")
+    assert changed in history(test_engine, case["id"])
+    found = demo.get("/api/cases", params={"q": "traders"}).json()
+    assert [c["id"] for c in found] == [case["id"]]
+    for wiped in (None, " "):
+        r = demo.patch(f"/api/cases/{case['id']}", json={"petitioner": wiped})
+        assert r.status_code == 422
+
+
+def test_correct_someone_else_on_the_case(demo: TestClient, test_engine: AsyncEngine) -> None:
+    brother = {"role": "family", "relation": "brother", "phone": "98000 00066"}
+    case = file(demo, contacts=[brother])
+    (saved,) = case["contacts"]
+    assert (saved["name"], saved["phone"]) == (None, "+919800000066")
+    named = {**saved, "name": "Vishnu"}
+    assert patch(demo, case["id"], {"contact": named})["contacts"] == [named]
+    assert ("contact_name", None, "Vishnu") in history(test_engine, case["id"])
+    # Not through another case, and nothing else of that request is saved either.
+    other = file(demo)
+    r = demo.patch(f"/api/cases/{other['id']}", json={"contact": named, "court_hall": "9"})
+    assert r.status_code == 404
+    assert demo.get(f"/api/cases/{other['id']}").json()["court_hall"] is None
+    r = demo.post("/api/cases", json={**CARD, "contacts": [{"role": "family"}]})
+    assert r.status_code == 422
 
 
 def test_another_diary_cannot_edit_the_case(

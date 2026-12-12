@@ -111,6 +111,38 @@ def test_an_advance_named_but_not_paid_is_not_a_payment(demo: TestClient) -> Non
     assert case["balance_paise"] == 0
 
 
+@pytest.mark.parametrize("amount", ["total_paise", "appearance_fee_paise"])
+def test_a_fee_is_kept_but_not_charged_until_its_kind_is_clear(
+    demo: TestClient, amount: str
+) -> None:
+    case = new_case(demo, fee={amount: 4_000_000})
+    assert case["fee"]["kind"] is None
+    assert case["fee"][amount] == 4_000_000
+    assert save(demo, case["id"])["fee"] is None
+    assert demo.put(f"/api/cases/{case['id']}/fee", json={}).status_code == 422
+
+
+def test_a_second_amount_is_kept_and_only_the_kind_is_charged(demo: TestClient) -> None:
+    both = {"kind": "fixed", "total_paise": 4_000_000, "appearance_fee_paise": 150_000}
+    case = new_case(demo, fee=both)
+    assert {k: case["fee"][k] for k in both} == both
+    assert save(demo, case["id"])["fee"] is None
+
+
+def test_the_advance_is_changed_later_without_touching_the_fee(demo: TestClient) -> None:
+    case = new_case(demo)
+    url = f"/api/cases/{case['id']}"
+    saved = demo.patch(url, json={"advance_paise": 700_000}).json()
+    assert (saved["advance_paise"], saved["fee"]["advance_paise"]) == (700_000, 700_000)
+    assert saved["fee"]["appearance_fee_paise"] == 150_000
+    assert saved["ledger"] == []  # agreed, not paid
+    # A fee agreed after the change names the changed advance.
+    later = demo.put(f"{url}/fee", json={"kind": "fixed", "total_paise": 4_000_000}).json()
+    assert later["fee"]["advance_paise"] == 700_000
+    cleared = demo.patch(url, json={"advance_paise": None}).json()
+    assert (cleared["advance_paise"], cleared["fee"]["advance_paise"]) == (None, None)
+
+
 def test_a_paid_advance_needs_its_amount(demo: TestClient) -> None:
     r = demo.post(
         "/api/cases",

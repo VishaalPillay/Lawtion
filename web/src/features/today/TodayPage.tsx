@@ -1,33 +1,28 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { differenceInCalendarDays, format, parseISO, startOfDay } from "date-fns";
-import { ChevronUp, Mic, Settings } from "lucide-react";
+import { format } from "date-fns";
+import { ArrowRight, ChevronUp, Mic, Settings } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { type GlassControls, GlassMic } from "@/components/glass/GlassMic";
 import { Logo } from "@/components/law/BandsMark";
 import { useStage } from "@/components/layout/stage";
 import { WordmarkFooter } from "@/components/layout/WordmarkFooter";
 import { briefingDayName } from "@/features/briefing/BriefingPage";
-import {
-  type Diary,
-  type DiaryCase,
-  type ScheduledCase,
-  useDiary,
-  useToggleTask,
-} from "@/features/diary/diary";
+import { type Diary, useDiary } from "@/features/diary/diary";
 import { useThroughDoor } from "@/features/onboarding/door";
 import { InstallCard } from "@/features/settings/InstallApp";
+import { warmAudio } from "@/lib/audio/mic";
 import { gsap, reducedMotion, riseLetters, ScrollTrigger, useMotion } from "@/lib/gsap";
 import type { OutboxItem } from "@/lib/offline/db";
 import { useOnline } from "@/lib/offline/network";
 import { useOutbox } from "@/lib/offline/outbox";
 import { scrollToTarget } from "@/lib/smoothScroll";
 import { cn } from "@/lib/utils";
+import { CourtBoard } from "./CourtBoard";
+import { courtDays, useNow } from "./courtDays";
 import { DuesSlip } from "./DuesSlip";
 import { homeScene } from "./homeScene";
 import { NextBoard } from "./NextBoard";
-import { TodoList } from "./TodoList";
 import { WaitingSlip } from "./WaitingSlip";
-import { WeekStrip } from "./WeekStrip";
 
 /** How much of the sheet peeks over the bottom of the stage (its title shows above the tab bar). */
 const PEEK = 142;
@@ -56,57 +51,42 @@ function fitMic(h: number, top: number, bottom: number): Fit {
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-const isScheduled = (c: DiaryCase): c is ScheduledCase => c.nextDate !== null;
-
-/** The headline over the board: when the next hearing is, in plain words. */
-function headline(todays: number, inDays: number | null): [string, string] {
-  if (todays === 1) return ["your hearing is", "today."];
-  if (todays > 1) return [`${todays} hearings`, "today."];
+/** The headline over the board: when the next court day is and how many hearings it has. */
+function headline(count: number, inDays: number | null): [string, string] {
   if (inDays === null) return ["no hearings", "listed."];
-  if (inDays === 1) return ["next hearing", "tomorrow."];
-  return ["next hearing", `in ${inDays} days.`];
+  const when = inDays === 0 ? "today." : inDays === 1 ? "tomorrow." : `in ${inDays} days.`;
+  if (count > 1) return [`${count} hearings`, when];
+  return [inDays === 0 ? "your hearing is" : "next hearing", when];
 }
 
 /**
  * Today, the home screen. The glass mic is the home (one screen, one mic): it stands on the
  * black stage, and under it the next hearing is set like the display board outside a court
  * hall (day, hall, item, then the case). Tapping the mic flies the camera into it on the way
- * to recording. The week, its hearings and the things to do are a sheet that peeks at the
- * bottom and slides up over the stage; as it does, the glass pulls back and dims.
+ * to recording, which starts listening by itself. The court days and their cause list are a
+ * sheet that peeks at the bottom and slides up over the stage; as it does, the glass pulls
+ * back and dims.
  */
 export function TodayView({
   diary,
   now,
   waiting = [],
   online = true,
-  onToggleTask,
 }: {
   diary: Diary;
   now: Date;
   /** Updates kept on this phone while offline, waiting to be checked. */
   waiting?: OutboxItem[];
   online?: boolean;
-  /** Tick a task off, or back on (useToggleTask). */
-  onToggleTask: (taskId: string) => void;
 }) {
   const navigate = useNavigate();
   const setMicInView = useStage((s) => s.setMicInView);
-  const day0 = startOfDay(now);
-  const ahead = diary.cases
-    .filter(isScheduled)
-    .map((c) => ({ c, d: differenceInCalendarDays(parseISO(c.nextDate), day0) }))
-    .filter(({ d }) => d >= 0)
-    .sort(
-      (a, b) =>
-        a.d - b.d ||
-        a.c.courtHall.localeCompare(b.c.courtHall) ||
-        (a.c.item ?? 999) - (b.c.item ?? 999),
-    );
-  const today = ahead.filter(({ d }) => d === 0).map(({ c }) => c);
-  const focus = ahead[0];
-  const week = ahead.filter(({ d }) => d < 7).length;
+  const days = courtDays(diary.cases, now);
+  const next = days.find((d) => d.count > 0);
+  const focus = next?.halls[0]?.cases[0];
+  const ahead = days.reduce((n, d) => n + d.count, 0);
   const open = diary.tasks.filter((t) => !t.done).length;
-  const [plain, serif] = headline(today.length, focus?.d ?? null);
+  const [plain, serif] = headline(next?.count ?? 0, next?.inDays ?? null);
   const day = briefingDayName(now);
 
   // The stage waits for its fonts (all bundled, so this is quick): the headline's wrap decides
@@ -130,6 +110,7 @@ export function TodayView({
   const overlay = useRef<HTMLDivElement>(null);
   const veil = useRef<HTMLDivElement>(null);
   const docket = useRef<HTMLElement>(null);
+  const tucked = useRef<HTMLDivElement>(null);
   const header = useRef<HTMLElement>(null);
   const words = useRef<HTMLDivElement>(null);
   const controls = useRef<GlassControls>({ zoom: 9, lift: 0.9, straighten: 0, level: 0 });
@@ -218,7 +199,9 @@ export function TodayView({
           0,
         )
         .to(overlay.current, { y: -60, autoAlpha: 0, ease: "none" }, 0)
-        .to(veil.current, { opacity: 0.7, ease: "none" }, 0);
+        .to(veil.current, { opacity: 0.7, ease: "none" }, 0)
+        // At rest only the sheet's title shows; the rest would sit half under the tab bar.
+        .fromTo(tucked.current, { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "none" }, 0);
       ScrollTrigger.refresh();
     }
 
@@ -240,7 +223,12 @@ export function TodayView({
   const record = () => {
     if (leaving.current) return;
     leaving.current = true;
-    const search = today.length === 1 && today[0] ? { case: today[0].id } : {};
+    warmAudio(); // inside the tap: the next screen starts listening by itself
+    // One hearing today: it is almost surely the one being spoken about.
+    const search = {
+      ...(next?.inDays === 0 && next.count === 1 && focus ? { case: focus.id } : {}),
+      listen: true,
+    };
     const go = () => void navigate({ to: "/capture", search });
     if (reducedMotion()) return go();
     // The portal: the camera flies into the mic head, then Capture pulls back out of it.
@@ -248,11 +236,11 @@ export function TodayView({
     c.paused = false;
     gsap
       .timeline({ onComplete: go })
-      .to(c, { zoom: 0.45, lift: -0.2, straighten: 1, duration: 1, ease: "portal" }, 0)
+      .to(c, { zoom: 0.45, lift: -0.2, straighten: 1, duration: 0.75, ease: "portal" }, 0)
       .to(overlay.current, { autoAlpha: 0, y: -24, duration: 0.4, ease: "settle" }, 0)
       .to(docket.current, { y: 160, autoAlpha: 0, duration: 0.5, ease: "portal" }, 0)
       .to("nav[aria-label='Main']", { y: 40, autoAlpha: 0, duration: 0.4, ease: "portal" }, 0)
-      .to(veil.current, { opacity: 1, backgroundColor: "#0b0b0c", duration: 0.3 }, 0.75);
+      .to(veil.current, { opacity: 1, backgroundColor: "#0b0b0c", duration: 0.25 }, 0.5);
   };
 
   return (
@@ -316,7 +304,7 @@ export function TodayView({
               </em>
             </h1>
             <div data-lift className="pointer-events-auto mt-3.5">
-              <NextBoard c={focus?.c} />
+              <NextBoard c={focus} more={(next?.count ?? 1) - 1} />
             </div>
           </div>
         </div>
@@ -332,8 +320,8 @@ export function TodayView({
 
       <section
         ref={docket}
-        aria-label="Your week"
-        className="relative z-10 rounded-t-[36px] border-t border-pill-line bg-surface px-6"
+        aria-label="Your court board"
+        className="relative z-10 min-h-svh rounded-t-[36px] border-t border-pill-line bg-surface px-6"
         style={{ marginTop: -PEEK }}
       >
         <button
@@ -343,50 +331,62 @@ export function TodayView({
         >
           <span aria-hidden="true" className="h-1 w-10 rounded-full bg-ink-dim/50" />
           <span className="mt-3 flex w-full items-center justify-between">
-            <span className="text-[22px] font-light tracking-[-0.02em]">your week</span>
+            <span className="text-[22px] font-light tracking-[-0.02em]">your court board</span>
             <span className="flex items-center gap-1.5 text-[15px] font-medium text-ink-dim">
-              {plural(week, "hearing", "hearings")} · {open} to do
+              {ahead === 0 ? "nothing listed" : plural(ahead, "hearing", "hearings")}
               <ChevronUp aria-hidden="true" className="size-4" />
             </span>
           </span>
         </button>
 
-        {diary.savedAt && (
-          <p role="status" className="mt-3 text-[15px] leading-[1.45] font-semibold text-caution">
-            Offline. Showing your diary as it was at{" "}
-            {format(new Date(diary.savedAt), "h:mm a, d MMMM")}.
-          </p>
-        )}
+        <div ref={tucked}>
+          {diary.savedAt && (
+            <p role="status" className="mt-3 text-[15px] leading-[1.45] font-semibold text-caution">
+              Offline. Showing your diary as it was at{" "}
+              {format(new Date(diary.savedAt), "h:mm a, d MMMM")}.
+            </p>
+          )}
 
-        <WaitingSlip items={waiting} online={online} />
-        <DuesSlip diary={diary} />
-        <InstallCard />
+          <WaitingSlip items={waiting} online={online} />
+          <DuesSlip diary={diary} />
+          <InstallCard />
 
-        <WeekStrip cases={diary.cases} now={now} />
+          <CourtBoard diary={diary} now={now} />
 
-        <TodoList diary={diary} now={now} onToggle={onToggleTask} />
+          {ahead > 0 && (
+            <Link
+              to="/briefing"
+              aria-label={`Hear ${day.toLowerCase() === "tomorrow" ? "tomorrow" : day}'s hearings read aloud`}
+              data-reveal
+              className="mt-5 flex min-h-20 items-center justify-between gap-4 rounded-[28px] border border-pill-line bg-pill px-5 py-4 transition-transform duration-300 ease-spring active:scale-[0.98]"
+            >
+              <span className="text-[22px] leading-[1.15] font-light tracking-[-0.02em]">
+                Hear {day.toLowerCase() === "tomorrow" ? "tomorrow" : day}'s hearings
+              </span>
+              <span aria-hidden="true" className="flex h-8 items-end gap-[3px]">
+                {[0, 180, 360, 90, 270].map((delay) => (
+                  <span
+                    key={delay}
+                    className="h-full w-[3px] animate-eq rounded-full bg-ember"
+                    style={{ animationDelay: `${delay}ms` }}
+                  />
+                ))}
+              </span>
+            </Link>
+          )}
 
-        <Link
-          to="/briefing"
-          aria-label={`Hear ${day.toLowerCase() === "tomorrow" ? "tomorrow" : day}'s hearings read aloud`}
-          data-reveal
-          className="mt-10 flex min-h-20 items-center justify-between gap-4 rounded-[28px] border border-pill-line bg-pill px-5 py-4 transition-transform duration-300 ease-spring active:scale-[0.98]"
-        >
-          <span className="text-[22px] leading-[1.15] font-light tracking-[-0.02em]">
-            Hear {day.toLowerCase() === "tomorrow" ? "tomorrow" : day}'s hearings
-          </span>
-          <span aria-hidden="true" className="flex h-8 items-end gap-[3px]">
-            {[0, 180, 360, 90, 270].map((delay) => (
-              <span
-                key={delay}
-                className="h-full w-[3px] animate-eq rounded-full bg-ember"
-                style={{ animationDelay: `${delay}ms` }}
-              />
-            ))}
-          </span>
-        </Link>
+          {open > 0 && (
+            <Link
+              to="/tasks"
+              className="mt-2 flex min-h-12 items-center justify-between px-5 text-[15px] font-medium text-ink-dim"
+            >
+              {plural(open, "thing", "things")} to do across your cases
+              <ArrowRight aria-hidden="true" className="size-4" />
+            </Link>
+          )}
 
-        <WordmarkFooter />
+          <WordmarkFooter />
+        </div>
       </section>
     </main>
   );
@@ -396,10 +396,7 @@ export function TodayPage() {
   const { data } = useDiary();
   const waiting = useOutbox();
   const online = useOnline();
-  const toggleTask = useToggleTask();
-  const [now] = useState(() => new Date());
+  const now = useNow();
   if (!data) return null;
-  return (
-    <TodayView diary={data} now={now} waiting={waiting} online={online} onToggleTask={toggleTask} />
-  );
+  return <TodayView diary={data} now={now} waiting={waiting} online={online} />;
 }

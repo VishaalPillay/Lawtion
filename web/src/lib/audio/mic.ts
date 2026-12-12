@@ -11,11 +11,37 @@ export interface Mic {
   stop: () => void;
 }
 
+/** An AudioContext made in a tap on another screen, waiting for the one that records. */
+let warmed: { ctx: AudioContext; timer: number } | null = null;
+
+/**
+ * Call in a tap that leads to recording on the next screen (Today's glass mic, whose camera
+ * flies in first). iOS only lets audio start from the tap itself, which is over by the time
+ * that screen opens; the context made here is picked up by `createAudioContext` there. Closed
+ * by itself if nothing records within a few seconds.
+ */
+export function warmAudio() {
+  if (warmed || typeof AudioContext === "undefined") return;
+  const ctx = new AudioContext({ latencyHint: "interactive" });
+  const timer = window.setTimeout(() => {
+    warmed = null;
+    void ctx.close();
+  }, 5000);
+  warmed = { ctx, timer };
+}
+
 /**
  * Create the AudioContext synchronously inside the tap handler, before any await: iOS only
- * lets audio start from a user gesture (lib/audio/README.md).
+ * lets audio start from a user gesture (lib/audio/README.md). Uses the one `warmAudio` made,
+ * when the tap was on the screen before.
  */
 export function createAudioContext(): AudioContext {
+  if (warmed) {
+    const { ctx, timer } = warmed;
+    warmed = null;
+    window.clearTimeout(timer);
+    return ctx;
+  }
   return new AudioContext({ latencyHint: "interactive" });
 }
 

@@ -212,7 +212,7 @@ sequenceDiagram
   S-->>W: CaseDetail
   W->>L: case file open, offer receipt for the advance
 ```
-- **Case number is optional.** Intake usually happens before filing; `filed_on` and the number are added later ("Murugan case number is OS 412 of 2026").
+- **Case number is optional** [BUILT] (2026-12-13). Intake usually happens before filing; the number is added on the case page once it is filed [BUILT]; `filed_on` and adding the number by voice are [NEXT] ("Murugan case number is OS 412 of 2026").
 - **Case type** is detected from words like bail, FIR, 498A, NI Act/cheque bounce → criminal; divorce, maintenance, custody, DV → family; suit, injunction, partition, recovery, rent → civil. Shown as **inferred** until the lawyer confirms. Family matters with a criminal side (498A, DV) are flagged for the lawyer to choose.
 - **Phone numbers and amounts** are the hardest things for speech engines: the card highlights them, and typing is one tap away.
 
@@ -815,17 +815,17 @@ erDiagram
   cases ||--o{ day_note : "NEXT"
 ```
 
-### 13.3 Tables today [BUILT] (migrations `0001`–`0006`; the push tables of `0005` are in §12)
+### 13.3 Tables today [BUILT] (migrations `0001`–`0007`; the push tables of `0005` are in §12)
 | Table | Columns |
 |---|---|
 | `workspace` | id, kind (`demo`/`real`), name, ai_consent, next_receipt_no (default 1), created_at |
-| `client` | id, workspace_id, name, phone_e164, preferred_language (`en`/`ta`/`hi`), created_at |
+| `client` | id, workspace_id, name (NULL until known, since `0007`), phone_e164, preferred_language (`en`/`ta`/`hi`), created_at |
 | `cases` | id, workspace_id, case_number, case_number_norm (GIN trgm), petitioner, respondent, title (GIN trgm), category, court_name, court_hall, client_id → client SET NULL, status (`active`), next_date, next_purpose, last_outcome, next_item_no, our_side, case_type, opposite_advocate, opposite_advocate_phone, opposite_party_phone, allegations text[] (the lawyer's words, ≤ 10), advance_paise, corrections jsonb (edits after filing: field, from, to, at), created_at |
 | `hearing_entry` | id, workspace_id, case_id, hearing_date, outcome (`adjourned`/`heard`/`order_reserved`/`disposed`), next_date, next_purpose, directions text[], raw_transcript, input_language, stt_provider (never written), extraction_source (`rules`/`llm`/`merged`), corrections jsonb, confirmed_at, appeared (default true), created_at |
 | `task` | id, workspace_id, case_id, hearing_entry_id, owner (`lawyer`/`client`/`opposite_party`), description, due_before, status (`open`/`done`), created_at |
 | `client_message` | id, workspace_id, hearing_entry_id, language, body, gloss_en, source (`template`/`translated`), shared_at, created_at |
 | `case_contact` | id, workspace_id, case_id → cases CASCADE, client_id → client CASCADE, role (`family`/`surety`/`witness`/`other`), relation, created_at; `UNIQUE (case_id, client_id)` |
-| `fee_agreement` | id, workspace_id, case_id, kind (`per_appearance`/`per_stage`/`fixed`), appearance_fee_paise, total_paise, advance_paise, effective_from, superseded_at, created_at; one current row per case; CHECK the amount matches the kind |
+| `fee_agreement` | id, workspace_id, case_id, kind (`per_appearance`/`per_stage`/`fixed`, or NULL since `0007`: an amount whose kind isn't clear yet, never charged), appearance_fee_paise, total_paise, advance_paise, effective_from, superseded_at, created_at; one current row per case; CHECK the amount matches the kind |
 | `ledger_entry` | id, workspace_id, case_id, client_id → client (no action), kind, amount_paise (CHECK sign by kind), occurred_on, recorded_at, hearing_entry_id, reverses_id, method, receipt_no, note, action_id; unique: one appearance fee per hearing, receipt per workspace, action per workspace, one reversal per line; trigger blocks UPDATE |
 
 `cases.next_date`, `next_purpose`, `last_outcome`, `next_item_no` are denormalised from the latest saved hearing (D16) so lists, search and the briefing need no join. Audio is never stored. Migration `0004` built the parts of §13.4 marked **(built)** below.
@@ -909,7 +909,7 @@ FastAPI → OpenAPI → `pnpm gen:api` → typed client in `web/src/lib/api/`. G
 | POST | `/api/drafts/correct` | `{draft, utterance, today?}` → updated draft + `changed` fields |
 | POST | `/api/understand` | The one mic (§8.7): `{transcript, input_language, today?, context?}` → `UnderstandResult` = `{intent: new_case \| hearing_update \| payment \| question \| unclear, confidence, source, choices?, new_case?, hearing?, payment?, question?, answer?, flags, ai_pending, timings_ms}`. Never writes; works with no session (rules only, no diary) |
 | POST | `/api/cases` (extended 2026-12-12) | Also our side, case type, the opposite party's phone, allegations, opposite advocate and phone, contacts, `fee` (`FeeAgreementIn`), advance amount, `advance_paid` and method (a paid advance becomes a payment with a receipt). Every phone is stored as E.164; one that is not a number is a 422 |
-| PATCH | `/api/cases/{id}` | Set or clear the case number, court, hall, next date, case type, allegations, the opposite party's phone, the opposite advocate and their phone, the client's phone and language. Only the fields sent change; each change is kept in `cases.corrections`; 409 for a client detail with no client |
+| PATCH | `/api/cases/{id}` | Set or clear the case number, matter, court, hall, next date, our side, case type, allegations, the opposite party's phone, the opposite advocate and their phone, the advance agreed, the client's name, phone and language; correct a party's name (never cleared; the case is renamed) or one `contact`. Only the fields sent change; each change is kept in `cases.corrections`; 409 for a client detail with no client, unless `client_name` is sent too (null is fine with a phone), which adds them |
 | PUT | `/api/cases/{id}/fee` | Agree a new fee; fees already charged keep their amount, the advance carries over |
 | POST | `/api/hearings` | Confirm and save a hearing (`ConfirmedHearing`, with corrections audit); with `appeared` (default true) and a per-appearance fee, charges it in the same transaction and returns `fee` |
 | POST | `/api/hearings/{id}/message` | `{language}` → `ClientMessageOut` (body, gloss_en, flags, source) |
@@ -927,7 +927,7 @@ FastAPI → OpenAPI → `pnpm gen:api` → typed client in `web/src/lib/api/`. G
 | Method | Path | Purpose |
 |---|---|---|
 | POST | `/api/cases` (extended further) | `action_id` (the rest is built, §14.1) |
-| PATCH | `/api/cases/{id}` (extended further) | Change stage, edit parties; `action_id` |
+| PATCH | `/api/cases/{id}` (extended further) | Change stage; `action_id` |
 | POST | `/api/hearings` (extended further) | adds `action_id`, stage change (`appeared` is built) |
 | POST | `/api/ledger/{id}/reverse` | Reverse a ledger line (`action_id`, reason) |
 | GET | `/api/money/summary?period=` | Owed by client, received in period, financial-year total |
@@ -1166,6 +1166,7 @@ Never lower eval accuracy without saying so in the PR.
 | D57 | 2026-12-12 | Money, first part: a per-appearance fee in the case file (set at intake, changeable), charged by each saved hearing the lawyer appeared at; after saving, "Did {client} pay the ₹X?" (Yes records it, No drafts a reminder in the client's language for the lawyer to share); a 7 pm IST push on the hearing day, once per unpaid appearance, with an in-app reminder when no VAPID key is set. Accepts D40 (append-only ledger in paise) for this; `action_id` only on payments until D41 | Nikhil's flow for the lawyer's livelihood, with Vishaal's go-ahead to connect the web to the backend (2026-12-12); the ledger keeps every rupee explainable | Fees as a column on the hearing; a balance column on the case; asking only in the evening |
 | D58 | 2026-12-12 | The 7 pm fee push (D57) is built on D39 (a `notification` queue in Postgres and an in-process tick under an advisory lock) and D43 (VAPID, `pywebpush`, no names in payloads), for this one reminder only. Demo diaries get it too, but only on a phone the lawyer signed up in Settings (§12.2 said demo workspaces never get notifications). Subscriptions only on the browsers' push-service hosts | Every diary is a demo one until sign-in (R3), so the rule as written meant nobody, judges included, would ever get the reminder; signing up is the lawyer's own tap and the browser's prompt either way. Proposed by Nikhil; approved by Vishaal on 2026-12-12 | Keep the rule (push unseen until R3); a push vendor; a hosted cron |
 | D59 | 2026-12-13 | The new-case card's details live on `cases`: allegations as `text[]`, the other side's own phone, the agreed advance, and the history of later edits (`corrections` jsonb). "Advance paid" is read from the ledger, never stored twice. Every typed phone is normalised to E.164 or refused | Allegations are read and written whole and never queried one by one (like `hearing_entry.directions`); an unpaid advance with no fee was being dropped; a wrong number must not receive a client's message | A child table for allegations; an `advance_paid` column beside the ledger; waiting for `action_log` |
+| D60 | 2026-12-13 | A detail is kept even before the rest of it is known (migration `0007`): a client or contact with a phone and no name, and a fee amount whose kind isn't clear, which charges nothing until the lawyer sets it. The web files the matter's words as `allegations`, and leaves `category` empty unless both were heard | Filing was dropping what the lawyer said; asking first would hold up the save, and guessing the kind would bill on a guess | Refusing to file until complete; taking "fixed" or "each hearing" as the default |
 
 ### Proposed (not yet signed off: hosting, database, money, sessions, push and UPI; discuss before building on them)
 | # | Date | Proposal | Why | Alternatives considered |
