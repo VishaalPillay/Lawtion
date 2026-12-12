@@ -40,7 +40,7 @@ from lawtion.domain.schemas import (
 )
 from lawtion.extraction.merge import merge_field
 from lawtion.providers.base import LlmProvider, ProviderError
-from lawtion.understand.extract import advance
+from lawtion.understand.extract import advance, other_side
 from lawtion.understand.extract.hearing import DRAFT_LANGUAGE
 from lawtion.understand.extract.names import clean
 from lawtion.understand.extract.new_case import name_word
@@ -107,6 +107,19 @@ class SpanNewCase(BaseModel):
     advance_span: str | None = None
     advance_paid_span: str | None = Field(
         default=None, description="Words saying whether the advance has been paid or not."
+    )
+    opposite_party_phone_span: str | None = Field(
+        default=None, description="The other side's own phone number, as said."
+    )
+    opposite_advocate_span: str | None = Field(
+        default=None, description="The name of the other side's advocate, as said."
+    )
+    opposite_advocate_phone_span: str | None = Field(
+        default=None, description="Their advocate's phone number, as said."
+    )
+    allegation_spans: list[str] = Field(
+        default_factory=list,
+        description="Each thing the client says the other side did, in the words said.",
     )
 
 
@@ -387,9 +400,14 @@ def apply_new_case(
             "case_number": text_field(view, out.case_number_span),
             "next_date": date_field(view, out.next_date_span, today),
             "advance_paise": amount_field(view, out.advance_span),
+            "opposite_party_phone": phone_field(view, out.opposite_party_phone_span),
+            "opposite_advocate": text_field(view, out.opposite_advocate_span),
+            "opposite_advocate_phone": phone_field(view, out.opposite_advocate_phone_span),
         },
         flags,
     )
+    if new.allegations.value is None:
+        new.allegations = allegations_field(view, out.allegation_spans)
     # Rules that heard nothing take the model's words; rules that heard paid or not paid are
     # only ever disagreed with, never overturned.
     paid = advance_field(view, out.advance_paid_span)
@@ -408,6 +426,21 @@ def apply_new_case(
         flags,
     )
     return new
+
+
+def allegations_field(view: AnalysisView, spans: Sequence[str]) -> Extracted[list[str]]:
+    """The model's allegation words, each kept only if it was said, then named by our own
+    table (`other_side.label_for`) or left in the words said."""
+    said = [f for f in (text_field(view, s) for s in spans) if f.value]
+    if not said:
+        return Extracted[list[str]]()
+    names = list(dict.fromkeys(other_side.label_for(f.value or "") or f.value or "" for f in said))
+    return Extracted[list[str]](
+        value=names,
+        status=FieldStatus.inferred,
+        evidence=", ".join(f.evidence or "" for f in said),
+        note=other_side.ALLEGATION_NOTE,
+    )
 
 
 def hearing_from(

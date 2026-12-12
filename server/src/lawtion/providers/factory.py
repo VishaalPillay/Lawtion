@@ -60,6 +60,8 @@ def _chat(
             extra=llm_extra(model),
             timeout=budget_s or LLM_TIMEOUT_S,
             max_retry_wait=budget_s * FAST_RETRY_SHARE if budget_s else LLM_RETRY_WAIT_S,
+            cooldown_s=settings.llm_cooldown_s,
+            cache_s=settings.llm_cache_s,
         )
         for k in _keys(settings, provider)
     ]
@@ -69,11 +71,16 @@ def _chat(
 
 
 def _llms(settings: Settings, *, budget_s: float | None = None) -> list[LlmProvider]:
-    """The main LLM, then LAWTION_LLM_FALLBACK, whichever are set up."""
+    """The main LLM, then LAWTION_LLM_MODEL_FAST on the same vendor (its own rate limits),
+    then LAWTION_LLM_FALLBACK, whichever are set up."""
     if settings.llm_provider == "none":
         return []
+    fast = settings.llm_model_fast
+    if not settings.llm_model or fast == settings.llm_model:
+        fast = None  # a backup to the main model only, never in its place
     wanted = [
         (settings.llm_provider, settings.llm_model),
+        (settings.llm_provider, fast),
         (settings.llm_fallback, settings.llm_fallback_model),
     ]
     found = [
@@ -97,6 +104,13 @@ def get_live_llm(settings: Settings) -> LlmProvider | None:
     the rules result stands (D51)."""
     found = _llms(settings, budget_s=settings.llm_timeout_s)
     return BudgetLlm(found, settings.llm_timeout_s) if found else None
+
+
+def get_agent_llm(settings: Settings) -> LlmProvider | None:
+    """The same LLMs for the question agent (D61): one step may use the agent's whole time,
+    since its prompts carry diary rows; the agent's own limit bounds all its steps."""
+    found = _llms(settings, budget_s=settings.agent_timeout_s)
+    return BudgetLlm(found, settings.agent_timeout_s) if found else None
 
 
 def llm_extra(model: str) -> dict[str, object]:

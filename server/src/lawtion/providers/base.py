@@ -32,6 +32,11 @@ class KeyNotSetError(ProviderError):
     client_message = KEY_NOT_SET
 
 
+class RateLimitedError(ProviderError):
+    """The vendor said "too many requests", or that key and model is still cooling down
+    after it did (`providers/limits.py`). The rules result stands; nothing waits."""
+
+
 class ConnectError(ProviderError):
     """A live speech engine's socket didn't open. Worth one more try: a dropped name lookup
     or a slow handshake often works the second time."""

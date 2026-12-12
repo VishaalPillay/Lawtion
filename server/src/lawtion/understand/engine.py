@@ -37,6 +37,7 @@ from lawtion.domain.schemas import (
 )
 from lawtion.extraction.pipeline import AI_UNAVAILABLE, combine_ai
 from lawtion.providers.base import LlmProvider, ProviderError
+from lawtion.understand import agent
 from lawtion.understand import llm as ai
 from lawtion.understand.answer import answer
 from lawtion.understand.context import ContextCache, cache
@@ -66,6 +67,12 @@ class Env:
     model: IntentClassifier | None = None
     thresholds: Thresholds = field(default_factory=Thresholds)
     contexts: ContextCache = cache
+    agent_timeout_s: float = 4.5  # the question agent, all its steps together (D61)
+    agent_llm: LlmProvider | None = None  # its own time per step; `llm` when unset
+
+    @property
+    def agent_ai(self) -> LlmProvider | None:
+        return (self.agent_llm or self.llm) if self.ai_consent else None
 
     @property
     def ai(self) -> LlmProvider | None:
@@ -138,7 +145,7 @@ class _Run:
     async def question_plan(self) -> QuestionPlan:
         with self.timed("extract"):
             plan = question.plan(self.view, self.today)
-        if plan.query_type in (QueryType.next_date, QueryType.case_status):
+        if plan.query_type in _ASKS_A_CASE:
             plan.case_match = await self.match_asked()
         return plan
 
@@ -184,21 +191,55 @@ class _Run:
         llm = self.env.ai
         if llm is None:
             return None
-        if not found.sure:
+        if not found.sure or _overruled(found):
+            # Unsure, or sure only by overruling a rule ("Read as new case: change if not"):
+            # the readings most likely to be confidently wrong get the one check.
             return lambda: self.guarded(first, llm, self.decide(found, first, llm))
         if first.hearing is not None:
             if not self.unsure_hearing:
                 return None
             return lambda: self.guarded(first, llm, self.refine_hearing(first, llm))
         paid, opened, asked = first.payment, first.new_case, first.question
+        if asked is not None and self.agent_may(asked, first.answer):
+            return lambda: self.guarded(first, llm, self.ask_agent(first, llm))
         incomplete = (
             (paid is not None and _weak(paid.amount_paise.status, paid.client_name.status))
+            or (paid is not None and paid.case_match.status is CaseMatchStatus.ambiguous)
             or (opened is not None and _weak(opened.client_name.status))
             or (asked is not None and asked.query_type is QueryType.unknown)
         )
         if not incomplete:
             return None
         return lambda: self.guarded(first, llm, self.fill_fields(first, llm))
+
+    def agent_may(self, plan: QuestionPlan, answered: Answer | None) -> bool:
+        """The diary agent can run (a diary to read) and should (`agent.needed`)."""
+        has_diary = self.env.session is not None and self.env.workspace_id is not None
+        return has_diary and agent.needed(self.view, plan, answered)
+
+    async def agent_answer(self, llm: LlmProvider) -> Answer | None:
+        llm = self.env.agent_ai or llm
+        assert self.env.session is not None
+        assert self.env.workspace_id is not None
+        with self.timed("agent"):
+            snapshot = await agent.load(self.env.session, self.env.workspace_id, self.today)
+            if snapshot is None:
+                return None
+            return await agent.run(
+                self.req.transcript,
+                snapshot,
+                llm,
+                timeout_s=self.env.agent_timeout_s,
+                strict_schema=ai.strict_schema,
+            )
+
+    async def ask_agent(self, first: UnderstandResult, llm: LlmProvider) -> UnderstandResult:
+        """A question the templates can't answer well: the agent looks it up. Its answer
+        replaces the template's only when every fact in it checks out."""
+        out = first.model_copy(update={"ai_pending": False})
+        if (got := await self.agent_answer(llm)) is not None:
+            out.answer = got
+        return out
 
     async def guarded(
         self,
@@ -246,7 +287,7 @@ class _Run:
         return out
 
     async def use_question(self, out: UnderstandResult, plan: QuestionPlan) -> None:
-        if plan.query_type in (QueryType.next_date, QueryType.case_status):
+        if plan.query_type in _ASKS_A_CASE:
             plan.case_match = await self.match_asked()
         out.question, out.answer = plan, await self.answer(plan)
 
@@ -284,6 +325,12 @@ class _Run:
             plan = await self.question_plan()
             asked = out.question or ai.SpanQuestion()
             await self.use_question(result, ai.apply_question(plan, asked, self.view, self.today))
+            if result.question and self.agent_may(result.question, result.answer):
+                try:
+                    if (got := await self.agent_answer(llm)) is not None:
+                        result.answer = got
+                except ProviderError as e:  # the decision stands; the template answers
+                    log.warning("diary_agent_failed", provider=llm.name, error=str(e))
             return result
         draft = await self.draft(intent)
         if isinstance(draft, HearingDraft) and out.hearing:
@@ -295,6 +342,15 @@ class _Run:
             draft = ai.apply_new_case(draft, out.new_case, self.view, self.today, result.flags)
         _put(result, draft)
         return result
+
+
+_ASKS_A_CASE = (QueryType.next_date, QueryType.case_status, QueryType.tasks_due)
+
+
+def _overruled(found: Route) -> bool:
+    """The router decided against what a rule said; its card says "Read as ...: change if
+    not." (`route.route`)."""
+    return any(f.startswith("Read as ") for f in found.flags)
 
 
 def _weak(*statuses: FieldStatus) -> bool:

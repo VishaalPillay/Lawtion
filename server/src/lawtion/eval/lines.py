@@ -66,6 +66,10 @@ class IntakeExpected(_Strict):
     total_fee: int | None = None
     advance: int | None = None
     advance_status: AdvanceStatus | None = None
+    opposite_party_phone: str | None = None  # E.164, the other side's own
+    opposite_advocate: Said | None = None
+    opposite_advocate_phone: str | None = None  # E.164
+    allegations: list[str] | None = None  # the usual names (`other_side.py`), any order
 
 
 class IntakeLine(Line):

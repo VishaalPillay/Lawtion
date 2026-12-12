@@ -144,7 +144,9 @@ def _day(view: AnalysisView, today: date) -> Extracted[date]:
     if m := _TODAY.search(view.latin):
         return Extracted(value=today, status=FieldStatus.ok, evidence=m.group())
     if m := _TOMORROW.search(view.latin):
-        day = court_day(today, 1)
+        # At the weekend court_day(today, 0) is already Monday: on a Sunday, "tomorrow" is
+        # Monday, not Tuesday.
+        day = court_day(today, 0 if today.weekday() >= 5 else 1)
         literal = (day - today).days == 1
         return Extracted(
             value=day,

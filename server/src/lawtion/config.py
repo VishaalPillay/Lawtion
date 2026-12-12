@@ -72,6 +72,18 @@ class Settings(BaseSettings):
     llm_fallback_model: str | None = None
     # The mic's LLM deadline, main and backup together (D51).
     llm_timeout_s: float = Field(default=2.0, gt=0, le=30)
+    # A second model on the main vendor, tried when the main model fails or is rate-limited.
+    # On Groq each model has its own limits, so a smaller one (e.g. openai/gpt-oss-20b) keeps
+    # the AI check going when the big one is busy. Unset: none.
+    llm_model_fast: str | None = None
+    # The question agent (D61): every step of it together, for a question the templates
+    # can't answer. The web waits up to 5 s for a spoken answer.
+    agent_timeout_s: float = Field(default=4.5, gt=0, le=30)
+    # After a 429, leave that key and model alone this long (or as long as the vendor asks,
+    # up to 10 minutes): the rules result shows at once instead of hitting the limit again.
+    llm_cooldown_s: float = Field(default=20.0, ge=0, le=600)
+    # The same prompt to the same model within this many seconds is answered from memory.
+    llm_cache_s: float = Field(default=600.0, ge=0, le=3600)
 
     # When the intent model counts as sure (ARCHITECTURE §8.1). Used once the model exists.
     router_sure_p: float = Field(default=0.85, ge=0, le=1)
@@ -136,6 +148,7 @@ class Settings(BaseSettings):
         "llm_fallback",
         "llm_fallback_model",
         "llm_model",
+        "llm_model_fast",
         "stt_model",
         "sarvam_stt_model",
         "groq_stt_model",

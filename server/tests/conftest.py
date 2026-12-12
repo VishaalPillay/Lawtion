@@ -24,6 +24,7 @@ from lawtion.config import Settings, get_settings
 from lawtion.db.models import Base
 from lawtion.db.session import get_session
 from lawtion.main import create_app
+from lawtion.providers import limits
 
 TEST_DB = "lawtion_test"
 
@@ -101,3 +102,10 @@ def client(settings: Settings, new_client: Callable[[Settings], TestClient]) -> 
 def _no_local_backup_key(monkeypatch: pytest.MonkeyPatch) -> None:
     """A developer's server/.env may hold a backup Groq key; tests set their own keys."""
     monkeypatch.setenv("LAWTION_GROQ_API_KEY_BACKUP", "")
+
+
+@pytest.fixture(autouse=True)
+def _fresh_llm_limits() -> None:
+    """Tests reuse made-up keys and models: one test's cool-down or cached answer must not
+    reach the next."""
+    limits.reset()
