@@ -5,6 +5,7 @@ import { Scribble } from "@/components/law/Scribble";
 import { TopBar } from "@/components/layout/TopBar";
 import { FrostedPill, PrimaryButton, SecondaryButton } from "@/components/ui/PillButton";
 import { Sheet } from "@/components/ui/Sheet";
+import { rupees } from "@/features/capture/intent";
 import type { HearingDraft } from "@/lib/api/client";
 import type { Engine } from "@/lib/audio/speech";
 import { cn } from "@/lib/utils";
@@ -33,7 +34,8 @@ import { CaseEditor, DateEditor, TaskEditor, TextEditor } from "./editors";
 import { FieldStatusBadge } from "./FieldStatusBadge";
 import { type FixReply, VoiceFix } from "./VoiceFix";
 
-export type ConfirmedHearing = ReturnType<typeof toConfirmed>;
+/** The entry as confirmed, and whether the lawyer appeared (their fee is charged only then). */
+export type ConfirmedHearing = ReturnType<typeof toConfirmed> & { appeared: boolean };
 
 type Editing =
   | { kind: "case" }
@@ -64,6 +66,8 @@ interface ConfirmCardProps {
    * `patch`). Applied once, marked like a spoken fix and undoable.
    */
   improved?: { draft: HearingDraft; changed: string[] } | null;
+  /** The case's per-appearance fee in paise, if it has one: saving charges it. */
+  appearanceFee?: (caseId: string) => number | null;
 }
 
 /** Highlighter swiped under a value the lawyer's spoken correction just changed. */
@@ -173,6 +177,7 @@ export function ConfirmCard({
   engine = "none",
   onCorrect,
   improved = null,
+  appearanceFee,
 }: ConfirmCardProps) {
   const [d, dispatch] = useReducer(reviewReducer, draft, toReview);
   const [applying, setApplying] = useState<string | null>(null);
@@ -274,11 +279,15 @@ export function ConfirmCard({
     { key: "unknown", label: "Owner unclear", tasks: d.tasks.filter((t) => !t.owner.value) },
   ].filter((g) => g.tasks.length > 0);
 
+  // Saving charges the case's appearance fee, unless the lawyer says they didn't appear.
+  const [appeared, setAppeared] = useState(true);
+  const fee = d.caseMatch.caseId ? (appearanceFee?.(d.caseMatch.caseId) ?? null) : null;
+
   // Never saves mid-correction: the lawyer confirms what the card shows once it settles.
   const confirmButton = (
     <PrimaryButton
       disabled={blockers.length > 0 || saving || applying !== null}
-      onClick={() => onConfirm(toConfirmed(d))}
+      onClick={() => onConfirm({ ...toConfirmed(d), appeared })}
     >
       {saving ? "Saving…" : "Confirm and save"}
     </PrimaryButton>
@@ -492,6 +501,41 @@ export function ConfirmCard({
           <AddRow label="Add a task" onClick={() => setEditing({ kind: "task", id: null })} />
         </ul>
       </section>
+
+      {fee !== null && (
+        <section className="mt-8">
+          <SectionTitle>Fee</SectionTitle>
+          <div className="flex min-h-16 items-center justify-between gap-4 border-y border-line py-3">
+            <span className="flex min-w-0 flex-col gap-0.5">
+              <span id="appeared-label" className="text-lg font-medium">
+                {appeared ? `${rupees(fee)} added to the bill` : "Nothing charged"}
+              </span>
+              <span className="text-[15px] leading-[1.45] font-medium text-ink-dim">
+                {appeared ? "You appeared" : "You didn't appear"}
+              </span>
+            </span>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={appeared}
+              aria-labelledby="appeared-label"
+              onClick={() => setAppeared((v) => !v)}
+              className={cn(
+                "relative h-8 w-14 shrink-0 rounded-full transition-colors",
+                appeared ? "bg-ember" : "bg-line",
+              )}
+            >
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "absolute top-1 size-6 rounded-full bg-ground transition-[left]",
+                  appeared ? "left-7" : "left-1",
+                )}
+              />
+            </button>
+          </div>
+        </section>
+      )}
 
       <details className="mt-8 rounded-[28px] bg-surface px-6 py-4">
         <summary className="flex min-h-11 cursor-pointer items-center text-[17px] font-medium">

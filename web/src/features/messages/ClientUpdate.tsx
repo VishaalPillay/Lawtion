@@ -15,7 +15,8 @@ export interface ClientOnFile {
 }
 
 interface ClientUpdateProps {
-  entry: ConfirmedHearing;
+  /** The message says only what happened in court: whether a fee was charged is not in it. */
+  entry: Omit<ConfirmedHearing, "appeared">;
   /** The saved hearing. With it, the server drafts the message (checked templates, Sarvam). */
   hearingId?: string | null;
   client: ClientOnFile | null;
