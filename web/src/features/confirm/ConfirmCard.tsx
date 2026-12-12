@@ -2,6 +2,7 @@ import { format, parseISO } from "date-fns";
 import { ChevronLeft, ChevronRight, CircleAlert, Plus, X } from "lucide-react";
 import { type ReactNode, useEffect, useReducer, useRef, useState } from "react";
 import { Scribble } from "@/components/law/Scribble";
+import { TopBar } from "@/components/layout/TopBar";
 import { FrostedPill, PrimaryButton, SecondaryButton } from "@/components/ui/PillButton";
 import { Sheet } from "@/components/ui/Sheet";
 import type { HearingDraft } from "@/lib/api/client";
@@ -301,7 +302,7 @@ export function ConfirmCard({
         onCorrect ? "pb-80" : "pb-52",
       )}
     >
-      <header className="flex items-center justify-between">
+      <TopBar>
         <FrostedPill onClick={onStartOver} className="border-line pl-3">
           <ChevronLeft aria-hidden="true" className="size-[18px]" />
           Edit words
@@ -313,16 +314,11 @@ export function ConfirmCard({
         >
           <X aria-hidden="true" className="size-5" />
         </FrostedPill>
-      </header>
+      </TopBar>
 
-      <h1 className="mt-6 text-[34px] leading-[1.1] font-display tracking-[-0.01em]">
+      <h1 className="mt-3 text-[34px] leading-[1.1] font-display tracking-[-0.01em]">
         Check the entry
       </h1>
-      <p className="mt-1 text-[15px] leading-[1.45] font-medium text-ink-dim">
-        {onCorrect
-          ? "Tap anything to fix it, or say the fix. Nothing is saved until you confirm."
-          : "Tap anything to fix it. Nothing is saved until you confirm."}
-      </p>
 
       {flags.length > 0 && (
         <ul className="mt-5 flex flex-col gap-2 rounded-[28px] bg-caution/10 p-5 text-[15px] leading-[1.45] font-medium">

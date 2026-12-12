@@ -1,10 +1,12 @@
 import { ChevronLeft, X } from "lucide-react";
 import type { ReactNode } from "react";
+import { TopBar } from "@/components/layout/TopBar";
 import { FrostedPill } from "@/components/ui/PillButton";
 
 /**
- * Top of every mic result screen: back to the words (to fix what was heard), close, then
- * the screen's title and one line on what it is. Same frame as the confirm card.
+ * Top of every mic result screen: back to the words (to fix what was heard) and close, in a
+ * bar that stays put while the card scrolls; then the screen's title, and a line under it
+ * only where one is needed. Same frame as the confirm card.
  */
 export function ResultHeader({
   title,
@@ -14,7 +16,7 @@ export function ResultHeader({
   aside,
 }: {
   title: ReactNode;
-  lead: ReactNode;
+  lead?: ReactNode;
   onEditWords: () => void;
   onClose: () => void;
   /** A stamp or mark beside the title. */
@@ -22,7 +24,7 @@ export function ResultHeader({
 }) {
   return (
     <>
-      <header className="flex items-center justify-between">
+      <TopBar>
         <FrostedPill onClick={onEditWords} className="border-line pl-3">
           <ChevronLeft aria-hidden="true" className="size-[18px]" />
           Edit words
@@ -34,12 +36,12 @@ export function ResultHeader({
         >
           <X aria-hidden="true" className="size-5" />
         </FrostedPill>
-      </header>
-      <div className="mt-6 flex items-start justify-between gap-3">
+      </TopBar>
+      <div className="mt-3 flex items-start justify-between gap-3">
         <h1 className="text-[34px] leading-[1.1] font-display tracking-[-0.01em]">{title}</h1>
         {aside}
       </div>
-      <p className="mt-1 text-[15px] leading-[1.45] font-medium text-ink-dim">{lead}</p>
+      {lead && <p className="mt-1 text-[15px] leading-[1.45] font-medium text-ink-dim">{lead}</p>}
     </>
   );
 }

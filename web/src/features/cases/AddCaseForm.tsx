@@ -308,9 +308,6 @@ export function AddCaseForm({ onAdded }: { onAdded: (caseId: string) => void }) 
         </FileBoard>
       </div>
 
-      <p className="text-[14px] leading-[1.45] font-medium text-ink-dim">
-        The number and both parties are enough to open the file. The rest can be added later.
-      </p>
       <PrimaryButton onClick={() => void submit()} disabled={!ready || add.isPending}>
         Add case
       </PrimaryButton>

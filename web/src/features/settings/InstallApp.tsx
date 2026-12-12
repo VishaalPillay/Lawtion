@@ -75,12 +75,7 @@ export function InstallCard() {
       aria-label="Install LAWTION"
       className="mt-4 flex items-center gap-3 rounded-[24px] border border-pill-line bg-raised py-3 pr-2 pl-5"
     >
-      <div className="min-w-0 flex-1">
-        <p className="text-[16px] font-semibold">Put LAWTION on your home screen</p>
-        <p className="text-[14px] leading-[1.4] font-medium text-ink-dim">
-          It opens like an app, one tap from recording.
-        </p>
-      </div>
+      <p className="min-w-0 flex-1 text-[16px] font-semibold">Put LAWTION on your home screen</p>
       <button
         type="button"
         onClick={() => (state === "prompt" ? void install() : setSteps(true))}

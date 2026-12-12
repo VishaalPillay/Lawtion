@@ -9,11 +9,9 @@ import type {
 import type { SpeechLang } from "@/lib/audio/speech";
 import type { CaptureState } from "./store";
 
-/** The mic's language switch, as the server's input languages (Tanglish is `ta_en`). */
+/** The mic's language, as the server's input language: the mic offers exactly those five. */
 export function inputLanguageOf(lang: SpeechLang): InputLanguage {
-  if (lang === "ta") return "ta";
-  if (lang === "mix") return "ta_en";
-  return "en";
+  return lang;
 }
 
 const NOT_UNDERSTOOD = "Couldn't work out what that was";

@@ -33,7 +33,12 @@ export function CapturePage() {
   const understandWords = useUnderstand();
   const capabilities = useCapabilities();
   const engine = pickEngine(capabilities.data?.stt.configured ?? false);
-  const { case: caseId, outbox: outboxId } = useSearch({ from: "/capture" });
+  const { case: caseId, outbox: outboxId, listen } = useSearch({ from: "/capture" });
+  /**
+   * Opened from the tab bar's mic: start listening at once, the tap that brought the lawyer
+   * here counts. Only the first time; after that the mic waits for a tap as usual.
+   */
+  const [listenNow, setListenNow] = useState(listen === true);
   /** The outbox item being checked, if this update was kept on the phone while offline. */
   const fromOutbox = useRef<string | null>(outboxId ?? null);
   const [kept, setKept] = useState(false);
@@ -84,7 +89,8 @@ export function CapturePage() {
       try {
         fromOutbox.current = await queueUpdate({
           text: transcript,
-          language: lang === "ta" ? "ta" : "en",
+          // The phone's store keeps the script languages; mixed speech is read as English.
+          language: lang === "ta" || lang === "hi" ? lang : "en",
           caseId: chosen?.id,
         });
       } catch {
@@ -202,7 +208,7 @@ export function CapturePage() {
     void getQueued(outboxId).then((item) => {
       if (!item?.text) return;
       setTyping(true);
-      void understand(item.text, item.language === "ta" ? "ta" : "en");
+      void understand(item.text, item.language);
     });
   }, [outboxId]);
 
@@ -267,7 +273,14 @@ export function CapturePage() {
       onSpeakAgain: speakAgain,
     };
     return state.step === "intake" ? (
-      <IntakePreview draft={state.draft} {...frame} />
+      <IntakePreview
+        draft={state.draft}
+        onFiled={(caseId) => {
+          // Off to the shelf first, then clear the card: clearing first would flash the mic.
+          void navigate({ to: "/cases", search: { filed: caseId } }).then(() => reset());
+        }}
+        {...frame}
+      />
     ) : (
       <PaymentPreview draft={state.draft} {...frame} />
     );
@@ -310,13 +323,18 @@ export function CapturePage() {
         chosen={chosen}
         understanding={busy ? state.transcript : null}
         problem={problem}
+        listenNow={listenNow}
         onClose={leave}
         onType={(soFar) => {
+          setListenNow(false);
           if (soFar) setText(soFar);
           setTyping(true);
           reset();
         }}
-        onHeard={(transcript, lang, heard) => void understand(transcript, lang, heard)}
+        onHeard={(transcript, lang, heard) => {
+          setListenNow(false);
+          void understand(transcript, lang, heard);
+        }}
       />
     );
   }

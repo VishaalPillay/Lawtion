@@ -31,7 +31,7 @@ vi.mock("@/lib/audio/speech", async (original) => ({
 let heard: Understanding | undefined;
 vi.mock("@/features/capture/VoiceCapture", () => ({
   VoiceCapture: (props: { onHeard: (t: string, lang: SpeechLang, u?: Understanding) => void }) => (
-    <button type="button" onClick={() => props.onHeard(SAMPLE_DRAFT.transcript, "mix", heard)}>
+    <button type="button" onClick={() => props.onHeard(SAMPLE_DRAFT.transcript, "ta_en", heard)}>
       Speak
     </button>
   ),

@@ -535,7 +535,7 @@ export function greeting(now: Date) {
 }
 
 /**
- * Tick a task off (or back on, for Overrule). The tick shows at once on every screen, then
+ * Tick a task off (or back on, to undo). The tick shows at once on every screen, then
  * PATCH /api/tasks/{id} saves it; if the save fails the tick is undone and the diary reloads.
  */
 export function useToggleTask() {

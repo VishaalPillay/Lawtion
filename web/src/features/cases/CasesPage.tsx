@@ -1,14 +1,15 @@
-import { useNavigate } from "@tanstack/react-router";
-import { Plus, Search, X } from "lucide-react";
+import { useNavigate, useSearch } from "@tanstack/react-router";
+import { Check, Plus, Search, X } from "lucide-react";
 import { useId, useRef, useState } from "react";
 import { EmptyState } from "@/components/layout/Page";
 import { WordmarkFooter } from "@/components/layout/WordmarkFooter";
 import { Sheet } from "@/components/ui/Sheet";
+import { useFiledLanding } from "@/features/capture/fileIt";
 import { byNextDate, daysUntil, searchCases, useDiary } from "@/features/diary/diary";
 import { gsap, riseLetters, ScrollTrigger, useMotion } from "@/lib/gsap";
 import { cn } from "@/lib/utils";
 import { AddCaseForm } from "./AddCaseForm";
-import { isDue } from "./CaseCard";
+import { CaseCard, isDue } from "./CaseCard";
 import { CaseDeck } from "./CaseDeck";
 import { CaseFile } from "./CaseFile";
 
@@ -35,6 +36,10 @@ export function CasesPage() {
   const searchId = useId();
   const root = useRef<HTMLElement>(null);
   const loaded = Boolean(data);
+  const { filed } = useSearch({ from: "/cases" });
+  const justFiled = filed ? data?.cases.find((c) => c.id === filed) : undefined;
+  const landing = useRef<HTMLElement>(null);
+  useFiledLanding(root, landing);
 
   useMotion(root, () => {
     const h1 = root.current?.querySelector("h1");
@@ -95,6 +100,23 @@ export function CasesPage() {
         </button>
       </header>
 
+      {justFiled && (
+        <section ref={landing} aria-label="Filed just now" className="mt-6">
+          <p className="flex items-center gap-1.5 text-[15px] font-medium text-ember">
+            <Check aria-hidden="true" className="size-4" strokeWidth={2.4} />
+            Filed just now
+          </p>
+          <div className="relative pt-7">
+            <span
+              data-glow
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-x-2 top-5 -bottom-2 rounded-[14px] border-2 border-ember opacity-0"
+            />
+            <CaseCard c={justFiled} now={now} ember />
+          </div>
+        </section>
+      )}
+
       <div data-lift className="relative mt-5">
         <label htmlFor={searchId} className="sr-only">
           Search cases
@@ -126,10 +148,6 @@ export function CasesPage() {
 
       {!searching && all.length > 0 && (
         <>
-          <p data-lift className="mt-5 text-[15px] font-medium text-ink-dim">
-            {files(all.length)}
-            {data?.demo ? " · fictional demo" : ""}
-          </p>
           <CaseDeck cases={all} now={now} />
 
           <div className="mt-8 flex items-center justify-between gap-3">

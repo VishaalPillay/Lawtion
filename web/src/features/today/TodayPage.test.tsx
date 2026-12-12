@@ -4,8 +4,8 @@ import {
   createRouter,
   RouterProvider,
 } from "@tanstack/react-router";
-import { render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 import { DEMO_IDS, type Diary, demoDiary } from "@/features/diary/diary";
 import type { OutboxItem } from "@/lib/offline/db";
 import { TodayView } from "./TodayPage";
@@ -20,9 +20,10 @@ const KEPT: OutboxItem = {
   status: "pending",
 };
 
-// Sunday, 29 November 2026, evening.
-// Monday, 30 November 2026, evening: a court day.
+// Monday, 30 November 2026, evening: a court day. The demo lists Ramesh vs Suresh today,
+// two hearings on Tuesday, one on Wednesday and one on Thursday.
 const NOW = new Date(2026, 10, 30, 19, 30);
+// Sunday, 29 November 2026, evening: the demo's first hearing is Monday.
 const SUNDAY = new Date(2026, 10, 29, 19, 30);
 
 async function renderToday(
@@ -30,8 +31,9 @@ async function renderToday(
   now = NOW,
   extra: { waiting?: OutboxItem[]; online?: boolean } = {},
 ) {
+  const onToggleTask = vi.fn();
   const rootRoute = createRootRoute({
-    component: () => <TodayView diary={diary} now={now} {...extra} />,
+    component: () => <TodayView diary={diary} now={now} onToggleTask={onToggleTask} {...extra} />,
   });
   const router = createRouter({
     routeTree: rootRoute,
@@ -39,21 +41,23 @@ async function renderToday(
   });
   render(<RouterProvider router={router} />);
   await screen.findByRole("heading", { level: 1 });
+  return { onToggleTask };
 }
 
-/** A paragraph by its whole text, even when part of it sits in a nested span. */
-const paragraph = (text: RegExp) =>
-  screen.getByText((_, el) => el?.tagName === "P" && text.test(el.textContent ?? ""));
+const withoutToday = (diary: Diary): Diary => ({
+  ...diary,
+  cases: diary.cases.filter((c) => c.id !== DEMO_IDS.ramesh412),
+});
 
-describe("Today", () => {
-  it("calls court in session, says where, and says it is a demo", async () => {
+describe("Today, the top: when the next hearing is", () => {
+  it("says the hearing is today and sets it like the hall's board", async () => {
     await renderToday();
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("court's in session.");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("your hearing is today.");
     expect(
-      paragraph(/^Hall 4, item 12, Ramesh vs Suresh\. Tap the mic when you walk out\.$/),
-    ).toBeInTheDocument();
-    expect(screen.getByText("Monday, 30 November 2026")).toBeInTheDocument();
-    expect(screen.getByText("Demo diary. The cases are fictional.")).toBeInTheDocument();
+      screen.getByRole("link", {
+        name: "Ramesh vs Suresh, O.S. No. 412 of 2025, Monday, 30 November 2026, Hall 4, item 12",
+      }),
+    ).toHaveAttribute("href", `/cases/${DEMO_IDS.ramesh412}`);
   });
 
   it("makes the glass mic the record button", async () => {
@@ -63,73 +67,145 @@ describe("Today", () => {
     ).toBeInTheDocument();
   });
 
-  it("sets today's hearing apart with the item number, the court and the full date", async () => {
-    await renderToday();
-    const card = screen.getByRole("article", { name: "Ramesh vs Suresh, today" });
-    expect(within(card).getByText("12")).toBeInTheDocument();
-    expect(card).toHaveTextContent("O.S. No. 412 of 2025 · for evidence");
-    expect(card).toHaveTextContent("Monday, 30 November 2026");
-  });
-
-  it("weighs whose court the ball is in, from the open tasks", async () => {
-    await renderToday();
+  it("says when the next one is when nothing is listed today", async () => {
+    await renderToday(withoutToday(demoDiary(NOW)));
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("next hearing tomorrow.");
+    // On the board, and again under the week strip, which opens on that day.
     expect(
-      screen.getByRole("link", { name: /^The ball's in your court\. 3 open tasks are yours/ }),
-    ).toHaveAttribute("href", "/tasks");
+      screen.getAllByRole("link", {
+        name: /^Anita Sharma vs Bright Builders, .*Tuesday, 1 December 2026/,
+      }),
+    ).toHaveLength(2);
+    expect(screen.queryByRole("link", { name: /Record the update for/ })).not.toBeInTheDocument();
   });
 
-  it("lists the rest of the week, each hearing with its full date", async () => {
-    await renderToday();
-    const coming = screen.getByRole("region", { name: "coming up" });
-    const links = within(coming).getAllByRole("link");
-    expect(links).toHaveLength(4);
-    expect(links[0]).toHaveAccessibleName(/Tuesday, 1 December 2026/);
-    expect(within(coming).getByText("Tuesday, 1 December 2026 · tomorrow")).toBeInTheDocument();
-  });
-
-  it("offers recording only for today's hearings, with the case already chosen", async () => {
-    await renderToday();
-    const record = screen.getAllByRole("link", { name: /Record the update for/ });
-    expect(record).toHaveLength(1);
-    expect(record[0]).toHaveAccessibleName("Record the update for Ramesh vs Suresh");
-    expect(record[0]?.getAttribute("href")).toBe(`/capture?case=${DEMO_IDS.ramesh412}`);
-  });
-
-  it("offers the next court day's briefing", async () => {
-    await renderToday();
-    expect(screen.getByRole("link", { name: "Hear tomorrow's board" })).toHaveAttribute(
-      "href",
-      "/briefing",
-    );
-  });
-
-  it("opens a case from today's hearing", async () => {
-    await renderToday();
-    expect(
-      screen.getByRole("link", { name: /^Ramesh vs Suresh, O.S. No. 412 of 2025/ }),
-    ).toHaveAttribute("href", `/cases/${DEMO_IDS.ramesh412}`);
-  });
-
-  it("says court is out when nothing is listed today", async () => {
+  it("counts the days to a later hearing", async () => {
     const diary = demoDiary(NOW);
     await renderToday({
       ...diary,
-      cases: diary.cases.filter((c) => c.id !== DEMO_IDS.ramesh412),
+      cases: diary.cases.map((c) => ({ ...c, nextDate: c.nextDate ? "2026-12-03" : null })),
     });
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("court's out.");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("next hearing in 3 days.");
+  });
+
+  it("says plainly when no hearing is listed", async () => {
+    const diary = demoDiary(NOW);
+    await renderToday({ ...diary, cases: diary.cases.map((c) => ({ ...c, nextDate: null })) });
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("no hearings listed.");
+    expect(screen.getByRole("link", { name: /Your diary is clear/ })).toHaveAttribute(
+      "href",
+      "/cases",
+    );
+  });
+
+  it("on a Sunday, points to Monday's hearing", async () => {
+    await renderToday(demoDiary(SUNDAY), SUNDAY);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("next hearing tomorrow.");
+    // On the board, and again under the week strip, which opens on that day.
     expect(
-      paragraph(/^Nothing listed today\. Next up Tuesday, 1 December 2026/),
+      screen.getAllByRole("link", { name: /^Ramesh vs Suresh, .*Monday, 30 November 2026/ }),
+    ).toHaveLength(2);
+  });
+});
+
+describe("Today, the week strip", () => {
+  it("opens on today, with today's hearing ready to record", async () => {
+    await renderToday();
+    const days = screen.getByRole("group", { name: "Days of the week" });
+    expect(within(days).getAllByRole("button")).toHaveLength(7);
+    expect(
+      within(days).getByRole("button", { name: "Monday, 30 November 2026, today, 1 hearing" }),
+    ).toHaveAttribute("aria-pressed", "true");
+    expect(
+      within(days).getByRole("button", { name: "Tuesday, 1 December 2026, 2 hearings" }),
+    ).toHaveAttribute("aria-pressed", "false");
+
+    const card = screen.getByRole("article", { name: "Ramesh vs Suresh, today" });
+    expect(card).toHaveTextContent("O.S. No. 412 of 2025 · for evidence");
+    expect(card).toHaveTextContent("Monday, 30 November 2026");
+    expect(
+      within(card).getByRole("link", { name: "Record the update for Ramesh vs Suresh" }),
+    ).toHaveAttribute("href", `/capture?case=${DEMO_IDS.ramesh412}`);
+  });
+
+  it("shows a day's hearings when it is tapped, each with its full date", async () => {
+    await renderToday();
+    fireEvent.click(screen.getByRole("button", { name: "Tuesday, 1 December 2026, 2 hearings" }));
+    expect(
+      screen.getByText("Tuesday, 1 December 2026 · tomorrow · 2 hearings"),
     ).toBeInTheDocument();
+    const list = screen.getByRole("list", { name: "Hearings on Tuesday, 1 December 2026" });
+    const links = within(list).getAllByRole("link");
+    expect(links).toHaveLength(2);
+    expect(links[0]).toHaveAccessibleName(
+      /^Anita Sharma vs Bright Builders, .*Tuesday, 1 December 2026/,
+    );
+    // Recording is only offered from today's hearings.
     expect(screen.queryByRole("link", { name: /Record the update for/ })).not.toBeInTheDocument();
   });
 
-  it("keeps court out on a Sunday: the demo's first hearing is Monday", async () => {
-    await renderToday(demoDiary(SUNDAY), SUNDAY);
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("court's out.");
+  it("never goes back before this week, and says when a week is empty", async () => {
+    await renderToday();
+    expect(screen.getByRole("button", { name: "Previous week" })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "Next week" }));
+    expect(screen.getByText("Monday, 7 December 2026")).toBeInTheDocument();
+    expect(screen.getByText("Nothing listed.")).toBeInTheDocument();
+  });
+
+  it("from an empty week, jumps to the next hearing", async () => {
+    const diary = demoDiary(NOW);
+    await renderToday({
+      ...diary,
+      cases: diary.cases.map((c) => ({ ...c, nextDate: c.nextDate ? "2026-12-21" : null })),
+    });
+    // It opens on that hearing's week; one back is empty and offers the way forward.
+    fireEvent.click(screen.getByRole("button", { name: "Previous week" }));
+    fireEvent.click(screen.getByRole("button", { name: "Next hearing: Monday, 21 December 2026" }));
     expect(
-      paragraph(/^Nothing listed today\. Next up Monday, 30 November 2026/),
-    ).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: /Record the update for/ })).not.toBeInTheDocument();
+      screen.getByRole("button", { name: /^Monday, 21 December 2026, 5 hearings$/ }),
+    ).toHaveAttribute("aria-pressed", "true");
+  });
+});
+
+describe("Today, things to do", () => {
+  it("lists the open tasks by who has to act, under each case's hearing", async () => {
+    await renderToday();
+    expect(screen.getByText("4 open")).toBeInTheDocument();
+    const you = screen.getByRole("list", { name: "You" });
+    expect(within(you).getAllByRole("checkbox")).toHaveLength(2);
+    expect(you).toHaveTextContent("Prepare the cross-examination");
+    expect(you).toHaveTextContent("Anita Sharma vs Bright Builders · hearing tomorrow");
+    expect(you).toHaveTextContent("Ramesh vs Suresh · hearing today");
+    expect(screen.getByRole("list", { name: "Your client" })).toHaveTextContent(
+      "Bring the rent receipts",
+    );
+    expect(screen.getByRole("list", { name: "The other side" })).toHaveTextContent(
+      "File the counter affidavit",
+    );
+    // Done ones stay on the Tasks page.
+    expect(screen.queryByText("Bring the society's allotment letter")).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /All tasks/ })).toHaveAttribute("href", "/tasks");
+  });
+
+  it("ticks a task off with one tap", async () => {
+    const { onToggleTask } = await renderToday();
+    fireEvent.click(screen.getByRole("checkbox", { name: "Bring the rent receipts" }));
+    expect(onToggleTask).toHaveBeenCalledWith("demo-task-1");
+  });
+
+  it("says so when everything is done", async () => {
+    const diary = demoDiary(NOW);
+    await renderToday({ ...diary, tasks: diary.tasks.map((t) => ({ ...t, done: true })) });
+    expect(screen.getByText("Nothing to do. Every task is ticked off.")).toBeInTheDocument();
+  });
+});
+
+describe("Today, the rest", () => {
+  it("offers the next court day's hearings read aloud", async () => {
+    await renderToday();
+    expect(
+      screen.getByRole("link", { name: "Hear tomorrow's hearings read aloud" }),
+    ).toHaveAttribute("href", "/briefing");
   });
 
   it("lists updates kept on the phone, and opens the first to check when online", async () => {

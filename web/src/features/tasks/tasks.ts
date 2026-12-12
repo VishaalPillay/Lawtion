@@ -18,7 +18,7 @@ export interface CaseTasks {
 /**
  * Tasks for one court (open) or all done ones, grouped under their case, soonest hearing
  * first. `keep` holds tasks ticked or unticked on this visit: they stay where they were, so a
- * mis-tap is easy to see and overrule.
+ * mis-tap is easy to see and undo.
  */
 export function tasksByCase(
   diary: Diary,
