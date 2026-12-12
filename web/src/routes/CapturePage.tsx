@@ -11,8 +11,9 @@ import { VoiceCapture } from "@/features/capture/VoiceCapture";
 import { WhichOne } from "@/features/capture/WhichOne";
 import { ConfirmCard, type ConfirmedHearing } from "@/features/confirm/ConfirmCard";
 import { withChosenCase } from "@/features/confirm/draft";
-import { useDiary } from "@/features/diary/diary";
+import { appearanceFee, type HearingFee, useDiary } from "@/features/diary/diary";
 import { ClientUpdate } from "@/features/messages/ClientUpdate";
+import { FeeAsk } from "@/features/money/FeeAsk";
 import type { HearingDraft, UnderstandResult } from "@/lib/api/client";
 import { useCapabilities, useCorrectDraft, useSaveHearing, useUnderstand } from "@/lib/api/queries";
 import { type Checked, pickEngine, type SpeechLang, type Understanding } from "@/lib/audio/speech";
@@ -46,7 +47,12 @@ export function CapturePage() {
   const chosen = diaryCases.find((c) => c.id === caseId);
   const [text, setText] = useState("");
   const [typing, setTyping] = useState(false);
-  const [confirmed, setConfirmed] = useState<{ entry: ConfirmedHearing; id: string } | null>(null);
+  /** The saved hearing; `fee` while "did they pay?" is still to be asked. */
+  const [confirmed, setConfirmed] = useState<{
+    entry: ConfirmedHearing;
+    id: string;
+    fee: HearingFee | null;
+  } | null>(null);
   const save = useSaveHearing();
   const correction = useCorrectDraft();
   const fieldId = useId();
@@ -69,9 +75,13 @@ export function CapturePage() {
         tasks: entry.tasks.flatMap((t) =>
           t.owner ? [{ owner: t.owner, description: t.description }] : [],
         ),
-        appeared: true,
       });
-      setConfirmed({ entry, id: saved.id });
+      const fee = saved.fee && !saved.fee.paid ? saved.fee : null;
+      setConfirmed({
+        entry,
+        id: saved.id,
+        fee: fee && { amountPaise: fee.amount_paise, paid: false, receiptNo: null },
+      });
       // In the diary now: it no longer waits on the phone.
       if (fromOutbox.current) void removeQueued(fromOutbox.current);
       fromOutbox.current = null;
@@ -217,6 +227,21 @@ export function CapturePage() {
 
   if (confirmed) {
     const c = diaryCases.find((x) => x.id === confirmed.entry.case_id);
+    if (confirmed.fee) {
+      return (
+        <FeeAsk
+          hearingId={confirmed.id}
+          hearingDate={confirmed.entry.hearing_date}
+          amountPaise={confirmed.fee.amountPaise}
+          client={
+            c?.clientName
+              ? { name: c.clientName, phone: c.clientPhone, language: c.clientLanguage }
+              : null
+          }
+          onDone={() => setConfirmed({ ...confirmed, fee: null })}
+        />
+      );
+    }
     return (
       <ClientUpdate
         entry={confirmed.entry}
@@ -296,6 +321,7 @@ export function CapturePage() {
         improved={state.improved}
         onCorrect={(draft, utterance) => correction.mutateAsync({ draft, utterance })}
         onConfirm={(entry) => void confirmAndSave(entry)}
+        appearanceFee={(id) => appearanceFee(diaryCases.find((c) => c.id === id))}
         saving={save.isPending}
         saveError={save.error ? save.error.message : null}
         onStartOver={() => {

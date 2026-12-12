@@ -32,6 +32,11 @@ class KeyNotSetError(ProviderError):
     client_message = KEY_NOT_SET
 
 
+class ConnectError(ProviderError):
+    """A live speech engine's socket didn't open. Worth one more try: a dropped name lookup
+    or a slow handshake often works the second time."""
+
+
 # --- Streaming speech to text ------------------------------------------------------------
 
 

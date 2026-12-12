@@ -25,7 +25,8 @@ async with provider.open(language, keyterms=names) as session:
 | Language | All five `InputLanguage` values need a session |
 
 The relay (`speech/relay.py`) tries engines in order and replays the audio to the next one
-when one fails, so an adapter doesn't retry by itself.
+when one fails, so an adapter doesn't retry by itself. A socket that doesn't open is a
+`ConnectError`, which the relay tries once more if it failed quickly.
 
 ## The contract test
 

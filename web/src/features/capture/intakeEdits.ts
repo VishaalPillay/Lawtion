@@ -1,5 +1,5 @@
 import type { NewCase } from "@/features/diary/diary";
-import type { FieldStatus, NewCaseDraft } from "@/lib/api/client";
+import type { FieldStatus, NewCaseDraft, Schemas } from "@/lib/api/client";
 
 /** One extracted value. Mirrors the server's `Extracted[T]`. */
 export interface Value<T> {
@@ -105,10 +105,31 @@ export function fileBlocker(draft: IntakeDraft): { text: string; target: EditTar
 }
 
 /**
+ * The fee as the case file keeps it, or null when there is no complete one to keep. An amount
+ * "each hearing" is a per-appearance fee even if the kind wasn't said; a total with no kind
+ * is not filed (fixed or per stage is the lawyer's to say).
+ */
+export function feeToFile(draft: IntakeDraft): Schemas["FeeAgreementIn"] | null {
+  const fee = draft.fee;
+  const each = fee?.appearance_fee_paise?.value ?? null;
+  const total = fee?.total_paise?.value ?? null;
+  const kind = fee?.kind?.value ?? (each != null ? "per_appearance" : null);
+  if (kind === "per_appearance") {
+    return each != null && each > 0
+      ? { kind, appearance_fee_paise: each, total_paise: null }
+      : null;
+  }
+  if (kind && total != null && total > 0) {
+    return { kind, appearance_fee_paise: null, total_paise: total };
+  }
+  return null;
+}
+
+/**
  * The case as POST /api/cases takes it (useAddCase). Only what the lawyer said or set goes
  * in; the client is our party when no other name was heard, and the messages language
- * starts at Tamil, as on the File a case form, until one is said. Fees, the side we act for
- * and the other side's advocate have no place in that call yet.
+ * starts at Tamil, as on the File a case form, until one is said. An advance is a payment
+ * only when it was said (or set) to be paid.
  */
 export function toNewCase(draft: IntakeDraft): NewCase {
   const ours = ourSlot(draft.our_side?.value);
@@ -124,5 +145,25 @@ export function toNewCase(draft: IntakeDraft): NewCase {
     clientPhone: text(draft.client_phone),
     clientLanguage: draft.client_language?.value ?? "ta",
     nextDate: draft.next_date?.value ?? null,
+    ourSide: draft.our_side?.value ?? null,
+    caseType: draft.case_type?.value ?? null,
+    oppositeAdvocate: text(draft.opposite_advocate),
+    oppositeAdvocatePhone: text(draft.opposite_advocate_phone),
+    fee: feeToFile(draft),
+    advancePaise: draft.advance_paise?.value ?? null,
+    advancePaid: draft.advance_status?.value === "paid",
+    contacts: (draft.contacts ?? []).flatMap((c) => {
+      const name = text(c.name);
+      return name
+        ? [
+            {
+              name,
+              role: c.role?.value ?? "other",
+              relation: text(c.relation) || null,
+              phone: text(c.phone) || null,
+            },
+          ]
+        : [];
+    }),
   };
 }

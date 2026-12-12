@@ -349,3 +349,56 @@ CREATE TRIGGER ledger_entry_no_update BEFORE UPDATE ON ledger_entry
 )
 for _statement in LEDGER_NO_UPDATE:
     event.listen(LedgerEntry.__table__, "after_create", DDL(_statement))
+
+
+class PushSubscription(TimestampMixin, Base):
+    """One phone's web-push subscription (ARCHITECTURE §12). Added only by the lawyer's own
+    tap in Settings; removed when they turn notifications off or the push service says the
+    subscription is gone (HTTP 404/410). Demo workspaces get pushes only through this."""
+
+    __tablename__ = "push_subscription"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    workspace_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("workspace.id", ondelete="CASCADE"), index=True
+    )
+    endpoint: Mapped[str] = mapped_column(Text, unique=True)
+    p256dh: Mapped[str] = mapped_column(String(200))
+    auth: Mapped[str] = mapped_column(String(100))
+    device_label: Mapped[str | None] = mapped_column(String(80))
+    last_ok_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    fail_count: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+
+
+class NotificationStatus(StrEnum):
+    pending = "pending"
+    sent = "sent"
+    failed = "failed"
+    skipped = "skipped"
+
+
+class Notification(Base):
+    """A push the scheduler owes the lawyer (ARCHITECTURE §12.2). `dedup_key` makes planning
+    idempotent: each tick may try to plan it again, only the first insert counts. The payload
+    carries no names (lock screens are public): only where to open the app."""
+
+    __tablename__ = "notification"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    workspace_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("workspace.id", ondelete="CASCADE"))
+    kind: Mapped[str] = mapped_column(String(32))
+    dedup_key: Mapped[str] = mapped_column(String(200))
+    due_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    status: Mapped[NotificationStatus] = mapped_column(
+        _enum(NotificationStatus, "notification_status"), default=NotificationStatus.pending
+    )
+    attempts: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    last_error: Mapped[str | None] = mapped_column(String(64))  # a status code, never text
+    payload: Mapped[dict[str, str]] = mapped_column(JSONB, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+    __table_args__ = (
+        UniqueConstraint("workspace_id", "dedup_key", name="uq_notification_dedup"),
+        Index("ix_notification_due", "due_at", postgresql_where=text("status = 'pending'")),
+    )

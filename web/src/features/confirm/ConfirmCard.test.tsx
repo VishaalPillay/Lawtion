@@ -41,6 +41,43 @@ describe("ConfirmCard", () => {
     );
   });
 
+  it("charges the case's appearance fee unless the lawyer says they didn't appear", () => {
+    const onConfirm = vi.fn();
+    render(
+      <ConfirmCard
+        draft={SAMPLE_DRAFT}
+        onConfirm={onConfirm}
+        onStartOver={noop}
+        onDiscard={noop}
+        appearanceFee={() => 150_000}
+      />,
+    );
+    fireEvent.click(screen.getByRole("radio", { name: "Heard" }));
+    const appeared = screen.getByRole("switch", { name: "₹1,500 added to the bill" });
+    expect(appeared).toBeChecked();
+    fireEvent.click(appeared);
+    expect(screen.getByRole("switch", { name: "Nothing charged" })).not.toBeChecked();
+    fireEvent.click(screen.getByRole("button", { name: "Confirm and save" }));
+    expect(onConfirm).toHaveBeenCalledWith(expect.objectContaining({ appeared: false }));
+  });
+
+  it("shows no fee line for a case without a per-appearance fee, and saves as appeared", () => {
+    const onConfirm = vi.fn();
+    render(
+      <ConfirmCard
+        draft={SAMPLE_DRAFT}
+        onConfirm={onConfirm}
+        onStartOver={noop}
+        onDiscard={noop}
+        appearanceFee={() => null}
+      />,
+    );
+    expect(screen.queryByRole("switch")).toBeNull();
+    fireEvent.click(screen.getByRole("radio", { name: "Heard" }));
+    fireEvent.click(screen.getByRole("button", { name: "Confirm and save" }));
+    expect(onConfirm).toHaveBeenCalledWith(expect.objectContaining({ appeared: true }));
+  });
+
   it("blocks saving and says why when nothing was understood", () => {
     const onConfirm = vi.fn();
     render(

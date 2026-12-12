@@ -41,6 +41,7 @@ import structlog
 
 from lawtion.domain.schemas import InputLanguage
 from lawtion.providers.base import (
+    ConnectError,
     KeyNotSetError,
     ProviderError,
     SttEvent,
@@ -223,7 +224,7 @@ class ElevenLabsStreamingStt:
             status = getattr(getattr(e, "response", None), "status_code", None)
             if status in (401, 403):
                 raise KeyNotSetError("elevenlabs rejected the key") from e
-            raise ProviderError(f"elevenlabs realtime failed to connect: {type(e).__name__}") from e
+            raise ConnectError(f"elevenlabs realtime failed to connect: {type(e).__name__}") from e
         try:
             yield _ElevenLabsSession(socket)
         finally:

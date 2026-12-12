@@ -5,10 +5,12 @@ import { loadEnv } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 import { defineConfig } from "vitest/config";
 
-// LAWTION_API_URL from the shell, else the repo's .env, so `npm run dev` needs no arguments.
+// Where /api and /ws go, from the shell or the repo's .env, so `npm run dev` needs no arguments:
+// LAWTION_API_URL if set (e.g. http://localhost:8000 for uvicorn --reload), else the app that
+// `docker compose up` serves on LAWTION_PORT (3000 by default).
 const repoRoot = fileURLToPath(new URL("..", import.meta.url));
-const API_TARGET =
-  loadEnv("development", repoRoot, "LAWTION_API_URL").LAWTION_API_URL || "http://localhost:8000";
+const env = loadEnv("development", repoRoot, "LAWTION_");
+const API_TARGET = env.LAWTION_API_URL || `http://localhost:${env.LAWTION_PORT || "3000"}`;
 
 export default defineConfig({
   plugins: [

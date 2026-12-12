@@ -18,6 +18,35 @@ import { isNetworkFailure } from "@/lib/offline/network";
 type TaskOwner = Schemas["TaskOwner"];
 type Outcome = Schemas["Outcome"];
 
+/** The fee a saved hearing charged, and whether a payment for it is on record. */
+export interface HearingFee {
+  amountPaise: number;
+  paid: boolean;
+  receiptNo: number | null;
+}
+
+/** The fee agreed for a case. Money is integer paise, shown as rupees only on screen. */
+export interface CaseFee {
+  kind: Schemas["FeeKind"];
+  /** Charged each time the lawyer appears, when the kind is per appearance. */
+  eachPaise: number | null;
+  /** The whole fee, when it is fixed or per stage. */
+  totalPaise: number | null;
+  advancePaise: number | null;
+}
+
+/** One line of a case's money: a fee charged (positive) or a payment (negative). */
+export interface MoneyLine {
+  id: string;
+  kind: Schemas["LedgerKind"];
+  amountPaise: number;
+  date: string;
+  method: Schemas["PaymentMethod"] | null;
+  receiptNo: number | null;
+  hearingId: string | null;
+  note: string | null;
+}
+
 /** One past hearing in a case's diary. */
 export interface HearingEntry {
   id: string;
@@ -31,6 +60,10 @@ export interface HearingEntry {
   directions: string[];
   /** Whether the client update was shared. */
   shared: boolean;
+  /** False on a day the lawyer did not appear: nothing was charged. */
+  appeared: boolean;
+  /** The appearance fee this hearing charged, if any. */
+  fee: HearingFee | null;
 }
 
 export interface DiaryCase {
@@ -51,6 +84,16 @@ export interface DiaryCase {
   purpose: string;
   /** Past hearings, newest first. */
   history: HearingEntry[];
+  ourSide: Schemas["OurSide"] | null;
+  caseType: Schemas["CaseType"] | null;
+  oppositeAdvocate: string;
+  fee: CaseFee | null;
+  /** Fees charged so far, payments so far, and what the client owes (negative: in credit). */
+  billedPaise: number;
+  paidPaise: number;
+  balancePaise: number;
+  /** The case's money, newest first. */
+  money: MoneyLine[];
 }
 
 /** A case with a hearing on the calendar. */
@@ -94,7 +137,7 @@ export const DEMO_IDS = {
  */
 export function demoDiary(today: Date): Diary {
   const on = (days: number) => format(courtDay(today, days), "yyyy-MM-dd");
-  return {
+  const diary: { demo: boolean; cases: BareCase[]; tasks: DiaryTask[] } = {
     demo: true,
     cases: [
       {
@@ -270,7 +313,33 @@ export function demoDiary(today: Date): Diary {
       },
     ],
   };
+  // The demo has no money on record: no fee agreed, nothing billed or paid.
+  return {
+    ...diary,
+    cases: diary.cases.map((c) => ({
+      ...c,
+      history: c.history.map((h) => ({ ...h, appeared: true, fee: null })),
+      ...NO_MONEY,
+    })),
+  };
 }
+
+/** The demo's cases as written above: their money and fees are added by `demoDiary`. */
+type BareCase = Omit<DiaryCase, keyof typeof NO_MONEY | "history"> & {
+  history: Omit<HearingEntry, "appeared" | "fee">[];
+};
+
+/** A case's details before any fee or money is on record. */
+export const NO_MONEY = {
+  ourSide: null,
+  caseType: null,
+  oppositeAdvocate: "",
+  fee: null,
+  billedPaise: 0,
+  paidPaise: 0,
+  balancePaise: 0,
+  money: [],
+} satisfies Partial<DiaryCase>;
 
 /**
  * A weekday `days` court days from `today`. 0 is today when court sits, else the next Monday;
@@ -314,8 +383,43 @@ export function caseFromApi(c: Schemas["CaseDetail"]): DiaryCase {
       note: null,
       directions: h.directions ?? [],
       shared: h.client_update_shared ?? false,
+      appeared: h.appeared ?? true,
+      fee: h.fee
+        ? { amountPaise: h.fee.amount_paise, paid: h.fee.paid, receiptNo: h.fee.receipt_no ?? null }
+        : null,
+    })),
+    ourSide: c.our_side ?? null,
+    caseType: c.case_type ?? null,
+    oppositeAdvocate: c.opposite_advocate ?? "",
+    fee: c.fee ? feeFromApi(c.fee) : null,
+    billedPaise: c.billed_paise ?? 0,
+    paidPaise: c.paid_paise ?? 0,
+    balancePaise: c.balance_paise ?? 0,
+    money: (c.ledger ?? []).map((l) => ({
+      id: l.id,
+      kind: l.kind,
+      amountPaise: l.amount_paise,
+      date: l.occurred_on,
+      method: l.method ?? null,
+      receiptNo: l.receipt_no ?? null,
+      hearingId: l.hearing_entry_id ?? null,
+      note: l.note ?? null,
     })),
   };
+}
+
+export function feeFromApi(f: Schemas["FeeAgreementOut"]): CaseFee {
+  return {
+    kind: f.kind,
+    eachPaise: f.appearance_fee_paise ?? null,
+    totalPaise: f.total_paise ?? null,
+    advancePaise: f.advance_paise ?? null,
+  };
+}
+
+/** What a hearing will charge if the lawyer appears: the per-appearance fee, else nothing. */
+export function appearanceFee(c: DiaryCase | undefined): number | null {
+  return c?.fee?.kind === "per_appearance" ? c.fee.eachPaise : null;
 }
 
 export function taskFromApi(t: Schemas["TaskOut"]): DiaryTask {
@@ -375,6 +479,16 @@ export interface NewCase {
   clientPhone: string;
   clientLanguage: "ta" | "hi" | "en";
   nextDate: string | null;
+  ourSide?: Schemas["OurSide"] | null;
+  caseType?: Schemas["CaseType"] | null;
+  oppositeAdvocate?: string;
+  oppositeAdvocatePhone?: string;
+  /** The fee agreed, if one was said or typed. */
+  fee?: Schemas["FeeAgreementIn"] | null;
+  /** An advance named; a payment only when `advancePaid`. */
+  advancePaise?: number | null;
+  advancePaid?: boolean;
+  contacts?: Schemas["ContactIn"][];
 }
 
 export function newCaseFrom(input: NewCase, id: string): DiaryCase {
@@ -392,6 +506,7 @@ export function newCaseFrom(input: NewCase, id: string): DiaryCase {
     item: null,
     purpose: "",
     history: [],
+    ...NO_MONEY,
   };
 }
 
@@ -416,7 +531,15 @@ export function useAddCase() {
               client_phone: orNull(input.clientPhone.replace(/[^\d+]/g, "")),
               client_language: input.clientLanguage,
               next_date: input.nextDate,
-              advance_paid: false,
+              our_side: input.ourSide ?? null,
+              case_type: input.caseType ?? null,
+              opposite_advocate: orNull(input.oppositeAdvocate ?? ""),
+              opposite_advocate_phone: orNull(input.oppositeAdvocatePhone ?? ""),
+              fee: input.fee ?? null,
+              advance_paise: input.advancePaise ?? null,
+              // Naming an advance is not paying it: only the lawyer's "paid" records a payment.
+              advance_paid: (input.advancePaid ?? false) && input.advancePaise != null,
+              contacts: input.contacts ?? [],
             },
           }),
         ),

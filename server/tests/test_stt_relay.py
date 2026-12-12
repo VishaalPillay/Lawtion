@@ -13,7 +13,13 @@ from urllib.parse import parse_qs, urlsplit
 import pytest
 
 from lawtion.domain.schemas import InputLanguage
-from lawtion.providers.base import KeyNotSetError, ProviderError, SttEvent, SttSession
+from lawtion.providers.base import (
+    ConnectError,
+    KeyNotSetError,
+    ProviderError,
+    SttEvent,
+    SttSession,
+)
 from lawtion.providers.sarvam import SarvamStreamingStt, realtime_url
 from lawtion.speech.relay import parse_lang, relay
 
@@ -34,17 +40,22 @@ class FakeEngine:
         fail_send: bool = False,
         fail_finish: bool = False,
         hang: bool = False,
+        refuse: int = 0,  # this many connections fail before one opens
     ) -> None:
         self.name, self.partials, self.final = name, list(partials), final
         self.fail_open, self.fail_send = fail_open, fail_send
         self.fail_finish, self.hang = fail_finish, hang
         self.frames: list[bytes] = []
         self.finished = False
+        self.refuse, self.opens = refuse, 0
 
     @asynccontextmanager
     async def open(
         self, language: InputLanguage, *, keyterms: Sequence[str] = ()
     ) -> AsyncIterator[SttSession]:
+        self.opens += 1
+        if self.opens <= self.refuse:
+            raise ConnectError("no answer")
         if self.fail_open:
             raise self.fail_open
         engine, queue = self, asyncio.Queue[SttEvent | ProviderError | None]()
@@ -117,6 +128,35 @@ async def test_a_backup_engine_hears_everything_from_the_start() -> None:
     assert second.frames == [FRAME, b"\x01" * 3200]
     assert out[-1] == {"type": "final", "text": "Ramesh versus Suresh"}
     assert text == "Ramesh versus Suresh"
+
+
+async def test_a_connection_that_fails_once_is_tried_again() -> None:
+    engine, backup = FakeEngine(refuse=1, final="heard"), FakeEngine("backup", final="no")
+    out, _ = await run(engine, backup, msgs=(FRAME, STOP))
+    assert out[-1] == {"type": "final", "text": "heard"}
+    assert (engine.opens, engine.frames, backup.opens) == (2, [FRAME], 0)
+
+
+async def test_two_failed_connections_move_on_to_the_backup() -> None:
+    engine, backup = FakeEngine(refuse=2), FakeEngine("backup", final="heard")
+    out, _ = await run(engine, backup)
+    assert out[-1] == {"type": "final", "text": "heard"}
+    assert (engine.opens, backup.opens) == (2, 1)
+
+
+async def test_a_connection_that_timed_out_is_not_waited_for_twice(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr("lawtion.speech.relay.RETRY_WITHIN_S", 0.0)  # every failure is slow
+    engine, backup = FakeEngine(refuse=1), FakeEngine("backup", final="heard")
+    await run(engine, backup)
+    assert (engine.opens, backup.opens) == (1, 1)
+
+
+async def test_other_failures_are_not_tried_again() -> None:
+    engine = FakeEngine(fail_finish=True)
+    await run(engine, FakeEngine("backup", final="heard"))
+    assert engine.opens == 1
 
 
 @pytest.mark.parametrize(

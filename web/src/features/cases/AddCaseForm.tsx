@@ -69,6 +69,8 @@ function Blank({
  */
 export function AddCaseForm({ onAdded }: { onAdded: (caseId: string) => void }) {
   const [form, setForm] = useState<NewCase>(EMPTY);
+  /** Rupees for each appearance, as typed; whole rupees only. */
+  const [feeEach, setFeeEach] = useState("");
   const [today] = useState(() => new Date());
   const add = useAddCase();
   const cover = useRef<HTMLDivElement>(null);
@@ -81,7 +83,14 @@ export function AddCaseForm({ onAdded }: { onAdded: (caseId: string) => void }) 
   const submit = async (e?: FormEvent) => {
     e?.preventDefault();
     if (!ready || add.isPending) return;
-    const added = await add.mutateAsync(form);
+    const rupeesEach = Number(feeEach);
+    const added = await add.mutateAsync({
+      ...form,
+      fee:
+        rupeesEach > 0
+          ? { kind: "per_appearance", appearance_fee_paise: rupeesEach * 100, total_paise: null }
+          : null,
+    });
     const el = cover.current;
     if (!el || reducedMotion()) {
       onAdded(added.id);
@@ -240,6 +249,20 @@ export function AddCaseForm({ onAdded }: { onAdded: (caseId: string) => void }) 
                   placeholder="+91 98000 00000"
                   autoComplete="off"
                   onChange={(e) => set("clientPhone", e.target.value)}
+                />
+              )}
+            </Blank>
+            <Blank printed="Fee each hearing ₹" spoken="Fee for each hearing in rupees, optional">
+              {(id, name) => (
+                <input
+                  id={id}
+                  aria-label={name}
+                  inputMode="numeric"
+                  className={cn(blank, "text-[18px]")}
+                  value={feeEach}
+                  placeholder="1500"
+                  autoComplete="off"
+                  onChange={(e) => setFeeEach(e.target.value.replace(/\D/g, "").slice(0, 7))}
                 />
               )}
             </Blank>

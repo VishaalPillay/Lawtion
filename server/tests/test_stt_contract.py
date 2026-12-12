@@ -18,6 +18,7 @@ import pytest
 from lawtion.domain.schemas import InputLanguage
 from lawtion.providers import elevenlabs, sarvam
 from lawtion.providers.base import (
+    ConnectError,
     KeyNotSetError,
     ProviderError,
     StreamingSttProvider,
@@ -245,7 +246,7 @@ async def test_closing_before_the_end_is_an_error(wire: Wire) -> None:
 
 async def test_a_failed_connection_is_a_provider_error(wire: Wire) -> None:
     provider = wire.provider(connector(FakeSocket(wire), fail=True))
-    with pytest.raises(ProviderError):
+    with pytest.raises(ConnectError):
         async with provider.open(InputLanguage.en):
             pass
 

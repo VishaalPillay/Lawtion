@@ -119,6 +119,22 @@ describe("VoiceCapture", () => {
     expect(props.onHeard).toHaveBeenCalledWith("Murugan paid 2000", "ta_en", understanding);
   });
 
+  it("says when the phone's own recognizer has taken over", () => {
+    renderVoice({ engine: "stream" });
+    fireEvent.click(screen.getByRole("button", { name: "Start speaking" }));
+    expect(screen.getByText("Stops by itself when you pause.")).toBeInTheDocument();
+    act(() => events?.onPhoneRecognizer?.(true));
+    expect(screen.getByText(/Live transcription didn't connect/)).toBeInTheDocument();
+    expect(screen.queryByText("Stops by itself when you pause.")).not.toBeInTheDocument();
+  });
+
+  it("says it is fetching the last words once told to stop", () => {
+    renderVoice({ engine: "stream" });
+    fireEvent.click(screen.getByRole("button", { name: "Start speaking" }));
+    act(() => events?.onStopping?.());
+    expect(screen.getByText("Getting your last words…")).toBeInTheDocument();
+  });
+
   it("explains a blocked microphone in plain words and keeps typing available", () => {
     renderVoice();
     fireEvent.click(screen.getByRole("button", { name: "Start speaking" }));

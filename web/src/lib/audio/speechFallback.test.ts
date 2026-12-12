@@ -45,10 +45,17 @@ vi.mock("./webSpeech", async (original) => ({
   getRecognizer: () => (hasRecognizer ? FakeRecognizer : null),
 }));
 
-const { isStreamDown, pickEngine, resetStreamHealth, startListening } = await import("./speech");
+const { resetStreamHealth, startListening } = await import("./speech");
 
 function listen() {
-  const events = { onPartial: vi.fn(), onLevel: vi.fn(), onEnd: vi.fn(), onError: vi.fn() };
+  const events = {
+    onPartial: vi.fn(),
+    onLevel: vi.fn(),
+    onEnd: vi.fn(),
+    onError: vi.fn(),
+    onPhoneRecognizer: vi.fn(),
+    onStopping: vi.fn(),
+  };
   const session = startListening("stream", "en", events);
   return { events, session };
 }
@@ -83,16 +90,42 @@ describe("stream fallback", () => {
     });
   });
 
-  it("goes straight to the phone's recognizer on the next tap", () => {
-    listen();
+  it("says the phone's recognizer took over, and tries the stream again next tap", () => {
+    const { events } = listen();
+    expect(events.onPhoneRecognizer).not.toHaveBeenCalled();
     relay?.onError("closed early");
-    expect(isStreamDown()).toBe(true);
-    expect(pickEngine(true, true)).toBe("browser");
+    expect(events.onPhoneRecognizer).toHaveBeenCalledWith(true);
 
     relay = null;
+    const next = listen();
+    expect(relay).not.toBeNull();
+    expect(next.events.onPhoneRecognizer).not.toHaveBeenCalled();
+  });
+
+  it("starts the recognizer inside the next tap when it wouldn't start by itself", () => {
     listen();
+    relay?.onError("closed early");
+    recognizers[0]?.onerror?.({ error: "not-allowed" } as SpeechRecognitionErrorEvent);
+
+    relay = null;
+    const second = listen();
     expect(relay).toBeNull();
     expect(recognizers).toHaveLength(2);
+    expect(second.events.onPhoneRecognizer).toHaveBeenCalledWith(false);
+
+    listen();
+    expect(relay).not.toBeNull();
+  });
+
+  it("calls an unanswered stop a lost connection, not an empty update", async () => {
+    const { events, session } = listen();
+    session.stop();
+    expect(events.onStopping).toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(9_000); // a slow connection still has time
+    expect(events.onError).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(events.onError).toHaveBeenCalledWith("network");
+    expect(events.onEnd).not.toHaveBeenCalled();
   });
 
   it("keeps what the stream heard when it drops mid-sentence", () => {

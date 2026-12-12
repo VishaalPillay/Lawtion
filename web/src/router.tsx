@@ -86,6 +86,9 @@ const routes = [
     getParentRoute: () => rootRoute,
     path: "/cases/$caseId",
     component: CaseDetailPage,
+    // ?remind=<hearing id>: opened from the 7 pm push, straight to that fee's reminder.
+    validateSearch: (search: Record<string, unknown>): { remind?: string } =>
+      typeof search.remind === "string" && search.remind ? { remind: search.remind } : {},
   }),
   createRoute({ getParentRoute: () => rootRoute, path: "/tasks", component: TasksPage }),
   createRoute({ getParentRoute: () => rootRoute, path: "/briefing", component: BriefingPage }),
