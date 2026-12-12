@@ -95,6 +95,16 @@ class Settings(BaseSettings):
     tts_model: str | None = None
     tts_voice: str | None = None
 
+    # Web push (the 7 pm fee reminder, ARCHITECTURE §12). Make a pair with
+    # `uv run lawtion-vapid-keys`. Unset: no pushes; Today shows the reminder in the app.
+    vapid_public_key: str | None = None
+    vapid_private_key: SecretStr | None = None
+    # Who the push services can contact about our pushes: a mailto: or https: address.
+    vapid_subject: str = "https://lawtion.vercel.app"
+
+    def push_configured(self) -> bool:
+        return bool(self.vapid_public_key and self.vapid_private_key)
+
     @field_validator("database_url")
     @classmethod
     def _force_asyncpg(cls, v: str) -> str:
@@ -130,6 +140,8 @@ class Settings(BaseSettings):
         "sarvam_stt_model",
         "groq_stt_model",
         "elevenlabs_stt_model",
+        "vapid_public_key",
+        "vapid_private_key",
         mode="before",
     )
     @classmethod

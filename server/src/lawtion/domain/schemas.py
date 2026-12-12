@@ -8,6 +8,7 @@ then build against it.
 from datetime import date, datetime
 from enum import StrEnum
 from typing import Literal
+from urllib.parse import urlsplit
 from uuid import UUID
 
 from pydantic import (
@@ -168,6 +169,10 @@ class Capabilities(BaseModel):
     stt_languages: dict[InputLanguage, CapabilityStatus] = Field(
         default_factory=dict,
         description="The speech engine serving each input language. Empty: use `stt`.",
+    )
+    push: CapabilityStatus = Field(
+        default_factory=lambda: CapabilityStatus(provider="webpush", configured=False),
+        description="Web push to the lawyer's phone (the 7 pm fee reminder). Needs VAPID keys.",
     )
 
 
@@ -892,6 +897,61 @@ class PaymentOut(BaseModel):
 
 class FeeReminderRequest(BaseModel):
     language: Language
+
+
+# --------------------------------------------------------------------------------------
+# Push to the lawyer's own phone (ARCHITECTURE §12). Only the 7 pm fee reminder so far.
+# --------------------------------------------------------------------------------------
+
+# Hosts of the browsers' own push services. A subscription anywhere else is refused, so the
+# server never POSTs to an address a client made up.
+PUSH_HOSTS = (
+    "fcm.googleapis.com",  # Chrome, Edge on Android, Samsung Internet
+    "android.googleapis.com",
+    "push.services.mozilla.com",  # Firefox
+    "push.apple.com",  # Safari, installed iOS apps (web.push.apple.com)
+    "notify.windows.com",  # Edge on Windows
+)
+
+
+class PushKeys(BaseModel):
+    p256dh: str = Field(min_length=1, max_length=200)
+    auth: str = Field(min_length=1, max_length=100)
+
+
+class PushSubscriptionIn(BaseModel):
+    """`PushSubscription.toJSON()` from the browser, plus a label for Settings."""
+
+    endpoint: str = Field(max_length=1000)
+    keys: PushKeys
+    device_label: str | None = Field(default=None, max_length=80)
+
+    @field_validator("endpoint")
+    @classmethod
+    def _push_service_only(cls, v: str) -> str:
+        url = urlsplit(v)
+        host = (url.hostname or "").lower()
+        if url.scheme != "https" or not any(
+            host == h or host.endswith("." + h) for h in PUSH_HOSTS
+        ):
+            raise ValueError("not a browser push service address")
+        return v
+
+
+class PushSubscriptionDelete(BaseModel):
+    endpoint: str = Field(max_length=1000)
+
+
+class PushPublicKey(BaseModel):
+    """The VAPID public key for `pushManager.subscribe`, or null when push is not set up."""
+
+    public_key: str | None
+
+
+class PushTestOut(BaseModel):
+    """How many of this diary's phones the push service accepted the message for."""
+
+    sent: int
 
 
 CaseSummary.model_rebuild()

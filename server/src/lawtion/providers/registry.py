@@ -83,4 +83,9 @@ def get_capabilities(settings: Settings) -> Capabilities:
         llm=llm,
         translate=translate,
         tts=tts,
+        push=CapabilityStatus(
+            provider="webpush",
+            configured=settings.push_configured(),
+            detail=None if settings.push_configured() else "key not set (LAWTION_VAPID_*)",
+        ),
     )
