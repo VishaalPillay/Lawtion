@@ -17,11 +17,11 @@ def cases() -> list[CaseRecord]:
     seed = yaml.safe_load(SEED.read_text(encoding="utf-8"))
     return [
         CaseRecord(
-            id=uuid.uuid5(uuid.NAMESPACE_URL, c["case_number"]),
+            id=uuid.uuid5(uuid.NAMESPACE_URL, c["title"]),
             title=c["title"],
             petitioner=c["petitioner"],
             respondent=c["respondent"],
-            case_number=c["case_number"],
+            case_number=c.get("case_number"),
         )
         for c in seed["cases"]
     ]

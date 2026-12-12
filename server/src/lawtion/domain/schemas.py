@@ -5,9 +5,10 @@ Change it in its own small PR, regenerate the TS client (`pnpm --dir web gen:api
 then build against it.
 """
 
+import re
 from datetime import date, datetime
 from enum import StrEnum
-from typing import Literal
+from typing import Annotated, Literal
 from urllib.parse import urlsplit
 from uuid import UUID
 
@@ -25,6 +26,41 @@ from pydantic import (
 from lawtion.domain.flags import DraftField, flag_field
 
 MAX_PAISE = 10_000_000_000  # ₹10 crore: far past any district-court fee, catches unit slips
+MAX_ALLEGATIONS = 10
+Allegation = Annotated[str, Field(max_length=100)]
+_PHONE_CHARS = re.compile(r"\+?[\d\s().-]+")
+BAD_PHONE = "a phone number is 10 digits (Indian) or +country code and number"
+
+
+def e164(text: str | None) -> str | None:
+    """A typed phone number as we keep it, e.g. "98410 55555" -> "+919841055555". Blank is
+    None; anything that isn't clearly a number is refused, never stored as typed."""
+    typed = (text or "").strip()
+    if not typed:
+        return None
+    if not _PHONE_CHARS.fullmatch(typed):
+        raise ValueError(BAD_PHONE)
+    digits = re.sub(r"\D", "", typed)
+    if typed.startswith("+"):
+        indian = digits.startswith("91")
+        if (len(digits) == 12) if indian else (8 <= len(digits) <= 15):
+            return f"+{digits}"
+    elif len(digits) == 10 and digits[0] in "6789":
+        return f"+91{digits}"
+    elif len(digits) == 12 and digits.startswith("91"):
+        return f"+{digits}"
+    elif len(digits) == 11 and digits.startswith("0"):  # a landline with its STD code
+        return f"+91{digits[1:]}"
+    raise ValueError(BAD_PHONE)
+
+
+def blank_to_none(text: str | None) -> str | None:
+    return (text or "").strip() or None
+
+
+def tidy_allegations(items: list[str]) -> list[str]:
+    """The lawyer's own words, spaces tidied, empty entries dropped."""
+    return [tidy for item in items if (tidy := " ".join(item.split()))]
 
 
 class FieldStatus(StrEnum):
@@ -231,8 +267,19 @@ class CaseSummary(BaseModel):
     )
     our_side: "OurSide | None" = Field(default=None, description="Which party is our client.")
     case_type: "CaseType | None" = None
+    opposite_party_phone: str | None = Field(
+        default=None, description="The other side's own phone, E.164. Never messaged."
+    )
     opposite_advocate: str | None = None
     opposite_advocate_phone: str | None = Field(default=None, description="E.164")
+    allegations: list[str] = Field(
+        default_factory=list, description="What the client alleges, in the lawyer's words."
+    )
+    advance_paise: int | None = Field(default=None, description="The advance agreed, if any.")
+    advance_paid: bool | None = Field(
+        default=None,
+        description="Whether that advance is on record as paid. Null: no advance agreed.",
+    )
     fee: "FeeAgreementOut | None" = Field(
         default=None, description="The fee agreed for this case, if one is on record."
     )
@@ -303,36 +350,101 @@ class CaseDetail(CaseSummary):
 
 
 class CaseCreate(BaseModel):
-    """A new case. Case number and both parties are required; the rest can be filled later.
+    """A new case. Both parties are required; the rest, the case number included, can be filled
+    later (`PATCH /api/cases/{id}`).
 
     An advance is recorded as a payment only when `advance_paid` is true: naming an advance
     is not paying it."""
 
-    case_number: str = Field(min_length=1, max_length=100)
+    case_number: str | None = Field(default=None, max_length=100)
     petitioner: str = Field(min_length=1, max_length=300)
     respondent: str = Field(min_length=1, max_length=300)
     category: str | None = Field(default=None, max_length=100)
     court_name: str | None = Field(default=None, max_length=200)
     court_hall: str | None = Field(default=None, max_length=50)
     client_name: str | None = Field(default=None, max_length=200)
-    client_phone: str | None = Field(default=None, max_length=20, description="E.164")
+    client_phone: str | None = Field(default=None, max_length=24, description="E.164")
     client_language: Language = Language.en
     next_date: date | None = None
     next_item_no: int | None = Field(default=None, ge=1, le=9999)
     our_side: "OurSide | None" = None
     case_type: "CaseType | None" = None
+    opposite_party_phone: str | None = Field(default=None, max_length=24, description="E.164")
     opposite_advocate: str | None = Field(default=None, max_length=200)
-    opposite_advocate_phone: str | None = Field(default=None, max_length=20, description="E.164")
+    opposite_advocate_phone: str | None = Field(default=None, max_length=24, description="E.164")
+    allegations: list[Allegation] = Field(default_factory=list, max_length=MAX_ALLEGATIONS)
     fee: "FeeAgreementIn | None" = None
     advance_paise: int | None = Field(default=None, gt=0, le=MAX_PAISE)
     advance_paid: bool = False
     advance_method: "PaymentMethod | None" = None
     contacts: list["ContactIn"] = Field(default_factory=list, max_length=20)
 
+    @field_validator(
+        "case_number", "category", "court_name", "court_hall", "client_name", "opposite_advocate"
+    )
+    @classmethod
+    def _blank_is_none(cls, v: str | None) -> str | None:
+        return blank_to_none(v)
+
+    @field_validator("client_phone", "opposite_party_phone", "opposite_advocate_phone")
+    @classmethod
+    def _phones(cls, v: str | None) -> str | None:
+        return e164(v)
+
+    @field_validator("allegations")
+    @classmethod
+    def _tidy(cls, v: list[str]) -> list[str]:
+        return tidy_allegations(v)
+
     @model_validator(mode="after")
     def _paid_advance_has_amount(self) -> "CaseCreate":
         if self.advance_paid and self.advance_paise is None:
             raise ValueError("advance_paise is required when the advance is paid")
+        return self
+
+
+class CasePatch(BaseModel):
+    """Details added or corrected after filing. Only the fields sent change; null or "" clears
+    one (an empty list clears the allegations). Each change is kept in the case's history.
+
+    The client's phone and language belong to the person, so a change shows on every case of
+    that client. The parties and the fee are not edited here (`PUT /api/cases/{id}/fee`)."""
+
+    model_config = ConfigDict(extra="forbid")  # a misspelt field must not look like a save
+
+    case_number: str | None = Field(default=None, max_length=100)
+    court_name: str | None = Field(default=None, max_length=200)
+    court_hall: str | None = Field(default=None, max_length=50)
+    next_date: date | None = Field(
+        default=None, description="Moving it drops the old cause-list item number."
+    )
+    client_phone: str | None = Field(default=None, max_length=24, description="E.164")
+    client_language: Language | None = Field(default=None, description="Cannot be cleared.")
+    opposite_party_phone: str | None = Field(default=None, max_length=24, description="E.164")
+    opposite_advocate: str | None = Field(default=None, max_length=200)
+    opposite_advocate_phone: str | None = Field(default=None, max_length=24, description="E.164")
+    allegations: list[Allegation] | None = Field(default=None, max_length=MAX_ALLEGATIONS)
+    case_type: "CaseType | None" = None
+
+    @field_validator("case_number", "court_name", "court_hall", "opposite_advocate")
+    @classmethod
+    def _blank_is_none(cls, v: str | None) -> str | None:
+        return blank_to_none(v)
+
+    @field_validator("client_phone", "opposite_party_phone", "opposite_advocate_phone")
+    @classmethod
+    def _phones(cls, v: str | None) -> str | None:
+        return e164(v)
+
+    @field_validator("allegations")
+    @classmethod
+    def _tidy(cls, v: list[str] | None) -> list[str]:
+        return tidy_allegations(v or [])
+
+    @model_validator(mode="after")
+    def _language_is_never_cleared(self) -> "CasePatch":
+        if "client_language" in self.model_fields_set and self.client_language is None:
+            raise ValueError("client_language cannot be cleared")
         return self
 
 
@@ -606,6 +718,17 @@ class NewCaseDraft(BaseModel):
     court_hall: Extracted[str] = Field(default_factory=Extracted[str])
     case_number: Extracted[str] = Field(default_factory=Extracted[str])
     next_date: Extracted[date] = Field(default_factory=Extracted[date])
+    opposite_party_phone: Extracted[str] = Field(
+        default_factory=Extracted[str], description="The other side's own phone, E.164."
+    )
+    opposite_advocate: Extracted[str] = Field(default_factory=Extracted[str])
+    opposite_advocate_phone: Extracted[str] = Field(
+        default_factory=Extracted[str], description="E.164"
+    )
+    allegations: Extracted[list[str]] = Field(
+        default_factory=Extracted[list[str]],
+        description="What the client alleges, in the lawyer's words.",
+    )
     fee: FeeAgreementDraft = Field(default_factory=FeeAgreementDraft)
     advance_paise: Extracted[int] = Field(
         default_factory=Extracted[int], description="The advance named, whether or not it is paid."
@@ -805,7 +928,10 @@ class LedgerKind(StrEnum):
 class FeeAgreementIn(BaseModel):
     """The fee agreed for a case. Per appearance: charged on the case's bill each time the
     lawyer appears. Fixed and per stage: recorded with the case; their bill lines come with
-    stage tracking (only appearances are charged so far)."""
+    stage tracking (only appearances are charged so far).
+
+    The new-case card offers two of the three: "Variable" is `per_appearance` with the amount
+    in `appearance_fee_paise`, "Fixed" is `fixed` with the amount in `total_paise`."""
 
     kind: FeeKind
     appearance_fee_paise: int | None = Field(default=None, gt=0, le=MAX_PAISE)
@@ -833,16 +959,25 @@ class HearingFee(BaseModel):
     receipt_no: int | None = None
 
 
-class ContactIn(BaseModel):
-    """Someone else connected to the case: family, surety, witness."""
-
+class _Contact(BaseModel):
     name: str = Field(min_length=1, max_length=200)
     role: ContactRole = ContactRole.other
     relation: str | None = Field(default=None, max_length=100)
-    phone: str | None = Field(default=None, max_length=20, description="E.164")
+    phone: str | None = Field(default=None, max_length=24, description="E.164")
 
 
-class ContactOut(ContactIn):
+class ContactIn(_Contact):
+    """Someone else connected to the case: family, surety, witness."""
+
+    @field_validator("phone")
+    @classmethod
+    def _e164(cls, v: str | None) -> str | None:
+        return e164(v)
+
+
+class ContactOut(_Contact):
+    """Someone else connected to the case, as saved (not re-validated on the way out)."""
+
     id: UUID
 
 

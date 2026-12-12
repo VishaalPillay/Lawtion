@@ -357,7 +357,7 @@
           "cases"
         ],
         "summary": "Create Case",
-        "description": "Add a case the lawyer confirmed. Case number and both parties are required; the fee,\ncontacts and a paid advance (recorded as a payment with a receipt) are saved with it.",
+        "description": "Add a case the lawyer confirmed. Both parties are required (the case number can come\nlater); the fee, contacts and a paid advance (recorded as a payment with a receipt) are\nsaved with it.",
         "operationId": "create_case_api_cases_post",
         "parameters": [
           {
@@ -447,6 +447,74 @@
             }
           }
         ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Update Case",
+        "description": "Add or correct details after filing: only the fields sent change; null or \"\" clears\none. 409 for a client detail on a case with no client.",
+        "operationId": "update_case_api_cases__case_id__patch",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "lawtion_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lawtion Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CasePatch"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -2098,9 +2166,15 @@
       "CaseCreate": {
         "properties": {
           "case_number": {
-            "type": "string",
-            "maxLength": 100,
-            "minLength": 1,
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Case Number"
           },
           "petitioner": {
@@ -2167,7 +2241,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "maxLength": 20
+                "maxLength": 24
               },
               {
                 "type": "null"
@@ -2225,6 +2299,19 @@
               }
             ]
           },
+          "opposite_party_phone": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 24
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opposite Party Phone",
+            "description": "E.164"
+          },
           "opposite_advocate": {
             "anyOf": [
               {
@@ -2241,7 +2328,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "maxLength": 20
+                "maxLength": 24
               },
               {
                 "type": "null"
@@ -2249,6 +2336,15 @@
             ],
             "title": "Opposite Advocate Phone",
             "description": "E.164"
+          },
+          "allegations": {
+            "items": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Allegations"
           },
           "fee": {
             "anyOf": [
@@ -2299,12 +2395,11 @@
         },
         "type": "object",
         "required": [
-          "case_number",
           "petitioner",
           "respondent"
         ],
         "title": "CaseCreate",
-        "description": "A new case. Case number and both parties are required; the rest can be filled later.\n\nAn advance is recorded as a payment only when `advance_paid` is true: naming an advance\nis not paying it."
+        "description": "A new case. Both parties are required; the rest, the case number included, can be filled\nlater (`PATCH /api/cases/{id}`).\n\nAn advance is recorded as a payment only when `advance_paid` is true: naming an advance\nis not paying it."
       },
       "CaseDetail": {
         "properties": {
@@ -2469,6 +2564,18 @@
               }
             ]
           },
+          "opposite_party_phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opposite Party Phone",
+            "description": "The other side's own phone, E.164. Never messaged."
+          },
           "opposite_advocate": {
             "anyOf": [
               {
@@ -2491,6 +2598,38 @@
             ],
             "title": "Opposite Advocate Phone",
             "description": "E.164"
+          },
+          "allegations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Allegations",
+            "description": "What the client alleges, in the lawyer's words."
+          },
+          "advance_paise": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Advance Paise",
+            "description": "The advance agreed, if any."
+          },
+          "advance_paid": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Advance Paid",
+            "description": "Whether that advance is on record as paid. Null: no advance agreed."
           },
           "fee": {
             "anyOf": [
@@ -2598,6 +2737,151 @@
           "none"
         ],
         "title": "CaseMatchStatus"
+      },
+      "CasePatch": {
+        "properties": {
+          "case_number": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Number"
+          },
+          "court_name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Court Name"
+          },
+          "court_hall": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 50
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Court Hall"
+          },
+          "next_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Date",
+            "description": "Moving it drops the old cause-list item number."
+          },
+          "client_phone": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 24
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Phone",
+            "description": "E.164"
+          },
+          "client_language": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Language"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Cannot be cleared."
+          },
+          "opposite_party_phone": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 24
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opposite Party Phone",
+            "description": "E.164"
+          },
+          "opposite_advocate": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opposite Advocate"
+          },
+          "opposite_advocate_phone": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 24
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opposite Advocate Phone",
+            "description": "E.164"
+          },
+          "allegations": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                "type": "array",
+                "maxItems": 10
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Allegations"
+          },
+          "case_type": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CaseType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "CasePatch",
+        "description": "Details added or corrected after filing. Only the fields sent change; null or \"\" clears\none (an empty list clears the allegations). Each change is kept in the case's history.\n\nThe client's phone and language belong to the person, so a change shows on every case of\nthat client. The parties and the fee are not edited here (`PUT /api/cases/{id}/fee`)."
       },
       "CaseStage": {
         "type": "string",
@@ -2779,6 +3063,18 @@
               }
             ]
           },
+          "opposite_party_phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opposite Party Phone",
+            "description": "The other side's own phone, E.164. Never messaged."
+          },
           "opposite_advocate": {
             "anyOf": [
               {
@@ -2801,6 +3097,38 @@
             ],
             "title": "Opposite Advocate Phone",
             "description": "E.164"
+          },
+          "allegations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Allegations",
+            "description": "What the client alleges, in the lawyer's words."
+          },
+          "advance_paise": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Advance Paise",
+            "description": "The advance agreed, if any."
+          },
+          "advance_paid": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Advance Paid",
+            "description": "Whether that advance is on record as paid. Null: no advance agreed."
           },
           "fee": {
             "anyOf": [
@@ -3064,7 +3392,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "maxLength": 20
+                "maxLength": 24
               },
               {
                 "type": "null"
@@ -3109,7 +3437,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "maxLength": 20
+                "maxLength": 24
               },
               {
                 "type": "null"
@@ -3129,7 +3457,8 @@
           "name",
           "id"
         ],
-        "title": "ContactOut"
+        "title": "ContactOut",
+        "description": "Someone else connected to the case, as saved (not re-validated on the way out)."
       },
       "ContactRole": {
         "type": "string",
@@ -3990,6 +4319,54 @@
         "type": "object",
         "title": "Extracted[int]"
       },
+      "Extracted_list_str__": {
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "status": {
+            "$ref": "#/components/schemas/FieldStatus",
+            "default": "missing"
+          },
+          "evidence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence",
+            "description": "Transcript span the value came from. Required unless missing."
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note",
+            "description": "Why it is inferred/ambiguous, for the UI."
+          }
+        },
+        "type": "object",
+        "title": "Extracted[list[str]]"
+      },
       "Extracted_str_": {
         "properties": {
           "value": {
@@ -4103,7 +4480,7 @@
           "kind"
         ],
         "title": "FeeAgreementIn",
-        "description": "The fee agreed for a case. Per appearance: charged on the case's bill each time the\nlawyer appears. Fixed and per stage: recorded with the case; their bill lines come with\nstage tracking (only appearances are charged so far)."
+        "description": "The fee agreed for a case. Per appearance: charged on the case's bill each time the\nlawyer appears. Fixed and per stage: recorded with the case; their bill lines come with\nstage tracking (only appearances are charged so far).\n\nThe new-case card offers two of the three: \"Variable\" is `per_appearance` with the amount\nin `appearance_fee_paise`, \"Fixed\" is `fixed` with the amount in `total_paise`."
       },
       "FeeAgreementOut": {
         "properties": {
@@ -4635,6 +5012,21 @@
           },
           "next_date": {
             "$ref": "#/components/schemas/Extracted_date_"
+          },
+          "opposite_party_phone": {
+            "$ref": "#/components/schemas/Extracted_str_",
+            "description": "The other side's own phone, E.164."
+          },
+          "opposite_advocate": {
+            "$ref": "#/components/schemas/Extracted_str_"
+          },
+          "opposite_advocate_phone": {
+            "$ref": "#/components/schemas/Extracted_str_",
+            "description": "E.164"
+          },
+          "allegations": {
+            "$ref": "#/components/schemas/Extracted_list_str__",
+            "description": "What the client alleges, in the lawyer's words."
           },
           "fee": {
             "$ref": "#/components/schemas/FeeAgreementDraft"

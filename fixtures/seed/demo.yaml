@@ -26,6 +26,10 @@ clients:
     name: Joseph Fernandes
     phone_e164: "+919800000004"
     preferred_language: en
+  - key: farida
+    name: Farida Begum
+    phone_e164: "+919800000005"
+    preferred_language: en
 cases:
   - case_number: O.S. No. 412 of 2025
     petitioner: Ramesh Kumar
@@ -68,6 +72,12 @@ cases:
     court_name: Family Court, Chennai
     court_hall: "Hall 1"
     client: lakshmi
+    our_side: petitioner
+    case_type: family
+    opposite_party_phone: "+919800000011"
+    opposite_advocate: Adv. Meenakshi Sundaram
+    opposite_advocate_phone: "+919800000012"
+    allegations: [cruelty, no maintenance paid]
     next_in_days: 1
     item_no: 7
     purpose: Counter
@@ -102,3 +112,12 @@ cases:
     next_in_days: 4
     item_no: 18
     purpose: Cross-examination
+  # Just taken on: not filed yet, so no case number and no date.
+  - petitioner: Farida Begum
+    respondent: Salim Khan
+    title: Farida vs Salim
+    category: Family
+    client: farida
+    our_side: petitioner
+    case_type: family
+    allegations: [dowry demand]

@@ -166,8 +166,9 @@ export interface paths {
         put?: never;
         /**
          * Create Case
-         * @description Add a case the lawyer confirmed. Case number and both parties are required; the fee,
-         *     contacts and a paid advance (recorded as a payment with a receipt) are saved with it.
+         * @description Add a case the lawyer confirmed. Both parties are required (the case number can come
+         *     later); the fee, contacts and a paid advance (recorded as a payment with a receipt) are
+         *     saved with it.
          */
         post: operations["create_case_api_cases_post"];
         delete?: never;
@@ -193,7 +194,12 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Update Case
+         * @description Add or correct details after filing: only the fields sent change; null or "" clears
+         *     one. 409 for a client detail on a case with no client.
+         */
+        patch: operations["update_case_api_cases__case_id__patch"];
         trace?: never;
     };
     "/api/cases/{case_id}/fee": {
@@ -715,14 +721,15 @@ export interface components {
         };
         /**
          * CaseCreate
-         * @description A new case. Case number and both parties are required; the rest can be filled later.
+         * @description A new case. Both parties are required; the rest, the case number included, can be filled
+         *     later (`PATCH /api/cases/{id}`).
          *
          *     An advance is recorded as a payment only when `advance_paid` is true: naming an advance
          *     is not paying it.
          */
         CaseCreate: {
             /** Case Number */
-            case_number: string;
+            case_number?: string | null;
             /** Petitioner */
             petitioner: string;
             /** Respondent */
@@ -748,6 +755,11 @@ export interface components {
             next_item_no?: number | null;
             our_side?: components["schemas"]["OurSide"] | null;
             case_type?: components["schemas"]["CaseType"] | null;
+            /**
+             * Opposite Party Phone
+             * @description E.164
+             */
+            opposite_party_phone?: string | null;
             /** Opposite Advocate */
             opposite_advocate?: string | null;
             /**
@@ -755,6 +767,8 @@ export interface components {
              * @description E.164
              */
             opposite_advocate_phone?: string | null;
+            /** Allegations */
+            allegations?: string[];
             fee?: components["schemas"]["FeeAgreementIn"] | null;
             /** Advance Paise */
             advance_paise?: number | null;
@@ -823,6 +837,11 @@ export interface components {
             /** @description Which party is our client. */
             our_side?: components["schemas"]["OurSide"] | null;
             case_type?: components["schemas"]["CaseType"] | null;
+            /**
+             * Opposite Party Phone
+             * @description The other side's own phone, E.164. Never messaged.
+             */
+            opposite_party_phone?: string | null;
             /** Opposite Advocate */
             opposite_advocate?: string | null;
             /**
@@ -830,6 +849,21 @@ export interface components {
              * @description E.164
              */
             opposite_advocate_phone?: string | null;
+            /**
+             * Allegations
+             * @description What the client alleges, in the lawyer's words.
+             */
+            allegations?: string[];
+            /**
+             * Advance Paise
+             * @description The advance agreed, if any.
+             */
+            advance_paise?: number | null;
+            /**
+             * Advance Paid
+             * @description Whether that advance is on record as paid. Null: no advance agreed.
+             */
+            advance_paid?: boolean | null;
             /** @description The fee agreed for this case, if one is on record. */
             fee?: components["schemas"]["FeeAgreementOut"] | null;
             /**
@@ -873,6 +907,49 @@ export interface components {
          * @enum {string}
          */
         CaseMatchStatus: "matched" | "ambiguous" | "none";
+        /**
+         * CasePatch
+         * @description Details added or corrected after filing. Only the fields sent change; null or "" clears
+         *     one (an empty list clears the allegations). Each change is kept in the case's history.
+         *
+         *     The client's phone and language belong to the person, so a change shows on every case of
+         *     that client. The parties and the fee are not edited here (`PUT /api/cases/{id}/fee`).
+         */
+        CasePatch: {
+            /** Case Number */
+            case_number?: string | null;
+            /** Court Name */
+            court_name?: string | null;
+            /** Court Hall */
+            court_hall?: string | null;
+            /**
+             * Next Date
+             * @description Moving it drops the old cause-list item number.
+             */
+            next_date?: string | null;
+            /**
+             * Client Phone
+             * @description E.164
+             */
+            client_phone?: string | null;
+            /** @description Cannot be cleared. */
+            client_language?: components["schemas"]["Language"] | null;
+            /**
+             * Opposite Party Phone
+             * @description E.164
+             */
+            opposite_party_phone?: string | null;
+            /** Opposite Advocate */
+            opposite_advocate?: string | null;
+            /**
+             * Opposite Advocate Phone
+             * @description E.164
+             */
+            opposite_advocate_phone?: string | null;
+            /** Allegations */
+            allegations?: string[] | null;
+            case_type?: components["schemas"]["CaseType"] | null;
+        };
         /**
          * CaseStage
          * @description One stage list for all case types (§13.4).
@@ -937,6 +1014,11 @@ export interface components {
             /** @description Which party is our client. */
             our_side?: components["schemas"]["OurSide"] | null;
             case_type?: components["schemas"]["CaseType"] | null;
+            /**
+             * Opposite Party Phone
+             * @description The other side's own phone, E.164. Never messaged.
+             */
+            opposite_party_phone?: string | null;
             /** Opposite Advocate */
             opposite_advocate?: string | null;
             /**
@@ -944,6 +1026,21 @@ export interface components {
              * @description E.164
              */
             opposite_advocate_phone?: string | null;
+            /**
+             * Allegations
+             * @description What the client alleges, in the lawyer's words.
+             */
+            allegations?: string[];
+            /**
+             * Advance Paise
+             * @description The advance agreed, if any.
+             */
+            advance_paise?: number | null;
+            /**
+             * Advance Paid
+             * @description Whether that advance is on record as paid. Null: no advance agreed.
+             */
+            advance_paid?: boolean | null;
             /** @description The fee agreed for this case, if one is on record. */
             fee?: components["schemas"]["FeeAgreementOut"] | null;
             /**
@@ -1068,7 +1165,10 @@ export interface components {
              */
             phone?: string | null;
         };
-        /** ContactOut */
+        /**
+         * ContactOut
+         * @description Someone else connected to the case, as saved (not re-validated on the way out).
+         */
         ContactOut: {
             /** Name */
             name: string;
@@ -1426,6 +1526,23 @@ export interface components {
              */
             note?: string | null;
         };
+        /** Extracted[list[str]] */
+        Extracted_list_str__: {
+            /** Value */
+            value?: string[] | null;
+            /** @default missing */
+            status: components["schemas"]["FieldStatus"];
+            /**
+             * Evidence
+             * @description Transcript span the value came from. Required unless missing.
+             */
+            evidence?: string | null;
+            /**
+             * Note
+             * @description Why it is inferred/ambiguous, for the UI.
+             */
+            note?: string | null;
+        };
         /** Extracted[str] */
         Extracted_str_: {
             /** Value */
@@ -1461,6 +1578,9 @@ export interface components {
          * @description The fee agreed for a case. Per appearance: charged on the case's bill each time the
          *     lawyer appears. Fixed and per stage: recorded with the case; their bill lines come with
          *     stage tracking (only appearances are charged so far).
+         *
+         *     The new-case card offers two of the three: "Variable" is `per_appearance` with the amount
+         *     in `appearance_fee_paise`, "Fixed" is `fixed` with the amount in `total_paise`.
          */
         FeeAgreementIn: {
             kind: components["schemas"]["FeeKind"];
@@ -1709,6 +1829,13 @@ export interface components {
             court_hall?: components["schemas"]["Extracted_str_"];
             case_number?: components["schemas"]["Extracted_str_"];
             next_date?: components["schemas"]["Extracted_date_"];
+            /** @description The other side's own phone, E.164. */
+            opposite_party_phone?: components["schemas"]["Extracted_str_"];
+            opposite_advocate?: components["schemas"]["Extracted_str_"];
+            /** @description E.164 */
+            opposite_advocate_phone?: components["schemas"]["Extracted_str_"];
+            /** @description What the client alleges, in the lawyer's words. */
+            allegations?: components["schemas"]["Extracted_list_str__"];
             fee?: components["schemas"]["FeeAgreementDraft"];
             /** @description The advance named, whether or not it is paid. */
             advance_paise?: components["schemas"]["Extracted_int_"];
@@ -2417,6 +2544,43 @@ export interface operations {
             };
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_case_api_cases__case_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: {
+                lawtion_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CasePatch"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
