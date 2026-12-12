@@ -8,19 +8,18 @@ const withAlpha = (hex: string, alpha: string) =>
   /^#[0-9a-f]{6}$/i.test(hex) ? `${hex}${alpha}` : hex;
 
 /**
- * The scene behind the home glass: the black coat, an ember and amber glow, and the day's one
- * number set huge in dot-matrix like a court hall's display board (your item today, or the
- * date of the next hearing), at `numberY` of the height. The mic stands in front and bends it.
+ * The scene behind the home glass: the black coat and an ember, amber and cool glow for the
+ * mic to bend. Nothing to read in it: what's next is said in words on the board below.
  */
-export function homeScene(big: string, numberY: number): PaintScene {
+export function homeScene(): PaintScene {
   return (ctx, w, h) => {
     ctx.fillStyle = token("ground") || "#0b0b0c";
     ctx.fillRect(0, 0, w, h);
 
     const glows: [string, number, number, number, string][] = [
-      ["glow-warm", 0.64, 0.34, 0.36, "cc"],
-      ["glow-amber", 0.86, 0.2, 0.22, "99"],
-      ["glow-cool", 0.18, 0.5, 0.3, "bb"],
+      ["glow-warm", 0.64, 0.26, 0.34, "cc"],
+      ["glow-amber", 0.84, 0.14, 0.2, "99"],
+      ["glow-cool", 0.2, 0.36, 0.28, "bb"],
     ];
     for (const [name, x, y, r, a] of glows) {
       const color = token(name);
@@ -31,16 +30,5 @@ export function homeScene(big: string, numberY: number): PaintScene {
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, w, h);
     }
-
-    const dots = '"Doto", ui-monospace, monospace';
-    ctx.font = `600 100px ${dots}`;
-    const measured = ctx.measureText(big).width || 120;
-    const size = Math.min((100 * w * 0.9) / measured, h * 0.3);
-    ctx.font = `600 ${Math.round(size)}px ${dots}`;
-    if ("letterSpacing" in ctx) ctx.letterSpacing = `${-0.04 * size}px`;
-    ctx.fillStyle = token("led") || "#ffb35c";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(big, w / 2, h * numberY);
   };
 }

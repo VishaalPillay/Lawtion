@@ -1,10 +1,26 @@
-import { CircleAlert, Mic } from "lucide-react";
-import type { ReactNode } from "react";
+import { FolderInput, Mic, Plus } from "lucide-react";
+import { type ReactNode, type Ref, useEffect, useMemo, useRef, useState } from "react";
 import { Stamp } from "@/components/law/Stamp";
-import { PrimaryButton } from "@/components/ui/PillButton";
+import { PrimaryButton, SecondaryButton } from "@/components/ui/PillButton";
+import { Sheet } from "@/components/ui/Sheet";
 import { longDate } from "@/features/confirm/draft";
 import { FieldStatusBadge } from "@/features/confirm/FieldStatusBadge";
-import type { FieldStatus, NewCaseDraft, PaymentDraft } from "@/lib/api/client";
+import { useAddCase } from "@/features/diary/diary";
+import type { FieldStatus, PaymentDraft } from "@/lib/api/client";
+import { gsap, reducedMotion } from "@/lib/gsap";
+import { cn } from "@/lib/utils";
+import { FiledBundle } from "./FiledBundle";
+import { fileIt } from "./fileIt";
+import { editTitle, IntakeEditor } from "./IntakeEditor";
+import { IntakeSummary } from "./IntakeSummary";
+import {
+  type Edits,
+  type EditTarget,
+  fileBlocker,
+  type IntakeDraft,
+  toNewCase,
+  withEdits,
+} from "./intakeEdits";
 import { rupees } from "./intent";
 import { HeardWords, ResultHeader } from "./ResultHeader";
 
@@ -15,29 +31,6 @@ interface Value<T> {
   note?: string | null;
 }
 
-const LANGUAGE: Record<string, string> = { en: "English", ta: "Tamil", hi: "Hindi" };
-const CASE_TYPE: Record<string, string> = {
-  criminal: "Criminal",
-  civil: "Civil",
-  family: "Family",
-};
-const SIDE: Record<string, string> = {
-  petitioner: "Petitioner",
-  respondent: "Respondent",
-  complainant: "Complainant",
-  accused: "Accused",
-  other: "Other",
-};
-const FEE_KIND: Record<string, string> = {
-  per_appearance: "Per appearance",
-  per_stage: "By stage",
-  fixed: "Fixed fee",
-};
-const ADVANCE_STATUS: Record<string, string> = {
-  paid: "Paid",
-  not_paid: "Not paid yet",
-  not_said: "Not clear",
-};
 const METHOD: Record<string, string> = {
   cash: "Cash",
   upi: "UPI",
@@ -93,14 +86,6 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-const SEVERITY: FieldStatus[] = ["ok", "inferred", "ambiguous", "missing"];
-
-/** Two values shown on one line carry the less certain status of the two. */
-function worse(a: Value<unknown> | undefined, b: Value<unknown> | undefined): FieldStatus {
-  const rank = (v: Value<unknown> | undefined) => SEVERITY.indexOf(v?.status ?? "missing");
-  return SEVERITY[Math.max(rank(a), rank(b))] ?? "missing";
-}
-
 /** Nothing could be read: say so plainly instead of a wall of red tags with no reason. */
 function nothingRead(fields: (Value<unknown> | undefined)[]) {
   return fields.every((f) => f?.value == null);
@@ -108,28 +93,39 @@ function nothingRead(fields: (Value<unknown> | undefined)[]) {
 
 function Frame({
   title,
-  lead,
   transcript,
   empty,
   onEditWords,
   onClose,
   onSpeakAgain,
+  action,
+  mainRef,
   children,
 }: {
   title: string;
-  lead: string;
   transcript: string;
   empty: boolean;
   onEditWords: () => void;
   onClose: () => void;
   onSpeakAgain: () => void;
+  /** The screen's own main action (File it): above Speak again, which steps back to outline. */
+  action?: ReactNode;
+  mainRef?: Ref<HTMLElement>;
   children: ReactNode;
 }) {
+  const speak = (
+    <span className="flex items-center gap-2">
+      <Mic aria-hidden="true" className="size-5" />
+      Speak again
+    </span>
+  );
   return (
-    <main className="mx-auto flex min-h-svh max-w-md flex-col px-6 pt-[calc(env(safe-area-inset-top)+20px)] pb-[calc(env(safe-area-inset-bottom)+24px)]">
+    <main
+      ref={mainRef}
+      className="mx-auto flex min-h-svh max-w-md flex-col px-6 pt-[calc(env(safe-area-inset-top)+20px)] pb-[calc(env(safe-area-inset-bottom)+24px)]"
+    >
       <ResultHeader
         title={title}
-        lead={lead}
         onEditWords={onEditWords}
         onClose={onClose}
         aside={
@@ -139,20 +135,21 @@ function Frame({
         }
       />
       <HeardWords transcript={transcript} />
-      <p className="mt-5 flex gap-2 rounded-[28px] bg-caution/10 p-5 text-[15px] leading-[1.45] font-medium">
-        <CircleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-caution" />
-        {empty
-          ? "Couldn't read the details from these words yet. Saving from the mic arrives in the next update; nothing has been saved."
-          : "Saving this from the mic arrives in the next update. Nothing has been saved."}
-      </p>
+      {empty && (
+        <p className="mt-6 text-[17px] leading-[1.45]">
+          Couldn't read the details from these words yet.
+        </p>
+      )}
       {children}
       <div className="mt-auto pt-8">
-        <PrimaryButton onClick={onSpeakAgain}>
-          <span className="flex items-center gap-2">
-            <Mic aria-hidden="true" className="size-5" />
-            Speak again
-          </span>
-        </PrimaryButton>
+        {action ? (
+          <div className="flex flex-col gap-3">
+            {action}
+            <SecondaryButton onClick={onSpeakAgain}>{speak}</SecondaryButton>
+          </div>
+        ) : (
+          <PrimaryButton onClick={onSpeakAgain}>{speak}</PrimaryButton>
+        )}
       </div>
     </main>
   );
@@ -164,115 +161,133 @@ interface PreviewProps {
   onSpeakAgain: () => void;
 }
 
-/** "New case, Murugan against Selvam…": the case file the mic would open. */
-export function IntakePreview({ draft, ...frame }: PreviewProps & { draft: NewCaseDraft }) {
-  const parties =
-    draft.petitioner?.value || draft.respondent?.value
-      ? `${draft.petitioner?.value ?? "?"} vs ${draft.respondent?.value ?? "?"}`
-      : null;
-  const fee = draft.fee;
+/**
+ * File it: off and dashed, naming what's missing (a tap opens that sheet), until both parties
+ * and the case number are there; then it lights up in ember with a little pop.
+ */
+function FileButton({
+  blocker,
+  filing,
+  onClick,
+}: {
+  blocker: { text: string } | null;
+  filing: boolean;
+  onClick: () => void;
+}) {
+  const button = useRef<HTMLButtonElement>(null);
+  const ready = blocker === null;
+  const wasReady = useRef(ready);
+  useEffect(() => {
+    if (ready && !wasReady.current && button.current && !reducedMotion()) {
+      gsap.fromTo(button.current, { scale: 0.9 }, { scale: 1, duration: 0.6, ease: "spring" });
+    }
+    wasReady.current = ready;
+  }, [ready]);
+  return (
+    <button
+      ref={button}
+      type="button"
+      onClick={onClick}
+      disabled={filing}
+      className={cn(
+        "flex w-full items-center justify-center gap-2.5 rounded-full px-6 transition-[transform,background-color,color] duration-300 ease-spring active:scale-96",
+        ready
+          ? "h-16 bg-ember text-[19px] font-semibold text-on-ember"
+          : "h-14 border-[1.5px] border-dashed border-line text-[16px] font-medium text-ink-dim",
+      )}
+    >
+      {ready ? (
+        <>
+          <FolderInput aria-hidden="true" className="size-6" />
+          {filing ? "Filing…" : "File it"}
+        </>
+      ) : (
+        <>
+          <Plus aria-hidden="true" className="size-5 text-ember" />
+          {blocker.text}
+        </>
+      )}
+    </button>
+  );
+}
+
+/**
+ * "New case, Murugan against Selvam…": the case file the mic would open. Every party and line
+ * opens a sheet to fix it; the lawyer's values sit on top of what was heard, so a later AI
+ * read of the words does not undo them.
+ */
+export function IntakePreview({
+  draft: heard,
+  onFiled,
+  ...frame
+}: PreviewProps & {
+  draft: IntakeDraft;
+  /** Saved: go to the Cases page, where the thrown file lands. */
+  onFiled: (caseId: string) => void;
+}) {
+  const [edits, setEdits] = useState<Edits>({});
+  const [editing, setEditing] = useState<EditTarget | null>(null);
+  const draft = useMemo(() => withEdits(heard, edits), [heard, edits]);
+  const add = useAddCase();
+  const page = useRef<HTMLElement>(null);
+  const [filing, setFiling] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+  const blocker = fileBlocker(draft);
+  const newCase = toNewCase(draft);
+
+  // Only the lawyer's tap files it: nothing here saves on its own.
+  const file = () => {
+    if (blocker) return setEditing(blocker.target);
+    if (filing || !page.current) return;
+    setFiling(true);
+    setProblem(null);
+    fileIt({
+      page: page.current,
+      saved: add.mutateAsync(newCase).then((c) => c.id),
+      go: onFiled,
+      fail: (e) => {
+        setFiling(false);
+        setProblem(e instanceof Error ? e.message : "Could not file the case.");
+      },
+    });
+  };
+  const fee = heard.fee;
   const empty = nothingRead([
-    draft.petitioner,
-    draft.respondent,
-    draft.client_name,
-    draft.client_phone,
-    draft.case_type,
-    draft.case_number,
-    draft.next_date,
+    heard.petitioner,
+    heard.respondent,
+    heard.client_name,
+    heard.client_phone,
+    heard.case_type,
+    heard.case_number,
+    heard.next_date,
     fee?.total_paise,
     fee?.appearance_fee_paise,
-    draft.advance_paise,
-    draft.advance_status,
+    heard.advance_paise,
+    heard.advance_status,
   ]);
   return (
     <Frame
       title="New case"
-      lead="The case file from what you said. Check every line."
       transcript={draft.transcript}
       empty={empty}
+      mainRef={page}
+      action={
+        <>
+          {problem && (
+            <p
+              role="alert"
+              className="text-center text-[15px] leading-[1.45] font-medium text-danger"
+            >
+              {problem} Nothing was saved.
+            </p>
+          )}
+          <FileButton blocker={blocker} filing={filing} onClick={file} />
+        </>
+      }
       {...frame}
     >
-      <Section title="The case">
-        <Row
-          label="Parties"
-          field={{ value: parties, status: worse(draft.petitioner, draft.respondent) }}
-          text={parties}
-        />
-        <Row
-          label="We act for"
-          field={draft.our_side}
-          text={shown(draft.our_side, (s) => SIDE[s] ?? s)}
-        />
-        <Row
-          label="Case type"
-          field={draft.case_type}
-          text={shown(draft.case_type, (t) => CASE_TYPE[t] ?? t)}
-        />
-        <Row label="Matter" field={draft.category} text={shown(draft.category)} />
-        <Row
-          label="Case number"
-          field={draft.case_number}
-          text={shown(draft.case_number)}
-          missingText="Not filed yet"
-          optional
-        />
-        <Row
-          label="Court"
-          field={draft.court_name}
-          text={
-            [draft.court_name?.value, draft.court_hall?.value && `Hall ${draft.court_hall.value}`]
-              .filter(Boolean)
-              .join(", ") || null
-          }
-          optional
-        />
-        <Row
-          label="Next date"
-          field={draft.next_date}
-          text={shown(draft.next_date, longDate)}
-          optional
-        />
-      </Section>
-
-      <Section title="The client">
-        <Row label="Name" field={draft.client_name} text={shown(draft.client_name)} />
-        <Row label="Phone" field={draft.client_phone} text={shown(draft.client_phone)} />
-        <Row
-          label="Messages in"
-          field={draft.client_language}
-          text={shown(draft.client_language, (l) => LANGUAGE[l] ?? l)}
-        />
-      </Section>
-
-      <Section title="Fees">
-        <Row label="Fee kind" field={fee?.kind} text={shown(fee?.kind, (k) => FEE_KIND[k] ?? k)} />
-        <Row
-          label="Total agreed"
-          field={fee?.total_paise}
-          text={shown(fee?.total_paise, rupees)}
-          optional
-        />
-        <Row
-          label="Per appearance"
-          field={fee?.appearance_fee_paise}
-          text={shown(fee?.appearance_fee_paise, rupees)}
-          optional
-        />
-        <Row
-          label="Advance"
-          field={draft.advance_paise}
-          text={shown(draft.advance_paise, rupees)}
-          optional
-        />
-        <Row
-          label="Advance received?"
-          field={draft.advance_status}
-          text={shown(draft.advance_status, (s) => ADVANCE_STATUS[s] ?? s)}
-          missingText="No advance mentioned"
-          optional
-        />
-      </Section>
-
+      <IntakeSummary draft={draft} onEdit={setEditing} />
+      <FiledBundle file={newCase} />
       {(draft.contacts ?? []).length > 0 && (
         <Section title="Others on the case">
           {(draft.contacts ?? []).map((c, i) => (
@@ -286,6 +301,23 @@ export function IntakePreview({ draft, ...frame }: PreviewProps & { draft: NewCa
           ))}
         </Section>
       )}
+      <Sheet
+        open={editing !== null}
+        title={editing ? editTitle(editing, draft) : ""}
+        onClose={() => setEditing(null)}
+      >
+        {editing && (
+          <IntakeEditor
+            key={editing}
+            target={editing}
+            draft={draft}
+            onSave={(e) => {
+              setEdits((was) => ({ ...was, ...e }));
+              setEditing(null);
+            }}
+          />
+        )}
+      </Sheet>
     </Frame>
   );
 }
@@ -309,13 +341,7 @@ export function PaymentPreview({ draft, ...frame }: PreviewProps & { draft: Paym
   };
   const empty = nothingRead([draft.client_name, draft.amount_paise, draft.method]) && !caseText;
   return (
-    <Frame
-      title="Payment"
-      lead="What you received, against which case. Check every line."
-      transcript={draft.transcript}
-      empty={empty}
-      {...frame}
-    >
+    <Frame title="Payment" transcript={draft.transcript} empty={empty} {...frame}>
       {/* The one focal thing here: the amount, as big as it goes. */}
       <div className="mt-6 rounded-[28px] bg-surface p-6">
         <div className="flex items-start justify-between gap-3">

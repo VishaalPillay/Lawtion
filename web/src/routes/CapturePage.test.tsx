@@ -159,7 +159,6 @@ describe("The one mic's result screens", () => {
     fireEvent.click(screen.getByRole("button", { name: "A payment from Murugan" }));
     expect(await screen.findByRole("heading", { name: "Payment" })).toBeInTheDocument();
     expect(screen.getByText("₹2,000")).toBeInTheDocument();
-    expect(screen.getByText(/Nothing has been saved/)).toBeInTheDocument();
   });
 
   it("shows a new case with nothing read as plainly not read, not saved", async () => {
@@ -173,6 +172,6 @@ describe("The one mic's result screens", () => {
     await ask("New case for Murugan");
     expect(await screen.findByRole("heading", { name: "New case" })).toBeInTheDocument();
     expect(screen.getByText(/Couldn't read the details/)).toBeInTheDocument();
-    expect(screen.getByText("Not filed yet")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Add case number" })).toBeInTheDocument();
   });
 });

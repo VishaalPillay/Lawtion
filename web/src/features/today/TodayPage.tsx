@@ -1,100 +1,112 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { format } from "date-fns";
-import { ChevronUp, Settings } from "lucide-react";
+import { differenceInCalendarDays, format, parseISO, startOfDay } from "date-fns";
+import { ChevronUp, Mic, Settings } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { type GlassControls, GlassMic } from "@/components/glass/GlassMic";
 import { Logo } from "@/components/law/BandsMark";
 import { useStage } from "@/components/layout/stage";
 import { WordmarkFooter } from "@/components/layout/WordmarkFooter";
 import { briefingDayName } from "@/features/briefing/BriefingPage";
-import { buildAgenda, type Diary, type ScheduledCase, useDiary } from "@/features/diary/diary";
+import {
+  type Diary,
+  type DiaryCase,
+  type ScheduledCase,
+  useDiary,
+  useToggleTask,
+} from "@/features/diary/diary";
 import { useThroughDoor } from "@/features/onboarding/door";
 import { InstallCard } from "@/features/settings/InstallApp";
-import { courtCounts } from "@/features/tasks/tasks";
 import { gsap, reducedMotion, riseLetters, ScrollTrigger, useMotion } from "@/lib/gsap";
 import type { OutboxItem } from "@/lib/offline/db";
 import { useOnline } from "@/lib/offline/network";
 import { useOutbox } from "@/lib/offline/outbox";
 import { scrollToTarget } from "@/lib/smoothScroll";
 import { cn } from "@/lib/utils";
-import { ComingUp } from "./ComingUp";
-import { CourtScales } from "./CourtScales";
 import { homeScene } from "./homeScene";
-import { TodayHearing } from "./TodayHearing";
+import { NextBoard } from "./NextBoard";
+import { TodoList } from "./TodoList";
 import { WaitingSlip } from "./WaitingSlip";
+import { WeekStrip } from "./WeekStrip";
 
-const FULL = "EEEE, d MMMM yyyy";
-/** How much of the docket peeks over the bottom of the stage (its title shows above the tab bar). */
+/** How much of the sheet peeks over the bottom of the stage (its title shows above the tab bar). */
 const PEEK = 142;
 
 /** The glass mic's size in scene units: head top to base, and its centre's offset. */
 const MIC_HEIGHT = 0.94;
 const MIC_CENTRE = -0.02;
-/** Where the giant number's middle sits, as a share of the mic's height from its top: behind
- * the yoke and stem, so it reads clearly and the glass bends only slices of it. */
-const NUMBER_AT = 0.6;
 /** The shader's focal length (see `shader.ts`: rd = normalize(vec3(sp, -1.9))). */
 const FOCAL = 1.9;
 
-type Fit = { zoom: number; lift: number; numberY: number; top: number; px: number };
+type Fit = { zoom: number; lift: number; top: number; px: number };
 
 /**
  * Where the glass stands at rest: as big as fits between the header and the headline (at
- * most 44% of the stage), centred in that room. Returns the camera zoom and lift for it, and
- * where the giant number goes behind it.
+ * most 38% of the stage, so the board under it has room), centred in that room. Returns the
+ * camera zoom and lift for it.
  */
 function fitMic(h: number, top: number, bottom: number): Fit {
   const room = Math.max(140, bottom - top);
-  const px = Math.min(room * 0.94, h * 0.44);
+  const px = Math.min(room * 0.94, h * 0.38);
   const zoom = (MIC_HEIGHT * FOCAL * h) / px;
   const centre = (top + bottom) / 2;
   const lift = ((h / 2 - centre) * zoom) / (FOCAL * h) - MIC_CENTRE;
-  const micTop = centre - px / 2;
-  return { zoom, lift, numberY: (micTop + NUMBER_AT * px) / h, top: micTop, px };
+  return { zoom, lift, top: centre - px / 2, px };
 }
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-function where(c: ScheduledCase) {
-  return c.item ? `${c.courtHall}, item ${c.item}` : c.courtHall;
+const isScheduled = (c: DiaryCase): c is ScheduledCase => c.nextDate !== null;
+
+/** The headline over the board: when the next hearing is, in plain words. */
+function headline(todays: number, inDays: number | null): [string, string] {
+  if (todays === 1) return ["your hearing is", "today."];
+  if (todays > 1) return [`${todays} hearings`, "today."];
+  if (inDays === null) return ["no hearings", "listed."];
+  if (inDays === 1) return ["next hearing", "tomorrow."];
+  return ["next hearing", `in ${inDays} days.`];
 }
 
 /**
  * Today, the home screen. The glass mic is the home (one screen, one mic): it stands on the
- * black stage over the day's one number, set huge like the hall's display board, and tapping
- * it flies the camera into the mic on the way to recording. The day's docket is a sheet that
- * peeks at the bottom and slides up over the stage; as it does, the glass pulls back and dims.
+ * black stage, and under it the next hearing is set like the display board outside a court
+ * hall (day, hall, item, then the case). Tapping the mic flies the camera into it on the way
+ * to recording. The week, its hearings and the things to do are a sheet that peeks at the
+ * bottom and slides up over the stage; as it does, the glass pulls back and dims.
  */
 export function TodayView({
   diary,
   now,
   waiting = [],
   online = true,
+  onToggleTask,
 }: {
   diary: Diary;
   now: Date;
   /** Updates kept on this phone while offline, waiting to be checked. */
   waiting?: OutboxItem[];
   online?: boolean;
+  /** Tick a task off, or back on (useToggleTask). */
+  onToggleTask: (taskId: string) => void;
 }) {
   const navigate = useNavigate();
   const setMicInView = useStage((s) => s.setMicInView);
-  const agenda = buildAgenda(diary.cases, now);
-  const today = agenda.today.flatMap((g) => g.cases);
-  const next = agenda.next?.groups.flatMap((g) => g.cases) ?? [];
-  const coming = [...next, ...agenda.later];
-  const focus = today[0] ?? next[0];
-  const inSession = today.length > 0;
-  const counts = courtCounts(diary);
+  const day0 = startOfDay(now);
+  const ahead = diary.cases
+    .filter(isScheduled)
+    .map((c) => ({ c, d: differenceInCalendarDays(parseISO(c.nextDate), day0) }))
+    .filter(({ d }) => d >= 0)
+    .sort(
+      (a, b) =>
+        a.d - b.d ||
+        a.c.courtHall.localeCompare(b.c.courtHall) ||
+        (a.c.item ?? 999) - (b.c.item ?? 999),
+    );
+  const today = ahead.filter(({ d }) => d === 0).map(({ c }) => c);
+  const focus = ahead[0];
+  const week = ahead.filter(({ d }) => d < 7).length;
+  const open = diary.tasks.filter((t) => !t.done).length;
+  const [plain, serif] = headline(today.length, focus?.d ?? null);
   const day = briefingDayName(now);
-
-  const big = inSession
-    ? focus?.item
-      ? String(focus.item)
-      : (focus?.courtHall.replace(/\D/g, "") ?? format(now, "dd"))
-    : agenda.next
-      ? format(agenda.next.date, "dd")
-      : format(now, "dd");
 
   // The stage waits for its fonts (all bundled, so this is quick): the headline's wrap decides
   // how big the glass can stand, and the number behind it is set in Doto.
@@ -121,7 +133,7 @@ export function TodayView({
   const words = useRef<HTMLDivElement>(null);
   const controls = useRef<GlassControls>({ zoom: 9, lift: 0.9, straighten: 0, level: 0 });
   const leaving = useRef(false);
-  const [fit, setFit] = useState<Fit>({ zoom: 4.3, lift: 0.42, numberY: 0.35, top: 95, px: 337 });
+  const [fit, setFit] = useState<Fit>({ zoom: 5, lift: 0.42, top: 95, px: 290 });
   const rest = useRef(fit);
 
   useLayoutEffect(() => {
@@ -142,7 +154,7 @@ export function TodayView({
     window.addEventListener("resize", measure);
     return () => window.removeEventListener("resize", measure);
   }, [fontsReady]);
-  const scene = useMemo(() => homeScene(big, fit.numberY), [big, fit.numberY]);
+  const scene = useMemo(() => homeScene(), []);
 
   // The tab bar's own mic shows only once the docket has slid over most of the glass (the
   // stage is sticky, so it never leaves the viewport by itself).
@@ -227,7 +239,7 @@ export function TodayView({
   const record = () => {
     if (leaving.current) return;
     leaving.current = true;
-    const search = today.length === 1 && focus ? { case: focus.id } : {};
+    const search = today.length === 1 && today[0] ? { case: today[0].id } : {};
     const go = () => void navigate({ to: "/capture", search });
     if (reducedMotion()) return go();
     // The portal: the camera flies into the mic head, then Capture pulls back out of it.
@@ -242,37 +254,23 @@ export function TodayView({
       .to(veil.current, { opacity: 1, backgroundColor: "#0b0b0c", duration: 0.3 }, 0.75);
   };
 
-  const lead = focus
-    ? inSession
-      ? today.length === 1
-        ? [`${where(focus)}, ${focus.title}.`, "Tap the mic when you walk out."]
-        : [
-            `${today.length} hearings today, first in ${where(focus)}.`,
-            "Tap the mic as you walk out of each.",
-          ]
-      : [
-          "Nothing listed today.",
-          `Next up ${format(agenda.next?.date ?? now, FULL)}: ${plural(next.length, "hearing", "hearings")}, first in ${where(focus)}.`,
-        ]
-    : ["Nothing listed this week.", "File a case to fill the docket."];
-
   return (
     <main ref={root} className="relative mx-auto max-w-md">
       <div ref={stage} className="sticky top-0 h-svh overflow-hidden">
         <GlassMic
           className="absolute inset-0"
           paintScene={scene}
-          sceneKey={`${big}|${fontsReady}|${fit.numberY.toFixed(3)}`}
+          sceneKey={`${fontsReady}`}
           controls={controls}
           roundness={0.2}
           fallback={
-            <p
+            <span
               aria-hidden="true"
-              className="absolute inset-x-0 -translate-y-1/2 text-center font-dots text-[min(64vw,300px)] leading-none font-black text-led"
-              style={{ top: `${fit.numberY * 100}%` }}
+              className="absolute left-1/2 flex -translate-x-1/2 items-center justify-center rounded-full bg-ember text-on-ember"
+              style={{ top: fit.top + fit.px * 0.1, width: fit.px * 0.5, height: fit.px * 0.5 }}
             >
-              {big}
-            </p>
+              <Mic className="size-1/3" strokeWidth={1.8} />
+            </span>
           }
         />
         <div
@@ -305,26 +303,20 @@ export function TodayView({
           </header>
 
           <div ref={words} className="flex flex-col">
-            <p data-lift className="text-[15px] font-medium text-ink-dim">
-              {format(now, FULL)}
-            </p>
             {/* Keyed: its letters are split for the rise-in, so a change swaps the whole line
                 rather than patching text GSAP has already moved. */}
             <h1
-              key={inSession ? "in" : "out"}
-              className="mt-1 text-[54px] leading-[0.98] font-extralight tracking-[-0.045em]"
+              key={`${plain} ${serif}`}
+              className="text-[38px] leading-[1.02] font-extralight tracking-[-0.04em]"
             >
-              {inSession ? "court's in " : "court's "}
-              <em className="font-serif text-[60px] font-normal tracking-[-0.01em]">
-                {inSession ? "session." : "out."}
+              {plain}{" "}
+              <em className="font-serif text-[42px] font-normal tracking-[-0.01em] whitespace-nowrap">
+                {serif}
               </em>
             </h1>
-            <p
-              data-lift
-              className="mt-3 max-w-[34ch] text-[16px] leading-[1.45] font-medium [@media(max-height:720px)]:hidden"
-            >
-              {lead[0]} <span className="text-ink-dim">{lead[1]}</span>
-            </p>
+            <div data-lift className="pointer-events-auto mt-3.5">
+              <NextBoard c={focus?.c} />
+            </div>
           </div>
         </div>
 
@@ -339,7 +331,7 @@ export function TodayView({
 
       <section
         ref={docket}
-        aria-label="Today's docket"
+        aria-label="Your week"
         className="relative z-10 rounded-t-[36px] border-t border-pill-line bg-surface px-6"
         style={{ marginTop: -PEEK }}
       >
@@ -350,73 +342,36 @@ export function TodayView({
         >
           <span aria-hidden="true" className="h-1 w-10 rounded-full bg-ink-dim/50" />
           <span className="mt-3 flex w-full items-center justify-between">
-            <span className="text-[22px] font-light tracking-[-0.02em]">today's docket</span>
+            <span className="text-[22px] font-light tracking-[-0.02em]">your week</span>
             <span className="flex items-center gap-1.5 text-[15px] font-medium text-ink-dim">
-              {plural(today.length + coming.length, "hearing", "hearings")} this week
+              {plural(week, "hearing", "hearings")} · {open} to do
               <ChevronUp aria-hidden="true" className="size-4" />
             </span>
           </span>
         </button>
 
-        {(diary.demo || diary.savedAt) && (
-          <div className="mt-3 flex flex-col gap-1">
-            {diary.demo && (
-              <p className="text-[15px] leading-[1.45] font-medium text-ink-dim">
-                Demo diary. The cases are fictional.
-              </p>
-            )}
-            {diary.savedAt && (
-              <p role="status" className="text-[15px] leading-[1.45] font-semibold text-caution">
-                Offline. Showing your diary as it was at{" "}
-                {format(new Date(diary.savedAt), "h:mm a, d MMMM")}.
-              </p>
-            )}
-          </div>
+        {diary.savedAt && (
+          <p role="status" className="mt-3 text-[15px] leading-[1.45] font-semibold text-caution">
+            Offline. Showing your diary as it was at{" "}
+            {format(new Date(diary.savedAt), "h:mm a, d MMMM")}.
+          </p>
         )}
 
         <WaitingSlip items={waiting} online={online} />
         <InstallCard />
 
-        {today.length > 0 && (
-          <div className="mt-5 flex flex-col gap-4">
-            {today.map((c) => (
-              <TodayHearing key={c.id} c={c} />
-            ))}
-          </div>
-        )}
+        <WeekStrip cases={diary.cases} now={now} />
 
-        {coming.length > 0 ? (
-          <ComingUp cases={coming} now={now} />
-        ) : (
-          today.length === 0 && (
-            <Link
-              to="/cases"
-              data-reveal
-              className="mt-6 flex min-h-32 flex-col justify-end rounded-[28px] bg-ember p-5 text-on-ember"
-            >
-              <span className="text-[28px] leading-[1.1] font-light tracking-[-0.03em]">
-                the docket is empty.
-              </span>
-              <span className="mt-1 text-[15px] font-medium">File a case to fill it</span>
-            </Link>
-          )
-        )}
-
-        <CourtScales yours={counts.yours} theirs={counts.theirs} />
+        <TodoList diary={diary} now={now} onToggle={onToggleTask} />
 
         <Link
           to="/briefing"
-          aria-label={`Hear ${day.toLowerCase() === "tomorrow" ? "tomorrow" : day}'s board`}
+          aria-label={`Hear ${day.toLowerCase() === "tomorrow" ? "tomorrow" : day}'s hearings read aloud`}
           data-reveal
-          className="mt-10 flex min-h-24 items-center justify-between gap-4 rounded-[28px] border border-pill-line bg-pill px-5 py-4 transition-transform duration-300 ease-spring active:scale-[0.98]"
+          className="mt-10 flex min-h-20 items-center justify-between gap-4 rounded-[28px] border border-pill-line bg-pill px-5 py-4 transition-transform duration-300 ease-spring active:scale-[0.98]"
         >
-          <span className="flex flex-col">
-            <span className="text-[22px] leading-[1.15] font-light tracking-[-0.02em]">
-              Hear {day.toLowerCase() === "tomorrow" ? "tomorrow" : day}'s board
-            </span>
-            <span className="text-[14px] font-medium text-ink-dim">
-              Read aloud, start to finish.
-            </span>
+          <span className="text-[22px] leading-[1.15] font-light tracking-[-0.02em]">
+            Hear {day.toLowerCase() === "tomorrow" ? "tomorrow" : day}'s hearings
           </span>
           <span aria-hidden="true" className="flex h-8 items-end gap-[3px]">
             {[0, 180, 360, 90, 270].map((delay) => (
@@ -439,7 +394,10 @@ export function TodayPage() {
   const { data } = useDiary();
   const waiting = useOutbox();
   const online = useOnline();
+  const toggleTask = useToggleTask();
   const [now] = useState(() => new Date());
   if (!data) return null;
-  return <TodayView diary={data} now={now} waiting={waiting} online={online} />;
+  return (
+    <TodayView diary={data} now={now} waiting={waiting} online={online} onToggleTask={toggleTask} />
+  );
 }

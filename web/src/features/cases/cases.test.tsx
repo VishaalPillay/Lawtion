@@ -63,8 +63,7 @@ function renderAt(path: string, { loaded = true }: { loaded?: boolean } = {}) {
 describe("Cases", () => {
   it("deals every file into the deck, soonest first", async () => {
     renderAt("/cases");
-    expect(await screen.findByText("5 files · fictional demo")).toBeInTheDocument();
-    const shelf = screen.getByRole("region", { name: "Case files on the shelf" });
+    const shelf = await screen.findByRole("region", { name: "Case files on the shelf" });
     const spines = within(shelf).getAllByRole("link");
     expect(spines).toHaveLength(5);
     expect(spines[0]).toHaveAccessibleName(

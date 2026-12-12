@@ -125,11 +125,6 @@ export function SettingsPage() {
           {(setConsent.error ?? remove.error)?.message}
         </p>
       )}
-      {workspace.data?.kind === "demo" && (
-        <p className="mt-2 text-[15px] leading-[1.45] font-medium text-ink-dim">
-          This is a demo diary with fictional cases. Deleting it starts a fresh one.
-        </p>
-      )}
 
       <h2 className="mt-8 mb-2 text-[21px] leading-[1.2] font-display">This device</h2>
       <ul className="border-b border-line">

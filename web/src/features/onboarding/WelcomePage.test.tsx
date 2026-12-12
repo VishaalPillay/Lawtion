@@ -20,12 +20,10 @@ describe("Welcome", () => {
     expect(onFinish).toHaveBeenCalledOnce();
   });
 
-  it("states the guardrails on the inside page", () => {
+  it("shows the flagged year on the inside page", () => {
     render(<Welcome onFinish={() => {}} />);
-    expect(screen.getByText(/Nothing is saved until you sign off/)).toBeInTheDocument();
     expect(screen.getByText("Monday, 18 January 2027")).toBeInTheDocument();
     expect(screen.getByText("YEAR?")).toBeInTheDocument();
-    expect(screen.getByText("Demo cases are fictional.")).toBeInTheDocument();
   });
 
   it("opens the diary at once when motion is reduced (no door to swell)", () => {

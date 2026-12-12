@@ -2,7 +2,6 @@ import { Link } from "@tanstack/react-router";
 import { differenceInCalendarDays, format } from "date-fns";
 import { useEffect, useRef, useState } from "react";
 import { CricketBall } from "@/components/law/CricketBall";
-import { Scribble } from "@/components/law/Scribble";
 import { PrimaryButton } from "@/components/ui/PillButton";
 import { Segmented } from "@/components/ui/Segmented";
 import { causeListDate, shortCaseNo } from "@/features/diary/format";
@@ -138,9 +137,6 @@ export function BriefingView({
           {title} <br />
           board.
         </h1>
-        <Scribble tilt={-6} className="absolute top-[58px] right-[26px]">
-          hear it on the way ✦
-        </Scribble>
         <p className="mt-2.5 text-base leading-[1.45]">
           {!briefing
             ? "Getting the board…"

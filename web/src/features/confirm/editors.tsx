@@ -6,7 +6,7 @@ import { Segmented } from "@/components/ui/Segmented";
 import { cn } from "@/lib/utils";
 import { type CaseCandidate, longDate, OWNERS, type TaskOwner } from "./draft";
 
-const inputClass =
+export const inputClass =
   "w-full rounded-[12px] border border-line bg-ground px-4 py-3 text-[17px] text-ink outline-none focus:border-ink";
 
 function Actions({
@@ -199,8 +199,7 @@ export function CaseEditor({
   if (candidates.length === 0) {
     return (
       <p className="text-[17px] leading-[1.45] text-ink-dim">
-        No case in your diary matched this update. Picking from your full case list arrives with the
-        Cases screen.
+        No case in your diary matched this update.
       </p>
     );
   }

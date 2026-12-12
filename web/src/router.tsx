@@ -65,12 +65,23 @@ const routes = [
     component: CapturePage,
     // ?case=<id> when recording from a hearing row on Today: the case is already chosen.
     // ?outbox=<id> to check an update that was kept on the phone while offline.
-    validateSearch: (search: Record<string, unknown>): { case?: string; outbox?: string } => ({
+    // ?listen=true from the tab bar's mic: Capture opens already listening, no second tap.
+    validateSearch: (
+      search: Record<string, unknown>,
+    ): { case?: string; outbox?: string; listen?: boolean } => ({
       ...(typeof search.case === "string" ? { case: search.case } : {}),
       ...(typeof search.outbox === "string" ? { outbox: search.outbox } : {}),
+      ...(search.listen === true || search.listen === "true" ? { listen: true } : {}),
     }),
   }),
-  createRoute({ getParentRoute: () => rootRoute, path: "/cases", component: CasesPage }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/cases",
+    component: CasesPage,
+    // ?filed=<id>: a case just filed from the mic, which lands on top of the shelf.
+    validateSearch: (search: Record<string, unknown>): { filed?: string } =>
+      typeof search.filed === "string" && search.filed ? { filed: search.filed } : {},
+  }),
   createRoute({
     getParentRoute: () => rootRoute,
     path: "/cases/$caseId",

@@ -54,14 +54,7 @@ function NextHearing({ c, now }: { c: DiaryCase; now: Date }) {
           </p>
         </>
       ) : (
-        <>
-          <p className="text-[34px] leading-[1.1] font-display tracking-[-0.01em]">
-            No date listed
-          </p>
-          <p className="mt-2 text-[15px] leading-[1.45] font-medium text-on-manila-dim">
-            The next date appears here once you record a hearing.
-          </p>
-        </>
+        <p className="text-[34px] leading-[1.1] font-display tracking-[-0.01em]">No date listed</p>
       )}
       <Link
         to="/capture"
@@ -131,6 +124,13 @@ export function CaseDetailView({
 
       <NextHearing c={c} now={now} />
 
+      {tasks.length > 0 && (
+        <section className="mt-8">
+          <SectionTitle title="Tasks" />
+          <NotebookSlip tasks={tasks} onToggle={onToggleTask} />
+        </section>
+      )}
+
       {c.clientName && (
         <section className="mt-8">
           <SectionTitle title="Client" />
@@ -156,13 +156,6 @@ export function CaseDetailView({
               </a>
             )}
           </div>
-        </section>
-      )}
-
-      {tasks.length > 0 && (
-        <section className="mt-8">
-          <SectionTitle title="Tasks" />
-          <NotebookSlip tasks={tasks} onToggle={onToggleTask} />
         </section>
       )}
 

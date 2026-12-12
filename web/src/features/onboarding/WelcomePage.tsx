@@ -531,9 +531,6 @@ export function Welcome({ onFinish }: { onFinish: () => void }) {
               <Beat>
                 you <Serif>sign</Serif> it.
               </Beat>
-              <p data-in className="mt-5 max-w-[320px] text-[19px] leading-[1.45] text-ink-dim">
-                Nothing is saved until you sign off. Nothing reaches the client until you tap share.
-              </p>
               <div data-in className="relative mt-8 h-[118px]">
                 <svg
                   data-sign
@@ -578,9 +575,6 @@ export function Welcome({ onFinish }: { onFinish: () => void }) {
         )}
       >
         <PrimaryButton onClick={finish}>Open the demo diary</PrimaryButton>
-        <p className="text-center text-[13px] font-medium text-ink-dim">
-          Demo cases are fictional.
-        </p>
       </div>
     </div>
   );

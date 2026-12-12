@@ -23,8 +23,9 @@ function activeTab(pathname: string): "today" | "cases" | null {
  * pill on a ring of the ground so it reads as the one thing to press.
  *
  * On Today the glass mic already fills the screen, so this one stands by while the glass is
- * in view: it dims to a dark button with a small red recording light, and wakes back up to
- * ember once the docket covers the glass. It is a link to Capture in both states.
+ * in view: it dims to a dark button with an ember mic on it, and wakes back up to a full
+ * ember button once the docket covers the glass. In both states it opens Capture already
+ * listening, so the lawyer taps once and talks.
  */
 export function BottomNav() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -70,6 +71,7 @@ export function BottomNav() {
         <span className="relative h-12" style={{ width: MIC }}>
           <Link
             to="/capture"
+            search={{ listen: true }}
             aria-label="Record an update"
             className={cn(
               "absolute top-1/2 left-1/2 flex size-[76px] -translate-x-1/2 -translate-y-[58%] items-center justify-center rounded-full border-[6px] border-ground transition-[background-color,transform] duration-500 ease-spring active:scale-90",
@@ -78,36 +80,14 @@ export function BottomNav() {
           >
             <span
               aria-hidden="true"
-              className={cn(
-                "pointer-events-none absolute -top-3 -left-2 size-12 rounded-full bg-glow-amber blur-[14px] transition-opacity duration-500",
-                standby ? "opacity-0" : "opacity-60",
-              )}
-            />
-            <span
-              aria-hidden="true"
               className="absolute inset-0 overflow-hidden rounded-full border border-white/30"
             />
             <Mic
               aria-hidden="true"
               strokeWidth={2.2}
               className={cn(
-                "relative size-7 transition-[transform,opacity] duration-500 ease-spring",
-                standby ? "scale-50 opacity-0" : "scale-100 opacity-100",
-              )}
-            />
-            {/* Standby: the red light on a recorder that is ready but not running. */}
-            <span
-              aria-hidden="true"
-              className={cn(
-                "absolute size-3 rounded-full bg-ember transition-[transform,opacity] duration-500 ease-spring",
-                standby ? "scale-100 opacity-100" : "scale-0 opacity-0",
-              )}
-            />
-            <span
-              aria-hidden="true"
-              className={cn(
-                "absolute size-3 rounded-full bg-ember transition-opacity duration-500",
-                standby ? "animate-ping-slow opacity-60" : "opacity-0",
+                "relative size-7 transition-[color,transform] duration-500 ease-spring",
+                standby ? "scale-90 text-ember" : "scale-100",
               )}
             />
           </Link>

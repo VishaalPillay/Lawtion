@@ -1,4 +1,5 @@
 import { type RefObject, useEffect, useRef } from "react";
+import { gsap, reducedMotion } from "@/lib/gsap";
 import { cn } from "@/lib/utils";
 
 const TICKS = Array.from({ length: 60 }, (_, i) => {
@@ -10,13 +11,16 @@ const OUTER = 96;
 /**
  * A stopwatch bezel: sixty ticks round the glass mic. They fill in ember one per second of
  * talking, a small mark sits at twenty seconds (a whole update), and while the mic is live
- * every tick leans out with the voice, a ripple running round the dial. Decorative: the
- * screen says in words whether it is listening.
+ * every tick leans out with the voice, a ripple running round the dial. When the stopwatch
+ * is started again (`rearm` changes), a short ember comet runs once round the bezel from
+ * twelve o'clock, so a restart is seen and not only read. Decorative: the screen says in
+ * words whether it is listening.
  */
 export function Dial({
   seconds,
   level,
   target = 20,
+  rearm = 0,
   className,
 }: {
   /** Ticks filled so far, 0 to 60. */
@@ -25,9 +29,28 @@ export function Dial({
   level?: RefObject<number>;
   /** Where the small target mark sits, in seconds. */
   target?: number;
+  /** Bump it to run the comet once round the dial: the stopwatch starting again. */
+  rearm?: number;
   className?: string;
 }) {
   const lines = useRef<(SVGLineElement | null)[]>([]);
+  const comet = useRef<SVGCircleElement>(null);
+
+  useEffect(() => {
+    const el = comet.current;
+    if (!rearm || !el || reducedMotion()) return;
+    // pathLength 100: the dash is 16 long, and an offset of -100 carries it once round.
+    const run = gsap
+      .timeline()
+      .set(el, { strokeDashoffset: 0, opacity: 0 })
+      .to(el, { opacity: 1, duration: 0.12, ease: "none" }, 0)
+      .to(el, { strokeDashoffset: -100, duration: 0.85, ease: "portal" }, 0)
+      .to(el, { opacity: 0, duration: 0.3, ease: "none" }, 0.6);
+    return () => {
+      run.kill();
+      gsap.set(el, { opacity: 0 });
+    };
+  }, [rearm]);
 
   useEffect(() => {
     if (!level) return;
@@ -89,6 +112,17 @@ export function Dial({
           />
         );
       })}
+      <circle
+        ref={comet}
+        r={OUTER - 5}
+        pathLength={100}
+        strokeDasharray="16 84"
+        strokeLinecap="round"
+        strokeWidth={3}
+        transform="rotate(-90)"
+        opacity={0}
+        className="fill-none stroke-ember drop-shadow-[0_0_6px_var(--color-ember)]"
+      />
       {mark && (
         <circle
           cx={mark.cos * (OUTER + 5.5)}
