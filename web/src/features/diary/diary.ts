@@ -416,6 +416,7 @@ export function useAddCase() {
               client_phone: orNull(input.clientPhone.replace(/[^\d+]/g, "")),
               client_language: input.clientLanguage,
               next_date: input.nextDate,
+              advance_paid: false,
             },
           }),
         ),

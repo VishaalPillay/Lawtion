@@ -7,7 +7,7 @@ from fastapi import APIRouter, HTTPException, Query
 
 from lawtion.api.deps import Session, Workspace
 from lawtion.db import queries
-from lawtion.domain.schemas import CaseCreate, CaseDetail, CaseSummary
+from lawtion.domain.schemas import CaseCreate, CaseDetail, CaseSummary, FeeAgreementIn
 from lawtion.understand.context import cache
 
 router = APIRouter(prefix="/cases", tags=["cases"])
@@ -37,7 +37,21 @@ async def get_case(case_id: UUID, workspace: Workspace, session: Session) -> Cas
 
 @router.post("", status_code=201)
 async def create_case(body: CaseCreate, workspace: Workspace, session: Session) -> CaseDetail:
-    """Quick-add a case. Case number and both parties are required."""
+    """Add a case the lawyer confirmed. Case number and both parties are required; the fee,
+    contacts and a paid advance (recorded as a payment with a receipt) are saved with it."""
     created = await queries.add_case(session, workspace.id, body)
     cache.invalidate(workspace.id)
     return created
+
+
+@router.put("/{case_id}/fee")
+async def set_case_fee(
+    case_id: UUID, body: FeeAgreementIn, workspace: Workspace, session: Session
+) -> CaseDetail:
+    """Agree a new fee for the case. Fees already charged keep their amount; the next
+    appearance is charged at the new one."""
+    detail = await queries.set_fee(session, workspace.id, case_id, body)
+    if detail is None:
+        raise HTTPException(404, "Case not found")
+    cache.invalidate(workspace.id)
+    return detail

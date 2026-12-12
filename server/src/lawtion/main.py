@@ -13,6 +13,7 @@ from lawtion.api import (
     diary,
     drafts,
     hearings,
+    payments,
     session,
     speech,
     stt,
@@ -76,6 +77,7 @@ def create_app() -> FastAPI:
     app.include_router(cases.router, prefix="/api")
     app.include_router(hearings.router, prefix="/api")
     app.include_router(tasks.router, prefix="/api")
+    app.include_router(payments.router, prefix="/api")
     app.include_router(briefing.router, prefix="/api")
     app.include_router(diary.router, prefix="/api")
     app.include_router(speech.router, prefix="/api")

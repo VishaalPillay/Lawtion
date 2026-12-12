@@ -357,7 +357,7 @@
           "cases"
         ],
         "summary": "Create Case",
-        "description": "Quick-add a case. Case number and both parties are required.",
+        "description": "Add a case the lawyer confirmed. Case number and both parties are required; the fee,\ncontacts and a paid advance (recorded as a payment with a receipt) are saved with it.",
         "operationId": "create_case_api_cases_post",
         "parameters": [
           {
@@ -471,13 +471,83 @@
         }
       }
     },
+    "/api/cases/{case_id}/fee": {
+      "put": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Set Case Fee",
+        "description": "Agree a new fee for the case. Fees already charged keep their amount; the next\nappearance is charged at the new one.",
+        "operationId": "set_case_fee_api_cases__case_id__fee_put",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "lawtion_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lawtion Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeeAgreementIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/hearings": {
       "post": {
         "tags": [
           "hearings"
         ],
         "summary": "Save Hearing",
-        "description": "Save a hearing the lawyer has confirmed. The only write in the core flow.\n\n`/api/drafts/*` never writes; this does, and keeps the correction history for audit.",
+        "description": "Save a hearing the lawyer has confirmed. The only write in the core flow.\n\n`/api/drafts/*` never writes; this does, and keeps the correction history for audit.\nIf the case has a per-appearance fee and `appeared` is true, the fee is charged in the\nsame transaction and returned as `fee`.",
         "operationId": "save_hearing_api_hearings_post",
         "parameters": [
           {
@@ -573,6 +643,146 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/MessageRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientMessageOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/hearings/{hearing_id}/payment": {
+      "post": {
+        "tags": [
+          "hearings"
+        ],
+        "summary": "Pay Hearing Fee",
+        "description": "The lawyer tapped \"Yes, paid\": record what is still owed for this hearing's\nappearance fee as a payment with a receipt. Asking again returns the same payment.",
+        "operationId": "pay_hearing_fee_api_hearings__hearing_id__payment_post",
+        "parameters": [
+          {
+            "name": "hearing_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Hearing Id"
+            }
+          },
+          {
+            "name": "lawtion_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lawtion Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HearingPayment"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/hearings/{hearing_id}/fee-reminder": {
+      "post": {
+        "tags": [
+          "hearings"
+        ],
+        "summary": "Draft Fee Reminder For",
+        "description": "Draft a polite reminder for this hearing's unpaid appearance fee, in `language`.\n\nFrom a template only (the client's name, the case number, the hearing's day, the\namount): no case facts and no AI. Never sent by the server: the lawyer reads it and\nshares it themselves.",
+        "operationId": "draft_fee_reminder_for_api_hearings__hearing_id__fee_reminder_post",
+        "parameters": [
+          {
+            "name": "hearing_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Hearing Id"
+            }
+          },
+          {
+            "name": "lawtion_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lawtion Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeeReminderRequest"
               }
             }
           }
@@ -772,6 +982,64 @@
             }
           }
         }
+      },
+      "post": {
+        "tags": [
+          "tasks"
+        ],
+        "summary": "Create Task",
+        "description": "Add a task to a case by hand.",
+        "operationId": "create_task_api_tasks_post",
+        "parameters": [
+          {
+            "name": "lawtion_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lawtion Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TaskCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/tasks/{task_id}": {
@@ -827,6 +1095,66 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/TaskOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/payments": {
+      "post": {
+        "tags": [
+          "payments"
+        ],
+        "summary": "Record Payment",
+        "description": "Record a payment the lawyer confirmed, with the next receipt number.\n\nNothing moves money: this writes down what the client already paid. A retry with the\nsame `action_id` returns the payment already saved.",
+        "operationId": "record_payment_api_payments_post",
+        "parameters": [
+          {
+            "name": "lawtion_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lawtion Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaymentCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentOut"
                 }
               }
             }
@@ -1696,6 +2024,97 @@
               }
             ],
             "title": "Next Item No"
+          },
+          "our_side": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OurSide"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "case_type": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CaseType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "opposite_advocate": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opposite Advocate"
+          },
+          "opposite_advocate_phone": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 20
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opposite Advocate Phone",
+            "description": "E.164"
+          },
+          "fee": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FeeAgreementIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "advance_paise": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 10000000000.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Advance Paise"
+          },
+          "advance_paid": {
+            "type": "boolean",
+            "title": "Advance Paid",
+            "default": false
+          },
+          "advance_method": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PaymentMethod"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "contacts": {
+            "items": {
+              "$ref": "#/components/schemas/ContactIn"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Contacts"
           }
         },
         "type": "object",
@@ -1705,7 +2124,7 @@
           "respondent"
         ],
         "title": "CaseCreate",
-        "description": "Quick-add. Case number and both parties are required; the rest can be filled later."
+        "description": "A new case. Case number and both parties are required; the rest can be filled later.\n\nAn advance is recorded as a payment only when `advance_paid` is true: naming an advance\nis not paying it."
       },
       "CaseDetail": {
         "properties": {
@@ -1849,6 +2268,79 @@
             ],
             "description": "Outcome of the most recent saved hearing."
           },
+          "our_side": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OurSide"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Which party is our client."
+          },
+          "case_type": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CaseType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "opposite_advocate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opposite Advocate"
+          },
+          "opposite_advocate_phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opposite Advocate Phone",
+            "description": "E.164"
+          },
+          "fee": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FeeAgreementOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The fee agreed for this case, if one is on record."
+          },
+          "billed_paise": {
+            "type": "integer",
+            "title": "Billed Paise",
+            "description": "Fees charged so far.",
+            "default": 0
+          },
+          "paid_paise": {
+            "type": "integer",
+            "title": "Paid Paise",
+            "description": "Payments received so far.",
+            "default": 0
+          },
+          "balance_paise": {
+            "type": "integer",
+            "title": "Balance Paise",
+            "description": "What the client owes: billed minus paid (negative: in credit).",
+            "default": 0
+          },
           "history": {
             "items": {
               "$ref": "#/components/schemas/HearingEntryOut"
@@ -1862,6 +2354,20 @@
             },
             "type": "array",
             "title": "Open Tasks"
+          },
+          "contacts": {
+            "items": {
+              "$ref": "#/components/schemas/ContactOut"
+            },
+            "type": "array",
+            "title": "Contacts"
+          },
+          "ledger": {
+            "items": {
+              "$ref": "#/components/schemas/LedgerLine"
+            },
+            "type": "array",
+            "title": "Ledger"
           }
         },
         "type": "object",
@@ -1873,7 +2379,7 @@
           "respondent"
         ],
         "title": "CaseDetail",
-        "description": "A case with its hearing history (newest first) and open tasks."
+        "description": "A case with its hearing history (newest first), open tasks, other people connected\nto it and its money, newest line first."
       },
       "CaseMatch": {
         "properties": {
@@ -2071,6 +2577,79 @@
               }
             ],
             "description": "Outcome of the most recent saved hearing."
+          },
+          "our_side": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OurSide"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Which party is our client."
+          },
+          "case_type": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CaseType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "opposite_advocate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opposite Advocate"
+          },
+          "opposite_advocate_phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opposite Advocate Phone",
+            "description": "E.164"
+          },
+          "fee": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FeeAgreementOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The fee agreed for this case, if one is on record."
+          },
+          "billed_paise": {
+            "type": "integer",
+            "title": "Billed Paise",
+            "description": "Fees charged so far.",
+            "default": 0
+          },
+          "paid_paise": {
+            "type": "integer",
+            "title": "Paid Paise",
+            "description": "Payments received so far.",
+            "default": 0
+          },
+          "balance_paise": {
+            "type": "integer",
+            "title": "Balance Paise",
+            "description": "What the client owes: billed minus paid (negative: in credit).",
+            "default": 0
           }
         },
         "type": "object",
@@ -2082,7 +2661,7 @@
           "respondent"
         ],
         "title": "CaseSummary",
-        "description": "One case as shown in lists: enough for the shelf, the cause list and search results."
+        "description": "One case as shown in lists: enough for the shelf, the cause list and search results.\n\nMoney is integer paise. `billed_paise` is every fee charged so far, `paid_paise` every\npayment, so what the client owes is the difference (`balance_paise`)."
       },
       "CaseType": {
         "type": "string",
@@ -2221,6 +2800,12 @@
             },
             "type": "array",
             "title": "Corrections"
+          },
+          "appeared": {
+            "type": "boolean",
+            "title": "Appeared",
+            "description": "The lawyer appeared: the case's per-appearance fee is charged. False on a day they did not (a boycott, a proxy): nothing is charged.",
+            "default": true
           }
         },
         "type": "object",
@@ -2270,6 +2855,101 @@
         "type": "object",
         "title": "ContactDraft",
         "description": "Someone else connected to the case: family, surety, witness."
+      },
+      "ContactIn": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "role": {
+            "$ref": "#/components/schemas/ContactRole",
+            "default": "other"
+          },
+          "relation": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Relation"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 20
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone",
+            "description": "E.164"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "ContactIn",
+        "description": "Someone else connected to the case: family, surety, witness."
+      },
+      "ContactOut": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "role": {
+            "$ref": "#/components/schemas/ContactRole",
+            "default": "other"
+          },
+          "relation": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Relation"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 20
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone",
+            "description": "E.164"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "id"
+        ],
+        "title": "ContactOut"
       },
       "ContactRole": {
         "type": "string",
@@ -3206,6 +3886,101 @@
         "type": "object",
         "title": "FeeAgreementDraft"
       },
+      "FeeAgreementIn": {
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/FeeKind"
+          },
+          "appearance_fee_paise": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 10000000000.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Appearance Fee Paise"
+          },
+          "total_paise": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 10000000000.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Paise"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "title": "FeeAgreementIn",
+        "description": "The fee agreed for a case. Per appearance: charged on the case's bill each time the\nlawyer appears. Fixed and per stage: recorded with the case; their bill lines come with\nstage tracking (only appearances are charged so far)."
+      },
+      "FeeAgreementOut": {
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/FeeKind"
+          },
+          "appearance_fee_paise": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 10000000000.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Appearance Fee Paise"
+          },
+          "total_paise": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 10000000000.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Paise"
+          },
+          "advance_paise": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Advance Paise",
+            "description": "The advance agreed, if any."
+          },
+          "effective_from": {
+            "type": "string",
+            "format": "date",
+            "title": "Effective From"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "effective_from"
+        ],
+        "title": "FeeAgreementOut"
+      },
       "FeeInstalmentDraft": {
         "properties": {
           "due_at_stage": {
@@ -3228,6 +4003,18 @@
         ],
         "title": "FeeKind",
         "description": "No contingency kind: Bar Council rules ban success fees."
+      },
+      "FeeReminderRequest": {
+        "properties": {
+          "language": {
+            "$ref": "#/components/schemas/Language"
+          }
+        },
+        "type": "object",
+        "required": [
+          "language"
+        ],
+        "title": "FeeReminderRequest"
       },
       "FieldStatus": {
         "type": "string",
@@ -3397,6 +4184,23 @@
             "type": "boolean",
             "title": "Client Update Shared",
             "default": false
+          },
+          "appeared": {
+            "type": "boolean",
+            "title": "Appeared",
+            "description": "Whether the lawyer appeared (fee charged).",
+            "default": true
+          },
+          "fee": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HearingFee"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The appearance fee this hearing charged, if any."
           }
         },
         "type": "object",
@@ -3409,6 +4213,60 @@
         ],
         "title": "HearingEntryOut",
         "description": "A confirmed hearing as stored."
+      },
+      "HearingFee": {
+        "properties": {
+          "amount_paise": {
+            "type": "integer",
+            "title": "Amount Paise"
+          },
+          "paid": {
+            "type": "boolean",
+            "title": "Paid",
+            "description": "A payment for this hearing is on record."
+          },
+          "receipt_no": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Receipt No"
+          }
+        },
+        "type": "object",
+        "required": [
+          "amount_paise",
+          "paid"
+        ],
+        "title": "HearingFee",
+        "description": "The appearance fee one hearing charged, and whether it has been paid."
+      },
+      "HearingPayment": {
+        "properties": {
+          "method": {
+            "$ref": "#/components/schemas/PaymentMethod",
+            "default": "cash"
+          },
+          "action_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Action Id"
+          }
+        },
+        "type": "object",
+        "title": "HearingPayment",
+        "description": "\"Yes, paid\": the client paid this hearing's appearance fee in full."
       },
       "InputLanguage": {
         "type": "string",
@@ -3443,6 +4301,93 @@
         ],
         "title": "Language",
         "description": "The language of a client message (and of a hearing draft today)."
+      },
+      "LedgerKind": {
+        "type": "string",
+        "enum": [
+          "appearance_fee",
+          "stage_fee",
+          "fixed_fee",
+          "payment",
+          "write_off",
+          "reversal"
+        ],
+        "title": "LedgerKind"
+      },
+      "LedgerLine": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/LedgerKind"
+          },
+          "amount_paise": {
+            "type": "integer",
+            "title": "Amount Paise",
+            "description": "Signed: charges positive, payments negative."
+          },
+          "occurred_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Occurred On"
+          },
+          "method": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PaymentMethod"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "receipt_no": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Receipt No"
+          },
+          "hearing_entry_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hearing Entry Id"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "amount_paise",
+          "occurred_on"
+        ],
+        "title": "LedgerLine",
+        "description": "One line of a case's money: a fee charged (positive) or a payment (negative)."
       },
       "MessageRequest": {
         "properties": {
@@ -3558,6 +4503,82 @@
         ],
         "title": "Outcome"
       },
+      "PaymentCreate": {
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Case Id"
+          },
+          "amount_paise": {
+            "type": "integer",
+            "maximum": 10000000000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Amount Paise"
+          },
+          "method": {
+            "$ref": "#/components/schemas/PaymentMethod",
+            "default": "cash"
+          },
+          "occurred_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Occurred On",
+            "description": "Today in India if unset."
+          },
+          "hearing_entry_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hearing Entry Id",
+            "description": "The hearing whose fee this pays, if it is for one."
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "action_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Action Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "case_id",
+          "amount_paise"
+        ],
+        "title": "PaymentCreate",
+        "description": "A payment the lawyer confirmed (the payment card, or \"yes, paid\" after a hearing).\n\n`action_id` is made by the phone when the card opens: a retry with the same id returns\nthe payment already saved instead of saving it twice."
+      },
       "PaymentDraft": {
         "properties": {
           "transcript": {
@@ -3606,6 +4627,76 @@
           "other"
         ],
         "title": "PaymentMethod"
+      },
+      "PaymentOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "case_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Case Id"
+          },
+          "amount_paise": {
+            "type": "integer",
+            "title": "Amount Paise",
+            "description": "Positive: what was received."
+          },
+          "method": {
+            "$ref": "#/components/schemas/PaymentMethod"
+          },
+          "occurred_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Occurred On"
+          },
+          "receipt_no": {
+            "type": "integer",
+            "title": "Receipt No"
+          },
+          "hearing_entry_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hearing Entry Id"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "recorded_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Recorded At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "case_id",
+          "amount_paise",
+          "method",
+          "occurred_on",
+          "receipt_no",
+          "recorded_at"
+        ],
+        "title": "PaymentOut"
       },
       "QueryType": {
         "type": "string",
@@ -3732,6 +4823,44 @@
         ],
         "title": "SttResult",
         "description": "Batch speech-to-text result for POST /api/stt."
+      },
+      "TaskCreate": {
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Case Id"
+          },
+          "owner": {
+            "$ref": "#/components/schemas/TaskOwner"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Description"
+          },
+          "due_before": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due Before"
+          }
+        },
+        "type": "object",
+        "required": [
+          "case_id",
+          "owner",
+          "description"
+        ],
+        "title": "TaskCreate",
+        "description": "A task the lawyer adds by hand, outside a hearing update."
       },
       "TaskOut": {
         "properties": {

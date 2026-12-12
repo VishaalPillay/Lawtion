@@ -30,6 +30,12 @@ _env = Environment(
 )
 
 
+def template_text(name: str, **values: object) -> str:
+    """Render one message template (`<lang>/<name>.txt.j2`) and tidy its blank lines."""
+    body = _env.get_template(name).render(**values)
+    return re.sub(r"\n{3,}", "\n\n", body).strip()
+
+
 class MessageFacts(BaseModel):
     """The only things a client message may say. Built from the confirmed hearing."""
 
