@@ -8,9 +8,9 @@ the lawyer's own script. Nothing is translated.
 The parsers are what turn words into values, for the rules AND for the LLM's spans (D47).
 Hindi and Tamil money words ("dedh hazaar", "saade teen hazaar", ezhaayiram, "oru latsam")
 are read for the LLM's spans and the payment card (`find_amounts(spoken=True)`).
-TODO(ta, hi): digit words for phones, and the date words of §8.7 (naalanniki, agle hafte,
-kal with a tense cue). Today these read English and digits; anything else stays missing
-or ambiguous.
+Phone digits said in Hindi and Tamil are read too (`find_phones(spoken=True)`).
+TODO(ta, hi): the date words of §8.7 (naalanniki, agle hafte, kal with a tense cue). Today
+these read English and digits; anything else stays missing or ambiguous.
 """
 
 import re
@@ -363,8 +363,18 @@ def _ta_compound(word: str) -> str | None:
     return None if value is None else f"{value}&" if joined else str(value)
 
 
+def _bare(word: str, table: dict[str, str] | set[str]) -> str:
+    """The word as the table spells it. The Latin view keeps Hindi's unwritten "a" on a
+    word followed by punctuation ("हज़ार।" reads "hazaara"), so that ending is tried
+    without it."""
+    if word not in table and word.endswith("a") and len(word) > 3 and word[:-1] in table:
+        return word[:-1]
+    return word
+
+
 def _english_words(words: list[str]) -> list[str]:
     """Hindi and Tamil money words as the English the parser reads, one word for one."""
+    words = [_bare(_bare(w, _SPOKEN_SCALES), _SPOKEN_CURRENCY) for w in words]
     out = list(words)
     for i, word in enumerate(words):
         # "pathinettu aayiram" with a number word we don't know: not "1,000". Left unread.
@@ -492,7 +502,43 @@ def parse_amount(span: str) -> int | None:
 # --- Phone numbers ----------------------------------------------------------------------
 
 _DIGIT_WORDS = {w: str(i) for i, w in enumerate(_ONES[:10])} | {"oh": "0"}
+# Digits said in Hindi and Tamil, as the Latin view writes them. Most are ordinary words
+# too ("do", "ek", "aaru"), so only a run of 8 or more digits counts as a phone number.
+_SPOKEN_DIGIT_WORDS = {
+    # Hindi
+    **dict.fromkeys(("shuuny", "shunya", "shuunya", "shuny", "shoonya", "sifar", "sunya"), "0"),
+    **dict.fromkeys(("ek",), "1"),
+    **dict.fromkeys(("do",), "2"),
+    **dict.fromkeys(("tiin", "teen"), "3"),
+    **dict.fromkeys(("chaar", "char"), "4"),
+    **dict.fromkeys(("paanch", "panch"), "5"),
+    **dict.fromkeys(("chhah", "chhe", "chah", "chhai", "chhaha"), "6"),
+    **dict.fromkeys(("saat",), "7"),
+    **dict.fromkeys(("aath", "aat"), "8"),
+    **dict.fromkeys(("nau",), "9"),
+    # Tamil
+    **dict.fromkeys(("puujyam", "poojyam", "pujyam", "suunyam", "sunyam", "suuniyam"), "0"),
+    **dict.fromkeys(("onnu", "onru", "ondru"), "1"),
+    **dict.fromkeys(("rendu", "randu", "irandu", "irantu", "rentu"), "2"),
+    **dict.fromkeys(("muunu", "moonu", "muunru", "moonru"), "3"),
+    **dict.fromkeys(("naalu", "nalu", "naanku", "naangu"), "4"),
+    **dict.fromkeys(("anju", "ainthu", "aintu", "ainju"), "5"),
+    **dict.fromkeys(("aaru",), "6"),
+    **dict.fromkeys(("ezhu", "elu"), "7"),
+    **dict.fromkeys(("ettu",), "8"),
+    **dict.fromkeys(("ombodhu", "onbadhu", "onpatu", "onpathu"), "9"),
+}
 _REPEATS = {"double": 2, "triple": 3}
+
+
+def _spoken_digit(word: str) -> str | None:
+    """A Hindi or Tamil digit word. The Latin view keeps Hindi's unwritten "a" on a word
+    followed by punctuation ("एक," reads "eka,"), so that ending is tried without it."""
+    if word in _SPOKEN_DIGIT_WORDS:
+        return _SPOKEN_DIGIT_WORDS[word]
+    if word.endswith("a") and len(word) > 2:
+        return _SPOKEN_DIGIT_WORDS.get(word[:-1])
+    return None
 
 
 @dataclass(frozen=True)
@@ -509,8 +555,12 @@ def _mobile(digits: str) -> str | None:
     return f"+91{digits}" if re.fullmatch(r"[6-9]\d{9}", digits) else None
 
 
-def find_phones(text: str) -> list[Phone]:
-    """Runs of at least 8 spoken or written digits, including "double nine" and "oh"."""
+def find_phones(text: str, *, spoken: bool = False) -> list[Phone]:
+    """Runs of at least 8 spoken or written digits, including "double nine" and "oh".
+
+    `spoken` also reads digits said in Hindi and Tamil ("nau aath shuuny…", "onpatu ettu
+    puujyam…"). Off for the router, whose intent model was trained without it (as for
+    `find_amounts`); on for the card readers and the LLM's spans."""
     tokens = list(_TOKEN.finditer(text.lower()))
     found: list[Phone] = []
     digits, start, end, repeat = "", 0, 0, 1
@@ -529,6 +579,8 @@ def find_phones(text: str) -> list[Phone]:
             repeat = _REPEATS[word]
             continue
         piece = word if word.isdigit() else _DIGIT_WORDS.get(word)
+        if piece is None and spoken:
+            piece = _spoken_digit(word)
         if piece is None:
             close()
             continue
@@ -541,7 +593,7 @@ def find_phones(text: str) -> list[Phone]:
 
 
 def parse_phone(span: str) -> str | None:
-    found = find_phones(analysis_view(span).latin)
+    found = find_phones(analysis_view(span).latin, spoken=True)
     return found[0].number if len(found) == 1 else None
 
 

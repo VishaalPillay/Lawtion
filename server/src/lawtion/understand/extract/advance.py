@@ -30,7 +30,8 @@ _STOP = re.compile(r"[.,!?;:।]$")
 _BEFORE = {"and", "but", "lekin", "magar", "aur", "aanaa", "aana", "balance", "rest", "remaining"}
 # What a paying verb can be about instead of the advance: "gave the documents".
 _ELSE = {
-    "fee", "fees", "phiis", "balance", "rest", "remaining", "court", "documents", "document",
+    "fee", "fees", "phiis", "fiis", "piis", "balance", "rest", "remaining", "court", "documents",
+    "document",
     "papers", "paper", "copy", "copies", "vakalat", "vakalatnama", "notice", "fir", "aadhaar",
     "aadhar", "proof", "photo", "photos", "details", "address", "file", "appearance", "stamp",
 }  # fmt: skip

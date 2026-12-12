@@ -439,3 +439,27 @@ def test_a_fee_charged_each_time(text: str) -> None:
 def test_case_type_is_left_empty_when_both_could_be_meant(text: str) -> None:
     card = _card(text)
     assert (card.case_type.value, card.case_type.status) == (None, FieldStatus.ambiguous)
+
+
+def test_a_phone_number_said_in_hindi_digits_is_read() -> None:
+    card = _card(
+        "नया केस, क्लाइंट रवि वर्मा, फ़ोन सात आठ शून्य शून्य शून्य शून्य शून्य शून्य दो एक, फ़ीस पच्चीस हज़ार।",
+        InputLanguage.hi,
+    )
+    assert card.client_phone.value == "+917800000021"
+    assert card.fee.total_paise.value == 2_500_000  # फ़ीस is a fee word; हज़ार। keeps its "a"
+
+
+def test_a_phone_number_said_in_tamil_digits_is_read() -> None:
+    card = _card(
+        "புது கேஸ், கிளையன்ட் கமலா, போன் ஒன்பது ஏழு பூஜ்யம் பூஜ்யம் பூஜ்யம் பூஜ்யம் "
+        "பூஜ்யம் பூஜ்யம் மூணு ஒன்னு, பீஸ் இருபதாயிரம்.",
+        InputLanguage.ta,
+    )
+    assert card.client_phone.value == "+919700000031"
+    assert card.fee.total_paise.value == 2_000_000  # பீஸ் reads "piis": Tamil has no "f"
+
+
+def test_a_few_hindi_number_words_are_not_a_phone() -> None:
+    card = _card("Naya client Sunil, do teen din mein ek baar milna hai.", InputLanguage.hi_en)
+    assert card.client_phone.value is None

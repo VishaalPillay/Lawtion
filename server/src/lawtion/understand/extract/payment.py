@@ -96,7 +96,7 @@ def _rupees(paise: int) -> str:
 
 def _money(view: AnalysisView) -> list[Amount]:
     """Amounts said, without the pieces of a phone number ("81770 23124")."""
-    phones = find_phones(view.latin)
+    phones = find_phones(view.latin, spoken=True)
     return [
         a
         for a in find_amounts(view.latin, spoken=True)
@@ -188,7 +188,7 @@ def _client(view: AnalysisView) -> Extracted[str]:
     amounts = _money(view)
     # Money and phone numbers are never a name: "Salma madam balance two thousand paid".
     numbers = [(a.start, a.end) for a in amounts] + [
-        (p.start, p.end) for p in find_phones(view.latin)
+        (p.start, p.end) for p in find_phones(view.latin, spoken=True)
     ]
     words = [
         "" if any(t.latin_start < end and start < t.latin_end for start, end in numbers) else w
