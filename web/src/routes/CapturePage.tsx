@@ -69,6 +69,7 @@ export function CapturePage() {
         tasks: entry.tasks.flatMap((t) =>
           t.owner ? [{ owner: t.owner, description: t.description }] : [],
         ),
+        appeared: true,
       });
       setConfirmed({ entry, id: saved.id });
       // In the diary now: it no longer waits on the phone.

@@ -23,6 +23,8 @@ from pydantic import (
 
 from lawtion.domain.flags import DraftField, flag_field
 
+MAX_PAISE = 10_000_000_000  # ₹10 crore: far past any district-court fee, catches unit slips
+
 
 class FieldStatus(StrEnum):
     """How much we trust an extracted value. Drives the confirm-card colours."""
@@ -195,7 +197,10 @@ class DemoSession(BaseModel):
 
 
 class CaseSummary(BaseModel):
-    """One case as shown in lists: enough for the shelf, the cause list and search results."""
+    """One case as shown in lists: enough for the shelf, the cause list and search results.
+
+    Money is integer paise. `billed_paise` is every fee charged so far, `paid_paise` every
+    payment, so what the client owes is the difference (`balance_paise`)."""
 
     id: UUID
     case_number: str | None
@@ -219,6 +224,18 @@ class CaseSummary(BaseModel):
     last_outcome: Outcome | None = Field(
         default=None, description="Outcome of the most recent saved hearing."
     )
+    our_side: "OurSide | None" = Field(default=None, description="Which party is our client.")
+    case_type: "CaseType | None" = None
+    opposite_advocate: str | None = None
+    opposite_advocate_phone: str | None = Field(default=None, description="E.164")
+    fee: "FeeAgreementOut | None" = Field(
+        default=None, description="The fee agreed for this case, if one is on record."
+    )
+    billed_paise: int = Field(default=0, description="Fees charged so far.")
+    paid_paise: int = Field(default=0, description="Payments received so far.")
+    balance_paise: int = Field(
+        default=0, description="What the client owes: billed minus paid (negative: in credit)."
+    )
 
 
 class TaskOut(BaseModel):
@@ -240,6 +257,15 @@ class TaskPatch(BaseModel):
     status: TaskStatus
 
 
+class TaskCreate(BaseModel):
+    """A task the lawyer adds by hand, outside a hearing update."""
+
+    case_id: UUID
+    owner: TaskOwner
+    description: str = Field(min_length=1, max_length=1000)
+    due_before: date | None = None
+
+
 class HearingEntryOut(BaseModel):
     """A confirmed hearing as stored."""
 
@@ -255,17 +281,27 @@ class HearingEntryOut(BaseModel):
     extraction_source: ExtractionSource = ExtractionSource.rules
     confirmed_at: datetime
     client_update_shared: bool = False
+    appeared: bool = Field(default=True, description="Whether the lawyer appeared (fee charged).")
+    fee: "HearingFee | None" = Field(
+        default=None, description="The appearance fee this hearing charged, if any."
+    )
 
 
 class CaseDetail(CaseSummary):
-    """A case with its hearing history (newest first) and open tasks."""
+    """A case with its hearing history (newest first), open tasks, other people connected
+    to it and its money, newest line first."""
 
     history: list[HearingEntryOut] = Field(default_factory=list)
     open_tasks: list[TaskOut] = Field(default_factory=list)
+    contacts: list["ContactOut"] = Field(default_factory=list)
+    ledger: list["LedgerLine"] = Field(default_factory=list)
 
 
 class CaseCreate(BaseModel):
-    """Quick-add. Case number and both parties are required; the rest can be filled later."""
+    """A new case. Case number and both parties are required; the rest can be filled later.
+
+    An advance is recorded as a payment only when `advance_paid` is true: naming an advance
+    is not paying it."""
 
     case_number: str = Field(min_length=1, max_length=100)
     petitioner: str = Field(min_length=1, max_length=300)
@@ -278,6 +314,21 @@ class CaseCreate(BaseModel):
     client_language: Language = Language.en
     next_date: date | None = None
     next_item_no: int | None = Field(default=None, ge=1, le=9999)
+    our_side: "OurSide | None" = None
+    case_type: "CaseType | None" = None
+    opposite_advocate: str | None = Field(default=None, max_length=200)
+    opposite_advocate_phone: str | None = Field(default=None, max_length=20, description="E.164")
+    fee: "FeeAgreementIn | None" = None
+    advance_paise: int | None = Field(default=None, gt=0, le=MAX_PAISE)
+    advance_paid: bool = False
+    advance_method: "PaymentMethod | None" = None
+    contacts: list["ContactIn"] = Field(default_factory=list, max_length=20)
+
+    @model_validator(mode="after")
+    def _paid_advance_has_amount(self) -> "CaseCreate":
+        if self.advance_paid and self.advance_paise is None:
+            raise ValueError("advance_paise is required when the advance is paid")
+        return self
 
 
 class Correction(BaseModel):
@@ -317,6 +368,11 @@ class ConfirmedHearing(BaseModel):
     input_language: Language = Language.en
     extraction_source: ExtractionSource = ExtractionSource.rules
     corrections: list[Correction] = Field(default_factory=list)
+    appeared: bool = Field(
+        default=True,
+        description="The lawyer appeared: the case's per-appearance fee is charged. False on "
+        "a day they did not (a boycott, a proxy): nothing is charged.",
+    )
 
     @model_validator(mode="after")
     def _next_date_unless_closed(self) -> "ConfirmedHearing":
@@ -723,3 +779,122 @@ class PatchEvent(BaseModel):
         description="The draft's changed fields by name, with their new values."
     )
     result: UnderstandResult
+
+
+# --------------------------------------------------------------------------------------
+# Money (ARCHITECTURE §10): your diary is your bill. Integer paise, one append-only line per
+# rupee movement: charges positive, payments negative. Nothing here moves money; the lawyer
+# records what happened.
+# --------------------------------------------------------------------------------------
+
+
+class LedgerKind(StrEnum):
+    appearance_fee = "appearance_fee"
+    stage_fee = "stage_fee"
+    fixed_fee = "fixed_fee"
+    payment = "payment"
+    write_off = "write_off"
+    reversal = "reversal"
+
+
+class FeeAgreementIn(BaseModel):
+    """The fee agreed for a case. Per appearance: charged on the case's bill each time the
+    lawyer appears. Fixed and per stage: recorded with the case; their bill lines come with
+    stage tracking (only appearances are charged so far)."""
+
+    kind: FeeKind
+    appearance_fee_paise: int | None = Field(default=None, gt=0, le=MAX_PAISE)
+    total_paise: int | None = Field(default=None, gt=0, le=MAX_PAISE)
+
+    @model_validator(mode="after")
+    def _amount_for_kind(self) -> "FeeAgreementIn":
+        if self.kind is FeeKind.per_appearance and self.appearance_fee_paise is None:
+            raise ValueError("a per-appearance fee needs appearance_fee_paise")
+        if self.kind is not FeeKind.per_appearance and self.total_paise is None:
+            raise ValueError("a fixed or per-stage fee needs total_paise")
+        return self
+
+
+class FeeAgreementOut(FeeAgreementIn):
+    advance_paise: int | None = Field(default=None, description="The advance agreed, if any.")
+    effective_from: date
+
+
+class HearingFee(BaseModel):
+    """The appearance fee one hearing charged, and whether it has been paid."""
+
+    amount_paise: int
+    paid: bool = Field(description="A payment for this hearing is on record.")
+    receipt_no: int | None = None
+
+
+class ContactIn(BaseModel):
+    """Someone else connected to the case: family, surety, witness."""
+
+    name: str = Field(min_length=1, max_length=200)
+    role: ContactRole = ContactRole.other
+    relation: str | None = Field(default=None, max_length=100)
+    phone: str | None = Field(default=None, max_length=20, description="E.164")
+
+
+class ContactOut(ContactIn):
+    id: UUID
+
+
+class LedgerLine(BaseModel):
+    """One line of a case's money: a fee charged (positive) or a payment (negative)."""
+
+    id: UUID
+    kind: LedgerKind
+    amount_paise: int = Field(description="Signed: charges positive, payments negative.")
+    occurred_on: date
+    method: PaymentMethod | None = None
+    receipt_no: int | None = None
+    hearing_entry_id: UUID | None = None
+    note: str | None = None
+
+
+class PaymentCreate(BaseModel):
+    """A payment the lawyer confirmed (the payment card, or "yes, paid" after a hearing).
+
+    `action_id` is made by the phone when the card opens: a retry with the same id returns
+    the payment already saved instead of saving it twice."""
+
+    case_id: UUID
+    amount_paise: int = Field(gt=0, le=MAX_PAISE)
+    method: PaymentMethod = PaymentMethod.cash
+    occurred_on: date | None = Field(default=None, description="Today in India if unset.")
+    hearing_entry_id: UUID | None = Field(
+        default=None, description="The hearing whose fee this pays, if it is for one."
+    )
+    note: str | None = Field(default=None, max_length=300)
+    action_id: UUID | None = None
+
+
+class HearingPayment(BaseModel):
+    """ "Yes, paid": the client paid this hearing's appearance fee in full."""
+
+    method: PaymentMethod = PaymentMethod.cash
+    action_id: UUID | None = None
+
+
+class PaymentOut(BaseModel):
+    id: UUID
+    case_id: UUID
+    amount_paise: int = Field(description="Positive: what was received.")
+    method: PaymentMethod
+    occurred_on: date
+    receipt_no: int
+    hearing_entry_id: UUID | None = None
+    note: str | None = None
+    recorded_at: datetime
+
+
+class FeeReminderRequest(BaseModel):
+    language: Language
+
+
+CaseSummary.model_rebuild()
+HearingEntryOut.model_rebuild()
+CaseDetail.model_rebuild()
+CaseCreate.model_rebuild()

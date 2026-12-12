@@ -7,7 +7,8 @@ from fastapi import APIRouter, HTTPException, Query
 
 from lawtion.api.deps import Session, Workspace
 from lawtion.db import queries
-from lawtion.domain.schemas import TaskOut, TaskOwner, TaskPatch, TaskStatus
+from lawtion.domain.schemas import TaskCreate, TaskOut, TaskOwner, TaskPatch, TaskStatus
+from lawtion.understand.context import cache
 
 router = APIRouter(prefix="/tasks", tags=["tasks"])
 
@@ -24,6 +25,16 @@ async def list_tasks(
     return await queries.list_tasks(
         session, workspace.id, status=status, owner=owner, case_id=case_id
     )
+
+
+@router.post("", status_code=201)
+async def create_task(body: TaskCreate, workspace: Workspace, session: Session) -> TaskOut:
+    """Add a task to a case by hand."""
+    task = await queries.add_task(session, workspace.id, body)
+    if task is None:
+        raise HTTPException(404, "Case not found")
+    cache.invalidate(workspace.id)
+    return task
 
 
 @router.patch("/{task_id}")

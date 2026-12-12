@@ -166,7 +166,8 @@ export interface paths {
         put?: never;
         /**
          * Create Case
-         * @description Quick-add a case. Case number and both parties are required.
+         * @description Add a case the lawyer confirmed. Case number and both parties are required; the fee,
+         *     contacts and a paid advance (recorded as a payment with a receipt) are saved with it.
          */
         post: operations["create_case_api_cases_post"];
         delete?: never;
@@ -195,6 +196,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/cases/{case_id}/fee": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Case Fee
+         * @description Agree a new fee for the case. Fees already charged keep their amount; the next
+         *     appearance is charged at the new one.
+         */
+        put: operations["set_case_fee_api_cases__case_id__fee_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/hearings": {
         parameters: {
             query?: never;
@@ -209,6 +231,8 @@ export interface paths {
          * @description Save a hearing the lawyer has confirmed. The only write in the core flow.
          *
          *     `/api/drafts/*` never writes; this does, and keeps the correction history for audit.
+         *     If the case has a per-appearance fee and `appeared` is true, the fee is charged in the
+         *     same transaction and returned as `fee`.
          */
         post: operations["save_hearing_api_hearings_post"];
         delete?: never;
@@ -235,6 +259,51 @@ export interface paths {
          *     and shares it themselves.
          */
         post: operations["draft_client_message_for_api_hearings__hearing_id__message_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/hearings/{hearing_id}/payment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Pay Hearing Fee
+         * @description The lawyer tapped "Yes, paid": record what is still owed for this hearing's
+         *     appearance fee as a payment with a receipt. Asking again returns the same payment.
+         */
+        post: operations["pay_hearing_fee_api_hearings__hearing_id__payment_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/hearings/{hearing_id}/fee-reminder": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Draft Fee Reminder For
+         * @description Draft a polite reminder for this hearing's unpaid appearance fee, in `language`.
+         *
+         *     From a template only (the client's name, the case number, the hearing's day, the
+         *     amount): no case facts and no AI. Never sent by the server: the lawyer reads it and
+         *     shares it themselves.
+         */
+        post: operations["draft_fee_reminder_for_api_hearings__hearing_id__fee_reminder_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -275,7 +344,11 @@ export interface paths {
          */
         get: operations["list_tasks_api_tasks_get"];
         put?: never;
-        post?: never;
+        /**
+         * Create Task
+         * @description Add a task to a case by hand.
+         */
+        post: operations["create_task_api_tasks_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -300,6 +373,29 @@ export interface paths {
          * @description Tick a task off, or back on.
          */
         patch: operations["update_task_api_tasks__task_id__patch"];
+        trace?: never;
+    };
+    "/api/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record Payment
+         * @description Record a payment the lawyer confirmed, with the next receipt number.
+         *
+         *     Nothing moves money: this writes down what the client already paid. A retry with the
+         *     same `action_id` returns the payment already saved.
+         */
+        post: operations["record_payment_api_payments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/briefing": {
@@ -552,7 +648,10 @@ export interface components {
         };
         /**
          * CaseCreate
-         * @description Quick-add. Case number and both parties are required; the rest can be filled later.
+         * @description A new case. Case number and both parties are required; the rest can be filled later.
+         *
+         *     An advance is recorded as a payment only when `advance_paid` is true: naming an advance
+         *     is not paying it.
          */
         CaseCreate: {
             /** Case Number */
@@ -580,10 +679,31 @@ export interface components {
             next_date?: string | null;
             /** Next Item No */
             next_item_no?: number | null;
+            our_side?: components["schemas"]["OurSide"] | null;
+            case_type?: components["schemas"]["CaseType"] | null;
+            /** Opposite Advocate */
+            opposite_advocate?: string | null;
+            /**
+             * Opposite Advocate Phone
+             * @description E.164
+             */
+            opposite_advocate_phone?: string | null;
+            fee?: components["schemas"]["FeeAgreementIn"] | null;
+            /** Advance Paise */
+            advance_paise?: number | null;
+            /**
+             * Advance Paid
+             * @default false
+             */
+            advance_paid: boolean;
+            advance_method?: components["schemas"]["PaymentMethod"] | null;
+            /** Contacts */
+            contacts?: components["schemas"]["ContactIn"][];
         };
         /**
          * CaseDetail
-         * @description A case with its hearing history (newest first) and open tasks.
+         * @description A case with its hearing history (newest first), open tasks, other people connected
+         *     to it and its money, newest line first.
          */
         CaseDetail: {
             /**
@@ -633,10 +753,44 @@ export interface components {
             next_item_no?: number | null;
             /** @description Outcome of the most recent saved hearing. */
             last_outcome?: components["schemas"]["Outcome"] | null;
+            /** @description Which party is our client. */
+            our_side?: components["schemas"]["OurSide"] | null;
+            case_type?: components["schemas"]["CaseType"] | null;
+            /** Opposite Advocate */
+            opposite_advocate?: string | null;
+            /**
+             * Opposite Advocate Phone
+             * @description E.164
+             */
+            opposite_advocate_phone?: string | null;
+            /** @description The fee agreed for this case, if one is on record. */
+            fee?: components["schemas"]["FeeAgreementOut"] | null;
+            /**
+             * Billed Paise
+             * @description Fees charged so far.
+             * @default 0
+             */
+            billed_paise: number;
+            /**
+             * Paid Paise
+             * @description Payments received so far.
+             * @default 0
+             */
+            paid_paise: number;
+            /**
+             * Balance Paise
+             * @description What the client owes: billed minus paid (negative: in credit).
+             * @default 0
+             */
+            balance_paise: number;
             /** History */
             history?: components["schemas"]["HearingEntryOut"][];
             /** Open Tasks */
             open_tasks?: components["schemas"]["TaskOut"][];
+            /** Contacts */
+            contacts?: components["schemas"]["ContactOut"][];
+            /** Ledger */
+            ledger?: components["schemas"]["LedgerLine"][];
         };
         /** CaseMatch */
         CaseMatch: {
@@ -661,6 +815,9 @@ export interface components {
         /**
          * CaseSummary
          * @description One case as shown in lists: enough for the shelf, the cause list and search results.
+         *
+         *     Money is integer paise. `billed_paise` is every fee charged so far, `paid_paise` every
+         *     payment, so what the client owes is the difference (`balance_paise`).
          */
         CaseSummary: {
             /**
@@ -710,6 +867,36 @@ export interface components {
             next_item_no?: number | null;
             /** @description Outcome of the most recent saved hearing. */
             last_outcome?: components["schemas"]["Outcome"] | null;
+            /** @description Which party is our client. */
+            our_side?: components["schemas"]["OurSide"] | null;
+            case_type?: components["schemas"]["CaseType"] | null;
+            /** Opposite Advocate */
+            opposite_advocate?: string | null;
+            /**
+             * Opposite Advocate Phone
+             * @description E.164
+             */
+            opposite_advocate_phone?: string | null;
+            /** @description The fee agreed for this case, if one is on record. */
+            fee?: components["schemas"]["FeeAgreementOut"] | null;
+            /**
+             * Billed Paise
+             * @description Fees charged so far.
+             * @default 0
+             */
+            billed_paise: number;
+            /**
+             * Paid Paise
+             * @description Payments received so far.
+             * @default 0
+             */
+            paid_paise: number;
+            /**
+             * Balance Paise
+             * @description What the client owes: billed minus paid (negative: in credit).
+             * @default 0
+             */
+            balance_paise: number;
         };
         /**
          * CaseType
@@ -774,6 +961,12 @@ export interface components {
             extraction_source: components["schemas"]["ExtractionSource"];
             /** Corrections */
             corrections?: components["schemas"]["Correction"][];
+            /**
+             * Appeared
+             * @description The lawyer appeared: the case's per-appearance fee is charged. False on a day they did not (a boycott, a proxy): nothing is charged.
+             * @default true
+             */
+            appeared: boolean;
         };
         /** ConfirmedTask */
         ConfirmedTask: {
@@ -790,6 +983,42 @@ export interface components {
             role?: components["schemas"]["Extracted_ContactRole_"];
             relation?: components["schemas"]["Extracted_str_"];
             phone?: components["schemas"]["Extracted_str_"];
+        };
+        /**
+         * ContactIn
+         * @description Someone else connected to the case: family, surety, witness.
+         */
+        ContactIn: {
+            /** Name */
+            name: string;
+            /** @default other */
+            role: components["schemas"]["ContactRole"];
+            /** Relation */
+            relation?: string | null;
+            /**
+             * Phone
+             * @description E.164
+             */
+            phone?: string | null;
+        };
+        /** ContactOut */
+        ContactOut: {
+            /** Name */
+            name: string;
+            /** @default other */
+            role: components["schemas"]["ContactRole"];
+            /** Relation */
+            relation?: string | null;
+            /**
+             * Phone
+             * @description E.164
+             */
+            phone?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
         };
         /**
          * ContactRole
@@ -1160,6 +1389,37 @@ export interface components {
             /** Instalments */
             instalments?: components["schemas"]["FeeInstalmentDraft"][];
         };
+        /**
+         * FeeAgreementIn
+         * @description The fee agreed for a case. Per appearance: charged on the case's bill each time the
+         *     lawyer appears. Fixed and per stage: recorded with the case; their bill lines come with
+         *     stage tracking (only appearances are charged so far).
+         */
+        FeeAgreementIn: {
+            kind: components["schemas"]["FeeKind"];
+            /** Appearance Fee Paise */
+            appearance_fee_paise?: number | null;
+            /** Total Paise */
+            total_paise?: number | null;
+        };
+        /** FeeAgreementOut */
+        FeeAgreementOut: {
+            kind: components["schemas"]["FeeKind"];
+            /** Appearance Fee Paise */
+            appearance_fee_paise?: number | null;
+            /** Total Paise */
+            total_paise?: number | null;
+            /**
+             * Advance Paise
+             * @description The advance agreed, if any.
+             */
+            advance_paise?: number | null;
+            /**
+             * Effective From
+             * Format: date
+             */
+            effective_from: string;
+        };
         /** FeeInstalmentDraft */
         FeeInstalmentDraft: {
             /** @description The stage it falls due at. Status ok with a null value: due now, at intake. */
@@ -1172,6 +1432,10 @@ export interface components {
          * @enum {string}
          */
         FeeKind: "per_appearance" | "per_stage" | "fixed";
+        /** FeeReminderRequest */
+        FeeReminderRequest: {
+            language: components["schemas"]["Language"];
+        };
         /**
          * FieldStatus
          * @description How much we trust an extracted value. Drives the confirm-card colours.
@@ -1261,6 +1525,39 @@ export interface components {
              * @default false
              */
             client_update_shared: boolean;
+            /**
+             * Appeared
+             * @description Whether the lawyer appeared (fee charged).
+             * @default true
+             */
+            appeared: boolean;
+            /** @description The appearance fee this hearing charged, if any. */
+            fee?: components["schemas"]["HearingFee"] | null;
+        };
+        /**
+         * HearingFee
+         * @description The appearance fee one hearing charged, and whether it has been paid.
+         */
+        HearingFee: {
+            /** Amount Paise */
+            amount_paise: number;
+            /**
+             * Paid
+             * @description A payment for this hearing is on record.
+             */
+            paid: boolean;
+            /** Receipt No */
+            receipt_no?: number | null;
+        };
+        /**
+         * HearingPayment
+         * @description "Yes, paid": the client paid this hearing's appearance fee in full.
+         */
+        HearingPayment: {
+            /** @default cash */
+            method: components["schemas"]["PaymentMethod"];
+            /** Action Id */
+            action_id?: string | null;
         };
         /**
          * InputLanguage
@@ -1280,6 +1577,40 @@ export interface components {
          * @enum {string}
          */
         Language: "en" | "ta" | "hi";
+        /**
+         * LedgerKind
+         * @enum {string}
+         */
+        LedgerKind: "appearance_fee" | "stage_fee" | "fixed_fee" | "payment" | "write_off" | "reversal";
+        /**
+         * LedgerLine
+         * @description One line of a case's money: a fee charged (positive) or a payment (negative).
+         */
+        LedgerLine: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            kind: components["schemas"]["LedgerKind"];
+            /**
+             * Amount Paise
+             * @description Signed: charges positive, payments negative.
+             */
+            amount_paise: number;
+            /**
+             * Occurred On
+             * Format: date
+             */
+            occurred_on: string;
+            method?: components["schemas"]["PaymentMethod"] | null;
+            /** Receipt No */
+            receipt_no?: number | null;
+            /** Hearing Entry Id */
+            hearing_entry_id?: string | null;
+            /** Note */
+            note?: string | null;
+        };
         /** MessageRequest */
         MessageRequest: {
             language: components["schemas"]["Language"];
@@ -1330,6 +1661,38 @@ export interface components {
          */
         Outcome: "adjourned" | "heard" | "order_reserved" | "disposed";
         /**
+         * PaymentCreate
+         * @description A payment the lawyer confirmed (the payment card, or "yes, paid" after a hearing).
+         *
+         *     `action_id` is made by the phone when the card opens: a retry with the same id returns
+         *     the payment already saved instead of saving it twice.
+         */
+        PaymentCreate: {
+            /**
+             * Case Id
+             * Format: uuid
+             */
+            case_id: string;
+            /** Amount Paise */
+            amount_paise: number;
+            /** @default cash */
+            method: components["schemas"]["PaymentMethod"];
+            /**
+             * Occurred On
+             * @description Today in India if unset.
+             */
+            occurred_on?: string | null;
+            /**
+             * Hearing Entry Id
+             * @description The hearing whose fee this pays, if it is for one.
+             */
+            hearing_entry_id?: string | null;
+            /** Note */
+            note?: string | null;
+            /** Action Id */
+            action_id?: string | null;
+        };
+        /**
          * PaymentDraft
          * @description Unsaved "Murugan paid 2,000 by UPI". A payment belongs to one case.
          */
@@ -1352,6 +1715,41 @@ export interface components {
          * @enum {string}
          */
         PaymentMethod: "cash" | "upi" | "bank" | "cheque" | "other";
+        /** PaymentOut */
+        PaymentOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Case Id
+             * Format: uuid
+             */
+            case_id: string;
+            /**
+             * Amount Paise
+             * @description Positive: what was received.
+             */
+            amount_paise: number;
+            method: components["schemas"]["PaymentMethod"];
+            /**
+             * Occurred On
+             * Format: date
+             */
+            occurred_on: string;
+            /** Receipt No */
+            receipt_no: number;
+            /** Hearing Entry Id */
+            hearing_entry_id?: string | null;
+            /** Note */
+            note?: string | null;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+        };
         /**
          * QueryType
          * @description The only questions the mic answers (§9). The AI never queries the database.
@@ -1405,6 +1803,22 @@ export interface components {
             text: string;
             /** Provider */
             provider: string;
+        };
+        /**
+         * TaskCreate
+         * @description A task the lawyer adds by hand, outside a hearing update.
+         */
+        TaskCreate: {
+            /**
+             * Case Id
+             * Format: uuid
+             */
+            case_id: string;
+            owner: components["schemas"]["TaskOwner"];
+            /** Description */
+            description: string;
+            /** Due Before */
+            due_before?: string | null;
         };
         /** TaskOut */
         TaskOut: {
@@ -1918,6 +2332,43 @@ export interface operations {
             };
         };
     };
+    set_case_fee_api_cases__case_id__fee_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: {
+                lawtion_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FeeAgreementIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     save_hearing_api_hearings_post: {
         parameters: {
             query?: never;
@@ -1967,6 +2418,80 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["MessageRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientMessageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    pay_hearing_fee_api_hearings__hearing_id__payment_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                hearing_id: string;
+            };
+            cookie?: {
+                lawtion_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HearingPayment"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    draft_fee_reminder_for_api_hearings__hearing_id__fee_reminder_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                hearing_id: string;
+            };
+            cookie?: {
+                lawtion_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FeeReminderRequest"];
             };
         };
         responses: {
@@ -2062,6 +2587,41 @@ export interface operations {
             };
         };
     };
+    create_task_api_tasks_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                lawtion_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TaskCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     update_task_api_tasks__task_id__patch: {
         parameters: {
             query?: never;
@@ -2086,6 +2646,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TaskOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    record_payment_api_payments_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                lawtion_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentOut"];
                 };
             };
             /** @description Validation Error */

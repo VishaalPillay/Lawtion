@@ -9,7 +9,10 @@ from datetime import date, datetime
 from enum import StrEnum
 
 from sqlalchemy import (
+    DDL,
+    BigInteger,
     Boolean,
+    CheckConstraint,
     Date,
     DateTime,
     Enum,
@@ -18,12 +21,26 @@ from sqlalchemy import (
     Integer,
     String,
     Text,
+    UniqueConstraint,
+    event,
     func,
+    text,
 )
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
-from lawtion.domain.schemas import ExtractionSource, Language, Outcome, TaskOwner
+from lawtion.domain.schemas import (
+    CaseType,
+    ContactRole,
+    ExtractionSource,
+    FeeKind,
+    Language,
+    LedgerKind,
+    OurSide,
+    Outcome,
+    PaymentMethod,
+    TaskOwner,
+)
 
 
 class Base(DeclarativeBase):
@@ -52,6 +69,9 @@ class Workspace(TimestampMixin, Base):
     kind: Mapped[str] = mapped_column(String(16), default="demo")  # demo | real
     name: Mapped[str] = mapped_column(String(200))
     ai_consent: Mapped[bool] = mapped_column(Boolean, default=False)
+    # Gap-free receipt numbers: taken with UPDATE ... RETURNING inside the payment's
+    # transaction, so two payments can never share one.
+    next_receipt_no: Mapped[int] = mapped_column(Integer, default=1, server_default="1")
 
 
 class Client(TimestampMixin, Base):
@@ -95,6 +115,10 @@ class Case(TimestampMixin, Base):
     # Item number on the cause list for the next hearing. A new date has a new list, so
     # saving a hearing replaces it (unknown until the lawyer says it).
     next_item_no: Mapped[int | None] = mapped_column(Integer)
+    our_side: Mapped[OurSide | None] = mapped_column(_enum(OurSide, "our_side"))
+    case_type: Mapped[CaseType | None] = mapped_column(_enum(CaseType, "case_type"))
+    opposite_advocate: Mapped[str | None] = mapped_column(String(200))
+    opposite_advocate_phone: Mapped[str | None] = mapped_column(String(20))
 
     client: Mapped[Client | None] = relationship()
     hearings: Mapped[list["HearingEntry"]] = relationship(back_populates="case")
@@ -141,6 +165,8 @@ class HearingEntry(TimestampMixin, Base):
     )
     corrections: Mapped[list[dict[str, object]]] = mapped_column(JSONB, default=list)
     confirmed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    # False on a day the lawyer did not appear (a boycott, a proxy): no fee is charged.
+    appeared: Mapped[bool] = mapped_column(Boolean, default=True, server_default=text("true"))
 
     case: Mapped[Case] = relationship(back_populates="hearings")
     tasks: Mapped[list["Task"]] = relationship(back_populates="hearing")
@@ -182,3 +208,144 @@ class ClientMessage(TimestampMixin, Base):
     gloss_en: Mapped[str | None] = mapped_column(Text)
     source: Mapped[str] = mapped_column(String(16))  # template | translated
     shared_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class CaseContact(TimestampMixin, Base):
+    """Someone else connected to a case (family, surety, witness). The primary client stays
+    `cases.client_id`: the one who gets messages and pays."""
+
+    __tablename__ = "case_contact"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    workspace_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("workspace.id", ondelete="CASCADE"), index=True
+    )
+    case_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("cases.id", ondelete="CASCADE"), index=True
+    )
+    client_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("client.id", ondelete="CASCADE"))
+    role: Mapped[ContactRole] = mapped_column(_enum(ContactRole, "contact_role"))
+    relation: Mapped[str | None] = mapped_column(String(100))
+
+    client: Mapped[Client] = relationship()
+
+    __table_args__ = (UniqueConstraint("case_id", "client_id", name="uq_case_contact_person"),)
+
+
+class FeeAgreement(TimestampMixin, Base):
+    """The fee agreed for a case. Versioned: a change closes the current row
+    (`superseded_at`) and adds a new one, so old bills still explain themselves."""
+
+    __tablename__ = "fee_agreement"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    workspace_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("workspace.id", ondelete="CASCADE"), index=True
+    )
+    case_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("cases.id", ondelete="CASCADE"), index=True
+    )
+    kind: Mapped[FeeKind] = mapped_column(_enum(FeeKind, "fee_kind"))
+    appearance_fee_paise: Mapped[int | None] = mapped_column(BigInteger)
+    total_paise: Mapped[int | None] = mapped_column(BigInteger)
+    advance_paise: Mapped[int | None] = mapped_column(BigInteger)
+    effective_from: Mapped[date] = mapped_column(Date)
+    superseded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    __table_args__ = (
+        Index(
+            "uq_fee_agreement_current",
+            "case_id",
+            unique=True,
+            postgresql_where=text("superseded_at IS NULL"),
+        ),
+        CheckConstraint(
+            "(kind = 'per_appearance' AND appearance_fee_paise > 0)"
+            " OR (kind IN ('fixed', 'per_stage') AND total_paise > 0)",
+            name="ck_fee_agreement_amount_for_kind",
+        ),
+    )
+
+
+class LedgerEntry(Base):
+    """One rupee movement, append-only (ARCHITECTURE §10.1). Charges positive, payments and
+    write-offs negative, so a case's balance is SUM(amount_paise). A mistake gets a
+    `reversal` row; rows are never updated (a trigger refuses) and only go with the
+    workspace."""
+
+    __tablename__ = "ledger_entry"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    workspace_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("workspace.id", ondelete="CASCADE"))
+    case_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("cases.id", ondelete="CASCADE"))
+    # No ON DELETE action: SET NULL would UPDATE a ledger row, which the trigger refuses.
+    # Deleting the workspace removes these rows in the same statement; a client with money
+    # on record cannot be deleted on their own.
+    client_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("client.id"))
+    kind: Mapped[LedgerKind] = mapped_column(_enum(LedgerKind, "ledger_kind"))
+    amount_paise: Mapped[int] = mapped_column(BigInteger)
+    occurred_on: Mapped[date] = mapped_column(Date)
+    recorded_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+    hearing_entry_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("hearing_entry.id", ondelete="CASCADE")
+    )
+    reverses_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("ledger_entry.id", ondelete="CASCADE")
+    )
+    method: Mapped[PaymentMethod | None] = mapped_column(_enum(PaymentMethod, "payment_method"))
+    receipt_no: Mapped[int | None] = mapped_column(Integer)
+    note: Mapped[str | None] = mapped_column(String(300))
+    action_id: Mapped[uuid.UUID | None] = mapped_column()
+
+    __table_args__ = (
+        Index("ix_ledger_entry_workspace_case", "workspace_id", "case_id"),
+        CheckConstraint(
+            "(kind IN ('appearance_fee', 'stage_fee', 'fixed_fee') AND amount_paise > 0)"
+            " OR (kind IN ('payment', 'write_off') AND amount_paise < 0)"
+            " OR (kind = 'reversal' AND amount_paise <> 0)",
+            name="ck_ledger_entry_sign_for_kind",
+        ),
+        Index(
+            "uq_ledger_entry_appearance_fee",
+            "hearing_entry_id",
+            unique=True,
+            postgresql_where=text("kind = 'appearance_fee'"),
+        ),
+        Index(
+            "uq_ledger_entry_receipt_no",
+            "workspace_id",
+            "receipt_no",
+            unique=True,
+            postgresql_where=text("receipt_no IS NOT NULL"),
+        ),
+        Index(
+            "uq_ledger_entry_action_id",
+            "workspace_id",
+            "action_id",
+            unique=True,
+            postgresql_where=text("action_id IS NOT NULL"),
+        ),
+        Index("uq_ledger_entry_reverses_id", "reverses_id", unique=True),
+    )
+
+
+# Append-only: refuse any UPDATE of a ledger row. Migration 0004 runs the same two
+# statements; this covers `create_all` (the tests). One statement each: asyncpg prepares
+# what it runs, and a prepared statement holds one command.
+LEDGER_NO_UPDATE = (
+    """
+CREATE OR REPLACE FUNCTION ledger_entry_no_update() RETURNS trigger AS $$
+BEGIN
+  RAISE EXCEPTION 'ledger_entry rows are append-only: add a reversal instead';
+END;
+$$ LANGUAGE plpgsql
+""",
+    """
+CREATE TRIGGER ledger_entry_no_update BEFORE UPDATE ON ledger_entry
+  FOR EACH ROW EXECUTE FUNCTION ledger_entry_no_update()
+""",
+)
+for _statement in LEDGER_NO_UPDATE:
+    event.listen(LedgerEntry.__table__, "after_create", DDL(_statement))

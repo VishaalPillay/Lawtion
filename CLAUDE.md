@@ -112,7 +112,7 @@ Prerequisites: Docker, Node 24 LTS (`.nvmrc`), pnpm 12 (`npm i -g pnpm@12.23.0`)
 
 CI (`.github/workflows/ci.yml`) runs all of the above plus `alembic check`, a contract-drift check on `web/src/lib/api/`, Playwright e2e and a Docker build.
 
-## Current state (main, 2026-12-10)
+## Current state (main, 2026-12-12)
 
 **Built and working** (zero keys and with Groq + Sarvam keys; live at https://lawtion.vercel.app):
 - The **hearing-update** flow: speak or type → `POST /api/drafts/extract` → confirm card (fix by tap or by voice via `POST /api/drafts/correct`, with Undo and audit trail) → `POST /api/hearings` → client message in ta/hi/en from `POST /api/hearings/{id}/message`, shared by the lawyer's tap
@@ -120,13 +120,14 @@ CI (`.github/workflows/ci.yml`) runs all of the above plus `alembic check`, a co
 - Speech: `WS /ws/stt` over `StreamingSttProvider` (Sarvam realtime or Groq Whisper re-read, diary names as keyterms), the ElevenLabs Scribe realtime adapter (contract-tested, not yet tried with a real voice), an engine per input language (`LAWTION_STT_ROUTE`) with failover to the next, `POST /api/stt`; Web Speech and typing without a key. How to add an adapter: `server/src/lawtion/providers/README.md`
 - LLM: one client per vendor kept open, schema name and strict mode per call, a backup vendor (`LAWTION_LLM_FALLBACK`), a 2 s budget for the mic and voice corrections (D51)
 - Diary API on Postgres (cases, hearings, tasks, briefing, whole diary in one call, workspace consent and delete), demo session seeded from `fixtures/seed/demo.yaml`
+- **Money, server side** (D57, 2026-12-12, migration `0004`): the fee agreed at intake (`POST /api/cases` with `fee`, our side, case type, opposite advocate, contacts, a paid advance) or later (`PUT /api/cases/{id}/fee`); each saved hearing the lawyer `appeared` at charges the per-appearance fee into an append-only ledger in paise; "yes, paid" (`POST /api/hearings/{id}/payment`), the payment card (`POST /api/payments`, gap-free receipts, `action_id` saves once) and the fee reminder in ta/hi/en (`POST /api/hearings/{id}/fee-reminder`); cases carry billed, paid and balance. Tasks can be added by hand (`POST /api/tasks`)
 - **The one mic's engine, server side** (`understand/`, ARCHITECTURE §8.7): `POST /api/understand` and `/ws/stt` `understood`/`patch` for the new `lang` values; rule router (temporary, D50) with drop-in slots for the trained intent and question-type models (`extraction/models/intent.json`, `question_type.json`; see the docstrings in `understand/route.py` and `understand/extract/question.py`); the hearing path as above; the payment card read by rules without a key (amount incl. Hindi/Tamil money words, method, "yesterday", the client's name as `inferred`; 2026-12-11), the new-case card read by rules the same way (parties, client past filler words, phone, case type, matter, fees, whether the advance was paid, next date, language; 2026-12-11); questions answered for a day's list and a case's next date, in English; workspace context cache. The web app shows the new-case and payment cards read-only (saving from the mic is [NEXT])
 - Eval for the one mic: `lawtion-eval --set intent|intake|payment|question` (per input language, `--ai` compares), a few example lines each, no gates; rules alone read little of non-English questions yet. Format: `fixtures/eval/README.md`
 - Web: Today, Cases, case detail, Tasks, Briefing (read aloud), Settings; offline outbox; PWA install; Playwright e2e on Pixel 7 and iPhone 14 sizes
 
-**Next (agreed, ARCHITECTURE §8 and §21):** trying Sarvam and ElevenLabs streaming with real voices and choosing per language; strict mode and the Gemini backup on live keys; rules for intake, payments and the other questions; the Tamil and Hindi tables; the `preview` event; growing the new eval sets to their gate sizes; the result screens for each intent.
+**Next (agreed, ARCHITECTURE §8 and §21):** trying Sarvam and ElevenLabs streaming with real voices and choosing per language; strict mode and the Gemini backup on live keys; rules for intake, payments and the other questions; the Tamil and Hindi tables; the `preview` event; growing the new eval sets to their gate sizes; the result screens for each intent; the web screens for money (fee on the intake card and case page, "Did {client} pay?" after saving, the reminder draft, the payment card's save) and the 7 pm push for an unpaid appearance (D57).
 
-**Proposed, not signed off:** Railway hosting, database changes (ledger, sessions, action log, push), web push, the UPI page (ARCHITECTURE §20).
+**Proposed, not signed off:** Railway hosting, database changes (sessions, action log), web push beyond the 7 pm fee reminder, the UPI page (ARCHITECTURE §20).
 
 **Known issues:** the session cookie is the workspace UUID (fix proposed, D42); `matching/cases.py` matches script names through the Latin view and a sound key (2026-12-11, ARCHITECTURE §8.6), but still misses a few (Joseph as ஜோசப்), and its near-miss rule lets Rajesh/Ramesh/Rakesh find each other when only one is in the diary (ARCHITECTURE §8.6).
 
