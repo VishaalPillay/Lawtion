@@ -27,14 +27,27 @@ type Open =
 const pill =
   "flex h-11 items-center rounded-full border border-line bg-pill px-4 text-[15px] font-medium text-ink transition-transform duration-300 ease-spring active:scale-96";
 
-/** "₹1,500 each hearing", "₹15,000 in all": the fee as the lawyer agreed it. */
-export function feeText(fee: CaseFee): string {
-  if (fee.kind === "per_appearance" && fee.eachPaise)
-    return `${rupees(fee.eachPaise)} each hearing`;
-  if (fee.totalPaise) {
-    return `${rupees(fee.totalPaise)} ${fee.kind === "fixed" ? "fixed fee" : "in stages"}`;
-  }
-  return "Fee agreed";
+const TOTAL = { fixed: "fixed fee", per_stage: "in stages" } as const;
+
+/** "₹1,500 each hearing", "₹15,000 fixed fee": the fee agreed. "" when no amount is yet. */
+export function feeText(fee: CaseFee | null): string {
+  if (!fee) return "";
+  const each = fee.eachPaise ? `${rupees(fee.eachPaise)} each hearing` : "";
+  if (fee.kind === "per_appearance" || !fee.totalPaise) return each;
+  const way = fee.kind ? TOTAL[fee.kind] : "in all";
+  return `${rupees(fee.totalPaise)} ${way}`;
+}
+
+/** What else was said about the fee: a second amount, or that its kind is still to be set. */
+export function feeNote(fee: CaseFee | null): string | undefined {
+  if (!fee || !feeText(fee)) return undefined;
+  const second =
+    !fee.eachPaise || !fee.totalPaise
+      ? ""
+      : fee.kind === "per_appearance"
+        ? `Also ${rupees(fee.totalPaise)} in all`
+        : `Also ${rupees(fee.eachPaise)} each hearing`;
+  return [second, fee.kind ? "" : "Fixed or each hearing? Not set yet"].filter(Boolean).join(". ");
 }
 
 /**
@@ -76,7 +89,7 @@ export function CaseMoney({
     <section aria-label="Fees" className="mt-8">
       <h2 className="mb-2 text-[21px] leading-[1.2] font-display">Fees</h2>
       <div className="rounded-[28px] bg-surface p-6">
-        {c.fee || c.money.length > 0 ? (
+        {feeText(c.fee) || c.money.length > 0 ? (
           <>
             <p className="text-[48px] leading-[0.95] font-display tracking-[-0.02em]">
               {balance > 0
@@ -104,7 +117,7 @@ export function CaseMoney({
         )}
         <div className="mt-5 flex flex-wrap gap-2.5">
           <button type="button" onClick={() => setOpen({ kind: "fee" })} className={pill}>
-            {c.fee ? feeText(c.fee) : "Set the fee"}
+            {feeText(c.fee) || "Set the fee"}
           </button>
           <button type="button" onClick={() => setOpen({ kind: "payment" })} className={pill}>
             Record a payment
@@ -184,12 +197,13 @@ export function CaseMoney({
   );
 }
 
-const FEE_KINDS: { value: "per_appearance" | "fixed"; label: string }[] = [
+const FEE_KINDS: { value: NonNullable<CaseFee["kind"]>; label: string }[] = [
   { value: "per_appearance", label: "Each hearing" },
   { value: "fixed", label: "Fixed" },
+  { value: "per_stage", label: "By stage" },
 ];
 
-function RupeesField({
+export function RupeesField({
   label,
   value,
   onChange,
@@ -224,12 +238,13 @@ function RupeesField({
 }
 
 /** Agree the fee, or a new one: fees already charged keep their amount. */
-function FeeForm({ c, onDone }: { c: DiaryCase; onDone: () => void }) {
+export function FeeForm({ c, onDone }: { c: DiaryCase; onDone: () => void }) {
   const fee = c.fee;
-  const [kind, setKind] = useState<"per_appearance" | "fixed">(
-    fee?.kind === "fixed" ? "fixed" : "per_appearance",
+  // An amount whose kind wasn't said opens with none picked: it is the lawyer's to say.
+  const [kind, setKind] = useState<CaseFee["kind"]>(
+    fee && feeText(fee) ? fee.kind : "per_appearance",
   );
-  const start = kind === "per_appearance" ? fee?.eachPaise : fee?.totalPaise;
+  const start = kind === "per_appearance" ? fee?.eachPaise : (fee?.totalPaise ?? fee?.eachPaise);
   const [text, setText] = useState(start ? String(start / 100) : "");
   const save = useSetFee();
   const paise = paiseFromText(text);
@@ -237,7 +252,13 @@ function FeeForm({ c, onDone }: { c: DiaryCase; onDone: () => void }) {
     <div className="pt-3">
       <Segmented label="Fee" options={FEE_KINDS} value={kind} onChange={setKind} />
       <RupeesField
-        label={kind === "per_appearance" ? "For each hearing" : "For the whole case"}
+        label={
+          kind === null
+            ? "Amount"
+            : kind === "per_appearance"
+              ? "For each hearing"
+              : "For the whole case"
+        }
         value={text}
         onChange={setText}
       />
@@ -248,9 +269,10 @@ function FeeForm({ c, onDone }: { c: DiaryCase; onDone: () => void }) {
       )}
       <div className="mt-7">
         <PrimaryButton
-          disabled={paise === null || save.isPending}
+          disabled={paise === null || kind === null || save.isPending}
           onClick={() =>
             paise !== null &&
+            kind !== null &&
             save.mutate(
               {
                 caseId: c.id,
@@ -263,7 +285,7 @@ function FeeForm({ c, onDone }: { c: DiaryCase; onDone: () => void }) {
             )
           }
         >
-          {save.isPending ? "Saving…" : "Save the fee"}
+          {save.isPending ? "Saving…" : kind ? "Save the fee" : "Pick how it is charged"}
         </PrimaryButton>
       </div>
     </div>

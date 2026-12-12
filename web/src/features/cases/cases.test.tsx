@@ -9,7 +9,7 @@ import {
 } from "@tanstack/react-router";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { DEMO_IDS, demoDiary, diaryKey } from "@/features/diary/diary";
+import { DEMO_IDS, type Diary, type DiaryCase, demoDiary, diaryKey } from "@/features/diary/diary";
 import { CaseDetailPage } from "./CaseDetailPage";
 import { CasesPage } from "./CasesPage";
 
@@ -27,6 +27,23 @@ const server = vi.hoisted(() => ({
     },
     response: new Response(null, { status: 201 }),
   })),
+  PATCH: vi.fn(
+    async (
+      _path: string,
+      init: { params: { path: { case_id: string } }; body: Record<string, unknown> },
+    ): Promise<{ data?: unknown; response: Response }> => ({
+      data: {
+        id: init.params.path.case_id,
+        title: "Ramesh vs Suresh",
+        petitioner: "Ramesh",
+        respondent: "Suresh",
+        client_name: "Ramesh Kumar",
+        client_language: "ta",
+        ...init.body,
+      },
+      response: new Response(null, { status: 200 }),
+    }),
+  ),
   GET: vi.fn(async () => ({ data: undefined, response: new Response(null, { status: 503 }) })),
 }));
 vi.mock("@/lib/api/client", () => ({ api: server }));
@@ -40,7 +57,10 @@ beforeAll(() => {
 });
 afterAll(() => vi.useRealTimers());
 
-function renderAt(path: string, { loaded = true }: { loaded?: boolean } = {}) {
+function renderAt(
+  path: string,
+  { loaded = true, diary = demoDiary(new Date()) }: { loaded?: boolean; diary?: Diary } = {},
+) {
   const root = createRootRoute({ component: () => <Outlet /> });
   const routes = [
     createRoute({ getParentRoute: () => root, path: "/cases", component: CasesPage }),
@@ -51,7 +71,7 @@ function renderAt(path: string, { loaded = true }: { loaded?: boolean } = {}) {
     history: createMemoryHistory({ initialEntries: [path] }),
   });
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  if (loaded) client.setQueryData(diaryKey(), demoDiary(new Date()));
+  if (loaded) client.setQueryData(diaryKey(), diary);
   render(
     <QueryClientProvider client={client}>
       <RouterProvider router={router} />
@@ -117,7 +137,7 @@ describe("Cases", () => {
     const sheet = screen.getByRole("dialog", { name: "File a case" });
     const add = within(sheet).getByRole("button", { name: "Add case" });
     expect(add).toBeDisabled();
-    fireEvent.change(within(sheet).getByLabelText("Case number"), {
+    fireEvent.change(within(sheet).getByLabelText("Case number, optional"), {
       target: { value: "O.S. No. 5 of 2026" },
     });
     fireEvent.change(within(sheet).getByLabelText("Petitioner"), { target: { value: "Meena" } });
@@ -126,6 +146,197 @@ describe("Cases", () => {
     expect(await screen.findByRole("heading", { name: "Meena vs Arul" })).toBeInTheDocument();
     expect(router.state.location.pathname).toMatch(/^\/cases\/.+/);
     expect(screen.getByText("No date listed")).toBeInTheDocument();
+  });
+});
+
+describe("A case with no number yet", () => {
+  it("is filed on both parties alone, and says it has no number", async () => {
+    renderAt("/cases");
+    fireEvent.click(await screen.findByRole("button", { name: "File a case" }));
+    const sheet = screen.getByRole("dialog", { name: "File a case" });
+    fireEvent.change(within(sheet).getByLabelText("Petitioner"), { target: { value: "Velan" } });
+    fireEvent.change(within(sheet).getByLabelText("Respondent"), { target: { value: "Ponni" } });
+    fireEvent.click(within(sheet).getByRole("button", { name: "Add case" }));
+    expect(await screen.findByRole("heading", { name: "Velan vs Ponni" })).toBeInTheDocument();
+    expect(server.POST.mock.lastCall?.[1].body.case_number).toBeNull();
+    expect(screen.getByText("No case number yet")).toBeInTheDocument();
+  });
+
+  const unnumbered = () => {
+    const diary = demoDiary(new Date());
+    const cases = diary.cases.map((c) =>
+      c.id === DEMO_IDS.ramesh412 ? { ...c, caseNumber: "" } : c,
+    );
+    return { diary: { ...diary, cases } };
+  };
+
+  it("gets its number on the case page, saved by the lawyer's tap", async () => {
+    server.PATCH.mockClear();
+    renderAt(`/cases/${DEMO_IDS.ramesh412}`, unnumbered());
+    fireEvent.click(await screen.findByRole("button", { name: "Add the case number" }));
+    const sheet = screen.getByRole("dialog", { name: "Case number" });
+    const save = within(sheet).getByRole("button", { name: "Save the number" });
+    expect(save).toBeDisabled();
+    fireEvent.change(within(sheet).getByRole("textbox"), {
+      target: { value: " O.S. No. 734 of 2026 " },
+    });
+    expect(server.PATCH).not.toHaveBeenCalled();
+    fireEvent.click(save);
+    expect(await screen.findByRole("button", { name: "Change the case number" })).toBeVisible();
+    expect(server.PATCH.mock.lastCall?.[1]).toMatchObject({
+      params: { path: { case_id: DEMO_IDS.ramesh412 } },
+      body: { case_number: "O.S. No. 734 of 2026" },
+    });
+    expect(screen.queryByText(/No case number yet/)).not.toBeInTheDocument();
+  });
+
+  it("says so when the number can't be saved, and keeps what was typed", async () => {
+    server.PATCH.mockResolvedValueOnce({ response: new Response(null, { status: 500 }) });
+    renderAt(`/cases/${DEMO_IDS.ramesh412}`, unnumbered());
+    fireEvent.click(await screen.findByRole("button", { name: "Add the case number" }));
+    const sheet = screen.getByRole("dialog", { name: "Case number" });
+    fireEvent.change(within(sheet).getByRole("textbox"), { target: { value: "O.S. 734/2026" } });
+    fireEvent.click(within(sheet).getByRole("button", { name: "Save the number" }));
+    expect(await within(sheet).findByRole("alert")).toHaveTextContent("Nothing was changed");
+    expect(within(sheet).getByRole("textbox")).toHaveValue("O.S. 734/2026");
+  });
+});
+
+describe("Filling in a saved case", () => {
+  /** The case as it might be filed by voice: both parties, and nothing else on record. */
+  const bare = (over: Partial<DiaryCase> = {}) => {
+    server.PATCH.mockClear();
+    const diary = demoDiary(new Date());
+    const cases = diary.cases.map((c) =>
+      c.id === DEMO_IDS.ramesh412
+        ? {
+            ...c,
+            caseNumber: "",
+            category: "",
+            courtName: "",
+            courtHall: "",
+            clientName: "",
+            clientPhone: "",
+            ...over,
+          }
+        : c,
+    );
+    renderAt(`/cases/${DEMO_IDS.ramesh412}`, { diary: { ...diary, cases } });
+  };
+  const open = async (name: string) => {
+    fireEvent.click(await screen.findByRole("button", { name }));
+    return within(screen.getByRole("dialog"));
+  };
+  const type = (sheet: ReturnType<typeof within>, label: string, value: string) =>
+    fireEvent.change(sheet.getByLabelText(label), { target: { value } });
+  const sent = () => server.PATCH.mock.lastCall?.[1].body;
+
+  it("every line that is not added yet can be tapped", async () => {
+    bare();
+    const details = within(await screen.findByRole("region", { name: "Case details" }));
+    const client = within(screen.getByRole("region", { name: "Client" }));
+    const missing = [
+      ...details.queryAllByText("Not added yet"),
+      ...client.queryAllByText("Not added yet"),
+    ];
+    expect(missing).toHaveLength(11);
+    for (const line of missing) {
+      expect(within(line.closest("dd") as HTMLElement).getByRole("button")).toHaveAccessibleName(
+        /^Add /,
+      );
+    }
+  });
+
+  it("adds the court and hall, sending only what was typed", async () => {
+    bare();
+    const sheet = await open("Add the court");
+    type(sheet, "Court", "Saidapet Court");
+    expect(server.PATCH).not.toHaveBeenCalled();
+    fireEvent.click(sheet.getByRole("button", { name: "Save" }));
+    expect(await screen.findByRole("button", { name: "Change the court" })).toBeVisible();
+    expect(sent()).toEqual({ court_name: "Saidapet Court" });
+    expect(screen.getByText("Saidapet Court")).toBeInTheDocument();
+  });
+
+  it("adds a client's phone before their name", async () => {
+    bare();
+    const sheet = await open("Add the client's phone");
+    type(sheet, "Phone", "98000 00066");
+    fireEvent.click(sheet.getByRole("button", { name: "Save" }));
+    await vi.waitFor(() => expect(server.PATCH).toHaveBeenCalled());
+    expect(sent()).toEqual({
+      client_name: null,
+      client_phone: "+919800000066",
+      client_language: "ta",
+    });
+  });
+
+  it("marks our side, then keeps the other party's phone on their own line", async () => {
+    bare({ ourSide: "petitioner" });
+    const sheet = await open("Change the respondent");
+    const phones = sheet.getAllByLabelText(/^Phone/);
+    fireEvent.change(phones[0] as HTMLElement, { target: { value: "9800000077" } });
+    fireEvent.click(sheet.getByRole("button", { name: "Save" }));
+    await vi.waitFor(() => expect(server.PATCH).toHaveBeenCalled());
+    expect(sent()).toEqual({ opposite_party_phone: "+919800000077" });
+  });
+
+  it("adds an allegation to those on record", async () => {
+    bare({ allegations: ["cruelty"] });
+    const sheet = await open("Change the allegations");
+    expect(sheet.getByLabelText("Allegation 1")).toHaveValue("cruelty");
+    fireEvent.click(sheet.getByRole("button", { name: "Add another" }));
+    type(sheet, "Allegation 2", "no maintenance paid");
+    fireEvent.click(sheet.getByRole("button", { name: "Save" }));
+    await vi.waitFor(() => expect(server.PATCH).toHaveBeenCalled());
+    expect(sent()).toEqual({ allegations: ["cruelty", "no maintenance paid"] });
+  });
+
+  it("says who we act for", async () => {
+    bare({ caseType: "criminal" });
+    const sheet = await open("Add who you act for");
+    expect(sheet.getByRole("button", { name: "Save" })).toBeDisabled();
+    fireEvent.click(sheet.getByRole("radio", { name: "Accused" }));
+    fireEvent.click(sheet.getByRole("button", { name: "Save" }));
+    await vi.waitFor(() => expect(server.PATCH).toHaveBeenCalled());
+    expect(sent()).toEqual({ our_side: "accused" });
+  });
+
+  it("adds the advance agreed", async () => {
+    bare();
+    const sheet = await open("Add the advance");
+    type(sheet, "Advance agreed", "5,000");
+    fireEvent.click(sheet.getByRole("button", { name: "Save" }));
+    await vi.waitFor(() => expect(server.PATCH).toHaveBeenCalled());
+    expect(sent()).toEqual({ advance_paise: 500_000 });
+  });
+
+  it("never saves a case without both its parties", async () => {
+    bare();
+    const sheet = await open("Change the petitioner");
+    type(sheet, "Name or organisation", " ");
+    fireEvent.click(sheet.getByRole("button", { name: "Save" }));
+    expect(sheet.getByRole("alert")).toHaveTextContent("A case needs both parties");
+    expect(server.PATCH).not.toHaveBeenCalled();
+  });
+
+  it("corrects someone else on the case", async () => {
+    const vishnu = { id: "p-1", name: "", role: "family" as const, relation: "Brother" };
+    bare({ contacts: [{ ...vishnu, phone: "+919800000066" }] });
+    const sheet = await open("Add their name");
+    type(sheet, "Name", "Vishnu");
+    fireEvent.click(sheet.getByRole("button", { name: "Save" }));
+    await vi.waitFor(() => expect(server.PATCH).toHaveBeenCalled());
+    expect(sent()).toEqual({ contact: { ...vishnu, name: "Vishnu", phone: "+919800000066" } });
+  });
+
+  it("keeps a fee whose kind wasn't said, and asks for it", async () => {
+    bare({ fee: { kind: null, eachPaise: null, totalPaise: 4_000_000 } });
+    const details = await screen.findByRole("region", { name: "Case details" });
+    expect(details).toHaveTextContent("Fee₹40,000 in allFixed or each hearing? Not set yet");
+    const sheet = await open("Change the fee");
+    expect(sheet.getByLabelText("Amount")).toHaveValue("40000");
+    expect(sheet.getByRole("button", { name: "Pick how it is charged" })).toBeDisabled();
   });
 });
 
@@ -143,8 +354,9 @@ describe("Case detail", () => {
   it("shows the client, open tasks and the hearing history", async () => {
     renderAt(`/cases/${DEMO_IDS.ramesh412}`);
     expect(await screen.findByText("Ramesh Kumar")).toBeInTheDocument();
-    expect(screen.getByText("+91 98000 00001 · Updates in Tamil")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Call Ramesh Kumar" })).toHaveAttribute(
+    expect(screen.getByText("+91 98000 00001")).toBeInTheDocument();
+    expect(screen.getByText("Updates in Tamil")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Call Ramesh Kumar, client" })).toHaveAttribute(
       "href",
       "tel:+919800000001",
     );
@@ -153,6 +365,148 @@ describe("Case detail", () => {
       screen.getByText("Court directed: Petitioner to file proof affidavit"),
     ).toBeInTheDocument();
     expect(screen.getAllByText("Update shared with client")).toHaveLength(2);
+  });
+
+  it("shows every detail on the file, with or without a next date", async () => {
+    const diary = demoDiary(new Date());
+    const cases = diary.cases.map((c) =>
+      c.id === DEMO_IDS.ramesh412
+        ? {
+            ...c,
+            caseNumber: "",
+            nextDate: null,
+            petitioner: "Ramesh Kumar",
+            respondent: "Suresh Babu",
+            caseType: "criminal" as const,
+            ourSide: "complainant" as const,
+            oppositePartyPhone: "+919800000077",
+            allegations: ["cheating", "threats"],
+            oppositeAdvocate: "Raghavan",
+            oppositeAdvocatePhone: "+919800000055",
+            contacts: [
+              {
+                id: "p-1",
+                name: "Vishnu",
+                role: "family" as const,
+                relation: "Brother",
+                phone: "+919800000066",
+              },
+            ],
+            fee: {
+              kind: "per_appearance" as const,
+              eachPaise: 150_000,
+              totalPaise: null,
+            },
+            advancePaise: 500_000,
+            advancePaid: false,
+          }
+        : c,
+    );
+    renderAt(`/cases/${DEMO_IDS.ramesh412}`, { diary: { ...diary, cases } });
+    const details = await screen.findByRole("region", { name: "Case details" });
+    expect(screen.getByText("No date listed")).toBeInTheDocument();
+    expect(screen.getByText(/^No case number yet/)).toBeInTheDocument();
+    for (const line of [
+      "Case numberNot added yet",
+      "Case typeCriminal",
+      "MatterRental dispute",
+      "Allegationscheating, threats",
+      "ComplainantRamesh KumarYour side",
+      "AccusedSuresh Babu+91 98000 00077",
+      "Opposing advocateRaghavan+91 98000 00055",
+      "Court",
+      "HallHall 4",
+      "Fee₹1,500 each hearing",
+      "Advance₹5,000Not paid yet",
+      "BrotherVishnu+91 98000 00066",
+    ]) {
+      expect(details).toHaveTextContent(line);
+    }
+    expect(within(details).getByRole("link", { name: "Call Vishnu, brother" })).toHaveAttribute(
+      "href",
+      "tel:+919800000066",
+    );
+  });
+
+  it("keeps a line for every detail, and says which are not added yet", async () => {
+    const diary = demoDiary(new Date());
+    const cases = diary.cases.map((c) => ({
+      ...c,
+      category: "",
+      courtName: "",
+      courtHall: "",
+      clientPhone: "",
+    }));
+    renderAt(`/cases/${DEMO_IDS.ramesh412}`, { diary: { ...diary, cases } });
+    const details = await screen.findByRole("region", { name: "Case details" });
+    for (const label of [
+      "Case type",
+      "Allegations",
+      "You act for",
+      "Opposing advocate",
+      "Court",
+      "Hall",
+      "Fee",
+      "Advance",
+    ]) {
+      const row = within(details).getByText(label).parentElement;
+      expect(row).toHaveTextContent(`${label}Not added yet`);
+    }
+    // The parties are known from the title even on an older kept copy.
+    expect(details).toHaveTextContent("PetitionerRamesh");
+    expect(screen.getByRole("region", { name: "Client" })).toHaveTextContent("PhoneNot added yet");
+  });
+
+  it("says the advance is paid only when its payment is on record", async () => {
+    const diary = demoDiary(new Date());
+    const fee = {
+      kind: "fixed" as const,
+      eachPaise: null,
+      totalPaise: 4_000_000,
+    };
+    const paid = {
+      id: "l-1",
+      kind: "payment" as const,
+      amountPaise: -500_000,
+      date: "2026-11-30",
+      method: "upi" as const,
+      receiptNo: 1,
+      hearingId: null,
+      note: "Advance",
+    };
+    const cases = diary.cases.map((c) => ({
+      ...c,
+      fee,
+      advancePaise: 500_000,
+      advancePaid: true,
+      paidPaise: 500_000,
+      money: [paid],
+    }));
+    renderAt(`/cases/${DEMO_IDS.ramesh412}`, { diary: { ...diary, cases } });
+    const details = await screen.findByRole("region", { name: "Case details" });
+    expect(details).toHaveTextContent("Fee₹40,000 fixed fee");
+    expect(details).toHaveTextContent("Advance₹5,000Paid");
+  });
+
+  it("says how much of a raised advance has come", async () => {
+    const diary = demoDiary(new Date());
+    const money = [
+      {
+        id: "l-1",
+        kind: "payment" as const,
+        amountPaise: -500_000,
+        date: "2026-11-30",
+        method: "upi" as const,
+        receiptNo: 1,
+        hearingId: null,
+        note: "Advance",
+      },
+    ];
+    const raised = { advancePaise: 700_000, advancePaid: true, paidPaise: 500_000, money };
+    const cases = diary.cases.map((c) => ({ ...c, ...raised }));
+    renderAt(`/cases/${DEMO_IDS.ramesh412}`, { diary: { ...diary, cases } });
+    const details = await screen.findByRole("region", { name: "Case details" });
+    expect(details).toHaveTextContent("Advance₹7,000₹5,000 of it paid");
   });
 
   it("handles a case that is not in the diary", async () => {

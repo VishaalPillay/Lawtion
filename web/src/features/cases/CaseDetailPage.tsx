@@ -1,6 +1,6 @@
 import { Link, useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import { format, parseISO } from "date-fns";
-import { ChevronLeft, CircleCheck, Mic, Phone, Plus } from "lucide-react";
+import { ChevronLeft, CircleCheck, Mic, Plus } from "lucide-react";
 import { useRef, useState } from "react";
 import { Stamp } from "@/components/law/Stamp";
 import { EmptyState, Page } from "@/components/layout/Page";
@@ -17,11 +17,10 @@ import {
 } from "@/features/diary/diary";
 import { outcomeStamp, stampDay } from "@/features/diary/format";
 import { NotebookSlip } from "@/features/diary/NotebookSlip";
-import { LANGUAGES } from "@/features/messages/compose";
-import { displayPhone } from "@/features/messages/whatsapp";
 import { CaseMoney } from "@/features/money/CaseMoney";
 import { AddTaskForm } from "@/features/tasks/AddTaskForm";
 import { cn } from "@/lib/utils";
+import { CaseFacts } from "./CaseFacts";
 import { useFileLanding } from "./openFile";
 
 const backLink =
@@ -113,7 +112,6 @@ export function CaseDetailView({
   }
 
   const tasks = diary.tasks.filter((t) => t.caseId === c.id);
-  const language = LANGUAGES.find((l) => l.value === c.clientLanguage)?.name;
 
   return (
     <main
@@ -129,10 +127,12 @@ export function CaseDetailView({
 
       <h1 className="mt-5 text-[34px] leading-[1.1] font-display tracking-[-0.01em]">{c.title}</h1>
       <p className="mt-1 text-[15px] leading-[1.45] font-medium text-ink-dim">
-        {[c.caseNumber, c.category].filter(Boolean).join(" · ")}
+        {[c.caseNumber || "No case number yet", c.category].filter(Boolean).join(" · ")}
       </p>
 
       <NextHearing c={c} now={now} />
+
+      <CaseFacts c={c} />
 
       <section className="mt-8">
         <SectionTitle
@@ -155,34 +155,6 @@ export function CaseDetailView({
       </Sheet>
 
       <CaseMoney c={c} remind={remind} onRemindShown={onRemindShown} />
-
-      {c.clientName && (
-        <section className="mt-8">
-          <SectionTitle title="Client" />
-          <div className="flex min-h-16 items-center gap-3 border-y border-line py-3">
-            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <span className="text-lg font-medium">{c.clientName}</span>
-              <span className="text-[15px] leading-[1.45] font-medium text-ink-dim">
-                {[
-                  c.clientPhone && displayPhone(c.clientPhone),
-                  language && `Updates in ${language}`,
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
-              </span>
-            </span>
-            {c.clientPhone && (
-              <a
-                href={`tel:${c.clientPhone}`}
-                aria-label={`Call ${c.clientName}`}
-                className="flex size-12 shrink-0 items-center justify-center rounded-full border border-line bg-pill text-ink"
-              >
-                <Phone aria-hidden="true" className="size-5" />
-              </a>
-            )}
-          </div>
-        </section>
-      )}
 
       <section className="mt-8">
         <SectionTitle

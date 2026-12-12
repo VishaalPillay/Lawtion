@@ -197,7 +197,8 @@ export interface paths {
         /**
          * Update Case
          * @description Add or correct details after filing: only the fields sent change; null or "" clears
-         *     one. 409 for a client detail on a case with no client.
+         *     one. 409 for a client detail on a case with no client, unless `client_name` is sent with
+         *     it: that adds the client.
          */
         patch: operations["update_case_api_cases__case_id__patch"];
         trace?: never;
@@ -912,12 +913,26 @@ export interface components {
          * @description Details added or corrected after filing. Only the fields sent change; null or "" clears
          *     one (an empty list clears the allegations). Each change is kept in the case's history.
          *
-         *     The client's phone and language belong to the person, so a change shows on every case of
-         *     that client. The parties and the fee are not edited here (`PUT /api/cases/{id}/fee`).
+         *     The client's name, phone and language belong to the person, so a change shows on every case
+         *     of that client; on a case with no client, sending `client_name` adds them. A party's name can
+         *     be corrected, never cleared, and renames the case. The fee is not edited here
+         *     (`PUT /api/cases/{id}/fee`).
          */
         CasePatch: {
             /** Case Number */
             case_number?: string | null;
+            /**
+             * Petitioner
+             * @description Cannot be cleared.
+             */
+            petitioner?: string | null;
+            /**
+             * Respondent
+             * @description Cannot be cleared.
+             */
+            respondent?: string | null;
+            /** Category */
+            category?: string | null;
             /** Court Name */
             court_name?: string | null;
             /** Court Hall */
@@ -927,6 +942,8 @@ export interface components {
              * @description Moving it drops the old cause-list item number.
              */
             next_date?: string | null;
+            /** Client Name */
+            client_name?: string | null;
             /**
              * Client Phone
              * @description E.164
@@ -948,7 +965,15 @@ export interface components {
             opposite_advocate_phone?: string | null;
             /** Allegations */
             allegations?: string[] | null;
+            our_side?: components["schemas"]["OurSide"] | null;
             case_type?: components["schemas"]["CaseType"] | null;
+            /**
+             * Advance Paise
+             * @description The advance agreed; not a payment.
+             */
+            advance_paise?: number | null;
+            /** @description One other person on the case, corrected. */
+            contact?: components["schemas"]["ContactPatch"] | null;
         };
         /**
          * CaseStage
@@ -1150,11 +1175,12 @@ export interface components {
         };
         /**
          * ContactIn
-         * @description Someone else connected to the case: family, surety, witness.
+         * @description Someone else connected to the case: family, surety, witness. A phone can come before
+         *     the name ("his brother's number is…"), but one of them is needed.
          */
         ContactIn: {
             /** Name */
-            name: string;
+            name?: string | null;
             /** @default other */
             role: components["schemas"]["ContactRole"];
             /** Relation */
@@ -1171,7 +1197,29 @@ export interface components {
          */
         ContactOut: {
             /** Name */
-            name: string;
+            name?: string | null;
+            /** @default other */
+            role: components["schemas"]["ContactRole"];
+            /** Relation */
+            relation?: string | null;
+            /**
+             * Phone
+             * @description E.164
+             */
+            phone?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+        };
+        /**
+         * ContactPatch
+         * @description Someone already on the case, as they should now read.
+         */
+        ContactPatch: {
+            /** Name */
+            name?: string | null;
             /** @default other */
             role: components["schemas"]["ContactRole"];
             /** Relation */
@@ -1577,13 +1625,15 @@ export interface components {
          * FeeAgreementIn
          * @description The fee agreed for a case. Per appearance: charged on the case's bill each time the
          *     lawyer appears. Fixed and per stage: recorded with the case; their bill lines come with
-         *     stage tracking (only appearances are charged so far).
+         *     stage tracking (only appearances are charged so far). An amount with no kind is kept as
+         *     said and charges nothing.
          *
          *     The new-case card offers two of the three: "Variable" is `per_appearance` with the amount
          *     in `appearance_fee_paise`, "Fixed" is `fixed` with the amount in `total_paise`.
          */
         FeeAgreementIn: {
-            kind: components["schemas"]["FeeKind"];
+            /** @description Null: not clear yet how it is charged, so nothing is. */
+            kind?: components["schemas"]["FeeKind"] | null;
             /** Appearance Fee Paise */
             appearance_fee_paise?: number | null;
             /** Total Paise */
@@ -1591,7 +1641,8 @@ export interface components {
         };
         /** FeeAgreementOut */
         FeeAgreementOut: {
-            kind: components["schemas"]["FeeKind"];
+            /** @description Null: not clear yet how it is charged, so nothing is. */
+            kind?: components["schemas"]["FeeKind"] | null;
             /** Appearance Fee Paise */
             appearance_fee_paise?: number | null;
             /** Total Paise */

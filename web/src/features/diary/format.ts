@@ -18,6 +18,11 @@ export function shortCaseNo(caseNumber: string, compact = false): string {
   return `${prefix}${num}/${year.slice(2)}`;
 }
 
+/** "Ramesh vs Suresh, O.S. No. 412 of 2025", or the title alone before it has a number. */
+export function caseName(c: { title: string; caseNumber: string }): string {
+  return [c.title, c.caseNumber].filter(Boolean).join(", ");
+}
+
 /** "TODAY", "TOMORROW", or the short weekday ("TUE") for a hearing date stamp. */
 export function stampDay(iso: string, now: Date): string {
   const d = differenceInCalendarDays(parseISO(iso), startOfDay(now));

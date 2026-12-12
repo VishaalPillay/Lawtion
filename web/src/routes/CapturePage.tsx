@@ -252,7 +252,8 @@ export function CapturePage() {
                 name: c.clientName,
                 phone: c.clientPhone,
                 language: c.clientLanguage,
-                caseNumber: c.caseNumber,
+                // No number yet: the message names the case by its parties, as the server does.
+                caseNumber: c.caseNumber || c.title,
               }
             : null
         }
@@ -395,7 +396,7 @@ export function CapturePage() {
       </h1>
       <p className="mt-1 text-[15px] leading-[1.45] font-medium text-ink-dim">
         {[
-          chosen && `${chosen.caseNumber} · ${chosen.courtHall}.`,
+          chosen && `${[chosen.caseNumber, chosen.courtHall].filter(Boolean).join(" · ")}.`,
           engine === "none"
             ? "Voice isn't available in this browser, so type it."
             : "A hearing update, a new case, a payment, or a question.",

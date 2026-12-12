@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { format, parseISO } from "date-fns";
 import { ArrowRight, FolderOpen } from "lucide-react";
 import type { ScheduledCase } from "@/features/diary/diary";
+import { caseName } from "@/features/diary/format";
 import { cn } from "@/lib/utils";
 
 const FULL = "EEEE, d MMMM yyyy";
@@ -11,6 +12,7 @@ const DOTS = "radial-gradient(rgb(255 179 92 / .09) 1px, transparent 1.4px)";
 
 /** "Hall 4" → "Hall" and "4", so the number can be set big like the board outside the hall. */
 function splitHall(hall: string): { label: string; value: string } {
+  if (!hall.trim()) return { label: "Hall", value: "–" };
   const m = /^(.*?)\s*(\d+[A-Z]?)$/i.exec(hall.trim());
   return m?.[1] && m[2] ? { label: m[1], value: m[2] } : { label: "Court", value: hall };
 }
@@ -32,9 +34,18 @@ function Cell({ label, value, className }: { label: string; value: string; class
 /**
  * The next hearing, set like the display board outside a court hall: the day, the hall and
  * the item in amber dot-matrix, then the case and its full date in plain words. Tapping it
- * opens the case. With nothing listed it says so and points to the case files.
+ * opens the case. `more` is how many other hearings that day has. With nothing listed it says
+ * so and points to the case files.
  */
-export function NextBoard({ c, className }: { c: ScheduledCase | undefined; className?: string }) {
+export function NextBoard({
+  c,
+  more = 0,
+  className,
+}: {
+  c: ScheduledCase | undefined;
+  more?: number;
+  className?: string;
+}) {
   const frame = cn(
     "relative block overflow-hidden rounded-[26px] border border-pill-line bg-ground/70 p-4 backdrop-blur-[14px]",
     className,
@@ -52,12 +63,15 @@ export function NextBoard({ c, className }: { c: ScheduledCase | undefined; clas
   const date = parseISO(c.nextDate);
   const full = format(date, FULL);
   const hall = splitHall(c.courtHall);
-  const at = c.item ? `${c.courtHall}, item ${c.item}` : c.courtHall;
+  const at = [c.courtHall, c.item ? `item ${c.item}` : ""].filter(Boolean).join(", ");
+  const note = [c.purpose && `For ${c.purpose.toLowerCase()}`, more > 0 && `${more} more that day`]
+    .filter(Boolean)
+    .join(" · ");
   return (
     <Link
       to="/cases/$caseId"
       params={{ caseId: c.id }}
-      aria-label={`${c.title}, ${c.caseNumber}, ${full}, ${at}`}
+      aria-label={[caseName(c), full, at].filter(Boolean).join(", ")}
       className={cn(
         frame,
         "group transition-transform duration-300 ease-spring active:scale-[0.98]",
@@ -80,7 +94,7 @@ export function NextBoard({ c, className }: { c: ScheduledCase | undefined; clas
           </span>
           <span className="text-[14px] leading-[1.4] font-medium text-ink-dim">
             {full}
-            {c.purpose ? ` · for ${c.purpose.toLowerCase()}` : ""}
+            {note && <span className="block">{note}</span>}
           </span>
         </span>
         <ArrowRight

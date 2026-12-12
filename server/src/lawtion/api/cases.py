@@ -56,13 +56,14 @@ async def update_case(
     case_id: UUID, body: CasePatch, workspace: Workspace, session: Session
 ) -> CaseDetail:
     """Add or correct details after filing: only the fields sent change; null or "" clears
-    one. 409 for a client detail on a case with no client."""
+    one. 409 for a client detail on a case with no client, unless `client_name` is sent with
+    it: that adds the client."""
     try:
         detail = await queries.patch_case(session, workspace.id, case_id, body)
     except queries.NoClientError:
         raise HTTPException(409, "This case has no client on record") from None
     if detail is None:
-        raise HTTPException(404, "Case not found")
+        raise HTTPException(404, "Case or contact not found")
     cache.invalidate(workspace.id)
     return detail
 

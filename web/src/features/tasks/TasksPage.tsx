@@ -121,9 +121,11 @@ export function TasksView({
                     className="flex min-h-11 min-w-0 flex-1 items-center justify-between gap-3"
                   >
                     <span className="flex min-w-0 flex-col">
-                      <span className="font-dots text-[13px] font-black">
-                        {shortCaseNo(g.case.caseNumber)}
-                      </span>
+                      {g.case.caseNumber && (
+                        <span className="font-dots text-[13px] font-black">
+                          {shortCaseNo(g.case.caseNumber)}
+                        </span>
+                      )}
                       <span className="truncate text-[13px] font-medium text-ink-dim">
                         {g.case.title}
                       </span>

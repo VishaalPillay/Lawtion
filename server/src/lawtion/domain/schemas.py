@@ -407,26 +407,48 @@ class CasePatch(BaseModel):
     """Details added or corrected after filing. Only the fields sent change; null or "" clears
     one (an empty list clears the allegations). Each change is kept in the case's history.
 
-    The client's phone and language belong to the person, so a change shows on every case of
-    that client. The parties and the fee are not edited here (`PUT /api/cases/{id}/fee`)."""
+    The client's name, phone and language belong to the person, so a change shows on every case
+    of that client; on a case with no client, sending `client_name` adds them. A party's name can
+    be corrected, never cleared, and renames the case. The fee is not edited here
+    (`PUT /api/cases/{id}/fee`)."""
 
     model_config = ConfigDict(extra="forbid")  # a misspelt field must not look like a save
 
     case_number: str | None = Field(default=None, max_length=100)
+    petitioner: str | None = Field(default=None, max_length=300, description="Cannot be cleared.")
+    respondent: str | None = Field(default=None, max_length=300, description="Cannot be cleared.")
+    category: str | None = Field(default=None, max_length=100)
     court_name: str | None = Field(default=None, max_length=200)
     court_hall: str | None = Field(default=None, max_length=50)
     next_date: date | None = Field(
         default=None, description="Moving it drops the old cause-list item number."
     )
+    client_name: str | None = Field(default=None, max_length=200)
     client_phone: str | None = Field(default=None, max_length=24, description="E.164")
     client_language: Language | None = Field(default=None, description="Cannot be cleared.")
     opposite_party_phone: str | None = Field(default=None, max_length=24, description="E.164")
     opposite_advocate: str | None = Field(default=None, max_length=200)
     opposite_advocate_phone: str | None = Field(default=None, max_length=24, description="E.164")
     allegations: list[Allegation] | None = Field(default=None, max_length=MAX_ALLEGATIONS)
+    our_side: "OurSide | None" = None
     case_type: "CaseType | None" = None
+    advance_paise: int | None = Field(
+        default=None, gt=0, le=MAX_PAISE, description="The advance agreed; not a payment."
+    )
+    contact: "ContactPatch | None" = Field(
+        default=None, description="One other person on the case, corrected."
+    )
 
-    @field_validator("case_number", "court_name", "court_hall", "opposite_advocate")
+    @field_validator(
+        "case_number",
+        "petitioner",
+        "respondent",
+        "category",
+        "court_name",
+        "court_hall",
+        "client_name",
+        "opposite_advocate",
+    )
     @classmethod
     def _blank_is_none(cls, v: str | None) -> str | None:
         return blank_to_none(v)
@@ -442,9 +464,10 @@ class CasePatch(BaseModel):
         return tidy_allegations(v or [])
 
     @model_validator(mode="after")
-    def _language_is_never_cleared(self) -> "CasePatch":
-        if "client_language" in self.model_fields_set and self.client_language is None:
-            raise ValueError("client_language cannot be cleared")
+    def _never_cleared(self) -> "CasePatch":
+        for name in ("petitioner", "respondent", "client_language", "contact"):
+            if name in self.model_fields_set and getattr(self, name) is None:
+                raise ValueError(f"{name} cannot be cleared")
         return self
 
 
@@ -925,28 +948,38 @@ class LedgerKind(StrEnum):
     reversal = "reversal"
 
 
-class FeeAgreementIn(BaseModel):
+class _FeeTerms(BaseModel):
+    """`kind` decides what is charged; an amount said besides it ("40,000 in all, 1,500 each
+    hearing") is kept but charges nothing."""
+
+    kind: FeeKind | None = Field(
+        default=None, description="Null: not clear yet how it is charged, so nothing is."
+    )
+    appearance_fee_paise: int | None = Field(default=None, gt=0, le=MAX_PAISE)
+    total_paise: int | None = Field(default=None, gt=0, le=MAX_PAISE)
+
+
+class FeeAgreementIn(_FeeTerms):
     """The fee agreed for a case. Per appearance: charged on the case's bill each time the
     lawyer appears. Fixed and per stage: recorded with the case; their bill lines come with
-    stage tracking (only appearances are charged so far).
+    stage tracking (only appearances are charged so far). An amount with no kind is kept as
+    said and charges nothing.
 
     The new-case card offers two of the three: "Variable" is `per_appearance` with the amount
     in `appearance_fee_paise`, "Fixed" is `fixed` with the amount in `total_paise`."""
-
-    kind: FeeKind
-    appearance_fee_paise: int | None = Field(default=None, gt=0, le=MAX_PAISE)
-    total_paise: int | None = Field(default=None, gt=0, le=MAX_PAISE)
 
     @model_validator(mode="after")
     def _amount_for_kind(self) -> "FeeAgreementIn":
         if self.kind is FeeKind.per_appearance and self.appearance_fee_paise is None:
             raise ValueError("a per-appearance fee needs appearance_fee_paise")
-        if self.kind is not FeeKind.per_appearance and self.total_paise is None:
+        if self.kind in (FeeKind.fixed, FeeKind.per_stage) and self.total_paise is None:
             raise ValueError("a fixed or per-stage fee needs total_paise")
+        if self.appearance_fee_paise is None and self.total_paise is None:
+            raise ValueError("a fee needs an amount")
         return self
 
 
-class FeeAgreementOut(FeeAgreementIn):
+class FeeAgreementOut(_FeeTerms):
     advance_paise: int | None = Field(default=None, description="The advance agreed, if any.")
     effective_from: date
 
@@ -960,19 +993,37 @@ class HearingFee(BaseModel):
 
 
 class _Contact(BaseModel):
-    name: str = Field(min_length=1, max_length=200)
+    name: str | None = Field(default=None, max_length=200)
     role: ContactRole = ContactRole.other
     relation: str | None = Field(default=None, max_length=100)
     phone: str | None = Field(default=None, max_length=24, description="E.164")
 
 
 class ContactIn(_Contact):
-    """Someone else connected to the case: family, surety, witness."""
+    """Someone else connected to the case: family, surety, witness. A phone can come before
+    the name ("his brother's number is…"), but one of them is needed."""
+
+    @field_validator("name", "relation")
+    @classmethod
+    def _blank_is_none(cls, v: str | None) -> str | None:
+        return blank_to_none(v)
 
     @field_validator("phone")
     @classmethod
     def _e164(cls, v: str | None) -> str | None:
         return e164(v)
+
+    @model_validator(mode="after")
+    def _someone(self) -> "ContactIn":
+        if self.name is None and self.phone is None:
+            raise ValueError("a contact needs a name or a phone")
+        return self
+
+
+class ContactPatch(ContactIn):
+    """Someone already on the case, as they should now read."""
+
+    id: UUID
 
 
 class ContactOut(_Contact):

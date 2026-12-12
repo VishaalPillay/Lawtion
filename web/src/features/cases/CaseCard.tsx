@@ -1,7 +1,7 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { differenceInCalendarDays, format, parseISO, startOfDay } from "date-fns";
 import type { DiaryCase } from "@/features/diary/diary";
-import { hearingDateLine, outcomeStamp, shortCaseNo } from "@/features/diary/format";
+import { caseName, hearingDateLine, outcomeStamp, shortCaseNo } from "@/features/diary/format";
 import { cn } from "@/lib/utils";
 import { openFile } from "./openFile";
 import { DateStamp, FileBoard, OutcomeStamp, PenLine, Printed, Tape, wobble } from "./paper";
@@ -76,7 +76,7 @@ export function CaseCard({
     <Link
       to="/cases/$caseId"
       params={{ caseId: c.id }}
-      aria-label={`${c.title}, ${c.caseNumber}, ${hearingDateLine(c.nextDate, now)}`}
+      aria-label={`${caseName(c)}, ${hearingDateLine(c.nextDate, now)}`}
       data-card={deck || undefined}
       onClick={(e) => {
         // A plain tap opens the bundle on the desk first; a modified click (new tab) and
@@ -110,9 +110,13 @@ export function CaseCard({
 
         <span className="mt-3 flex items-baseline gap-2">
           <Printed>No.</Printed>
-          <span className="font-pen text-[29px] leading-none font-bold tracking-[-0.01em] text-pen">
-            {shortCaseNo(c.caseNumber)}
-          </span>
+          {c.caseNumber ? (
+            <span className="font-pen text-[29px] leading-none font-bold tracking-[-0.01em] text-pen">
+              {shortCaseNo(c.caseNumber)}
+            </span>
+          ) : (
+            <span className="font-pen text-[17px] leading-none text-pencil">no number yet</span>
+          )}
         </span>
 
         <span className="mt-3.5 flex flex-col">
@@ -162,7 +166,8 @@ export function CaseCard({
         <span className="mt-2 flex items-baseline gap-2">
           <Printed className="shrink-0">Client</Printed>
           <span className="min-w-0 truncate font-pen text-[15px] leading-tight font-bold text-pen">
-            {[c.clientName, c.category].filter(Boolean).join(" · ") || " "}
+            {[c.clientName, c.category || c.allegations.join(", ")].filter(Boolean).join(" · ") ||
+              " "}
           </span>
         </span>
         <span className="sr-only">Last outcome: {outcome}</span>

@@ -475,7 +475,7 @@
           "cases"
         ],
         "summary": "Update Case",
-        "description": "Add or correct details after filing: only the fields sent change; null or \"\" clears\none. 409 for a client detail on a case with no client.",
+        "description": "Add or correct details after filing: only the fields sent change; null or \"\" clears\none. 409 for a client detail on a case with no client, unless `client_name` is sent with\nit: that adds the client.",
         "operationId": "update_case_api_cases__case_id__patch",
         "parameters": [
           {
@@ -2752,6 +2752,44 @@
             ],
             "title": "Case Number"
           },
+          "petitioner": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Petitioner",
+            "description": "Cannot be cleared."
+          },
+          "respondent": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Respondent",
+            "description": "Cannot be cleared."
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
           "court_name": {
             "anyOf": [
               {
@@ -2788,6 +2826,18 @@
             ],
             "title": "Next Date",
             "description": "Moving it drops the old cause-list item number."
+          },
+          "client_name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Name"
           },
           "client_phone": {
             "anyOf": [
@@ -2867,6 +2917,16 @@
             ],
             "title": "Allegations"
           },
+          "our_side": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OurSide"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "case_type": {
             "anyOf": [
               {
@@ -2876,12 +2936,37 @@
                 "type": "null"
               }
             ]
+          },
+          "advance_paise": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 10000000000.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Advance Paise",
+            "description": "The advance agreed; not a payment."
+          },
+          "contact": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContactPatch"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "One other person on the case, corrected."
           }
         },
         "additionalProperties": false,
         "type": "object",
         "title": "CasePatch",
-        "description": "Details added or corrected after filing. Only the fields sent change; null or \"\" clears\none (an empty list clears the allegations). Each change is kept in the case's history.\n\nThe client's phone and language belong to the person, so a change shows on every case of\nthat client. The parties and the fee are not edited here (`PUT /api/cases/{id}/fee`)."
+        "description": "Details added or corrected after filing. Only the fields sent change; null or \"\" clears\none (an empty list clears the allegations). Each change is kept in the case's history.\n\nThe client's name, phone and language belong to the person, so a change shows on every case\nof that client; on a case with no client, sending `client_name` adds them. A party's name can\nbe corrected, never cleared, and renames the case. The fee is not edited here\n(`PUT /api/cases/{id}/fee`)."
       },
       "CaseStage": {
         "type": "string",
@@ -3367,9 +3452,15 @@
       "ContactIn": {
         "properties": {
           "name": {
-            "type": "string",
-            "maxLength": 200,
-            "minLength": 1,
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Name"
           },
           "role": {
@@ -3403,18 +3494,21 @@
           }
         },
         "type": "object",
-        "required": [
-          "name"
-        ],
         "title": "ContactIn",
-        "description": "Someone else connected to the case: family, surety, witness."
+        "description": "Someone else connected to the case: family, surety, witness. A phone can come before\nthe name (\"his brother's number is…\"), but one of them is needed."
       },
       "ContactOut": {
         "properties": {
           "name": {
-            "type": "string",
-            "maxLength": 200,
-            "minLength": 1,
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Name"
           },
           "role": {
@@ -3454,11 +3548,66 @@
         },
         "type": "object",
         "required": [
-          "name",
           "id"
         ],
         "title": "ContactOut",
         "description": "Someone else connected to the case, as saved (not re-validated on the way out)."
+      },
+      "ContactPatch": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "role": {
+            "$ref": "#/components/schemas/ContactRole",
+            "default": "other"
+          },
+          "relation": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Relation"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 24
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone",
+            "description": "E.164"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "title": "ContactPatch",
+        "description": "Someone already on the case, as they should now read."
       },
       "ContactRole": {
         "type": "string",
@@ -4446,7 +4595,15 @@
       "FeeAgreementIn": {
         "properties": {
           "kind": {
-            "$ref": "#/components/schemas/FeeKind"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FeeKind"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null: not clear yet how it is charged, so nothing is."
           },
           "appearance_fee_paise": {
             "anyOf": [
@@ -4476,16 +4633,21 @@
           }
         },
         "type": "object",
-        "required": [
-          "kind"
-        ],
         "title": "FeeAgreementIn",
-        "description": "The fee agreed for a case. Per appearance: charged on the case's bill each time the\nlawyer appears. Fixed and per stage: recorded with the case; their bill lines come with\nstage tracking (only appearances are charged so far).\n\nThe new-case card offers two of the three: \"Variable\" is `per_appearance` with the amount\nin `appearance_fee_paise`, \"Fixed\" is `fixed` with the amount in `total_paise`."
+        "description": "The fee agreed for a case. Per appearance: charged on the case's bill each time the\nlawyer appears. Fixed and per stage: recorded with the case; their bill lines come with\nstage tracking (only appearances are charged so far). An amount with no kind is kept as\nsaid and charges nothing.\n\nThe new-case card offers two of the three: \"Variable\" is `per_appearance` with the amount\nin `appearance_fee_paise`, \"Fixed\" is `fixed` with the amount in `total_paise`."
       },
       "FeeAgreementOut": {
         "properties": {
           "kind": {
-            "$ref": "#/components/schemas/FeeKind"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FeeKind"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null: not clear yet how it is charged, so nothing is."
           },
           "appearance_fee_paise": {
             "anyOf": [
@@ -4533,7 +4695,6 @@
         },
         "type": "object",
         "required": [
-          "kind",
           "effective_from"
         ],
         "title": "FeeAgreementOut"

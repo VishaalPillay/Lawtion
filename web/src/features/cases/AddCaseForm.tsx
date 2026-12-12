@@ -1,6 +1,8 @@
 import { format } from "date-fns";
 import { type FormEvent, type ReactNode, useId, useRef, useState } from "react";
 import { PrimaryButton } from "@/components/ui/PillButton";
+import { BAD_PHONE } from "@/features/capture/IntakeEditor";
+import { badPhone } from "@/features/capture/intakeEdits";
 import { type NewCase, useAddCase } from "@/features/diary/diary";
 import { LANGUAGES } from "@/features/messages/compose";
 import { gsap, reducedMotion } from "@/lib/gsap";
@@ -63,34 +65,39 @@ function Blank({
 
 /**
  * File a case on a blank file cover: the same printed form the files on the shelf are written
- * on. The case number and both parties are required; everything else can come later. When it
- * is added the tape is knotted and the cover stamped FILED with today's date. Saved to the
- * diary with POST /api/cases (useAddCase).
+ * on. Both parties are required; everything else can come later, the case number too (a new
+ * matter has none until it is filed). When it is added the tape is knotted and the cover stamped
+ * FILED with today's date. Saved to the diary with POST /api/cases (useAddCase).
  */
 export function AddCaseForm({ onAdded }: { onAdded: (caseId: string) => void }) {
   const [form, setForm] = useState<NewCase>(EMPTY);
   /** Rupees for each appearance, as typed; whole rupees only. */
   const [feeEach, setFeeEach] = useState("");
   const [today] = useState(() => new Date());
+  /** The phone is only called wrong once it has been typed in full. */
+  const [phoneLeft, setPhoneLeft] = useState(false);
   const add = useAddCase();
   const cover = useRef<HTMLDivElement>(null);
   const set = <K extends keyof NewCase>(key: K, value: NewCase[K]) =>
     setForm((f) => ({ ...f, [key]: value }));
-  const ready =
-    form.caseNumber.trim() !== "" && form.petitioner.trim() !== "" && form.respondent.trim() !== "";
+  const wrongPhone = badPhone(form.clientPhone);
+  const ready = form.petitioner.trim() !== "" && form.respondent.trim() !== "" && !wrongPhone;
   const next = form.nextDate ? new Date(`${form.nextDate}T00:00:00`) : null;
 
   const submit = async (e?: FormEvent) => {
     e?.preventDefault();
     if (!ready || add.isPending) return;
     const rupeesEach = Number(feeEach);
-    const added = await add.mutateAsync({
-      ...form,
-      fee:
-        rupeesEach > 0
-          ? { kind: "per_appearance", appearance_fee_paise: rupeesEach * 100, total_paise: null }
-          : null,
-    });
+    const added = await add
+      .mutateAsync({
+        ...form,
+        fee:
+          rupeesEach > 0
+            ? { kind: "per_appearance", appearance_fee_paise: rupeesEach * 100, total_paise: null }
+            : null,
+      })
+      .catch(() => null); // said below the form
+    if (!added) return;
     const el = cover.current;
     if (!el || reducedMotion()) {
       onAdded(added.id);
@@ -141,16 +148,15 @@ export function AddCaseForm({ onAdded }: { onAdded: (caseId: string) => void }) 
             )}
           </Blank>
 
-          <Blank printed="No." spoken="Case number" className="mt-5">
+          <Blank printed="No." spoken="Case number, optional" className="mt-5">
             {(id, name) => (
               <input
                 id={id}
                 aria-label={name}
                 className={cn(blank, "text-[24px] leading-[1.15]")}
                 value={form.caseNumber}
-                placeholder="O.S. No. 412 of 2025"
+                placeholder="If it has one yet"
                 autoCapitalize="characters"
-                required
                 onChange={(e) => set("caseNumber", e.target.value)}
               />
             )}
@@ -248,6 +254,8 @@ export function AddCaseForm({ onAdded }: { onAdded: (caseId: string) => void }) 
                   value={form.clientPhone}
                   placeholder="+91 98000 00000"
                   autoComplete="off"
+                  onFocus={() => setPhoneLeft(false)}
+                  onBlur={() => setPhoneLeft(true)}
                   onChange={(e) => set("clientPhone", e.target.value)}
                 />
               )}
@@ -331,6 +339,11 @@ export function AddCaseForm({ onAdded }: { onAdded: (caseId: string) => void }) 
         </FileBoard>
       </div>
 
+      {(add.isError || (wrongPhone && phoneLeft)) && (
+        <p role="alert" className="text-[15px] leading-[1.45] font-medium text-danger">
+          {wrongPhone ? BAD_PHONE : `${add.error?.message} Nothing was saved.`}
+        </p>
+      )}
       <PrimaryButton onClick={() => void submit()} disabled={!ready || add.isPending}>
         Add case
       </PrimaryButton>

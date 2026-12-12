@@ -229,15 +229,44 @@ describe("filing a case from the mic", () => {
     expect(c.advancePaid).toBe(false);
   });
 
-  it("files a total only when the lawyer said what kind of fee it is", () => {
-    expect(feeToFile({ ...draft, fee: { total_paise: heard(1_500_000) } })).toBeNull();
-    expect(
-      feeToFile({ ...draft, fee: { kind: heard("fixed"), total_paise: heard(1_500_000) } }),
-    ).toEqual({ kind: "fixed", appearance_fee_paise: null, total_paise: 1_500_000 });
+  it("files every amount said, with a kind only when it is clear", () => {
+    const total = heard(1_500_000);
+    const each = heard(100_000);
+    const filed = (fee: Parameters<typeof toNewCase>[0]["fee"]) => feeToFile({ ...draft, fee });
+    expect(filed({})).toBeNull();
+    expect(filed({ total_paise: total })).toEqual({
+      kind: null,
+      appearance_fee_paise: null,
+      total_paise: 1_500_000,
+    });
+    expect(filed({ kind: heard("fixed"), total_paise: total })?.kind).toBe("fixed");
     // An amount per hearing is a per-appearance fee even when the kind wasn't said.
-    expect(feeToFile({ ...draft, fee: { appearance_fee_paise: heard(100_000) } })?.kind).toBe(
-      "per_appearance",
+    expect(filed({ appearance_fee_paise: each })?.kind).toBe("per_appearance");
+    // A kind that doesn't fit the amount is left for the lawyer, never charged on a guess.
+    expect(filed({ kind: heard("fixed"), appearance_fee_paise: each })).toEqual({
+      kind: null,
+      appearance_fee_paise: 100_000,
+      total_paise: null,
+    });
+    expect(filed({ kind: heard("fixed"), total_paise: total, appearance_fee_paise: each })).toEqual(
+      { kind: "fixed", appearance_fee_paise: 100_000, total_paise: 1_500_000 },
     );
+  });
+
+  it("keeps a phone heard before the name, and an advance with no fee", () => {
+    const c = toNewCase({
+      ...draft,
+      our_side: undefined,
+      fee: {},
+      client_phone: heard("+919800000066"),
+      contacts: [{ relation: heard("brother"), phone: heard("+919800000077") }],
+    });
+    expect(c.clientPhone).toBe("+919800000066");
+    expect(c.fee).toBeNull();
+    expect(c.advancePaise).toBe(500_000);
+    expect(c.contacts).toEqual([
+      { name: null, role: "other", relation: "brother", phone: "+919800000077" },
+    ]);
   });
 });
 

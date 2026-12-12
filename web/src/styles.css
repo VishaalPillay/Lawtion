@@ -100,6 +100,11 @@
   --color-tape: #eee8da;
   --color-tag: #2e6a46;
   --color-stamp-ink: #c23a12;
+  /* "Not heard" written on a paper sheet: 6:1 there. */
+  --color-missing: #a52c0a;
+  /* The court notice board on Today: green baize, and the highlighter used on its list. */
+  --color-baize: #1f4a3f;
+  --color-marker: #ffd479;
 
   --font-sans:
     "Host Grotesk Variable", "Noto Sans Tamil", "Noto Sans Devanagari", system-ui, sans-serif;
@@ -285,6 +290,12 @@ html.lenis body {
   mask-image: var(--ink);
   -webkit-mask-size: 150px;
   mask-size: 150px;
+}
+
+/* Notice-board baize: felt, so a soft even noise and no lines. */
+@utility baize {
+  background-color: var(--color-baize);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .9 -.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23b)'/%3E%3C/svg%3E");
 }
 
 /* Cotton file tape: a fine weave across its width. */

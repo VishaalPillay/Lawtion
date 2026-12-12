@@ -100,6 +100,7 @@ function Frame({
   onSpeakAgain,
   action,
   mainRef,
+  plain = false,
   children,
 }: {
   title: string;
@@ -111,6 +112,8 @@ function Frame({
   /** The screen's own main action (File it): above Speak again, which steps back to outline. */
   action?: ReactNode;
   mainRef?: Ref<HTMLElement>;
+  /** A quieter top: no draft stamp, the words kept to two lines until tapped. */
+  plain?: boolean;
   children: ReactNode;
 }) {
   const speak = (
@@ -129,12 +132,14 @@ function Frame({
         onEditWords={onEditWords}
         onClose={onClose}
         aside={
-          <Stamp tilt={6} className="mt-2">
-            Draft
-          </Stamp>
+          plain ? undefined : (
+            <Stamp tilt={6} className="mt-2">
+              Draft
+            </Stamp>
+          )
         }
       />
-      <HeardWords transcript={transcript} />
+      <HeardWords transcript={transcript} brief={plain} />
       {empty && (
         <p className="mt-6 text-[17px] leading-[1.45]">
           Couldn't read the details from these words yet.
@@ -163,7 +168,7 @@ interface PreviewProps {
 
 /**
  * File it: off and dashed, naming what's missing (a tap opens that sheet), until both parties
- * and the case number are there; then it lights up in ember with a little pop.
+ * are there; then it lights up in ember with a little pop.
  */
 function FileButton({
   blocker,
@@ -228,6 +233,7 @@ export function IntakePreview({
   const [edits, setEdits] = useState<Edits>({});
   const [editing, setEditing] = useState<EditTarget | null>(null);
   const draft = useMemo(() => withEdits(heard, edits), [heard, edits]);
+  const change = (e: Edits) => setEdits((was) => ({ ...was, ...e }));
   const add = useAddCase();
   const page = useRef<HTMLElement>(null);
   const [filing, setFiling] = useState(false);
@@ -271,6 +277,7 @@ export function IntakePreview({
       transcript={draft.transcript}
       empty={empty}
       mainRef={page}
+      plain
       action={
         <>
           {problem && (
@@ -286,21 +293,8 @@ export function IntakePreview({
       }
       {...frame}
     >
-      <IntakeSummary draft={draft} onEdit={setEditing} />
+      <IntakeSummary draft={draft} onEdit={setEditing} onChange={change} />
       <FiledBundle file={newCase} />
-      {(draft.contacts ?? []).length > 0 && (
-        <Section title="Others on the case">
-          {(draft.contacts ?? []).map((c, i) => (
-            <Row
-              // biome-ignore lint/suspicious/noArrayIndexKey: drafts have no ids; read-only list.
-              key={i}
-              label={[c.role?.value, c.relation?.value, c.phone?.value].filter(Boolean).join(" · ")}
-              field={c.name}
-              text={shown(c.name)}
-            />
-          ))}
-        </Section>
-      )}
       <Sheet
         open={editing !== null}
         title={editing ? editTitle(editing, draft) : ""}
@@ -312,7 +306,7 @@ export function IntakePreview({
             target={editing}
             draft={draft}
             onSave={(e) => {
-              setEdits((was) => ({ ...was, ...e }));
+              change(e);
               setEditing(null);
             }}
           />

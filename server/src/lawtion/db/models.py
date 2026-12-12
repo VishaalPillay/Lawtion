@@ -81,7 +81,8 @@ class Client(TimestampMixin, Base):
     workspace_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("workspace.id", ondelete="CASCADE"), index=True
     )
-    name: Mapped[str] = mapped_column(String(200))
+    # Null until known: a phone can be given before the name.
+    name: Mapped[str | None] = mapped_column(String(200))
     phone_e164: Mapped[str | None] = mapped_column(String(20))
     preferred_language: Mapped[Language] = mapped_column(
         _enum(Language, "language"), default=Language.en
@@ -246,7 +247,8 @@ class CaseContact(TimestampMixin, Base):
 
 class FeeAgreement(TimestampMixin, Base):
     """The fee agreed for a case. Versioned: a change closes the current row
-    (`superseded_at`) and adds a new one, so old bills still explain themselves."""
+    (`superseded_at`) and adds a new one, so old bills still explain themselves. No kind: an
+    amount whose kind isn't clear yet, so nothing is charged."""
 
     __tablename__ = "fee_agreement"
 
@@ -257,7 +259,7 @@ class FeeAgreement(TimestampMixin, Base):
     case_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("cases.id", ondelete="CASCADE"), index=True
     )
-    kind: Mapped[FeeKind] = mapped_column(_enum(FeeKind, "fee_kind"))
+    kind: Mapped[FeeKind | None] = mapped_column(_enum(FeeKind, "fee_kind"))
     appearance_fee_paise: Mapped[int | None] = mapped_column(BigInteger)
     total_paise: Mapped[int | None] = mapped_column(BigInteger)
     advance_paise: Mapped[int | None] = mapped_column(BigInteger)
@@ -272,8 +274,9 @@ class FeeAgreement(TimestampMixin, Base):
             postgresql_where=text("superseded_at IS NULL"),
         ),
         CheckConstraint(
-            "(kind = 'per_appearance' AND appearance_fee_paise > 0)"
-            " OR (kind IN ('fixed', 'per_stage') AND total_paise > 0)",
+            "CASE WHEN kind IS NULL THEN COALESCE(appearance_fee_paise, total_paise, 0) > 0"
+            " WHEN kind = 'per_appearance' THEN COALESCE(appearance_fee_paise, 0) > 0"
+            " ELSE COALESCE(total_paise, 0) > 0 END",
             name="ck_fee_agreement_amount_for_kind",
         ),
     )
