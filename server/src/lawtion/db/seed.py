@@ -17,8 +17,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from lawtion.db.models import Case, Client, ClientMessage, HearingEntry, Task, Workspace
 from lawtion.db.queries import purge_old_demos
 from lawtion.domain.schemas import (
+    CaseType,
     ExtractionSource,
     Language,
+    OurSide,
     Outcome,
     TaskOwner,
 )
@@ -94,8 +96,8 @@ async def create_demo_workspace(
         client = clients.get(c.get("client", ""))
         case = Case(
             workspace_id=workspace.id,
-            case_number=c["case_number"],
-            case_number_norm=normalise_case_number(c["case_number"]),
+            case_number=c.get("case_number"),
+            case_number_norm=normalise_case_number(c.get("case_number")),
             petitioner=c["petitioner"],
             respondent=c["respondent"],
             title=c["title"],
@@ -106,6 +108,12 @@ async def create_demo_workspace(
             next_date=court_day(today, c["next_in_days"]) if "next_in_days" in c else None,
             next_purpose=c.get("purpose"),
             next_item_no=c.get("item_no"),
+            our_side=OurSide(c["our_side"]) if "our_side" in c else None,
+            case_type=CaseType(c["case_type"]) if "case_type" in c else None,
+            opposite_party_phone=c.get("opposite_party_phone"),
+            opposite_advocate=c.get("opposite_advocate"),
+            opposite_advocate_phone=c.get("opposite_advocate_phone"),
+            allegations=c.get("allegations", []),
         )
         history = c.get("history", [])
         if history:

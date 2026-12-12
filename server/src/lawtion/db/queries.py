@@ -12,6 +12,7 @@ from datetime import UTC, date, datetime, timedelta, timezone
 from typing import Any
 from uuid import UUID
 
+from pydantic_core import to_jsonable_python
 from sqlalchemy import ColumnElement, Select, and_, delete, func, or_, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -31,6 +32,7 @@ from lawtion.db.models import (
 from lawtion.domain.schemas import (
     CaseCreate,
     CaseDetail,
+    CasePatch,
     CaseSummary,
     ConfirmedHearing,
     ContactOut,
@@ -62,6 +64,7 @@ DEMO_TTL_DAYS = 7
 # timezone the server runs in.
 IST = timezone(timedelta(hours=5, minutes=30))
 CHARGES = (LedgerKind.appearance_fee, LedgerKind.stage_fee, LedgerKind.fixed_fee)
+ADVANCE_NOTE = "Advance"  # the payment that says an agreed advance has been paid
 
 
 def today_ist() -> date:
@@ -84,6 +87,7 @@ class CaseExtras:
     billed_paise: int = 0
     paid_paise: int = 0
     balance_paise: int = 0
+    advance_paid: bool = False
     contacts: list[ContactOut] = field(default_factory=list)
     ledger: list[LedgerLine] = field(default_factory=list)
     hearing_fees: dict[UUID, HearingFee] = field(default_factory=dict)
@@ -114,8 +118,12 @@ def case_summary(c: Case, extras: CaseExtras | None = None) -> CaseSummary:
         last_outcome=c.last_outcome,
         our_side=c.our_side,
         case_type=c.case_type,
+        opposite_party_phone=c.opposite_party_phone,
         opposite_advocate=c.opposite_advocate,
         opposite_advocate_phone=c.opposite_advocate_phone,
+        allegations=list(c.allegations),
+        advance_paise=c.advance_paise,
+        advance_paid=None if c.advance_paise is None else x.advance_paid,
         fee=x.fee,
         billed_paise=x.billed_paise,
         paid_paise=x.paid_paise,
@@ -230,6 +238,7 @@ async def case_extras(
             x.billed_paise += e.amount_paise
         elif e.kind is LedgerKind.payment:
             x.paid_paise -= e.amount_paise
+            x.advance_paid = x.advance_paid or e.note == ADVANCE_NOTE
         if e.hearing_entry_id is None:
             continue
         if e.kind is LedgerKind.appearance_fee:
@@ -473,7 +482,7 @@ async def add_case(session: AsyncSession, workspace_id: UUID, data: CaseCreate) 
     petitioner, respondent = data.petitioner.strip(), data.respondent.strip()
     case = Case(
         workspace_id=workspace_id,
-        case_number=data.case_number.strip(),
+        case_number=data.case_number,
         case_number_norm=normalise_case_number(data.case_number),
         petitioner=petitioner,
         respondent=respondent,
@@ -486,8 +495,11 @@ async def add_case(session: AsyncSession, workspace_id: UUID, data: CaseCreate) 
         next_item_no=data.next_item_no,
         our_side=data.our_side,
         case_type=data.case_type,
-        opposite_advocate=_clean(data.opposite_advocate),
-        opposite_advocate_phone=_clean(data.opposite_advocate_phone),
+        opposite_party_phone=data.opposite_party_phone,
+        opposite_advocate=data.opposite_advocate,
+        opposite_advocate_phone=data.opposite_advocate_phone,
+        allegations=data.allegations,
+        advance_paise=data.advance_paise,
     )
     session.add(case)
     await session.flush()
@@ -523,7 +535,7 @@ async def add_case(session: AsyncSession, workspace_id: UUID, data: CaseCreate) 
                 occurred_on=today_ist(),
                 method=data.advance_method or PaymentMethod.cash,
                 receipt_no=receipt,
-                note="Advance",
+                note=ADVANCE_NOTE,
             )
         )
     await session.commit()
@@ -575,12 +587,73 @@ async def set_fee(
     if case is None:
         return None
     current = await _current_fee(session, workspace_id, case_id)
-    advance = current.advance_paise if current else None
+    advance = current.advance_paise if current else case.advance_paise
     if current is not None:
         current.superseded_at = datetime.now(UTC)
         await session.flush()  # the partial unique index allows one current row
     session.add(_agreement(workspace_id, case_id, fee, advance))
     await session.commit()
+    return await get_case_detail(session, workspace_id, case_id)
+
+
+class NoClientError(Exception):
+    """A client detail was sent for a case with no client on record."""
+
+
+# Patch field -> where it lives on the client (every other field is the case's own).
+_CLIENT_FIELDS = {"client_phone": "phone_e164", "client_language": "preferred_language"}
+
+
+async def patch_case(
+    session: AsyncSession, workspace_id: UUID, case_id: UUID, patch: CasePatch
+) -> CaseDetail | None:
+    """Only the fields sent change. Each real change is kept on the case, with what it was."""
+    case = await session.scalar(
+        select(Case)
+        .where(Case.workspace_id == workspace_id, Case.id == case_id)
+        .with_for_update()  # two edits at once must not lose a line of history
+    )
+    if case is None:
+        return None
+    sent = patch.model_dump(exclude_unset=True)
+    client: Client | None = None
+    if sent.keys() & _CLIENT_FIELDS.keys():
+        client = await session.scalar(
+            select(Client).where(Client.workspace_id == workspace_id, Client.id == case.client_id)
+        )
+        if client is None:
+            raise NoClientError
+    at = datetime.now(UTC).isoformat()
+    changes: list[dict[str, object]] = []
+
+    def change(target: Case | Client, attr: str, name: str, value: object) -> None:
+        old = getattr(target, attr)
+        if old == value:
+            return
+        setattr(target, attr, value)
+        changes.append(
+            {
+                "field": name,
+                "from": to_jsonable_python(old),
+                "to": to_jsonable_python(value),
+                "at": at,
+            }
+        )
+
+    for name, value in sent.items():
+        if name in _CLIENT_FIELDS:
+            assert client is not None  # checked above
+            change(client, _CLIENT_FIELDS[name], name, value)
+            continue
+        moved = name == "next_date" and value != case.next_date
+        change(case, name, name, value)
+        if moved:  # a new date has a new cause list
+            change(case, "next_item_no", "next_item_no", None)
+        if name == "case_number":
+            case.case_number_norm = normalise_case_number(case.case_number)
+    if changes:
+        case.corrections = [*case.corrections, *changes]
+        await session.commit()
     return await get_case_detail(session, workspace_id, case_id)
 
 

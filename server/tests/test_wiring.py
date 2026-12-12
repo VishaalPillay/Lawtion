@@ -197,7 +197,7 @@ def test_delete_does_not_touch_other_workspaces(
     other = new_client(settings)
     other.post("/api/session/demo")
     demo.delete("/api/workspace")
-    assert len(other.get("/api/cases").json()) == 5
+    assert len(other.get("/api/cases").json()) == 6
 
 
 # --- POST /api/stt ---

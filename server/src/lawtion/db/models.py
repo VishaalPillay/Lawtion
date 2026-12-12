@@ -119,6 +119,18 @@ class Case(TimestampMixin, Base):
     case_type: Mapped[CaseType | None] = mapped_column(_enum(CaseType, "case_type"))
     opposite_advocate: Mapped[str | None] = mapped_column(String(200))
     opposite_advocate_phone: Mapped[str | None] = mapped_column(String(20))
+    opposite_party_phone: Mapped[str | None] = mapped_column(String(20))  # never messaged
+    # The lawyer's own words. Read and written with the case, never queried one by one.
+    allegations: Mapped[list[str]] = mapped_column(
+        ARRAY(Text), default=list, server_default=text("'{}'")
+    )
+    # The advance agreed at filing, kept even with no fee on record. Whether it was paid is
+    # the ledger's to say (a payment noted "Advance").
+    advance_paise: Mapped[int | None] = mapped_column(BigInteger)
+    # Edits made after filing: {field, from, to, at}, oldest first.
+    corrections: Mapped[list[dict[str, object]]] = mapped_column(
+        JSONB, default=list, server_default=text("'[]'")
+    )
 
     client: Mapped[Client | None] = relationship()
     hearings: Mapped[list["HearingEntry"]] = relationship(back_populates="case")

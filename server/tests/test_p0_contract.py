@@ -10,9 +10,11 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
+from pydantic import ValidationError
 
 from lawtion.config import Settings
 from lawtion.db.seed import court_day
+from lawtion.domain.schemas import CasePatch, e164
 
 Json = dict[str, Any]
 
@@ -68,7 +70,7 @@ def test_demo_session_sets_httponly_cookie(client: TestClient) -> None:
     assert res.status_code == 200
     body = res.json()
     assert body["kind"] == "demo"
-    assert body["case_count"] == 5
+    assert body["case_count"] == 6
     set_cookie = res.headers["set-cookie"].lower()
     assert "lawtion_session=" in set_cookie
     assert "httponly" in set_cookie
@@ -111,8 +113,9 @@ def test_workspaces_are_isolated(
 
 def test_cases_sorted_soonest_first(demo: TestClient) -> None:
     cases = demo.get("/api/cases").json()
-    assert len(cases) == 5
-    dates = [c["next_date"] for c in cases]
+    assert len(cases) == 6
+    *dates, undated = [c["next_date"] for c in cases]
+    assert undated is None  # a case with no date yet comes last
     assert dates == sorted(dates)
     assert cases[0]["next_date"] == court_day(date.today(), 0).isoformat()
 
@@ -164,11 +167,53 @@ def test_create_case(demo: TestClient) -> None:
     assert created["id"] in {c["id"] for c in demo.get("/api/cases", params={"q": "meena"}).json()}
 
 
-def test_create_case_requires_number_and_parties(demo: TestClient) -> None:
-    res = demo.post("/api/cases", json={"case_number": "", "petitioner": "A", "respondent": "B"})
-    assert res.status_code == 422
+def test_create_case_requires_both_parties(demo: TestClient) -> None:
     res = demo.post("/api/cases", json={"case_number": "1/2026", "petitioner": "A"})
     assert res.status_code == 422
+
+
+@pytest.mark.parametrize("number", [{}, {"case_number": ""}, {"case_number": "  "}])
+def test_a_case_can_be_filed_before_it_has_a_number(
+    demo: TestClient, number: dict[str, str]
+) -> None:
+    res = demo.post("/api/cases", json={**number, "petitioner": "A", "respondent": "B"})
+    assert res.status_code == 201
+    assert (res.json()["case_number"], res.json()["title"]) == (None, "A vs B")
+
+
+@pytest.mark.parametrize(
+    ("typed", "kept"),
+    [
+        ("98000 00031", "+919800000031"),
+        ("+91 98000-00031", "+919800000031"),
+        ("919800000031", "+919800000031"),
+        ("044 2534 5678", "+914425345678"),
+        ("+971 50 123 4567", "+971501234567"),
+        ("  ", None),
+    ],
+)
+def test_typed_phone_numbers_are_kept_as_e164(typed: str, kept: str | None) -> None:
+    assert e164(typed) == kept
+
+
+@pytest.mark.parametrize("typed", ["12345", "98000", "+91 98000", "call Kumar", "1234567890"])
+def test_something_that_is_not_a_phone_number_is_refused(typed: str) -> None:
+    with pytest.raises(ValueError, match="phone number"):
+        e164(typed)
+
+
+def test_a_patch_only_carries_what_was_sent() -> None:
+    patch = CasePatch.model_validate({"court_hall": "", "allegations": ["  cheating ", ""]})
+    assert patch.model_dump(exclude_unset=True) == {
+        "court_hall": None,
+        "allegations": ["cheating"],
+    }
+    with pytest.raises(ValidationError):
+        CasePatch.model_validate({"client_language": None})
+    with pytest.raises(ValidationError):
+        CasePatch.model_validate({"courthall": "Hall 2"})
+    with pytest.raises(ValidationError):
+        CasePatch.model_validate({"allegations": ["x"] * 11})
 
 
 # --- hearings ---
