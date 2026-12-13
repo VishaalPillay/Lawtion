@@ -18,6 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 from lawtion.config import Settings
 from lawtion.domain.schemas import (
     CaseSummary,
+    CaseType,
     ExtractRequest,
     FieldStatus,
     InputLanguage,
@@ -638,3 +639,47 @@ async def test_a_reading_that_overruled_a_rule_gets_the_ai_check(
     sure = Route(Intent.new_case, True, 0.9, UnderstandSource.rules, (Intent.new_case,), (), ())
     assert not engine._overruled(sure)
     assert engine._overruled(overruled)
+
+
+# --- Words added on a card ("Add by voice") -------------------------------------------
+
+
+def test_words_added_on_the_new_case_card_stay_a_new_case(client: TestClient) -> None:
+    # Alone, a phone number could belong to anything: the card's screen decides, no buttons.
+    added = understood(
+        client,
+        "My client's phone number is 98400 12345.",
+        context={"screen": "new_case"},
+    )
+    assert added.intent is Intent.new_case
+    assert added.choices == []
+    assert added.new_case is not None
+    assert added.new_case.client_phone.value == "+919840012345"
+
+
+def test_the_card_words_and_the_added_ones_are_read_together(client: TestClient) -> None:
+    # The web sends the card's earlier words with the new ones: nothing said before is lost.
+    together = understood(
+        client,
+        "Murugan versus Selvam. My client is Murugan. A criminal case against Selvam. "
+        "My client's phone number is 98400 12345.",
+        context={"screen": "new_case"},
+    )
+    card = together.new_case
+    assert together.intent is Intent.new_case
+    assert card is not None
+    assert card.client_name.value == "Murugan"
+    assert card.client_phone.value == "+919840012345"
+    assert card.case_type.value is CaseType.criminal
+
+
+def test_words_added_on_the_payment_card_stay_a_payment(client: TestClient) -> None:
+    added = understood(client, "It was 2,000 by UPI.", context={"screen": "payment"})
+    assert added.intent is Intent.payment
+    assert added.payment is not None
+    assert added.payment.amount_paise.value == 200_000
+
+
+def test_any_other_screen_leaves_the_intent_to_the_router(client: TestClient) -> None:
+    asked = understood(client, "What do I have today?", context={"screen": "today"})
+    assert asked.intent is Intent.question

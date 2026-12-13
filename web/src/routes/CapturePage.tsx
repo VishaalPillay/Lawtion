@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { FrostedPill, PrimaryButton } from "@/components/ui/PillButton";
 import { AnswerView } from "@/features/capture/AnswerView";
 import { IntakePreview, PaymentPreview } from "@/features/capture/DraftPreview";
+import type { Edits } from "@/features/capture/intakeEdits";
 import { inputLanguageOf, stepFor, stepForChoice } from "@/features/capture/intent";
 import { KeptOnPhone } from "@/features/capture/KeptOnPhone";
 import { type CaptureState, useCaptureStore } from "@/features/capture/store";
@@ -14,7 +15,7 @@ import { withChosenCase } from "@/features/confirm/draft";
 import { appearanceFee, type HearingFee, useDiary } from "@/features/diary/diary";
 import { ClientUpdate } from "@/features/messages/ClientUpdate";
 import { FeeAsk } from "@/features/money/FeeAsk";
-import type { HearingDraft, UnderstandResult } from "@/lib/api/client";
+import type { HearingDraft, NewCaseDraft, UnderstandResult } from "@/lib/api/client";
 import { useCapabilities, useCorrectDraft, useSaveHearing, useUnderstand } from "@/lib/api/queries";
 import { type Checked, pickEngine, type SpeechLang, type Understanding } from "@/lib/audio/speech";
 import { isNetworkFailure } from "@/lib/offline/network";
@@ -47,6 +48,12 @@ export function CapturePage() {
   const chosen = diaryCases.find((c) => c.id === caseId);
   const [text, setText] = useState("");
   const [typing, setTyping] = useState(false);
+  /**
+   * A new-case card waiting while the lawyer adds what's missing by voice ("Add by voice").
+   * The next words are read together with the card's own, as a new case, and the card comes
+   * back with the lawyer's own changes still on top.
+   */
+  const [adding, setAdding] = useState<{ draft: NewCaseDraft; edits: Edits } | null>(null);
   /** The saved hearing; `fee` while "did they pay?" is still to be asked. */
   const [confirmed, setConfirmed] = useState<{
     entry: ConfirmedHearing;
@@ -58,6 +65,7 @@ export function CapturePage() {
   const fieldId = useId();
 
   const leave = () => {
+    setAdding(null);
     reset();
     save.reset();
     setConfirmed(null);
@@ -127,6 +135,14 @@ export function CapturePage() {
     reset();
   };
 
+  /** Back to the mic for the new-case card's missing details; the card waits. */
+  const addByVoice = (draft: NewCaseDraft, edits: Edits) => {
+    setAdding({ draft, edits });
+    setText("");
+    setTyping(false);
+    reset();
+  };
+
   /** Back to the mic, for the next thing to say. */
   const speakAgain = () => {
     setText("");
@@ -171,10 +187,42 @@ export function CapturePage() {
     }
   };
 
+  /**
+   * "Add by voice" on a new-case card: the card's words and the new ones read together as a
+   * new case. The card comes back whatever happens, with the lawyer's own changes on top: a
+   * failed read never loses it.
+   */
+  const addToCase = async (
+    card: { draft: NewCaseDraft; edits: Edits },
+    words: string,
+    lang: SpeechLang,
+  ) => {
+    setAdding(null);
+    const transcript = `${card.draft.transcript.trim()} ${words}`;
+    const back = (draft: NewCaseDraft) => set({ step: "intake", draft, edits: card.edits });
+    if (!navigator.onLine) return back(card.draft);
+    set({ step: "processing", transcript: words });
+    try {
+      const result = await understandWords.mutateAsync({
+        transcript,
+        language: inputLanguageOf(lang),
+        screen: "new_case",
+      });
+      back(result.new_case ?? card.draft);
+    } catch {
+      back(card.draft);
+    }
+  };
+
   const understand = async (words: string, lang: SpeechLang = "en", heard?: Understanding) => {
     const transcript = words.trim();
     if (!transcript) return heard?.close();
     setText(transcript);
+    if (adding) {
+      // The speech socket read these words alone; they belong to the card waiting.
+      heard?.close();
+      return addToCase(adding, transcript, lang);
+    }
     if (!navigator.onLine && (await keepOnPhone(transcript, lang))) return heard?.close();
     set({ step: "processing", transcript });
     try {
@@ -297,11 +345,12 @@ export function CapturePage() {
     const frame = {
       onEditWords: () => editWords(state.draft.transcript),
       onClose: leave,
-      onSpeakAgain: speakAgain,
     };
     return state.step === "intake" ? (
       <IntakePreview
         draft={state.draft}
+        edits={state.edits}
+        onAddByVoice={(edits) => addByVoice(state.draft, edits)}
         onFiled={(caseId) => {
           // Off to the shelf first, then clear the card: clearing first would flash the mic.
           void navigate({ to: "/cases", search: { filed: caseId } }).then(() => reset());
@@ -309,7 +358,7 @@ export function CapturePage() {
         {...frame}
       />
     ) : (
-      <PaymentPreview draft={state.draft} {...frame} />
+      <PaymentPreview draft={state.draft} onSpeakAgain={speakAgain} {...frame} />
     );
   }
 
@@ -348,7 +397,15 @@ export function CapturePage() {
     return (
       <VoiceCapture
         engine={engine}
-        chosen={chosen}
+        chosen={
+          adding
+            ? {
+                title: "Add to the new case",
+                caseNumber: "Say what's missing. What you set on the card stays.",
+                courtHall: "",
+              }
+            : chosen
+        }
         understanding={busy ? state.transcript : null}
         problem={problem}
         listenNow={listenNow}

@@ -98,6 +98,7 @@ function Frame({
   onEditWords,
   onClose,
   onSpeakAgain,
+  speakLabel = "Speak again",
   action,
   mainRef,
   plain = false,
@@ -109,6 +110,8 @@ function Frame({
   onEditWords: () => void;
   onClose: () => void;
   onSpeakAgain: () => void;
+  /** The speak button's words: "Add by voice" where speaking adds to this card. */
+  speakLabel?: string;
   /** The screen's own main action (File it): above Speak again, which steps back to outline. */
   action?: ReactNode;
   mainRef?: Ref<HTMLElement>;
@@ -119,7 +122,7 @@ function Frame({
   const speak = (
     <span className="flex items-center gap-2">
       <Mic aria-hidden="true" className="size-5" />
-      Speak again
+      {speakLabel}
     </span>
   );
   return (
@@ -224,13 +227,19 @@ function FileButton({
 export function IntakePreview({
   draft: heard,
   onFiled,
+  edits: kept = {},
+  onAddByVoice,
   ...frame
-}: PreviewProps & {
+}: Omit<PreviewProps, "onSpeakAgain"> & {
   draft: IntakeDraft;
   /** Saved: go to the Cases page, where the thrown file lands. */
   onFiled: (caseId: string) => void;
+  /** The lawyer's own changes from before a spoken addition: they stay on top. */
+  edits?: Edits;
+  /** "Add by voice": the mic again, for what's missing; the card and its edits come back. */
+  onAddByVoice: (edits: Edits) => void;
 }) {
-  const [edits, setEdits] = useState<Edits>({});
+  const [edits, setEdits] = useState<Edits>(kept);
   const [editing, setEditing] = useState<EditTarget | null>(null);
   const draft = useMemo(() => withEdits(heard, edits), [heard, edits]);
   const change = (e: Edits) => setEdits((was) => ({ ...was, ...e }));
@@ -278,6 +287,8 @@ export function IntakePreview({
       empty={empty}
       mainRef={page}
       plain
+      speakLabel="Add by voice"
+      onSpeakAgain={() => onAddByVoice(edits)}
       action={
         <>
           {problem && (

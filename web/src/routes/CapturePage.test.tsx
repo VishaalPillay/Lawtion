@@ -174,4 +174,74 @@ describe("The one mic's result screens", () => {
     expect(screen.getByText(/Couldn't read the details/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Add case number" })).toBeInTheDocument();
   });
+
+  it("adds what was missing to the same new case, by voice or typing", async () => {
+    // Fictional names. First the card, then only the missing phone is said.
+    const first = "Murugan versus Selvam. My client is Murugan.";
+    const parties = {
+      petitioner: { value: "Murugan", status: "ok" },
+      respondent: { value: "Selvam", status: "ok" },
+      our_side: { value: "petitioner", status: "ok" },
+      client_name: { value: "Murugan", status: "ok" },
+    };
+    extract.mockResolvedValueOnce({
+      intent: "new_case",
+      confidence: 0.9,
+      source: "rules",
+      ai_pending: false,
+      new_case: { transcript: first, ...parties },
+    });
+    await ask(first);
+    fireEvent.click(await screen.findByRole("button", { name: /Add by voice/ }));
+
+    const both = `${first} My client's phone is 98400 12345.`;
+    extract.mockResolvedValueOnce({
+      intent: "new_case",
+      confidence: 1,
+      source: "rules",
+      ai_pending: false,
+      new_case: {
+        transcript: both,
+        ...parties,
+        client_phone: { value: "+919840012345", status: "ok" },
+      },
+    });
+    fireEvent.change(await screen.findByLabelText("What to note or ask"), {
+      target: { value: "My client's phone is 98400 12345." },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Understand it" }));
+
+    // Read together with the card's own words, as a new case: no "which did you mean?".
+    expect(extract).toHaveBeenLastCalledWith({
+      transcript: both,
+      language: "en",
+      screen: "new_case",
+    });
+    expect(await screen.findByRole("heading", { name: "New case" })).toBeInTheDocument();
+    expect(screen.getAllByText("Selvam").length).toBeGreaterThan(0);
+    expect(screen.getByText("+91 98400 12345")).toBeInTheDocument();
+  });
+
+  it("brings the card back unchanged when the added words can't be read", async () => {
+    extract.mockResolvedValueOnce({
+      intent: "new_case",
+      confidence: 0.9,
+      source: "rules",
+      ai_pending: false,
+      new_case: {
+        transcript: "Murugan versus Selvam.",
+        petitioner: { value: "Murugan", status: "ok" },
+        respondent: { value: "Selvam", status: "ok" },
+      },
+    });
+    await ask("Murugan versus Selvam.");
+    fireEvent.click(await screen.findByRole("button", { name: /Add by voice/ }));
+    extract.mockRejectedValueOnce(new Error("Could not reach LAWTION to understand that"));
+    fireEvent.change(await screen.findByLabelText("What to note or ask"), {
+      target: { value: "Advance is paid." },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Understand it" }));
+    expect(await screen.findByRole("heading", { name: "New case" })).toBeInTheDocument();
+    expect(screen.getAllByText("Selvam").length).toBeGreaterThan(0);
+  });
 });

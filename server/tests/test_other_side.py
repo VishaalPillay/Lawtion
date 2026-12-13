@@ -97,6 +97,42 @@ def test_no_advocate_name_without_a_capitalised_name() -> None:
     assert card.opposite_advocate.value is None
 
 
+BASE = "Murugan versus Selvam. My client is Murugan. Criminal case against Selvam."
+
+
+@pytest.mark.parametrize(
+    ("words", "advocate"),
+    [
+        ("Opposing Party advocate name is Raghavan", "Raghavan"),
+        ("opposing party advocate name is raghavan", "Raghavan"),  # typed, no capitals
+        ("The opposing party's advocate is Raghavan Iyer", "Raghavan Iyer"),
+        ("The advocate for the opposing party is Raghavan", "Raghavan"),
+        ("Opposite side advocate Raghavan", "Raghavan"),
+        ("Their advocate is Mr Raghavan", "Mr Raghavan"),
+        ("saamne waale ka vakil Sharma hai", "Sharma"),
+    ],
+)
+def test_the_other_sides_advocate_however_it_is_said(words: str, advocate: str) -> None:
+    card = new_case.draft(f"{BASE} {words}", InputLanguage.en, TODAY)
+    assert card.opposite_advocate.value == advocate
+    assert card.opposite_advocate.status is FieldStatus.inferred
+    assert card.respondent.value == "Selvam"  # their advocate never becomes the other side
+
+
+@pytest.mark.parametrize(
+    "words",
+    [
+        "their advocate is changed",
+        "their advocate is absent today",
+        "opposing party advocate is not known",
+        "opposing party advocate phone number is 98400 55555",
+    ],
+)
+def test_no_advocate_name_from_words_that_are_not_one(words: str) -> None:
+    card = new_case.draft(f"{BASE} {words}", InputLanguage.en, TODAY)
+    assert card.opposite_advocate.value is None
+
+
 def test_the_ais_allegation_words_must_have_been_said() -> None:
     view = analysis_view("New client Kumar, the builder cheated him and kept the deposit.")
     got = allegations_field(view, ["cheated him", "kept the deposit", "forged documents"])

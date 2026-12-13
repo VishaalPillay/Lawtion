@@ -658,6 +658,7 @@ _APPEARANCE = re.compile(
 
 
 _SITTINGS = {"appearance", "hearing", "sitting", "peshi", "date"}
+_EACH = {"per", "each", "every"}
 
 
 def _cue(words: list[str], k: int) -> str | None:
@@ -665,9 +666,14 @@ def _cue(words: list[str], k: int) -> str | None:
     pair = " ".join(clean(w) for w in words[k : k + 2])
     # "appearance fee of 2,500", "2,500 per court appearance": one fee, charged each time
     before = clean(words[k - 1]) if k else ""
-    each = bare in {"per", "each", "every"} and {clean(w) for w in words[k + 1 : k + 3]} & _SITTINGS
+    each = bare in _EACH and {clean(w) for w in words[k + 1 : k + 3]} & _SITTINGS
     fee_word = bare.startswith(("fee", "hpiis", "phiis", "fiis", "piis"))
     named = before in {"appearance", "hearing"} and fee_word
+    # "1500 per court appearance and 20000 advance": the "per" already named this phrase's
+    # amount; its "appearance" must not also claim the next one (it sits nearer the 20000
+    # than "advance" does, which read the advance as a second appearance fee).
+    if bare == "appearance" and {clean(w) for w in words[max(0, k - 2) : k]} & _EACH:
+        return None
     if _APPEARANCE.match(pair) or bare == "appearance" or each or named:
         return "appearance"
     if bare in advance.ADVANCE_WORDS:

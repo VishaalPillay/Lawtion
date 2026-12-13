@@ -7,6 +7,7 @@ import type {
   QuestionPlan,
   UnderstandChoice,
 } from "@/lib/api/client";
+import type { Edits } from "./intakeEdits";
 
 /** What the AI check changed after the card was shown (the speech socket's `patch`). */
 export interface Improved {
@@ -32,7 +33,7 @@ export type CaptureState =
   | { step: "correcting"; draft: HearingDraft; partial: string }
   | { step: "saving"; draft: HearingDraft }
   | { step: "share"; hearingId: string }
-  | { step: "intake"; draft: NewCaseDraft }
+  | { step: "intake"; draft: NewCaseDraft; edits?: Edits }
   | { step: "payment"; draft: PaymentDraft }
   | { step: "answer"; transcript: string; answer: Answer; plan: QuestionPlan | null }
   | { step: "choose"; transcript: string; choices: UnderstandChoice[] }

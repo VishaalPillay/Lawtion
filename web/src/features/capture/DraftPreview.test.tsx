@@ -4,7 +4,7 @@ import type { NewCase } from "@/features/diary/diary";
 import type { NewCaseDraft } from "@/lib/api/client";
 import { IntakePreview } from "./DraftPreview";
 import type { Filing } from "./fileIt";
-import type { IntakeDraft } from "./intakeEdits";
+import type { Edits, IntakeDraft } from "./intakeEdits";
 
 const addCase = vi.fn(async (_c: NewCase) => ({ id: "case-1" }));
 vi.mock("@/features/diary/diary", async (original) => ({
@@ -21,14 +21,16 @@ const draft = (fields: Partial<IntakeDraft>) =>
   ({ transcript: "New case for Murugan against Selvam", ...fields }) as IntakeDraft;
 
 const onFiled = vi.fn();
+const onAddByVoice = vi.fn();
 
-function renderIntake(fields: Partial<IntakeDraft>) {
+function renderIntake(fields: Partial<IntakeDraft>, edits?: Edits) {
   render(
     <IntakePreview
       draft={draft(fields)}
+      edits={edits}
       onEditWords={vi.fn()}
       onClose={vi.fn()}
-      onSpeakAgain={vi.fn()}
+      onAddByVoice={onAddByVoice}
       onFiled={onFiled}
     />,
   );
@@ -37,6 +39,7 @@ function renderIntake(fields: Partial<IntakeDraft>) {
 beforeEach(() => {
   addCase.mockClear();
   onFiled.mockClear();
+  onAddByVoice.mockClear();
 });
 
 const region = (name: string) => screen.getByRole("region", { name });
@@ -254,6 +257,47 @@ describe("IntakePreview, fixed by tap", () => {
     typeIn(sheet, "Phone", "");
     fireEvent.click(within(sheet).getByRole("button", { name: "Use these" }));
     expect(screen.getByRole("button", { name: "Add client's phone" })).toBeInTheDocument();
+  });
+});
+
+describe("IntakePreview, added to by voice", () => {
+  it("hands the lawyer's own changes to the mic, so they come back with the card", () => {
+    renderIntake({
+      petitioner: { value: "Murugesan", status: "inferred" },
+      respondent: { value: "Selvam", status: "ok" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Change the petitioner" }));
+    const sheet = screen.getByRole("dialog", { name: "Petitioner" });
+    fireEvent.change(within(sheet).getByLabelText("Name or organisation"), {
+      target: { value: "Murugan" },
+    });
+    fireEvent.click(within(sheet).getByRole("button", { name: "Use these" }));
+    fireEvent.click(screen.getByRole("button", { name: /Add by voice/ }));
+    expect(onAddByVoice).toHaveBeenCalledWith(
+      expect.objectContaining({ petitioner: expect.objectContaining({ value: "Murugan" }) }),
+    );
+  });
+
+  it("keeps the lawyer's changes on top of what the added words read", () => {
+    // Heard again with the new words: the old name, and now a phone. The lawyer's name stays.
+    renderIntake(
+      {
+        transcript: "New case for Murugesan against Selvam. My client's phone is 98000 00001.",
+        petitioner: { value: "Murugesan", status: "inferred" },
+        respondent: { value: "Selvam", status: "ok" },
+        our_side: { value: "petitioner", status: "ok" },
+        client_name: { value: "Murugesan", status: "inferred" },
+        client_phone: { value: "+919800000001", status: "ok" },
+      },
+      {
+        petitioner: { value: "Murugan", status: "ok" },
+        client_name: { value: "Murugan", status: "ok" },
+      },
+    );
+    const parties = region("The parties");
+    expect(parties).toHaveTextContent("Murugan");
+    expect(parties).not.toHaveTextContent("Murugesan");
+    expect(region("Our client")).toHaveTextContent("+91 98000 00001");
   });
 });
 
