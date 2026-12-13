@@ -43,7 +43,7 @@ from lawtion.domain.schemas import (
 )
 from lawtion.extraction.rules import extract_next_date
 from lawtion.matching.cases import find_case_reference
-from lawtion.understand.extract import advance
+from lawtion.understand.extract import advance, other_side
 from lawtion.understand.extract.names import (
     HONORIFIC,
     RELATIVE,
@@ -197,21 +197,6 @@ def _matter(view: AnalysisView) -> Extracted[str]:
 
 
 # --- Phone --------------------------------------------------------------------------------
-
-
-def _phone(view: AnalysisView) -> Extracted[str]:
-    found = [p for p in find_phones(view.latin, spoken=True) if p.number]
-    numbers = list(dict.fromkeys(p.number for p in found))
-    if not numbers:
-        return Extracted[str]()
-    evidence = ", ".join(view.original_span(p.start, p.end) for p in found)
-    if len(numbers) > 1:
-        return Extracted[str](
-            status=FieldStatus.ambiguous,
-            evidence=evidence,
-            note="More than one phone number was said: pick the client's.",
-        )
-    return Extracted[str](value=numbers[0], status=FieldStatus.ok, evidence=evidence)
 
 
 # --- Names: client and parties ------------------------------------------------------------
@@ -847,9 +832,21 @@ def draft(transcript: str, language: InputLanguage, today: date) -> NewCaseDraft
     card.client_name = _client(view, named)
     card.petitioner, card.respondent, _ = _parties(view, named, card.client_name)
     card.our_side = _our_side(view, card.client_name, card.petitioner, card.respondent)
-    card.client_phone = _phone(view)
+    said_phones = other_side.phones(view)
+    card.client_phone = said_phones.client
+    card.opposite_party_phone = said_phones.other_side
+    card.opposite_advocate_phone = said_phones.other_advocate
+    card.opposite_advocate = other_side.their_advocate(view)
     card.case_type = _case_type(view)
     card.category = _matter(view)
+    alleged = other_side.allegations(view)
+    card.allegations = alleged.field
+    if alleged.mixed_types and card.case_type.value is not None:
+        card.case_type = card.case_type.model_copy(
+            update={"status": FieldStatus.ambiguous, "note": other_side.MIXED_NOTE}
+        )
+    elif card.case_type.value is None and card.case_type.status is FieldStatus.missing:
+        card.case_type = other_side.case_type_from(alleged)
     card.client_language = _client_language(view, words)
     card.court_name = _court(view)
     card.case_number = _case_number(transcript)

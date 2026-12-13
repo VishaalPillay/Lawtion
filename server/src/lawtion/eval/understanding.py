@@ -107,12 +107,14 @@ _NAMES = {
     "case_number",
     "name",
     "category",
+    "opposite_advocate",
 }
 # Filling one of these when the line didn't say it is inventing.
 _NEVER_INVENTED = (
     _RUPEES
     | (_NAMES - {"court_name", "category"})  # both are only checked where a line lists them
     | {"client_phone", "next_date", "occurred_on", "advance_status"}
+    | {"opposite_party_phone", "opposite_advocate_phone"}
 )
 
 
@@ -121,6 +123,8 @@ def _matches(name: str, want: Any, got: Any) -> bool:
         return False
     if name in _RUPEES:
         return got == want * 100  # the draft holds paise
+    if name == "allegations":
+        return set(got) == set(want)
     if name in _NAMES:
         accepted = [want] if isinstance(want, str) else want
         return words(str(got)) in {words(w) for w in accepted}
@@ -151,6 +155,10 @@ _INTAKE: dict[str, Getter] = {
     "total_fee": lambda d: d.fee.total_paise,
     "advance": lambda d: d.advance_paise,
     "advance_status": lambda d: d.advance_status,
+    "opposite_party_phone": lambda d: d.opposite_party_phone,
+    "opposite_advocate": lambda d: d.opposite_advocate,
+    "opposite_advocate_phone": lambda d: d.opposite_advocate_phone,
+    "allegations": lambda d: d.allegations,
 }
 _PAYMENT: dict[str, Getter] = {
     "client_name": lambda d: d.client_name,

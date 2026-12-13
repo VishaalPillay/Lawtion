@@ -30,7 +30,7 @@ from lawtion.domain.schemas import (
     UnderstandSource,
 )
 from lawtion.extraction.pipeline import AI_UNAVAILABLE, extract
-from lawtion.providers.base import ProviderError
+from lawtion.providers.base import ProviderError, RateLimitedError
 from lawtion.understand import answer, context, engine, llm
 from lawtion.understand.context import ContextCache
 from lawtion.understand.extract import question
@@ -283,6 +283,14 @@ def test_tomorrow_is_the_next_court_day() -> None:
     assert (day.value, day.status) == (date(2026, 12, 14), FieldStatus.inferred)
 
 
+def test_tomorrow_at_the_weekend_is_monday() -> None:
+    sunday, saturday = date(2026, 12, 13), date(2026, 12, 12)
+    on_sunday = question.plan(analysis_view("What do I have tomorrow?"), sunday).day
+    assert (on_sunday.value, on_sunday.status) == (date(2026, 12, 14), FieldStatus.ok)
+    on_saturday = question.plan(analysis_view("What do I have tomorrow?"), saturday).day
+    assert (on_saturday.value, on_saturday.status) == (date(2026, 12, 14), FieldStatus.inferred)
+
+
 def test_answers_come_from_the_diary(client: TestClient) -> None:
     today = date.today()
     demo(client)
@@ -404,6 +412,18 @@ async def test_an_ai_failure_keeps_the_rules_result() -> None:
     assert not refined.ai_pending
     assert AI_UNAVAILABLE in refined.flags
     assert engine.changed_fields(first.result, refined) == {"flags": refined.flags}
+
+
+async def test_a_rate_limit_keeps_the_rules_result() -> None:
+    env = engine.Env(llm=FakeLlm(RateLimitedError("groq rate-limited")), ai_consent=True)
+    req = UnderstandRequest(transcript="2,000 came by UPI, it was Murugan", today=TODAY)
+    first = await engine.first_pass(req, env)
+    assert first.refine is not None
+    refined = await first.refine()
+    assert refined.intent is Intent.payment
+    assert refined.payment is not None
+    assert refined.payment.amount_paise.value == 200_000
+    assert AI_UNAVAILABLE in refined.flags
 
 
 def test_the_schema_is_strict() -> None:
@@ -590,3 +610,31 @@ def test_payment_also_is_only_on_an_update_card() -> None:
     routed = route(view, model=FakeModel(new_case=0.95))
     assert routed.intent is Intent.new_case
     assert PAYMENT_ALSO not in routed.flags
+
+
+# --- Sure but possibly wrong: the AI still checks (plan step 3) ------------------------
+
+
+async def test_a_reading_that_overruled_a_rule_gets_the_ai_check(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from lawtion.understand.route import Route
+
+    overruled = Route(
+        Intent.new_case,
+        True,
+        0.9,
+        UnderstandSource.rules,
+        (Intent.new_case,),
+        (Intent.new_case, Intent.payment),
+        ("Read as new case: change if not.",),
+    )
+    monkeypatch.setattr(engine, "route", lambda *_a, **_k: overruled)
+    req = UnderstandRequest(transcript="Kumar came about his divorce, gave 5000", today=TODAY)
+    fake = FakeLlm(json.dumps({"intent": "unclear", "confidence": "low"}))
+    first = await engine.first_pass(req, engine.Env(llm=fake, ai_consent=True))
+    assert first.refine is not None
+
+    sure = Route(Intent.new_case, True, 0.9, UnderstandSource.rules, (Intent.new_case,), (), ())
+    assert not engine._overruled(sure)
+    assert engine._overruled(overruled)

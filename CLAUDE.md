@@ -130,7 +130,9 @@ CI (`.github/workflows/ci.yml`) runs all of the above plus `alembic check`, a co
 
 **Next (agreed, ARCHITECTURE §8 and §21):** trying Sarvam and ElevenLabs streaming with real voices and choosing per language; strict mode and the Gemini backup on live keys; rules for intake, payments and the other questions; the Tamil and Hindi tables; the `preview` event; growing the new eval sets to their gate sizes; the result screens for each intent; trying the 7 pm push on real Android and iPhone; the other reminders in ARCHITECTURE §12.1.
 
-**Proposed, not signed off:** Railway hosting, database changes (sessions, action log), web push beyond the 7 pm fee reminder (D39 and D43 are used for that one only, D58), the UPI page (ARCHITECTURE §20).
+**Built on `ai-voice` for review (2026-12-13):** Groq rate limits never slow the mic (cool-down per key and model, `LAWTION_LLM_MODEL_FAST`, a repeat cache: `providers/limits.py`); money and tasks answered by templates; the new-case card reads allegations by their usual names, whose phone is whose and the other side's advocate; a reading that overruled a rule gets the AI check. The diary agent for off-script questions is **D61, [PROPOSED]**: needs the team's yes before it reaches `main` (it amends principle 5 for those questions).
+
+**Proposed, not signed off:** the diary agent (D61), Railway hosting, database changes (sessions, action log), web push beyond the 7 pm fee reminder (D39 and D43 are used for that one only, D58), the UPI page (ARCHITECTURE §20).
 
 **Known issues:** the session cookie is the workspace UUID (fix proposed, D42); `matching/cases.py` matches script names through the Latin view and a sound key (2026-12-11, ARCHITECTURE §8.6), but still misses a few (Joseph as ஜோசப்), and its near-miss rule lets Rajesh/Ramesh/Rakesh find each other when only one is in the diary (ARCHITECTURE §8.6).
 
