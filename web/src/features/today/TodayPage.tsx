@@ -8,7 +8,7 @@ import { useStage } from "@/components/layout/stage";
 import { WordmarkFooter } from "@/components/layout/WordmarkFooter";
 import { briefingDayName } from "@/features/briefing/BriefingPage";
 import { type Diary, useDiary } from "@/features/diary/diary";
-import { useThroughDoor } from "@/features/onboarding/door";
+import { useFlight } from "@/features/onboarding/flight";
 import { InstallCard } from "@/features/settings/InstallApp";
 import { warmAudio } from "@/lib/audio/mic";
 import { gsap, reducedMotion, riseLetters, ScrollTrigger, useMotion } from "@/lib/gsap";
@@ -113,7 +113,15 @@ export function TodayView({
   const tucked = useRef<HTMLDivElement>(null);
   const header = useRef<HTMLElement>(null);
   const words = useRef<HTMLDivElement>(null);
-  const controls = useRef<GlassControls>({ zoom: 9, lift: 0.9, straighten: 0, level: 0 });
+  /** Opened behind the welcome's mic as it flies past: everything is in its place already. */
+  const [behindMic] = useState(() => useFlight.getState().phase === "flying");
+  const controls = useRef<GlassControls>({
+    zoom: 9,
+    lift: 0.9,
+    straighten: 0,
+    level: 0,
+    paused: behindMic,
+  });
   const leaving = useRef(false);
   const [fit, setFit] = useState<Fit>({ zoom: 5, lift: 0.42, top: 95, px: 290 });
   const rest = useRef(fit);
@@ -158,25 +166,53 @@ export function TodayView({
     };
   }, [setMicInView]);
 
-  // Opened from the welcome: Today shows through a hole that opens in the ember door the
-  // welcome's button became, and the tab bar rises in after it.
-  useThroughDoor(root);
-
   useMotion(root, () => {
     if (!fontsReady) return;
     const c = controls.current;
     const r = rest.current;
-    // The mic arrives from the back of the stage, then the words rise in and the docket
-    // slides up. Only after that does scrolling take over the glass.
-    gsap.fromTo(
-      c,
-      { zoom: 9, lift: 0.9 },
-      { zoom: r.zoom, lift: r.lift, duration: 1.8, ease: "settle", onComplete: scrub },
-    );
-    const h1 = overlay.current?.querySelector("h1");
-    if (h1) riseLetters(h1, 0.35);
-    gsap.from("[data-lift]", { y: 18, autoAlpha: 0, stagger: 0.1, delay: 0.55 });
-    gsap.from(docket.current, { y: 120, duration: 1.1, delay: 0.6 });
+    // At rest only the sheet's title shows; the rest would sit half under the tab bar.
+    gsap.set(tucked.current, { opacity: 0 });
+    const stopWaiting = behindMic ? comeForward() : undefined;
+    if (!behindMic) {
+      // The mic arrives from the back of the stage, then the words rise in and the docket
+      // slides up. Only after that does scrolling take over the glass.
+      gsap.fromTo(
+        c,
+        { zoom: 9, lift: 0.9 },
+        { zoom: r.zoom, lift: r.lift, duration: 1.8, ease: "settle", onComplete: scrub },
+      );
+      const h1 = overlay.current?.querySelector("h1");
+      if (h1) riseLetters(h1, 0.35);
+      gsap.from("[data-lift]", { y: 18, autoAlpha: 0, stagger: 0.1, delay: 0.55 });
+      gsap.from(docket.current, { y: 120, duration: 1.1, delay: 0.6 });
+    }
+
+    // Behind the welcome's mic: all of it is there from the first glimpse, a little further
+    // back, and it comes the last of the way forward as the mic goes by.
+    function comeForward() {
+      const arrive = gsap
+        .timeline({ paused: true, defaults: { duration: 1.1, ease: "settle" }, onComplete: scrub })
+        .fromTo(c, { zoom: r.zoom * 1.35, lift: r.lift }, { zoom: r.zoom, lift: r.lift }, 0)
+        .fromTo(
+          overlay.current,
+          { scale: 0.88, transformOrigin: "50% 45%" },
+          { scale: 1, clearProps: "transform,transformOrigin" },
+          0,
+        )
+        .fromTo(docket.current, { y: 70 }, { y: 0 }, 0);
+      const go = () => {
+        c.paused = false;
+        arrive.play();
+      };
+      if (useFlight.getState().phase !== "flying") {
+        go();
+        return undefined;
+      }
+      useFlight.setState({ homeReady: true });
+      return useFlight.subscribe((s) => {
+        if (s.phase !== "flying") go();
+      });
+    }
 
     // Scrolling the docket up pulls the glass back and dims the stage (Apple-style depth).
     function scrub() {
@@ -200,7 +236,6 @@ export function TodayView({
         )
         .to(overlay.current, { y: -60, autoAlpha: 0, ease: "none" }, 0)
         .to(veil.current, { opacity: 0.7, ease: "none" }, 0)
-        // At rest only the sheet's title shows; the rest would sit half under the tab bar.
         .fromTo(tucked.current, { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "none" }, 0);
       ScrollTrigger.refresh();
     }
@@ -218,6 +253,7 @@ export function TodayView({
         scrollTrigger: { trigger: el, start: "top 90%", once: true },
       });
     }
+    return stopWaiting;
   }, [fontsReady]);
 
   const record = () => {

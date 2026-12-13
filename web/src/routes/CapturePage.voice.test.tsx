@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
+  createBrowserHistory,
   createMemoryHistory,
   createRootRoute,
   createRoute,
@@ -7,7 +8,7 @@ import {
   Outlet,
   RouterProvider,
 } from "@tanstack/react-router";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useCaptureStore } from "@/features/capture/store";
 import { SAMPLE_DRAFT } from "@/features/confirm/sampleDraft";
@@ -60,7 +61,7 @@ const hearing = (ai_pending: boolean): UnderstandResult =>
     timings_ms: {},
   }) as UnderstandResult;
 
-function renderCapture() {
+function renderCapture(real?: "from-home") {
   const root = createRootRoute({ component: () => <Outlet /> });
   const capture = createRoute({
     getParentRoute: () => root,
@@ -68,15 +69,20 @@ function renderCapture() {
     component: CapturePage,
     validateSearch: (): { case?: string; outbox?: string } => ({}),
   });
-  const router = createRouter({
-    routeTree: root.addChildren([capture]),
-    history: createMemoryHistory({ initialEntries: ["/capture"] }),
-  });
+  const home = createRoute({ getParentRoute: () => root, path: "/", component: () => <p>Home</p> });
+  // Only the browser's own history asks before going back, so those tests use it.
+  if (real) window.history.replaceState(null, "", "/");
+  const history = real
+    ? createBrowserHistory()
+    : createMemoryHistory({ initialEntries: ["/capture"] });
+  if (real) history.push("/capture");
+  const router = createRouter({ routeTree: root.addChildren([home, capture]), history });
   render(
     <QueryClientProvider client={new QueryClient()}>
       <RouterProvider router={router} />
     </QueryClientProvider>,
   );
+  return history;
 }
 
 describe("The one mic, spoken", () => {
@@ -126,5 +132,65 @@ describe("The one mic, spoken", () => {
     ).toBeInTheDocument();
     expect(screen.getByText("Cross-examination")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Undo" })).toBeInTheDocument();
+  });
+});
+
+describe("Capture, going back", () => {
+  beforeEach(() => {
+    extract.mockReset();
+    useCaptureStore.getState().reset();
+    heard = undefined;
+  });
+
+  it("the phone's back on a card goes to the words, not out of the screen", async () => {
+    heard = socketReading(hearing(false)).understanding;
+    const history = renderCapture("from-home");
+    fireEvent.click(await screen.findByRole("button", { name: "Speak" }));
+    await screen.findByRole("heading", { name: "Check the entry" });
+
+    history.back();
+    expect(await screen.findByLabelText("What to note or ask")).toHaveValue(
+      SAMPLE_DRAFT.transcript,
+    );
+    // The browser puts the blocked entry back a moment later.
+    await waitFor(() => expect(window.location.pathname).toBe("/capture"));
+    await new Promise((r) => setTimeout(r, 50));
+
+    history.back();
+    expect(await screen.findByText("Home")).toBeInTheDocument();
+  });
+
+  it("the phone's back while adding to a new case by voice returns to its card", async () => {
+    heard = socketReading(null).understanding;
+    // Fictional names.
+    extract.mockResolvedValue({
+      ...hearing(false),
+      intent: "new_case",
+      hearing: null,
+      new_case: {
+        transcript: "Murugan versus Selvam.",
+        petitioner: { value: "Murugan", status: "ok" },
+        respondent: { value: "Selvam", status: "ok" },
+      },
+    });
+    const history = renderCapture("from-home");
+    fireEvent.click(await screen.findByRole("button", { name: "Speak" }));
+    fireEvent.click(await screen.findByRole("button", { name: /Add by voice/ }));
+    await screen.findByRole("button", { name: "Speak" });
+
+    history.back();
+    expect(await screen.findByRole("heading", { name: "New case" })).toBeInTheDocument();
+    expect(screen.getAllByText("Selvam").length).toBeGreaterThan(0);
+    await waitFor(() => expect(window.location.pathname).toBe("/capture"));
+  });
+
+  it("the back button on the typing screen returns to where the lawyer came from", async () => {
+    heard = socketReading(hearing(false)).understanding;
+    const history = renderCapture("from-home");
+    fireEvent.click(await screen.findByRole("button", { name: "Speak" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Edit words" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Back" }));
+    expect(await screen.findByText("Home")).toBeInTheDocument();
+    expect(history.location.pathname).toBe("/");
   });
 });

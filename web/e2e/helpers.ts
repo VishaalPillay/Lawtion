@@ -2,9 +2,10 @@ import { expect, type Page } from "@playwright/test";
 
 /** Welcome screen -> the seeded, fictional demo diary (a fresh workspace per test). */
 export async function openDemo(page: Page) {
-  await page.goto("/");
+  // Asked for as soon as the welcome shows, so listen before going there.
   const session = page.waitForResponse((r) => r.url().endsWith("/api/session/demo") && r.ok());
-  await page.getByRole("button", { name: "Open the demo diary" }).click();
+  await page.goto("/");
+  await page.getByRole("button", { name: "Swipe up to step inside" }).click();
   await session; // the workspace (and its cookie) exists before any screen uses it
   await expect(page).toHaveURL(/\/$/);
 }

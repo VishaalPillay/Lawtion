@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { BackButton } from "./BackButton";
 
 /**
  * A Normal-format app screen (Style 2 Calm): thin title, 24px gutters, room at the bottom
@@ -7,14 +8,18 @@ import type { ReactNode } from "react";
 export function Page({
   title,
   action,
+  back,
   children,
 }: {
   title: string;
   action?: ReactNode;
+  /** Show the back pill; the value is where it goes with nothing behind this screen. */
+  back?: "/" | "/cases";
   children: ReactNode;
 }) {
   return (
     <main className="mx-auto max-w-md px-6 pt-[calc(env(safe-area-inset-top)+20px)] pb-36">
+      {back && <BackButton fallback={back} className="mb-4" />}
       <header className="mb-6 flex min-h-11 items-center justify-between gap-4">
         <h1 className="text-[34px] leading-[1.1] font-display tracking-[-0.01em]">{title}</h1>
         {action}

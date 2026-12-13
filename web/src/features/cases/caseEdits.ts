@@ -1,4 +1,10 @@
-import type { Edits, IntakeDraft, Slot } from "@/features/capture/intakeEdits";
+import {
+  type Edits,
+  type IntakeDraft,
+  ourSlot,
+  type Slot,
+  samePerson,
+} from "@/features/capture/intakeEdits";
 import type { DiaryCase } from "@/features/diary/diary";
 import type { Schemas } from "@/lib/api/client";
 
@@ -6,6 +12,21 @@ import type { Schemas } from "@/lib/api/client";
 export function partiesOf(c: DiaryCase): Record<Slot, string> {
   const [first = "", second = ""] = c.title.split(" vs ");
   return { petitioner: c.petitioner || first, respondent: c.respondent || second };
+}
+
+/**
+ * Which party to show as ours. The lawyer's own word when they have given it; until then the
+ * one party whose name is the client's, marked as not confirmed so the page asks. Null when
+ * neither or both could be.
+ */
+export function shownSide(c: DiaryCase): { ours: Slot | null; confirmed: boolean } {
+  const said = ourSlot(c.ourSide);
+  if (said || c.ourSide) return { ours: said, confirmed: true };
+  const parties = partiesOf(c);
+  const first = samePerson(c.clientName, parties.petitioner);
+  const second = samePerson(c.clientName, parties.respondent);
+  if (first === second) return { ours: null, confirmed: false };
+  return { ours: first ? "petitioner" : "respondent", confirmed: false };
 }
 
 /** The saved case in the shape the new-case forms edit, so both screens ask the same way. */

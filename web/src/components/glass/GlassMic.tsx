@@ -7,7 +7,10 @@ import { FRAGMENT_SHADER, VERTEX_SHADER } from "./shader";
  * the glass without a React re-render.
  */
 export interface GlassControls {
-  /** Camera distance. Larger is further away; the welcome portal flies it in by 8x. */
+  /**
+   * Camera distance. Larger is further away; under about 0.2 it is through the glass, which
+   * is clear from inside.
+   */
   zoom: number;
   /** Vertical offset of the mic in world units (positive is up). */
   lift: number;
@@ -20,6 +23,8 @@ export interface GlassControls {
    * turn (Math.PI), so it can come to rest at any multiple of that.
    */
   spin?: number;
+  /** 1 (the default) paints the scene behind the mic; 0 leaves only the mic (`seeThrough`). */
+  backdrop?: number;
   /** True while the stage is fully covered (the docket slid over it): skip drawing frames. */
   paused?: boolean;
 }
@@ -36,10 +41,12 @@ interface GlassMicProps {
   fallback: ReactNode;
   /** Change it to repaint the scene (a ticking timer behind the glass, say). */
   sceneKey?: string | number;
+  /** The canvas can be see-through, for `controls.backdrop` to clear. Fixed once mounted. */
+  seeThrough?: boolean;
   className?: string;
 }
 
-const UNIFORMS = ["T", "S", "P", "A", "Rr", "G", "Z"] as const;
+const UNIFORMS = ["T", "S", "P", "A", "Rr", "G", "Z", "B"] as const;
 type Uniform = (typeof UNIFORMS)[number];
 
 function compile(gl: WebGLRenderingContext, type: number, source: string) {
@@ -79,6 +86,7 @@ export function GlassMic({
   roundness = 0.18,
   fallback,
   sceneKey,
+  seeThrough = false,
   className,
 }: GlassMicProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -100,7 +108,7 @@ export function GlassMic({
 
     let gl: WebGLRenderingContext | null = null;
     try {
-      gl = canvas.getContext("webgl", { antialias: false, alpha: false });
+      gl = canvas.getContext("webgl", { antialias: false, alpha: seeThrough });
     } catch {
       gl = null;
     }
@@ -162,6 +170,7 @@ export function GlassMic({
       ctx3d.uniform1f(u.Rr, roundness);
       ctx3d.uniform1f(u.G, 0.32 + c.level * 0.45);
       ctx3d.uniform1f(u.Z, c.zoom);
+      ctx3d.uniform1f(u.B, c.backdrop ?? 1);
       ctx3d.drawArrays(ctx3d.TRIANGLES, 0, 3);
     };
 
@@ -237,7 +246,7 @@ export function GlassMic({
         if (!canvas.isConnected) ctx3d.getExtension("WEBGL_lose_context")?.loseContext();
       }, 0);
     };
-  }, [controls, roundness]);
+  }, [controls, roundness, seeThrough]);
 
   return (
     <div ref={wrapRef} className={cn("relative overflow-hidden", className)}>

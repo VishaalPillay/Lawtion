@@ -60,8 +60,6 @@
   --color-ember: #ff5b22;
   --color-on-ember: #0b0b0c;
   --color-led: #ffb35c;
-  --color-portal: #131315;
-  --color-on-portal: #ededed;
   --color-line: rgb(237 237 237 / 0.14);
   --color-capsule: #2a1208;
   --color-on-capsule: #ffffff;
@@ -94,6 +92,8 @@
   --color-board-edge: #9c7f53;
   --color-sheet: #ece5d2;
   --color-sheet-edge: #c9bea2;
+  /* A clean sheet inside an opened file: the case page. */
+  --color-leaf: #f3efe6;
   --color-print: #33271a;
   --color-pen: #1c2a55;
   --color-pencil: #423e37;
@@ -281,6 +281,57 @@ html.lenis body {
   background-image:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.008 .5' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .24 0 0 0 0 .13 0 0 0 1.1 -.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .14 0 0 0 0 .07 0 0 0 .6 -.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+
+/*
+ * Written on a sheet inside a case file: the same colour roles, on paper. Everything inside
+ * (rows, pills, buttons) reads them, so it needs no paper version of its own. Ink reads at
+ * 15:1 on the sheet, the dim ink at 6:1.
+ */
+@utility on-paper {
+  --color-ground: #fbf9f4;
+  --color-surface: #e7e1d3;
+  --color-raised: #fbf9f4;
+  --color-paper: #fbf9f4;
+  --color-ink: #1f1b16;
+  --color-ink-dim: #5f584d;
+  --color-line: rgb(31 27 22 / 0.14);
+  --color-pill: rgb(31 27 22 / 0.04);
+  --color-pill-line: rgb(31 27 22 / 0.24);
+  --color-accent: #1f1b16;
+  --color-on-accent: #f3efe6;
+  --color-stamp: var(--color-stamp-ink);
+  --color-capsule: var(--color-stamp-ink);
+  --color-danger: var(--color-missing);
+  --color-positive: #24583a;
+  color: var(--color-ink);
+}
+
+/* Our side's card on that sheet: the black coat, so the roles turn light again. */
+@utility on-coat {
+  --color-ground: #1f1b16;
+  --color-ink: #f6f3ec;
+  --color-ink-dim: #b3ab9d;
+  --color-line: rgb(246 243 236 / 0.16);
+  --color-pill: rgb(246 243 236 / 0.08);
+  --color-pill-line: rgb(246 243 236 / 0.26);
+  --color-missing: #ff8a6a;
+  color: var(--color-ink);
+}
+
+/* A sheet turned to inside the file: a short lift, quick enough to keep tapping through. */
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@utility animate-sheet-in {
+  animation: sheet-in 260ms var(--ease-settle);
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
 }
 
 /* Rubber-stamp ink: mostly solid, worn where the pad was dry. Masks whatever it is on. */

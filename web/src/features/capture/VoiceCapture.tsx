@@ -1,4 +1,4 @@
-import { Check, ChevronDown, CircleAlert, Keyboard, X } from "lucide-react";
+import { Check, ChevronDown, ChevronLeft, CircleAlert, Keyboard } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { type GlassControls, GlassMic } from "@/components/glass/GlassMic";
 import { Dial } from "@/components/law/Dial";
@@ -457,10 +457,10 @@ export function VoiceCapture({
       <div data-lift className="relative flex items-center justify-between gap-3 px-6">
         <FrostedPill
           onClick={onClose}
-          aria-label="Close"
+          aria-label="Back"
           className="size-[54px] shrink-0 justify-center border-pill-line px-0"
         >
-          <X aria-hidden="true" className="size-5" />
+          <ChevronLeft aria-hidden="true" className="size-6" />
         </FrostedPill>
         <FrostedPill
           onClick={openLanguages}

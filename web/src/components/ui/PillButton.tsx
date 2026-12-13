@@ -48,7 +48,7 @@ export function PrimaryLink({
   );
 }
 
-/** Frosted pill for small actions on the Calm ground ("Skip intro", "Back"). */
+/** Frosted pill for small actions on the Calm ground ("Back", "File a case"). */
 export function FrostedPill({ children, className, ...props }: Props) {
   return (
     <button

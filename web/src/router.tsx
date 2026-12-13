@@ -13,8 +13,9 @@ import { UpdateToast } from "@/components/layout/UpdateToast";
 import { BriefingPage } from "@/features/briefing/BriefingPage";
 import { CaseDetailPage } from "@/features/cases/CaseDetailPage";
 import { CasesPage } from "@/features/cases/CasesPage";
+import { useFlight } from "@/features/onboarding/flight";
 import { hasOnboarded } from "@/features/onboarding/onboarding";
-import { WelcomePage } from "@/features/onboarding/WelcomePage";
+import { WelcomeScreen } from "@/features/onboarding/WelcomePage";
 import { TasksPage } from "@/features/tasks/TasksPage";
 import { TodayPage } from "@/features/today/TodayPage";
 import { useCapabilities } from "@/lib/api/queries";
@@ -27,6 +28,7 @@ const NO_NAV = ["/welcome", "/capture", "/settings"];
 
 function RootLayout() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const flying = useFlight((s) => s.phase !== "none");
   useCapabilities(); // fetched on any screen, so it's ready before the mic is tapped
   useSmoothScroll();
   // Each screen opens at its top (Lenis keeps its own position, so tell it too).
@@ -40,6 +42,8 @@ function RootLayout() {
         <Outlet />
       </div>
       {!NO_NAV.includes(pathname) && <BottomNav />}
+      {/* Stays over Today until its mic has flown past, so it isn't part of the route. */}
+      {(pathname === "/welcome" || flying) && <WelcomeScreen />}
       {/* Never offered mid-capture: updating reloads the page, which can drop the mic. */}
       {pathname !== "/capture" && <UpdateToast />}
     </>
@@ -53,12 +57,12 @@ const routes = [
     getParentRoute: () => rootRoute,
     path: "/",
     component: TodayPage,
-    // First open goes through the welcome story; after that the diary opens straight away.
+    // First open goes through the welcome screen; after that the diary opens straight away.
     beforeLoad: () => {
       if (!hasOnboarded()) throw redirect({ to: "/welcome" });
     },
   }),
-  createRoute({ getParentRoute: () => rootRoute, path: "/welcome", component: WelcomePage }),
+  createRoute({ getParentRoute: () => rootRoute, path: "/welcome", component: () => null }),
   createRoute({
     getParentRoute: () => rootRoute,
     path: "/capture",

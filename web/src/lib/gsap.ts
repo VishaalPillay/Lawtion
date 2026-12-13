@@ -47,6 +47,24 @@ export function useMotion(
   );
 }
 
+/**
+ * Plays `motion` (made paused) once half of `el` is on screen, so something further down a
+ * page doesn't play unseen. Return it from a `useMotion` setup: it stops watching on the way out.
+ */
+export function playWhenSeen(el: Element | null, motion: gsap.core.Animation) {
+  if (!el) return undefined;
+  const seen = new IntersectionObserver(
+    ([entry]) => {
+      if (!entry?.isIntersecting) return;
+      motion.play();
+      seen.disconnect();
+    },
+    { threshold: 0.5 },
+  );
+  seen.observe(el);
+  return () => seen.disconnect();
+}
+
 /** Headline entrance: letters rise out of their own line, staggered (Style 2 Story/headline). */
 export function riseLetters(target: Element | string, delay = 0) {
   const split = SplitText.create(target, { type: "lines,chars", mask: "lines" });

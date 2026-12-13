@@ -36,7 +36,7 @@ function pencilNote(days: number | null): string | null {
  * red, the next date stamped in full (weekday and year, always), the hall and purpose
  * pencilled in. Files with more hearings are thicker. The next one due is tied in red tape;
  * a hearing today or tomorrow has a paper flag pushed in behind the cover.
- * The Cases deck and the register below it are both made of these.
+ * The Cases deck and what search finds are both made of these.
  */
 export function CaseCard({
   c,

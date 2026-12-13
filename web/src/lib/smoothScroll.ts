@@ -10,19 +10,57 @@ export function scrollToTop() {
   else window.scrollTo(0, 0);
 }
 
+/** A trackpad glide has ended once no wheel event comes for this long (or after the longest). */
+const QUIET_MS = 120;
+const LONGEST_GLIDE_MS = 2500;
+
+/**
+ * Keeps the page still while a screen change that was itself a scroll or swipe plays, and
+ * returns the release. A trackpad goes on gliding after the fingers lift, so after the release
+ * the rest of that same glide is still swallowed: the next screen opens at its top, and only a
+ * fresh scroll moves it. `byWheel`: a wheel event is what started it, so a glide is on.
+ */
+export function holdScroll(byWheel = false): () => void {
+  let releasedAt = 0;
+  let lastWheel = byWheel ? performance.now() : Number.NEGATIVE_INFINITY;
+  const off = new AbortController();
+  const swallow = (e: Event) => {
+    // Captured on the window, ahead of Lenis and the browser's own scrolling.
+    if (e.cancelable) e.preventDefault();
+    e.stopImmediatePropagation();
+  };
+  const onWheel = (e: Event) => {
+    const now = performance.now();
+    const spent =
+      releasedAt > 0 && (now - lastWheel > QUIET_MS || now - releasedAt > LONGEST_GLIDE_MS);
+    lastWheel = now;
+    if (spent) off.abort();
+    else swallow(e);
+  };
+  const options = { capture: true, passive: false, signal: off.signal };
+  window.addEventListener("wheel", onWheel, options);
+  const onTouch = (e: Event) => {
+    if (!releasedAt) swallow(e);
+  };
+  window.addEventListener("touchmove", onTouch, options);
+  return () => {
+    if (releasedAt) return;
+    releasedAt = performance.now();
+    window.removeEventListener("touchmove", onTouch, options);
+  };
+}
+
 /** Smooth-scroll to a y position or element, falling back to the browser's own. */
-export function scrollToTarget(target: number | HTMLElement, duration = 1.2, onDone?: () => void) {
+export function scrollToTarget(target: number | HTMLElement, duration = 1.2) {
   if (lenis) {
     lenis.scrollTo(target, {
       duration,
       easing: (t) => gsap.parseEase("portal")(t),
-      onComplete: () => onDone?.(),
     });
     return;
   }
   const y = typeof target === "number" ? target : target.getBoundingClientRect().top + scrollY;
   window.scrollTo({ top: y, behavior: reducedMotion() ? "auto" : "smooth" });
-  if (onDone) window.setTimeout(onDone, reducedMotion() ? 0 : duration * 1000);
 }
 
 /**

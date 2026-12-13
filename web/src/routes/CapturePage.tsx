@@ -1,6 +1,7 @@
-import { useNavigate, useSearch } from "@tanstack/react-router";
-import { Mic, X } from "lucide-react";
-import { useEffect, useId, useRef, useState } from "react";
+import { useBlocker, useNavigate, useSearch } from "@tanstack/react-router";
+import { ChevronLeft, Mic } from "lucide-react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { useBack } from "@/components/layout/BackButton";
 import { FrostedPill, PrimaryButton } from "@/components/ui/PillButton";
 import { AnswerView } from "@/features/capture/AnswerView";
 import { IntakePreview, PaymentPreview } from "@/features/capture/DraftPreview";
@@ -17,6 +18,7 @@ import { ClientUpdate } from "@/features/messages/ClientUpdate";
 import { FeeAsk } from "@/features/money/FeeAsk";
 import type { HearingDraft, NewCaseDraft, UnderstandResult } from "@/lib/api/client";
 import { useCapabilities, useCorrectDraft, useSaveHearing, useUnderstand } from "@/lib/api/queries";
+import { warmAudio } from "@/lib/audio/mic";
 import { type Checked, pickEngine, type SpeechLang, type Understanding } from "@/lib/audio/speech";
 import { isNetworkFailure } from "@/lib/offline/network";
 import { getQueued, queueUpdate, removeQueued } from "@/lib/offline/outbox";
@@ -37,8 +39,8 @@ export function CapturePage() {
   const engine = pickEngine(capabilities.data?.stt.configured ?? false);
   const { case: caseId, outbox: outboxId, listen } = useSearch({ from: "/capture" });
   /**
-   * Opened from the tab bar's mic: start listening at once, the tap that brought the lawyer
-   * here counts. Only the first time; after that the mic waits for a tap as usual.
+   * The lawyer tapped a mic to get here (or back to it): start listening at once, that tap
+   * counts. Off again once something is heard or typed.
    */
   const [listenNow, setListenNow] = useState(listen === true);
   /** The outbox item being checked, if this update was kept on the phone while offline. */
@@ -63,14 +65,39 @@ export function CapturePage() {
   const save = useSaveHearing();
   const correction = useCorrectDraft();
   const fieldId = useId();
+  const back = useBack("/");
+  /** Set on the way out, so the card is cleared once this screen has gone. */
+  const leaving = useRef(false);
 
   const leave = () => {
-    setAdding(null);
-    reset();
-    save.reset();
-    setConfirmed(null);
-    void navigate({ to: "/" });
+    // Adding to a new-case card by voice: back is the card, as it was, not out of the screen.
+    if (adding) return backToCard(adding);
+    leaving.current = true;
+    back();
   };
+
+  const backToCard = (card: { draft: NewCaseDraft; edits: Edits }) => {
+    setAdding(null);
+    set({ step: "intake", draft: card.draft, edits: card.edits });
+  };
+
+  // Cleared after leaving, not before: clearing first would flash the mic on the way out.
+  useEffect(() => () => void (leaving.current && reset()), [reset]);
+
+  // A fresh tap on a mic starts clean, whatever card was left behind. `listen` then comes out
+  // of the address, so coming back here later doesn't record by itself.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: once, for the link that opened this.
+  useLayoutEffect(() => {
+    if (!listen && !outboxId) return;
+    reset();
+    if (listen) {
+      void navigate({
+        to: "/capture",
+        search: { ...(caseId ? { case: caseId } : {}) },
+        replace: true,
+      });
+    }
+  }, []);
 
   /** Save first; the client update is only offered for an entry that is in the diary. */
   const confirmAndSave = async (entry: ConfirmedHearing) => {
@@ -135,20 +162,50 @@ export function CapturePage() {
     reset();
   };
 
-  /** Back to the mic for the new-case card's missing details; the card waits. */
+  /** Back to the mic for the new-case card's missing details, listening; the card waits. */
   const addByVoice = (draft: NewCaseDraft, edits: Edits) => {
+    warmAudio(); // inside the tap: iOS only lets audio start from it
+    setListenNow(true);
     setAdding({ draft, edits });
     setText("");
     setTyping(false);
     reset();
   };
 
-  /** Back to the mic, for the next thing to say. */
+  /** Back to the mic, for the next thing to say: it listens straight away. */
   const speakAgain = () => {
+    warmAudio(); // inside the tap: iOS only lets audio start from it
+    setListenNow(true);
     setText("");
     setTyping(false);
     reset();
   };
+
+  // The phone's own back, on a card: one step, to the words, not out of the screen (which
+  // would lose the card). On the mic, the typing screen or a saved entry it leaves as usual.
+  useBlocker({
+    enableBeforeUnload: false,
+    shouldBlockFn: ({ action }) => {
+      if (action !== "BACK" || leaving.current) return false;
+      if (!confirmed && !kept) {
+        if (adding) {
+          backToCard(adding);
+          return true;
+        }
+        const now = useCaptureStore.getState().state;
+        if (now.step === "intake" || now.step === "payment" || now.step === "review") {
+          editWords(now.draft.transcript);
+          return true;
+        }
+        if (now.step === "answer" || now.step === "choose") {
+          editWords(now.transcript);
+          return true;
+        }
+      }
+      leaving.current = true;
+      return false;
+    },
+  });
 
   /**
    * The reading the speech socket sent, if any. A spoken answer or "which did you mean?"
@@ -271,7 +328,17 @@ export function CapturePage() {
     });
   }, [outboxId]);
 
-  if (kept) return <KeptOnPhone onDone={leave} />;
+  // It says "Back to Today", so that is where it goes.
+  if (kept) {
+    return (
+      <KeptOnPhone
+        onDone={() => {
+          leaving.current = true;
+          void navigate({ to: "/", replace: true });
+        }}
+      />
+    );
+  }
 
   if (confirmed) {
     const c = diaryCases.find((x) => x.id === confirmed.entry.case_id);
@@ -353,7 +420,9 @@ export function CapturePage() {
         onAddByVoice={(edits) => addByVoice(state.draft, edits)}
         onFiled={(caseId) => {
           // Off to the shelf first, then clear the card: clearing first would flash the mic.
-          void navigate({ to: "/cases", search: { filed: caseId } }).then(() => reset());
+          void navigate({ to: "/cases", search: { filed: caseId }, replace: true }).then(() =>
+            reset(),
+          );
         }}
         {...frame}
       />
@@ -427,16 +496,15 @@ export function CapturePage() {
   return (
     <main className="mx-auto flex min-h-svh max-w-md flex-col px-6 pt-[calc(env(safe-area-inset-top)+20px)] pb-[calc(env(safe-area-inset-bottom)+24px)]">
       <header className="flex items-center justify-between">
-        <FrostedPill
-          onClick={leave}
-          aria-label="Close"
-          className="w-11 justify-center border-line px-0"
-        >
-          <X aria-hidden="true" className="size-5" />
+        <FrostedPill onClick={leave} className="border-line pl-3">
+          <ChevronLeft aria-hidden="true" className="size-[18px]" />
+          Back
         </FrostedPill>
         {engine !== "none" && (
           <FrostedPill
             onClick={() => {
+              warmAudio();
+              setListenNow(true);
               setTyping(false);
               reset();
             }}

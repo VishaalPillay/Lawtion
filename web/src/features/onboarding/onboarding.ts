@@ -1,5 +1,5 @@
 /**
- * Whether the welcome story has been seen, so `/` can open on it.
+ * Whether the welcome screen has been seen, so `/` can open on it.
  *
  * In a browser tab, opening the site (lawtion.vercel.app) shows the welcome on every new
  * visit: the flag lives in sessionStorage, so it lasts while the tab is open and moving

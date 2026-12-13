@@ -1,5 +1,5 @@
-import { Link, useNavigate } from "@tanstack/react-router";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useNavigate } from "@tanstack/react-router";
+import { ChevronRight } from "lucide-react";
 import { useState } from "react";
 import { Page } from "@/components/layout/Page";
 import { resetOnboarding } from "@/features/onboarding/onboarding";
@@ -30,18 +30,7 @@ export function SettingsPage() {
   const install = useInstall();
   const [steps, setSteps] = useState(false);
   return (
-    <Page
-      title="Settings"
-      action={
-        <Link
-          to="/"
-          className="flex h-11 items-center gap-1.5 rounded-full border border-line bg-pill pr-[18px] pl-3 text-[15px] font-medium text-ink backdrop-blur-[18px]"
-        >
-          <ChevronLeft aria-hidden="true" className="size-[18px]" />
-          Today
-        </Link>
-      }
-    >
+    <Page title="Settings" back="/">
       <h2 className="mb-2 text-[21px] leading-[1.2] font-display">AI services</h2>
       {isPending && <p className="text-[15px] font-medium text-ink-dim">Checking…</p>}
       {isError && (
