@@ -84,6 +84,13 @@ def needed(view: AnalysisView, plan: QuestionPlan, answered: Answer | None) -> b
     kind = plan.query_type
     if kind is QueryType.advice:
         return False  # refused, never looked up
+    if (
+        kind is QueryType.case_status
+        and plan.asked_about is not None
+        and answered is not None
+        and answered.answer_text not in _TEMPLATE_GAVE_UP
+    ):
+        return False  # one detail, read from that case's file: nothing to improve
     if kind not in BUILT:
         return True
     if _ANALYSIS.search(view.latin):
@@ -215,6 +222,12 @@ def case_detail(s: Snapshot, ref: str | None) -> dict[str, object]:
         "opposite_advocate": c.opposite_advocate,
         "allegations": c.allegations,
         "last_outcome": c.last_outcome.value if c.last_outcome else None,
+        # The fee agreed: not the same as what has been billed so far.
+        "fee_per_appearance": (
+            rupees(c.fee.appearance_fee_paise) if c.fee and c.fee.appearance_fee_paise else None
+        ),
+        "fee_for_the_case": rupees(c.fee.total_paise) if c.fee and c.fee.total_paise else None,
+        "advance": rupees(c.advance_paise) if c.advance_paise else None,
         "billed": rupees(c.billed_paise),
         "paid": rupees(c.paid_paise),
         "owes": rupees(max(c.balance_paise, 0)),

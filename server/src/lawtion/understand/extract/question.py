@@ -32,7 +32,7 @@ from typing import Protocol
 import structlog
 
 from lawtion.db.seed import court_day
-from lawtion.domain.schemas import Extracted, FieldStatus, QueryType, QuestionPlan
+from lawtion.domain.schemas import CaseEditField, Extracted, FieldStatus, QueryType, QuestionPlan
 from lawtion.extraction import classifier
 from lawtion.extraction.dates import find_dates
 from lawtion.understand.normalise import AnalysisView
@@ -101,6 +101,18 @@ _TYPES: list[tuple[QueryType, re.Pattern[str]]] = [
     ),
     (QueryType.money_owed, re.compile(r"\bowe[sd]?\b|\bdues?\b|\bbalance\b|\bnot\s+paid\b", _I)),
     (QueryType.earnings, re.compile(r"\b(?:earn(?:ed|ings)?|received|collected|income)\b", _I)),
+    # One detail of one case: "what is the fee for the Murugan case?", "which court is it in?",
+    # "who is the other side's advocate?". Answered from that case's file.
+    (
+        QueryType.case_status,
+        re.compile(
+            r"\b(?:what|which|how\s+much|tell\s+me|give\s+me)\b[^?.]{0,60}\b(?:fees?|advance"
+            r"|court|hall|case\s+(?:number|no)|advocate|lawyer|counsel)\b"
+            r"|\bwho\s+is\s+(?:the\s+)?(?:other\s+side'?s?\s+|opposite\s+(?:party'?s?\s+)?"
+            r"|opposing\s+(?:party'?s?\s+)?|their\s+)?(?:advocate|lawyer|counsel)\b",
+            _I,
+        ),
+    ),
     (
         QueryType.next_date,
         re.compile(r"\bnext\s+(?:date|hearing|posting)\b|\bwhen\s+is\b|\bwhen'?s\b", _I),
@@ -119,6 +131,13 @@ _TOMORROW = re.compile(r"(?<!after\s)\btomorrow\b|\bnaalai(?:kku)?\b", _I)
 
 
 _ADVICE = _TYPES[0][1]
+_CASE_DETAIL = next(p for t, p in _TYPES[1:] if t is QueryType.case_status and "fees" in p.pattern)
+# Money across the diary, not one case's fee: "how much fee did I earn?", "who owes me fees?"
+_ACROSS = re.compile(
+    r"\b(?:owe[sd]?|dues?|earn(?:ed|ings)?|received|collected|income|pending|this\s+(?:month"
+    r"|week|year))\b",
+    _I,
+)
 
 
 def rule_query_type(view: AnalysisView) -> QueryType:
@@ -130,6 +149,10 @@ def query_type(view: AnalysisView, model: QuestionTypeClassifier | bool | None =
     means rules only; or pass any `QuestionTypeClassifier`."""
     if _ADVICE.search(view.latin):
         return QueryType.advice  # never overridden
+    # One detail of one case ("which court is the Joseph case in?") is answered from its file,
+    # whatever the model says: it read such questions as money owed, or even as advice.
+    if _CASE_DETAIL.search(view.latin) and not _ACROSS.search(view.latin):
+        return QueryType.case_status
     clf = load_question_model() if model is True else (model or None)
     if clf is not None:
         proba = clf.predict_proba(model_input(view))
@@ -165,9 +188,27 @@ def _day(view: AnalysisView, today: date) -> Extracted[date]:
     return Extracted(value=today, status=FieldStatus.inferred, note="No day said: today.")
 
 
+# The detail of a case asked about, in the order the words are checked.
+_ASKED_ABOUT: list[tuple[CaseEditField, re.Pattern[str]]] = [
+    (CaseEditField.advance, re.compile(r"\badvance\b", _I)),
+    (CaseEditField.total_fee, re.compile(r"\b(?:total|fixed|whole)\s+fees?\b", _I)),
+    (CaseEditField.appearance_fee, re.compile(r"\bfees?\b", _I)),
+    (CaseEditField.case_number, re.compile(r"\bcase\s+(?:number|no)\b|\bcnr\b", _I)),
+    (CaseEditField.court_hall, re.compile(r"\bhall\b", _I)),
+    (CaseEditField.opposite_advocate, re.compile(r"\b(?:advocate|lawyer|counsel)\b", _I)),
+    (CaseEditField.court_name, re.compile(r"\bcourt\b", _I)),
+]
+
+
+def asked_about(view: AnalysisView) -> CaseEditField | None:
+    return next((f for f, rx in _ASKED_ABOUT if rx.search(view.latin)), None)
+
+
 def plan(view: AnalysisView, today: date) -> QuestionPlan:
     kind = query_type(view)
     result = QuestionPlan(query_type=kind)
     if kind is QueryType.day_schedule:
         result.day = _day(view, today)
+    # Kept whatever the type: the AI may turn the question into `case_status`.
+    result.asked_about = asked_about(view)
     return result

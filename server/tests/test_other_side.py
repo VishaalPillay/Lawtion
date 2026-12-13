@@ -138,3 +138,29 @@ def test_the_ais_allegation_words_must_have_been_said() -> None:
     got = allegations_field(view, ["cheated him", "kept the deposit", "forged documents"])
     assert got.value == ["Cheating", "kept the deposit"]  # "forged documents" was never said
     assert got.status is FieldStatus.inferred
+
+
+def test_the_other_side_said_in_the_passive_is_still_the_other_side() -> None:
+    """Phone test, 2026-12-13: "was attacked by X" left both parties empty."""
+    card = new_case.draft(
+        "My client Sanjay was attacked by Suresh with a knife and wants to file a case.",
+        InputLanguage.en,
+        TODAY,
+    )
+    assert (card.petitioner.value, card.respondent.value) == ("Sanjay", "Suresh")
+
+
+def test_arrested_by_the_police_names_no_party() -> None:
+    card = new_case.draft("My client Arun was arrested by the police.", InputLanguage.en, TODAY)
+    assert card.respondent.value is None
+
+
+def test_a_fee_for_the_first_appearance_only_is_flagged() -> None:
+    said = (
+        "My client Sanjay against Suresh. 1500 per appearance and 20000 advance. Actually no, "
+        "1500 is only for the first one. I'll update the later appearances later on."
+    )
+    card = new_case.draft(said, InputLanguage.en, TODAY)
+    assert card.fee.appearance_fee_paise.value == 150000
+    assert card.fee.kind.status is FieldStatus.ambiguous
+    assert "first appearance" in (card.fee.kind.note or "")

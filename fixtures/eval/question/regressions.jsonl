@@ -1,0 +1,4 @@
+# Questions found in real testing, with made-up names. 2026-12-13: one detail of one case.
+{"id": "reg-en-fee-of-a-case", "lang": "en", "text": "What is the fee amount for Murugan versus Selvam case?", "expected": {"query_type": "case_status"}}
+{"id": "reg-en-court-of-a-case", "lang": "en", "text": "Which court is the Joseph case in?", "expected": {"query_type": "case_status"}}
+{"id": "reg-en-their-advocate", "lang": "en", "text": "Who is the other side's advocate in the Kavitha case?", "expected": {"query_type": "case_status"}}

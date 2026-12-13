@@ -4,8 +4,9 @@ missed. These templates answer first and stand whenever the AI can't (no key, no
 limit); a question they can't answer goes to `agent.py` (D61).
 
 Built: `day_schedule`, `next_date`, `money_owed`, `earnings` (all time, from the ledger),
-`tasks_due` (open tasks, who must do each, for the case asked about or all).
-TODO: `case_status`, `lapsed_cases`, and Tamil and Hindi templates; until then answers are
+`tasks_due` (open tasks, who must do each, for the case asked about or all), `case_status`
+(one case: the detail asked about, its fee, court, hall…, or how it stands).
+TODO: `lapsed_cases`, and Tamil and Hindi templates; until then answers are
 English and `speech_lang` says so.
 """
 
@@ -20,8 +21,10 @@ from lawtion.db import queries
 from lawtion.domain.schemas import (
     Answer,
     AnswerItem,
+    CaseEditField,
     CaseMatchStatus,
     CaseSummary,
+    FeeKind,
     Language,
     QueryType,
     QuestionPlan,
@@ -190,6 +193,80 @@ async def _next_date(
     return _say(text, [item])
 
 
+def _fee_words(case: CaseSummary) -> str:
+    fee = case.fee
+    if fee is None or (fee.appearance_fee_paise is None and fee.total_paise is None):
+        return f"No fee is recorded for {case.title}."
+    parts: list[str] = []
+    if fee.appearance_fee_paise:
+        parts.append(f"{rupees(fee.appearance_fee_paise)} per appearance")
+    if fee.total_paise:
+        whole = "per stage" if fee.kind is FeeKind.per_stage else "for the whole case"
+        parts.append(f"{rupees(fee.total_paise)} {whole}")
+    text = f"The fee for {case.title} is {' and '.join(parts)}."
+    if case.billed_paise or case.paid_paise:
+        text += (
+            f" Billed {rupees(case.billed_paise)}, paid {rupees(case.paid_paise)},"
+            f" owed {rupees(max(case.balance_paise, 0))}."
+        )
+    return text
+
+
+def _detail_words(case: CaseSummary, about: CaseEditField | None) -> str:
+    """One detail of the case, or how it stands. Only what the diary holds; never a guess."""
+    title = case.title
+    if about in (CaseEditField.appearance_fee, CaseEditField.total_fee):
+        return _fee_words(case)
+    if about is CaseEditField.advance:
+        if not case.advance_paise:
+            return f"No advance is recorded for {title}."
+        paid = {True: "paid", False: "not paid yet", None: ""}[case.advance_paid]
+        return f"The advance for {title} is {rupees(case.advance_paise)}" + (
+            f", {paid}." if paid else "."
+        )
+    if about is CaseEditField.case_number:
+        return (
+            f"{title} is {case.case_number}."
+            if case.case_number
+            else f"No case number is recorded for {title} yet."
+        )
+    if about is CaseEditField.court_hall:
+        hall = _hall(case.court_hall)
+        return f"{title} is in {hall}." if hall else f"No hall is recorded for {title}."
+    if about is CaseEditField.court_name:
+        where = ", ".join(x for x in (case.court_name, _hall(case.court_hall)) if x)
+        return f"{title} is in {where}." if where else f"No court is recorded for {title}."
+    if about is CaseEditField.opposite_advocate:
+        if not case.opposite_advocate:
+            return f"No advocate for the other side is recorded for {title}."
+        return f"The other side's advocate in {title} is {case.opposite_advocate}."
+    # How it stands: the last outcome, the next date, what the client owes.
+    bits = []
+    if case.last_outcome:
+        bits.append(f"last time it was {case.last_outcome.value.replace('_', ' ')}")
+    if case.next_date:
+        bits.append(f"next on {full_date(case.next_date)}")
+    if case.balance_paise > 0:
+        bits.append(f"{rupees(case.balance_paise)} still owed")
+    return f"{title}: {', '.join(bits)}." if bits else f"Nothing is recorded yet for {title}."
+
+
+async def _case_status(session: AsyncSession, workspace_id: UUID, plan: QuestionPlan) -> Answer:
+    match = plan.case_match
+    if match.status is CaseMatchStatus.ambiguous:
+        items = [AnswerItem(title=c.title, case_id=c.case_id) for c in match.candidates]
+        return _say(f"Which case did you mean: {' or '.join(i.title for i in items)}?", items)
+    case = (
+        await queries.get_case_detail(session, workspace_id, match.case_id)
+        if match.case_id
+        else None
+    )
+    if case is None:
+        return _say(NOT_FOUND)
+    item = AnswerItem(title=case.title, case_id=case.id, on_date=case.next_date)
+    return _say(_detail_words(case, plan.asked_about), [item])
+
+
 async def answer(
     plan: QuestionPlan,
     *,
@@ -210,6 +287,8 @@ async def answer(
         return await _next_date(session, workspace_id, plan, today)
     if kind is QueryType.tasks_due:
         return await _tasks_due(session, workspace_id, plan)
+    if kind is QueryType.case_status:
+        return await _case_status(session, workspace_id, plan)
     if kind in (QueryType.money_owed, QueryType.earnings):
         return await _money(session, workspace_id, owed=kind is QueryType.money_owed)
     return _say(NOT_YET)

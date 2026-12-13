@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import type {
   Answer,
+  CaseEditDraft,
   HearingDraft,
   NewCaseDraft,
   PaymentDraft,
@@ -20,7 +21,7 @@ export interface Improved {
  * The one-mic flow as an explicit state machine:
  * idle -> listening -> processing -> one result step per intent:
  *   review (hearing update) <-> correcting -> saving -> share -> idle
- *   intake (new case) / payment: read-only until their save routes exist
+ *   intake (new case) / payment / edit (change a case detail, D62): saved by their own tap
  *   answer (question): nothing to confirm
  *   choose (unclear): the lawyer picks, then one of the steps above
  * Only these transitions are legal; components render from `state.step`.
@@ -35,6 +36,7 @@ export type CaptureState =
   | { step: "share"; hearingId: string }
   | { step: "intake"; draft: NewCaseDraft; edits?: Edits }
   | { step: "payment"; draft: PaymentDraft }
+  | { step: "edit"; draft: CaseEditDraft }
   | { step: "answer"; transcript: string; answer: Answer; plan: QuestionPlan | null }
   | { step: "choose"; transcript: string; choices: UnderstandChoice[] }
   | { step: "error"; message: string; transcript?: string };

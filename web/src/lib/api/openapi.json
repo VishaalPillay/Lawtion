@@ -2700,6 +2700,75 @@
         "title": "CaseDetail",
         "description": "A case with its hearing history (newest first), open tasks, other people connected\nto it and its money, newest line first."
       },
+      "CaseEditDraft": {
+        "properties": {
+          "transcript": {
+            "type": "string",
+            "title": "Transcript"
+          },
+          "input_language": {
+            "$ref": "#/components/schemas/InputLanguage",
+            "default": "en"
+          },
+          "case_match": {
+            "$ref": "#/components/schemas/CaseMatch"
+          },
+          "field": {
+            "$ref": "#/components/schemas/Extracted_CaseEditField_",
+            "description": "What to change. 'The other side' is resolved to petitioner or respondent from the matched case."
+          },
+          "new_value": {
+            "$ref": "#/components/schemas/Extracted_str_",
+            "description": "As said; phone numbers in E.164."
+          },
+          "said_old_value": {
+            "$ref": "#/components/schemas/Extracted_str_",
+            "description": "What the lawyer said it was (\"from Selvam\"), if they did."
+          },
+          "new_amount_paise": {
+            "$ref": "#/components/schemas/Extracted_int_",
+            "description": "For a fee or the advance: the new amount in paise (`new_value` shows it)."
+          },
+          "current_value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Value",
+            "description": "The diary's value now, for the matched case."
+          }
+        },
+        "type": "object",
+        "required": [
+          "transcript"
+        ],
+        "title": "CaseEditDraft",
+        "description": "Unsaved \"change the other side's name in Murugan's case from Selvam to Ravi\" (D62).\n\nSaved only by the lawyer's tap, as `PATCH /api/cases/{case_id}` with `{field: new_value}`,\nwhich keeps the old value in the case's history. Never saved from here."
+      },
+      "CaseEditField": {
+        "type": "string",
+        "enum": [
+          "client_name",
+          "client_phone",
+          "petitioner",
+          "respondent",
+          "opposite_party_phone",
+          "opposite_advocate",
+          "opposite_advocate_phone",
+          "court_name",
+          "court_hall",
+          "case_number",
+          "appearance_fee",
+          "total_fee",
+          "advance"
+        ],
+        "title": "CaseEditField",
+        "description": "What the mic can change on a case: the same names as `CasePatch` (D62)."
+      },
       "CaseMatch": {
         "properties": {
           "status": {
@@ -3937,6 +4006,50 @@
         "type": "object",
         "title": "Extracted[AdvanceStatus]"
       },
+      "Extracted_CaseEditField_": {
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CaseEditField"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/FieldStatus",
+            "default": "missing"
+          },
+          "evidence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence",
+            "description": "Transcript span the value came from. Required unless missing."
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note",
+            "description": "Why it is inferred/ambiguous, for the UI."
+          }
+        },
+        "type": "object",
+        "title": "Extracted[CaseEditField]"
+      },
       "Extracted_CaseStage_": {
         "properties": {
           "value": {
@@ -5005,6 +5118,7 @@
           "hearing_update",
           "payment",
           "question",
+          "case_edit",
           "unclear"
         ],
         "title": "Intent"
@@ -5575,6 +5689,17 @@
           },
           "owner": {
             "$ref": "#/components/schemas/Extracted_TaskOwner_"
+          },
+          "asked_about": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CaseEditField"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For `case_status`: the one detail of the case asked about (its fee, court, hall…). Null: how the case stands."
           }
         },
         "type": "object",
@@ -5974,6 +6099,16 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/PaymentDraft"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "case_edit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CaseEditDraft"
               },
               {
                 "type": "null"

@@ -21,3 +21,19 @@
 {"id": "reg-hien-protection-order-intake", "lang": "hi_en", "text": "Naya client Meena Sundaram, protection order chahiye, fees 8000, advance 2000 baad mein degi", "intent": "new_case"}
 {"id": "reg-en-order-passed", "lang": "en", "text": "Judge passed the interim order in Selvam Raj's matter, our side got the stay.", "intent": "hearing_update"}
 {"id": "reg-en-no-order-adjourned", "lang": "en", "text": "No order today in Meena Sundaram's case, it was adjourned.", "intent": "hearing_update"}
+# 2026-12-13, phone test with AI on: an intake naming fees (₹, advance) was offered Payment / New case. Made-up names.
+{"id": "reg-en-intake-rupee-fees-not-paid", "lang": "en", "text": "Murugan versus Selvam. Murugan is my client and Selvam threatened my client and accused him of murder in a false case. Also, my opposing party stabbed my client and my client wants to sue him for money. I accepted the case. I am asking for ₹1500 per appearance and a ₹20000 advance which has not been paid yet.", "intent": "new_case"}
+# 2026-12-13, phone test: a change to a saved case was offered New case / Update and became a hearing card. D62. Made-up names.
+{"id": "reg-en-change-other-side-name", "lang": "en", "text": "Change the opposing party's name in Murugan versus Selvam case 2 from Selvam to Ravi.", "intent": "case_edit"}
+{"id": "reg-en-change-client-phone", "lang": "en", "text": "Change the client's phone number in the Kavitha case to 98400 12345.", "intent": "case_edit"}
+{"id": "reg-en-their-advocate-is-now", "lang": "en", "text": "In Joseph's case their advocate is now Suresh Babu.", "intent": "case_edit"}
+{"id": "reg-en-next-date-changed-stays-update", "lang": "en", "text": "Next date changed to 5th January in the Murugan case.", "intent": "hearing_update"}
+# 2026-12-13, phone test: a case number, hall or court said about a saved case was offered Payment / Hearing update. D62. Made-up names.
+{"id": "reg-en-case-number-is", "lang": "en", "text": "Case number for the Murugan case is OS 77 of 2026.", "intent": "case_edit"}
+{"id": "reg-en-court-hall-is", "lang": "en", "text": "Court hall is 4 for Kavitha's case.", "intent": "case_edit"}
+{"id": "reg-en-court-name-is", "lang": "en", "text": "The court for the Joseph case is Saidapet Magistrate Court.", "intent": "case_edit"}
+{"id": "reg-en-which-court-stays-question", "lang": "en", "text": "Which court is the Murugan case in?", "intent": "question"}
+# 2026-12-13, phone test: a fee change was read as a payment. D62. Made-up names.
+{"id": "reg-en-change-fee-per-appearance", "lang": "en", "text": "I want you to change the fee amount in Murugan's case from 1500 to 2000 per appearance.", "intent": "case_edit"}
+{"id": "reg-en-change-advance", "lang": "en", "text": "Change the advance in Kavitha's case to 25,000.", "intent": "case_edit"}
+{"id": "reg-en-fee-question-stays-question", "lang": "en", "text": "What is the fee amount for Murugan versus Selvam case?", "intent": "question"}

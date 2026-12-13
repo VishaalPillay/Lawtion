@@ -42,8 +42,8 @@ from lawtion.domain.schemas import (
     OurSide,
 )
 from lawtion.extraction.rules import extract_next_date
-from lawtion.matching.cases import find_case_reference
 from lawtion.understand.extract import advance, other_side
+from lawtion.understand.extract import case_details as details
 from lawtion.understand.extract.names import (
     HONORIFIC,
     RELATIVE,
@@ -231,6 +231,14 @@ _AGAINST_AFTER = {"against", "vipakshii", "saamane", "vipaksh"}
 _AGAINST_BEFORE = {"khilaaph", "khilaaf", "khilaf", "khilaph", "mela", "melai", "etiraa"}
 _FOR_SUFFIXES = ("வுக்காக", "க்காக", "ukkaaka", "kkaaka")
 # Words that follow a party's name: the name before them is not part of the client's.
+# Done to the client by the other side, said in the passive: "was attacked by X".
+_HARMED = {
+    "attacked", "assaulted", "beaten", "beat", "hit", "stabbed", "slapped", "injured", "hurt",
+    "threatened", "intimidated", "harassed", "abused", "insulted", "defamed", "blackmailed",
+    "cheated", "defrauded", "duped", "conned", "deceived", "misled", "robbed", "looted",
+    "mugged", "kidnapped", "molested", "tortured", "evicted", "dispossessed", "sued",
+    "betrayed", "attacked,", "cheated,",
+}  # fmt: skip
 _PARTY_AFTER_NAME = _AGAINST_BEFORE | _VERSUS | {"opposite", "ke", "kku", "ukku"}
 _MINE = {"enakku", "mera", "meraa", "mere", "meri", "my", "hamara", "naan", "en"}
 _DEFEND = re.compile(
@@ -542,6 +550,9 @@ def _parties(
             starts = i + 1
         elif bare == "opponent" and after[:1] == ["is"]:
             starts = i + 2
+        elif bare == "by" and i and clean(words[i - 1]) in _HARMED:
+            # "My client Sanjay was attacked by Suresh": the one who did it is the other side.
+            starts = i + 1
         elif (
             bare in {"opposite", "opposing", "opposition", "other"}
             and after[:1] in (["party"], ["side"])
@@ -657,6 +668,13 @@ _APPEARANCE = re.compile(
 )
 
 
+_FIRST_ONLY = re.compile(
+    r"\bonly\s+(?:for\s+)?(?:the\s+)?first\s+(?:one|appearance|hearing|date|sitting)\b"
+    r"|\b(?:first|pehli|pahli|mudhal)\s+(?:appearance|hearing|peshi|date)\s+(?:only|ke\s+liye\s+hi)\b"
+    r"|\blater\s+(?:appearances?|hearings?)\s+(?:later|afterwards)\b"
+    r"|\bupdate\s+the\s+(?:later|next|other)\s+(?:appearances?|hearings?)\b",
+    re.IGNORECASE,
+)
 _SITTINGS = {"appearance", "hearing", "sitting", "peshi", "date"}
 _EACH = {"per", "each", "every"}
 
@@ -793,27 +811,26 @@ def _client_language(view: AnalysisView, words: list[str]) -> Extracted[Language
     )
 
 
-_COURT = re.compile(
-    r"\b(?:(?:principal|additional|addl\.?|fast[- ]track|family|sessions?|district|munsif"
-    r"|sub|labour|consumer|mahila|jmfc|jm|cjm|chief judicial magistrate|judicial magistrate"
-    r"|magistrate|civil judge|tehsil|small causes)\s+)+court\b",
-    re.IGNORECASE,
-)
-
-
 def _court(view: AnalysisView) -> Extracted[str]:
-    m = _COURT.search(view.original)
-    if not m:
+    said = details.court_name(view.original)
+    if said is None:
         return Extracted[str]()
-    text = m.group(0)
-    return Extracted[str](value=text, status=FieldStatus.inferred, evidence=text)
+    return Extracted[str](value=said.value, status=FieldStatus.inferred, evidence=said.value)
+
+
+def _court_hall(view: AnalysisView) -> Extracted[str]:
+    said = details.court_hall(view.original)
+    if said is None:
+        return Extracted[str]()
+    evidence = view.original[said.start : said.end]
+    return Extracted[str](value=said.value, status=FieldStatus.ok, evidence=evidence)
 
 
 def _case_number(transcript: str) -> Extracted[str]:
-    ref = find_case_reference(transcript)
-    if not ref.case_number:
+    said = details.case_number(transcript)
+    if said is None:
         return Extracted[str]()
-    return Extracted[str](value=ref.case_number, status=FieldStatus.ok, evidence=ref.case_number)
+    return Extracted[str](value=said.value, status=FieldStatus.ok, evidence=said.value)
 
 
 def _next_date(transcript: str, today: date) -> Extracted[date]:
@@ -855,6 +872,7 @@ def draft(transcript: str, language: InputLanguage, today: date) -> NewCaseDraft
         card.case_type = other_side.case_type_from(alleged)
     card.client_language = _client_language(view, words)
     card.court_name = _court(view)
+    card.court_hall = _court_hall(view)
     card.case_number = _case_number(transcript)
     card.next_date = _next_date(transcript, today)
     fees, advance_words, loose_amounts = _fees(view, words)
@@ -870,6 +888,19 @@ def draft(transcript: str, language: InputLanguage, today: date) -> NewCaseDraft
             status=FieldStatus.ok,
             evidence=fees["appearance"].evidence,
         )
+        # "Actually no, 1500 is only for the first appearance": not a fee for every hearing.
+        if m := _FIRST_ONLY.search(view.latin):
+            note = "You said this fee is only for the first appearance: check it."
+            card.fee.kind = card.fee.kind.model_copy(
+                update={"status": FieldStatus.ambiguous, "note": note}
+            )
+            card.fee.appearance_fee_paise = fees["appearance"].model_copy(
+                update={
+                    "status": FieldStatus.inferred,
+                    "note": note,
+                    "evidence": view.original_span(*m.span()),
+                }
+            )
     if "total" in fees:
         card.fee.total_paise = fees["total"]
         if "appearance" not in fees:

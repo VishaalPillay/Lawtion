@@ -894,6 +894,39 @@ export interface components {
             /** Ledger */
             ledger?: components["schemas"]["LedgerLine"][];
         };
+        /**
+         * CaseEditDraft
+         * @description Unsaved "change the other side's name in Murugan's case from Selvam to Ravi" (D62).
+         *
+         *     Saved only by the lawyer's tap, as `PATCH /api/cases/{case_id}` with `{field: new_value}`,
+         *     which keeps the old value in the case's history. Never saved from here.
+         */
+        CaseEditDraft: {
+            /** Transcript */
+            transcript: string;
+            /** @default en */
+            input_language: components["schemas"]["InputLanguage"];
+            case_match?: components["schemas"]["CaseMatch"];
+            /** @description What to change. 'The other side' is resolved to petitioner or respondent from the matched case. */
+            field?: components["schemas"]["Extracted_CaseEditField_"];
+            /** @description As said; phone numbers in E.164. */
+            new_value?: components["schemas"]["Extracted_str_"];
+            /** @description What the lawyer said it was ("from Selvam"), if they did. */
+            said_old_value?: components["schemas"]["Extracted_str_"];
+            /** @description For a fee or the advance: the new amount in paise (`new_value` shows it). */
+            new_amount_paise?: components["schemas"]["Extracted_int_"];
+            /**
+             * Current Value
+             * @description The diary's value now, for the matched case.
+             */
+            current_value?: string | null;
+        };
+        /**
+         * CaseEditField
+         * @description What the mic can change on a case: the same names as `CasePatch` (D62).
+         * @enum {string}
+         */
+        CaseEditField: "client_name" | "client_phone" | "petitioner" | "respondent" | "opposite_party_phone" | "opposite_advocate" | "opposite_advocate_phone" | "court_name" | "court_hall" | "case_number" | "appearance_fee" | "total_fee" | "advance";
         /** CaseMatch */
         CaseMatch: {
             /** @default none */
@@ -1380,6 +1413,22 @@ export interface components {
              */
             note?: string | null;
         };
+        /** Extracted[CaseEditField] */
+        Extracted_CaseEditField_: {
+            value?: components["schemas"]["CaseEditField"] | null;
+            /** @default missing */
+            status: components["schemas"]["FieldStatus"];
+            /**
+             * Evidence
+             * @description Transcript span the value came from. Required unless missing.
+             */
+            evidence?: string | null;
+            /**
+             * Note
+             * @description Why it is inferred/ambiguous, for the UI.
+             */
+            note?: string | null;
+        };
         /** Extracted[CaseStage] */
         Extracted_CaseStage_: {
             value?: components["schemas"]["CaseStage"] | null;
@@ -1807,7 +1856,7 @@ export interface components {
          * Intent
          * @enum {string}
          */
-        Intent: "new_case" | "hearing_update" | "payment" | "question" | "unclear";
+        Intent: "new_case" | "hearing_update" | "payment" | "question" | "case_edit" | "unclear";
         JsonValue: unknown;
         /**
          * Language
@@ -2054,6 +2103,8 @@ export interface components {
             date_from?: components["schemas"]["Extracted_date_"];
             date_to?: components["schemas"]["Extracted_date_"];
             owner?: components["schemas"]["Extracted_TaskOwner_"];
+            /** @description For `case_status`: the one detail of the case asked about (its fee, court, hall…). Null: how the case stands. */
+            asked_about?: components["schemas"]["CaseEditField"] | null;
         };
         /**
          * SharedRequest
@@ -2208,6 +2259,7 @@ export interface components {
             new_case?: components["schemas"]["NewCaseDraft"] | null;
             hearing?: components["schemas"]["HearingDraft"] | null;
             payment?: components["schemas"]["PaymentDraft"] | null;
+            case_edit?: components["schemas"]["CaseEditDraft"] | null;
             question?: components["schemas"]["QuestionPlan"] | null;
             answer?: components["schemas"]["Answer"] | null;
             /**

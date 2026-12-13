@@ -104,6 +104,7 @@ _NAMES = {
     "petitioner",
     "respondent",
     "court_name",
+    "court_hall",
     "case_number",
     "name",
     "category",
@@ -112,7 +113,7 @@ _NAMES = {
 # Filling one of these when the line didn't say it is inventing.
 _NEVER_INVENTED = (
     _RUPEES
-    | (_NAMES - {"court_name", "category"})  # both are only checked where a line lists them
+    | (_NAMES - {"court_name", "court_hall", "category"})  # checked only where a line lists them
     | {"client_phone", "next_date", "occurred_on", "advance_status"}
     | {"opposite_party_phone", "opposite_advocate_phone"}
 )
@@ -148,6 +149,7 @@ _INTAKE: dict[str, Getter] = {
     "our_side": lambda d: d.our_side,
     "client_language": lambda d: d.client_language,
     "court_name": lambda d: d.court_name,
+    "court_hall": lambda d: d.court_hall,
     "case_number": lambda d: d.case_number,
     "category": lambda d: d.category,
     "next_date": lambda d: d.next_date,

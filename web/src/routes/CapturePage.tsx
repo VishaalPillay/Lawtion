@@ -4,7 +4,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { useBack } from "@/components/layout/BackButton";
 import { FrostedPill, PrimaryButton } from "@/components/ui/PillButton";
 import { AnswerView } from "@/features/capture/AnswerView";
-import { IntakePreview, PaymentPreview } from "@/features/capture/DraftPreview";
+import { CaseEditPreview, IntakePreview, PaymentPreview } from "@/features/capture/DraftPreview";
 import type { Edits } from "@/features/capture/intakeEdits";
 import { inputLanguageOf, stepFor, stepForChoice } from "@/features/capture/intent";
 import { KeptOnPhone } from "@/features/capture/KeptOnPhone";
@@ -193,7 +193,12 @@ export function CapturePage() {
           return true;
         }
         const now = useCaptureStore.getState().state;
-        if (now.step === "intake" || now.step === "payment" || now.step === "review") {
+        if (
+          now.step === "intake" ||
+          now.step === "payment" ||
+          now.step === "review" ||
+          now.step === "edit"
+        ) {
           editWords(now.draft.transcript);
           return true;
         }
@@ -403,6 +408,18 @@ export function CapturePage() {
         }
         onAskAgain={speakAgain}
         onEditWords={() => editWords(state.transcript)}
+        onClose={leave}
+      />
+    );
+  }
+
+  if (state.step === "edit") {
+    return (
+      <CaseEditPreview
+        draft={state.draft}
+        tappedCaseId={chosen?.id}
+        onSpeakAgain={speakAgain}
+        onEditWords={() => editWords(state.draft.transcript)}
         onClose={leave}
       />
     );

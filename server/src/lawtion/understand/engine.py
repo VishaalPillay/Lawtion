@@ -21,8 +21,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from lawtion.domain.schemas import (
     Answer,
     CaseCandidate,
+    CaseEditDraft,
     CaseMatch,
     CaseMatchStatus,
+    CaseSummary,
     FieldStatus,
     HearingDraft,
     Intent,
@@ -41,7 +43,7 @@ from lawtion.understand import agent
 from lawtion.understand import llm as ai
 from lawtion.understand.answer import answer
 from lawtion.understand.context import ContextCache, cache
-from lawtion.understand.extract import hearing, new_case, payment, question
+from lawtion.understand.extract import case_edit, hearing, new_case, payment, question
 from lawtion.understand.match import match_workspace
 from lawtion.understand.normalise import AnalysisView, analysis_view
 from lawtion.understand.route import IntentClassifier, Route, Thresholds, route
@@ -85,7 +87,7 @@ class FirstPass:
     refine: Callable[[], Awaitable[UnderstandResult]] | None = None  # None: nothing to add
 
 
-Draft = HearingDraft | NewCaseDraft | PaymentDraft
+Draft = HearingDraft | NewCaseDraft | PaymentDraft | CaseEditDraft
 
 
 class _Run:
@@ -107,10 +109,10 @@ class _Run:
             spent = (time.perf_counter() - start) * 1000
             self.timings[stage] = round(self.timings.get(stage, 0.0) + spent, 2)
 
-    async def match(self, preselected: UUID | None) -> CaseMatch:
+    async def match(self, preselected: UUID | None, text: str | None = None) -> CaseMatch:
         with self.timed("match"):
             return await match_workspace(
-                self.req.transcript,
+                self.req.transcript if text is None else text,
                 session=self.env.session,
                 workspace_id=self.env.workspace_id,
                 preselected=preselected,
@@ -131,6 +133,8 @@ class _Run:
         if intent is Intent.new_case:
             return new_case.draft(self.req.transcript, language, self.today)
         has_diary = self.env.workspace_id is not None or self.case_id is not None
+        if intent is Intent.case_edit:
+            return await self.case_edit(has_diary)
         if intent is Intent.payment:
             paid = payment.draft(self.req.transcript, language, self.today)
             if has_diary:
@@ -141,6 +145,25 @@ class _Run:
         if has_diary:
             heard.case_match = await self.match(self.case_id)
         return heard
+
+    async def case_edit(self, has_diary: bool) -> CaseEditDraft:
+        with self.timed("extract"):
+            card = case_edit.draft(self.req.transcript, self.req.input_language)
+        if not has_diary:
+            return card
+        # The new value is not a name to find the case by ("…from Selvam to Ravi").
+        said = self.req.transcript
+        if card.new_value.evidence:
+            said = said.replace(card.new_value.evidence, " ")
+        card.case_match = await self.match(self.case_id, said)
+        return case_edit.resolve_side(card, await self.case_summary(card.case_match.case_id))
+
+    async def case_summary(self, case_id: UUID | None) -> CaseSummary | None:
+        session, workspace_id = self.env.session, self.env.workspace_id
+        if case_id is None or session is None or workspace_id is None:
+            return None
+        found, _ = await self.env.contexts.get(session, workspace_id)
+        return next((c for c in found.cases if c.id == case_id), None)
 
     async def question_plan(self) -> QuestionPlan:
         with self.timed("extract"):
@@ -179,6 +202,8 @@ class _Run:
         made: list[UnderstandChoice] = []
         for intent in intents:
             draft = await self.draft(intent)
+            if isinstance(draft, CaseEditDraft):  # never a button: the rule decides it
+                continue
             made.append(UnderstandChoice(intent=intent, label=_label(draft), draft=draft))
         return made
 
@@ -362,6 +387,8 @@ def _put(result: UnderstandResult, draft: Draft) -> None:
         result.hearing = draft
     elif isinstance(draft, PaymentDraft):
         result.payment = draft
+    elif isinstance(draft, CaseEditDraft):
+        result.case_edit = draft
     else:
         result.new_case = draft
 
@@ -377,6 +404,8 @@ def _label(draft: Draft) -> str:
     """What the button's card would hold."""
     if isinstance(draft, NewCaseDraft):
         return "New case"
+    if isinstance(draft, CaseEditDraft):
+        return "Change a detail"
     title = next(
         (c.title for c in draft.case_match.candidates if c.case_id == draft.case_match.case_id),
         None,
@@ -396,6 +425,16 @@ def on_screen(req: UnderstandRequest) -> Route | None:
     intent = SCREEN_INTENTS.get(req.context.screen or "") if req.context else None
     if intent is None:
         return None
+    return _sure(intent)
+
+
+def changes_a_case(view: AnalysisView) -> Route | None:
+    """ "Change the other side's name in X's case to Y" (D62): a fixed rule, ahead of the
+    router and its model, which was trained on the four other intents only."""
+    return _sure(Intent.case_edit) if case_edit.asks_to_change(view) else None
+
+
+def _sure(intent: Intent) -> Route:
     return Route(
         intent=intent,
         sure=True,
@@ -409,12 +448,16 @@ def on_screen(req: UnderstandRequest) -> Route | None:
 async def first_pass(req: UnderstandRequest, env: Env) -> FirstPass:
     run = _Run(req, env)
     with run.timed("route"):
-        found = on_screen(req) or route(
-            run.view,
-            case_id=run.case_id,
-            model=env.model,
-            thresholds=env.thresholds,
-            ai_available=env.ai is not None,
+        found = (
+            on_screen(req)
+            or changes_a_case(run.view)
+            or route(
+                run.view,
+                case_id=run.case_id,
+                model=env.model,
+                thresholds=env.thresholds,
+                ai_available=env.ai is not None,
+            )
         )
     result = await run.result(found.intent, found)
     refine = run.refine_for(found, result)
@@ -435,7 +478,7 @@ async def understand(req: UnderstandRequest, env: Env) -> UnderstandResult:
     return await first.refine() if first.refine else first.result
 
 
-_DRAFT_FIELDS = ("hearing", "new_case", "payment", "answer")
+_DRAFT_FIELDS = ("hearing", "new_case", "payment", "case_edit", "answer")
 
 
 def changed_fields(before: UnderstandResult, after: UnderstandResult) -> dict[str, JsonValue]:

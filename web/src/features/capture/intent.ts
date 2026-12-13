@@ -34,6 +34,8 @@ export function stepFor(
       return result.new_case ? { step: "intake", draft: result.new_case } : missing;
     case "payment":
       return result.payment ? { step: "payment", draft: result.payment } : missing;
+    case "case_edit":
+      return result.case_edit ? { step: "edit", draft: result.case_edit } : missing;
     case "question":
       return result.answer
         ? { step: "answer", transcript, answer: result.answer, plan: result.question ?? null }

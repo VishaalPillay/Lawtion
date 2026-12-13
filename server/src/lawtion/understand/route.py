@@ -158,6 +158,9 @@ def _reports_a_date(view: AnalysisView) -> bool:
 # intent model's "new case" input stays as it was trained.
 _INTRODUCES = re.compile(
     r"\b(?:my|our)\s+client(?:'s\s+name)?\s+is\b"
+    r"|\b[A-Z][a-z]+\s+is\s+(?:my|our)\s+client\b"  # "Murugan is my client"
+    # "My client Sanjay was attacked by…", "my client Kavitha wants to sue…"
+    r"|\b(?:my|our)\s+client\s+\w+(?:\s+\w+)?\s+(?:was|has\s+been|wants|came|got)\b"
     r"|\bi(?:'ve|\s+have)\s+taken\s+(?:up\s+)?(?:this|the|a)\s+(?:case|matter)\b"
     r"|\b(?:come|came)\s+to\s+(?:me|my\s+(?:office|chamber))\s+(?:for|with|about|wanting)\b"
     r"|\bmeraa?\s+(?:client|klaaint)\s+hai\b"
@@ -347,6 +350,19 @@ def route(
             return decided(guess, p, UnderstandSource.model)
         words = guess.value.replace("_", " ")
         return decided(guess, p, UnderstandSource.model, f"Read as {words}: change if not.")
+    # A sure model wins over a lone money rule, key or not, when the words also name the other
+    # side or the fee terms ("versus", "opposing party", "per appearance"): the money rule
+    # fires on every intake that mentions an advance. Leaving that tie to the AI showed
+    # "Which did you mean?" whenever the AI was slow or hesitant. The card says what it was
+    # read as, and the engine still gives an overruled reading the AI check (§8.1). A bare
+    # "Murugan paid 2,000" names neither, so with a key the AI still decides it.
+    if (
+        guess is Intent.new_case
+        and sure
+        and candidates == [Intent.payment]
+        and _OTHER_SIDE_OR_TERMS.search(view.latin)
+    ):
+        return decided(guess, p, UnderstandSource.model, "Read as new case: change if not.")
     if guess and not ai_available:
         # A question goes straight to its answer only with a question cue, a sure model, or
         # advice (always refused): a fragment like "next date" gets the two buttons instead.
