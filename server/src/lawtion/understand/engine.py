@@ -386,10 +386,30 @@ def _label(draft: Draft) -> str:
     return f"Payment on {title}" if title else "Payment"
 
 
+# Words said on a card's own screen ("Add by voice") belong to that card: the screen, not
+# the router, decides the intent. The client sends the card's earlier words with the new ones.
+SCREEN_INTENTS = {"new_case": Intent.new_case, "payment": Intent.payment}
+
+
+def on_screen(req: UnderstandRequest) -> Route | None:
+    """The route a card's screen implies, or None when the words came from the open mic."""
+    intent = SCREEN_INTENTS.get(req.context.screen or "") if req.context else None
+    if intent is None:
+        return None
+    return Route(
+        intent=intent,
+        sure=True,
+        confidence=1.0,
+        source=UnderstandSource.rules,
+        candidates=(intent,),
+        buttons=(),
+    )
+
+
 async def first_pass(req: UnderstandRequest, env: Env) -> FirstPass:
     run = _Run(req, env)
     with run.timed("route"):
-        found = route(
+        found = on_screen(req) or route(
             run.view,
             case_id=run.case_id,
             model=env.model,

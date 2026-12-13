@@ -869,7 +869,14 @@ class UnderstandChoice(BaseModel):
 
 class UnderstandContext(BaseModel):
     case_id: UUID | None = Field(default=None, description="The case the mic was opened from.")
-    screen: str | None = Field(default=None, max_length=50)
+    screen: str | None = Field(
+        default=None,
+        max_length=50,
+        description=(
+            "The card the words were said on. `new_case` or `payment`: more details for that "
+            "card (the client sends its earlier words with the new ones), read as that intent."
+        ),
+    )
 
 
 class UnderstandRequest(BaseModel):

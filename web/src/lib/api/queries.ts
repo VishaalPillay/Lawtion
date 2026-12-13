@@ -70,13 +70,21 @@ export function useUnderstand() {
     mutationFn: async ({
       transcript,
       language = "en",
+      screen,
     }: {
       transcript: string;
       language?: InputLanguage;
+      /** Words added on a card ("Add by voice"): the card's intent, not the router's. */
+      screen?: "new_case" | "payment";
     }) => {
       const today = new Date().toLocaleDateString("en-CA"); // YYYY-MM-DD, device-local
       const { data, response } = await api.POST("/api/understand", {
-        body: { transcript, today, input_language: language },
+        body: {
+          transcript,
+          today,
+          input_language: language,
+          ...(screen ? { context: { screen } } : {}),
+        },
       });
       if (!response.ok || !data) throw new Error("Could not reach LAWTION to understand that");
       return data;

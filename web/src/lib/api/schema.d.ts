@@ -2171,7 +2171,10 @@ export interface components {
              * @description The case the mic was opened from.
              */
             case_id?: string | null;
-            /** Screen */
+            /**
+             * Screen
+             * @description The card the words were said on. `new_case` or `payment`: more details for that card (the client sends its earlier words with the new ones), read as that intent.
+             */
             screen?: string | null;
         };
         /** UnderstandRequest */

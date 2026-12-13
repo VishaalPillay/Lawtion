@@ -212,6 +212,7 @@ sequenceDiagram
   S-->>W: CaseDetail
   W->>L: case file open, offer receipt for the advance
 ```
+- **Add by voice** [BUILT] (2026-12-13). The new-case card's voice button adds to the same card instead of starting over: the web keeps the card and the lawyer's own changes, sends the card's words with the new ones and `context.screen = "new_case"`, and the engine reads them as a new case without routing (no "which did you mean?"). The lawyer's changes stay on top of the new reading; if the read fails or there is no signal, the card comes back as it was. The engine also honours `screen = "payment"`; the payment card's voice button still starts over.
 - **Case number is optional** [BUILT] (2026-12-13). Intake usually happens before filing; the number is added on the case page once it is filed [BUILT]; `filed_on` and adding the number by voice are [NEXT] ("Murugan case number is OS 412 of 2026").
 - **Case type** is detected from words like bail, FIR, 498A, NI Act/cheque bounce → criminal; divorce, maintenance, custody, DV → family; suit, injunction, partition, recovery, rent → civil. Shown as **inferred** until the lawyer confirms. Family matters with a criminal side (498A, DV) are flagged for the lawyer to choose.
 - **Phone numbers and amounts** are the hardest things for speech engines: the card highlights them, and typing is one tap away.
@@ -582,7 +583,7 @@ One package, `server/src/lawtion/understand/`, used by `POST /api/understand`, t
 |---|---|---|---|
 | 0 | Context | `WorkspaceContext` from an in-memory cache: cases (id, number, parties, title, client, status, stage, type, next date, hall), people (clients, contacts, normalised names, phonetic keys, language), today's and the next court day's listed cases, fee agreements. Loaded when the WS opens; at 400 cases it is well under 1 MB | 0 ms hit / 10–40 ms miss |
 | 1 | Clean up | Script detection per token; a **Latin analysis view** (Tamil and Devanagari tokens transliterated, with an alignment map back to the original); number words → digits; fillers stripped | < 5 ms |
-| 2 | Route | Rule cue scores + intent classifier + context priors (§8.1) | < 5 ms |
+| 2 | Route | Rule cue scores + intent classifier + context priors (§8.1). Words said on a card (`context.screen` `new_case` or `payment`) skip it: the card's screen is the intent | < 5 ms |
 | 3 | Extract | Per-intent rule extractors: today's hearing pipeline, plus `NewCaseDraft`, `PaymentDraft`, `QuestionPlan`; question-type classifier; case-type rules | < 30 ms |
 | 4 | Match | Shared name normaliser over the cached context; today's listed cases get a small prior | < 5 ms |
 | 5 | Decide | Sure → return now. Unsure + key + consent → stage 6 (the rules card already sent on the WS). Unsure, no key → `unclear` | < 1 ms |
