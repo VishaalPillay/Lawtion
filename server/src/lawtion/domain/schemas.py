@@ -629,6 +629,7 @@ class Intent(StrEnum):
     hearing_update = "hearing_update"
     payment = "payment"
     question = "question"
+    case_edit = "case_edit"  # change one detail of a case already in the diary (D62)
     unclear = "unclear"
 
 
@@ -780,6 +781,55 @@ class PaymentDraft(BaseModel):
     note: Extracted[str] = Field(default_factory=Extracted[str])
 
 
+class CaseEditField(StrEnum):
+    """What the mic can change on a case: the same names as `CasePatch` (D62)."""
+
+    client_name = "client_name"
+    client_phone = "client_phone"
+    petitioner = "petitioner"
+    respondent = "respondent"
+    opposite_party_phone = "opposite_party_phone"
+    opposite_advocate = "opposite_advocate"
+    opposite_advocate_phone = "opposite_advocate_phone"
+    court_name = "court_name"
+    court_hall = "court_hall"
+    case_number = "case_number"
+    # Money: saved through `PUT /api/cases/{id}/fee` (the fees) or `PATCH` (the advance).
+    appearance_fee = "appearance_fee"
+    total_fee = "total_fee"
+    advance = "advance"
+
+
+class CaseEditDraft(BaseModel):
+    """Unsaved "change the other side's name in Murugan's case from Selvam to Ravi" (D62).
+
+    Saved only by the lawyer's tap, as `PATCH /api/cases/{case_id}` with `{field: new_value}`,
+    which keeps the old value in the case's history. Never saved from here."""
+
+    transcript: str
+    input_language: InputLanguage = InputLanguage.en
+    case_match: CaseMatch = Field(default_factory=CaseMatch)
+    field: Extracted[CaseEditField] = Field(
+        default_factory=Extracted[CaseEditField],
+        description="What to change. 'The other side' is resolved to petitioner or respondent "
+        "from the matched case.",
+    )
+    new_value: Extracted[str] = Field(
+        default_factory=Extracted[str], description="As said; phone numbers in E.164."
+    )
+    said_old_value: Extracted[str] = Field(
+        default_factory=Extracted[str],
+        description='What the lawyer said it was ("from Selvam"), if they did.',
+    )
+    new_amount_paise: Extracted[int] = Field(
+        default_factory=Extracted[int],
+        description="For a fee or the advance: the new amount in paise (`new_value` shows it).",
+    )
+    current_value: str | None = Field(
+        default=None, description="The diary's value now, for the matched case."
+    )
+
+
 class QueryType(StrEnum):
     """The only questions the mic answers (§9). The AI never queries the database."""
 
@@ -816,6 +866,11 @@ class QuestionPlan(BaseModel):
     date_from: Extracted[date] = Field(default_factory=Extracted[date])
     date_to: Extracted[date] = Field(default_factory=Extracted[date])
     owner: Extracted[TaskOwner] = Field(default_factory=Extracted[TaskOwner])
+    asked_about: CaseEditField | None = Field(
+        default=None,
+        description="For `case_status`: the one detail of the case asked about (its fee, "
+        "court, hall…). Null: how the case stands.",
+    )
 
 
 class AnswerItem(BaseModel):
@@ -900,6 +955,7 @@ class UnderstandResult(BaseModel):
     new_case: NewCaseDraft | None = None
     hearing: HearingDraft | None = None
     payment: PaymentDraft | None = None
+    case_edit: CaseEditDraft | None = None
     question: QuestionPlan | None = None
     answer: Answer | None = None
     flags: list[str] = Field(default_factory=list, description="Human-readable warnings.")
