@@ -1,70 +1,83 @@
 import { Link, useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import { format, parseISO } from "date-fns";
-import { ChevronLeft, CircleCheck, Mic, Plus } from "lucide-react";
+import { CircleCheck, Mic } from "lucide-react";
 import { useRef, useState } from "react";
-import { Stamp } from "@/components/law/Stamp";
+import { BackButton } from "@/components/layout/BackButton";
 import { EmptyState, Page } from "@/components/layout/Page";
-import { SectionTitle } from "@/components/layout/SectionTitle";
-import { Sheet } from "@/components/ui/Sheet";
 import { rupees } from "@/features/capture/intent";
 import {
   type Diary,
   type DiaryCase,
-  dayLabel,
   daysUntil,
   useDiary,
   useToggleTask,
 } from "@/features/diary/diary";
-import { outcomeStamp, stampDay } from "@/features/diary/format";
-import { NotebookSlip } from "@/features/diary/NotebookSlip";
+import { outcomeStamp } from "@/features/diary/format";
 import { CaseMoney } from "@/features/money/CaseMoney";
-import { AddTaskForm } from "@/features/tasks/AddTaskForm";
+import { warmAudio } from "@/lib/audio/mic";
 import { cn } from "@/lib/utils";
 import { CaseFacts } from "./CaseFacts";
+import { CaseHead } from "./CaseHead";
+import { CaseParties } from "./CaseParties";
+import { CaseTasks } from "./CaseTasks";
+import { FileInside } from "./FileInside";
 import { useFileLanding } from "./openFile";
 
-const backLink =
-  "flex h-11 items-center gap-1.5 rounded-full border border-line bg-pill pr-[18px] pl-3 text-[15px] font-medium text-ink backdrop-blur-[18px]";
+/** "Tomorrow", "In 5 days": how far off it is, in the words a lawyer would say. */
+const away = (days: number) => (days === 0 ? "Today" : days === 1 ? "Tomorrow" : `In ${days} days`);
 
-/** The next hearing, the one focal thing on this screen, with the way to record it. */
+/** The next hearing, the one focal thing on this sheet, with the way to record it. */
 function NextHearing({ c, now }: { c: DiaryCase; now: Date }) {
   const d = daysUntil(c, now);
   const date = c.nextDate ? parseISO(c.nextDate) : null;
   const isToday = d === 0;
+  const about = [c.purpose && `For ${c.purpose.toLowerCase()}`, c.item && `item ${c.item}`]
+    .filter(Boolean)
+    .join(" · ");
   return (
-    <section aria-label="Next hearing" className="relative mt-6 rounded-[28px] bg-manila p-6">
+    <section aria-label="Next hearing">
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 className="text-[15px] leading-[1.4] text-ink-dim">Next hearing</h2>
+        {date && d !== null && d >= 0 && (
+          <p
+            className={cn(
+              "text-[15px] leading-[1.4] font-medium",
+              d <= 1 ? "text-stamp-ink" : "text-ink-dim",
+            )}
+          >
+            {away(d)}
+          </p>
+        )}
+      </div>
       {date && d !== null && d >= 0 ? (
         <>
-          <p className="text-[15px] font-medium text-on-manila-dim">
-            Next hearing · {dayLabel(date, now)}
-          </p>
-          <span aria-hidden="true" className="absolute top-5 right-5">
-            <Stamp tilt={-9}>{c.nextDate ? stampDay(c.nextDate, now) : ""}</Stamp>
-          </span>
-          <p className="mt-2 flex items-end gap-4">
-            <span className="text-[112px] leading-[0.82] font-display tracking-[-0.03em]">
+          <p className="mt-1.5 flex items-center gap-3.5">
+            <span className="sr-only">{format(date, "EEEE, d MMMM yyyy")}</span>
+            <span
+              aria-hidden="true"
+              className="font-display text-[64px] leading-[0.85] tracking-[-0.04em] tabular-nums"
+            >
               {format(date, "d")}
             </span>
-            <span className="flex flex-col pb-1 text-[21px] leading-[1.3]">
-              <span>{format(date, "EEEE")}</span>
+            <span aria-hidden="true" className="flex flex-col text-[19px] leading-[1.3]">
+              <span className="font-medium">{format(date, "EEEE")}</span>
               <span>{format(date, "MMMM yyyy")}</span>
             </span>
           </p>
-          <p className="mt-4 text-[17px] leading-[1.45]">
-            {[c.purpose && `For ${c.purpose.toLowerCase()}`, c.courtHall, c.courtName]
-              .filter(Boolean)
-              .join(" · ")}
-          </p>
+          {about && <p className="mt-3 text-[17px] leading-[1.4]">{about}</p>}
         </>
       ) : (
-        <p className="text-[34px] leading-[1.1] font-display tracking-[-0.01em]">No date listed</p>
+        <p className="mt-1 font-display text-[27px] leading-[1.15] tracking-[-0.015em]">
+          No date listed
+        </p>
       )}
       <Link
         to="/capture"
-        search={{ case: c.id }}
+        search={{ case: c.id, listen: true }}
+        onClick={warmAudio}
         className={cn(
-          "mt-5 flex h-13 items-center justify-center gap-2 rounded-full text-[17px] font-medium transition-transform duration-300 ease-spring active:scale-96",
-          isToday ? "bg-accent text-on-accent" : "border-[1.5px] border-ink text-ink",
+          "mt-4 flex h-14 items-center justify-center gap-2 rounded-full text-[17px] font-medium transition-transform duration-300 ease-spring active:scale-96",
+          isToday ? "bg-ember text-on-ember" : "bg-accent text-on-accent",
         )}
       >
         <Mic aria-hidden="true" className="size-5" />
@@ -74,6 +87,75 @@ function NextHearing({ c, now }: { c: DiaryCase; now: Date }) {
   );
 }
 
+/** Every hearing so far, newest first: the date in the margin, what happened beside it. */
+function Hearings({ c }: { c: DiaryCase }) {
+  return (
+    <section aria-label="Hearings">
+      <h2 className="mb-2 flex min-h-12 items-center font-display text-[21px] leading-[1.2]">
+        Hearings so far
+      </h2>
+      {c.history.length === 0 ? (
+        <p className="border-t border-line pt-4 text-[17px] leading-[1.45] text-ink-dim">
+          No hearings recorded yet.
+        </p>
+      ) : (
+        <ol className="border-b border-line">
+          {c.history.map((h) => {
+            const date = parseISO(h.date);
+            return (
+              <li key={h.id} className="flex gap-4 border-t border-line py-4">
+                <span
+                  aria-hidden="true"
+                  className="flex w-[60px] shrink-0 flex-col text-[15px] leading-[1.4] text-ink-dim"
+                >
+                  <span className="text-[17px] font-medium text-ink">{format(date, "d MMM")}</span>
+                  <span>{format(date, "EEE")}</span>
+                  <span>{format(date, "yyyy")}</span>
+                </span>
+                <span className="flex min-w-0 flex-col gap-1 text-[17px] leading-[1.4]">
+                  <span className="sr-only">{format(date, "EEEE, d MMMM yyyy")}</span>
+                  <span className="font-medium">{outcomeStamp(h.outcome)}</span>
+                  {h.purpose && <span>Next for {h.purpose.toLowerCase()}</span>}
+                  {h.note && <span>{h.note}</span>}
+                  {h.directions.map((dir) => (
+                    <span key={dir}>Court directed: {dir}</span>
+                  ))}
+                  {(h.fee || !h.appeared) && (
+                    <span
+                      className={cn(
+                        "text-[15px]",
+                        h.fee && !h.fee.paid ? "font-medium text-missing" : "text-ink-dim",
+                      )}
+                    >
+                      {h.fee
+                        ? `Fee ${rupees(h.fee.amountPaise)} · ${h.fee.paid ? "paid" : "due"}`
+                        : "Did not appear · no fee"}
+                    </span>
+                  )}
+                  <span
+                    className={cn(
+                      "flex items-center gap-1.5 text-[15px]",
+                      h.shared ? "font-medium text-positive" : "text-ink-dim",
+                    )}
+                  >
+                    {h.shared && <CircleCheck aria-hidden="true" className="size-4" />}
+                    {h.shared ? "Update shared with client" : "Client update not shared"}
+                  </span>
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+      )}
+    </section>
+  );
+}
+
+/**
+ * A case: the inside of its file. The first sheet is the one the file opened onto (see
+ * openFile), so the page is the same object the lawyer just untied; tasks, fees and past
+ * hearings are behind their own dividers.
+ */
 export function CaseDetailView({
   diary,
   caseId,
@@ -91,21 +173,15 @@ export function CaseDetailView({
   onRemindShown?: () => void;
 }) {
   const page = useRef<HTMLElement>(null);
-  const [addingTask, setAddingTask] = useState(false);
+  const [front, setFront] = useState("case");
+  // The push opens the file at its fees, where that reminder is.
+  if (remind && front !== "fees") setFront("fees");
   // Opened from a file on the Cases desk: the page lands over the opening file.
   useFileLanding(page);
   const c = diary.cases.find((x) => x.id === caseId);
   if (!c) {
     return (
-      <Page
-        title="Case not found"
-        action={
-          <Link to="/cases" className={backLink}>
-            <ChevronLeft aria-hidden="true" className="size-[18px]" />
-            Cases
-          </Link>
-        }
-      >
+      <Page title="Case not found" back="/cases">
         <EmptyState>This case is not in your diary on this device.</EmptyState>
       </Page>
     );
@@ -114,116 +190,45 @@ export function CaseDetailView({
   const tasks = diary.tasks.filter((t) => t.caseId === c.id);
 
   return (
-    <main
-      ref={page}
-      className="mx-auto max-w-md px-6 pt-[calc(env(safe-area-inset-top)+20px)] pb-36"
-    >
-      <header className="flex min-h-11 items-center">
-        <Link to="/cases" className={backLink}>
-          <ChevronLeft aria-hidden="true" className="size-[18px]" />
-          Cases
-        </Link>
+    <main ref={page} className="mx-auto max-w-md pt-[calc(env(safe-area-inset-top)+12px)]">
+      <header className="flex min-h-12 items-center px-4">
+        <BackButton fallback="/cases" />
       </header>
-
-      <h1 className="mt-5 text-[34px] leading-[1.1] font-display tracking-[-0.01em]">{c.title}</h1>
-      <p className="mt-1 text-[15px] leading-[1.45] font-medium text-ink-dim">
-        {[c.caseNumber || "No case number yet", c.category].filter(Boolean).join(" · ")}
-      </p>
-
-      <NextHearing c={c} now={now} />
-
-      <CaseFacts c={c} />
-
-      <section className="mt-8">
-        <SectionTitle
-          title="Tasks"
-          action={
-            <button
-              type="button"
-              onClick={() => setAddingTask(true)}
-              className="flex h-11 items-center gap-1.5 rounded-full border border-line bg-pill pr-4 pl-3 text-[15px] font-medium text-ink"
-            >
-              <Plus aria-hidden="true" className="size-[18px]" />
-              Add a task
-            </button>
-          }
-        />
-        {tasks.length > 0 && <NotebookSlip tasks={tasks} onToggle={onToggleTask} />}
-      </section>
-      <Sheet open={addingTask} title="Add a task" onClose={() => setAddingTask(false)}>
-        <AddTaskForm caseId={c.id} onDone={() => setAddingTask(false)} />
-      </Sheet>
-
-      <CaseMoney c={c} remind={remind} onRemindShown={onRemindShown} />
-
-      <section className="mt-8">
-        <SectionTitle
-          title="Hearings"
-          meta={c.history.length ? undefined : "No hearings recorded yet."}
-        />
-        {c.history.length > 0 && (
-          <ol className="border-b border-line">
-            {c.history.map((h) => {
-              const date = parseISO(h.date);
-              return (
-                <li key={h.id} className="flex gap-4 border-t border-line py-4">
-                  <span className="flex w-12 shrink-0 flex-col items-center pt-0.5">
-                    <span className="text-[13px] font-medium text-ink-dim">
-                      {format(date, "EEE")}
-                    </span>
-                    <span className="text-[26px] leading-none font-light tabular-nums">
-                      {format(date, "d")}
-                    </span>
-                    <span className="text-[13px] font-medium text-ink-dim">
-                      {format(date, "MMM")}
-                    </span>
-                  </span>
-                  <span className="flex min-w-0 flex-col gap-1">
-                    <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                      <Stamp tilt={-4} size="sm">
-                        {outcomeStamp(h.outcome)}
-                      </Stamp>
-                      {h.purpose && (
-                        <span className="text-[15px] font-medium text-ink-dim">
-                          next for {h.purpose.toLowerCase()}
-                        </span>
-                      )}
-                    </span>
-                    <span className="sr-only">{format(date, "EEEE, d MMMM yyyy")}</span>
-                    {h.note && <span className="text-[15px] leading-[1.45]">{h.note}</span>}
-                    {h.directions.map((dir) => (
-                      <span key={dir} className="text-[15px] leading-[1.45] text-ink-dim">
-                        Court directed: {dir}
-                      </span>
-                    ))}
-                    {(h.fee || !h.appeared) && (
-                      <span
-                        className={cn(
-                          "text-[13px] font-medium",
-                          h.fee && !h.fee.paid ? "text-ember" : "text-ink-dim",
-                        )}
-                      >
-                        {h.fee
-                          ? `Fee ${rupees(h.fee.amountPaise)} · ${h.fee.paid ? "paid" : "due"}`
-                          : "Did not appear · no fee"}
-                      </span>
-                    )}
-                    <span
-                      className={cn(
-                        "mt-1 flex items-center gap-1 text-[13px] font-medium",
-                        h.shared ? "text-positive" : "text-ink-dim",
-                      )}
-                    >
-                      {h.shared && <CircleCheck aria-hidden="true" className="size-3.5" />}
-                      {h.shared ? "Update shared with client" : "Client update not shared"}
-                    </span>
-                  </span>
-                </li>
-              );
-            })}
-          </ol>
-        )}
-      </section>
+      <FileInside
+        front={front}
+        onFront={setFront}
+        dividers={[
+          {
+            key: "case",
+            label: "Case",
+            panel: (
+              <>
+                <CaseHead c={c} />
+                <CaseParties c={c} />
+                <NextHearing c={c} now={now} />
+                <CaseFacts c={c} />
+              </>
+            ),
+          },
+          {
+            key: "tasks",
+            label: "Tasks",
+            count: tasks.filter((t) => !t.done).length,
+            panel: <CaseTasks caseId={c.id} tasks={tasks} onToggle={onToggleTask} />,
+          },
+          {
+            key: "fees",
+            label: "Fees",
+            panel: <CaseMoney c={c} remind={remind} onRemindShown={onRemindShown} />,
+          },
+          {
+            key: "hearings",
+            label: "Hearings",
+            count: c.history.length,
+            panel: <Hearings c={c} />,
+          },
+        ]}
+      />
     </main>
   );
 }

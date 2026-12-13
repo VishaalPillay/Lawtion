@@ -90,11 +90,13 @@ describe("Cases", () => {
       `Ramesh vs Suresh, O.S. No. 412 of 2025, Today · ${TODAY}`,
     );
     expect(spines[0]).toHaveAttribute("href", `/cases/${DEMO_IDS.ramesh412}`);
+    // Once each: the deck is the whole shelf.
+    expect(screen.getAllByRole("link", { name: /Ramesh vs Suresh/ })).toHaveLength(1);
   });
 
   it("shows each file as a card with its full date and last outcome", async () => {
     renderAt("/cases");
-    const list = await screen.findByRole("list", { name: "Case files" });
+    const list = await screen.findByRole("region", { name: "Case files on the shelf" });
     const first = within(list).getAllByRole("link")[0] as HTMLElement;
     expect(first).toHaveTextContent("O.S. 412/2025");
     expect(first).toHaveTextContent("Hall 4 · item 12 · for evidence");
@@ -239,12 +241,17 @@ describe("Filling in a saved case", () => {
       ...details.queryAllByText("Not added yet"),
       ...client.queryAllByText("Not added yet"),
     ];
-    expect(missing).toHaveLength(11);
+    expect(missing).toHaveLength(7);
     for (const line of missing) {
       expect(within(line.closest("dd") as HTMLElement).getByRole("button")).toHaveAccessibleName(
         /^Add /,
       );
     }
+    // What is said at the head of the file is added there.
+    expect(screen.getByRole("button", { name: "Add the case number" })).toBeInTheDocument();
+    expect(screen.getByText("Court not added yet")).toBeInTheDocument();
+    expect(screen.getByText("Hall not added yet")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Add the court" })).toBeInTheDocument();
   });
 
   it("adds the court and hall, sending only what was typed", async () => {
@@ -294,12 +301,45 @@ describe("Filling in a saved case", () => {
 
   it("says who we act for", async () => {
     bare({ caseType: "criminal" });
-    const sheet = await open("Add who you act for");
-    expect(sheet.getByRole("button", { name: "Save" })).toBeDisabled();
-    fireEvent.click(sheet.getByRole("radio", { name: "Accused" }));
-    fireEvent.click(sheet.getByRole("button", { name: "Save" }));
+    const accused = within(await screen.findByRole("region", { name: "Accused" }));
+    expect(screen.queryByText("Other side")).not.toBeInTheDocument();
+    fireEvent.click(accused.getByRole("button", { name: "I act for Suresh" }));
     await vi.waitFor(() => expect(server.PATCH).toHaveBeenCalled());
     expect(sent()).toEqual({ our_side: "accused" });
+    expect(await accused.findByText("Your side")).toBeInTheDocument();
+  });
+
+  it("marks the client's own side, and asks before it is saved", async () => {
+    bare({ petitioner: "Ramesh Kumar", respondent: "Suresh Babu", clientName: "Ramesh Kumar" });
+    const ours = within(await screen.findByRole("region", { name: "Petitioner" }));
+    expect(ours.getByText("Your client")).toBeInTheDocument();
+    const theirs = within(screen.getByRole("region", { name: "Respondent" }));
+    expect(theirs.getByText("Other side")).toBeInTheDocument();
+    // Shown, not taken as said: nothing is sent until the lawyer says yes.
+    expect(screen.getByText("You act for Ramesh Kumar?")).toBeInTheDocument();
+    expect(server.PATCH).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Yes" }));
+    await vi.waitFor(() => expect(server.PATCH).toHaveBeenCalled());
+    expect(sent()).toEqual({ our_side: "petitioner" });
+    await vi.waitFor(() => expect(screen.queryByText(/^You act for/)).not.toBeInTheDocument());
+  });
+
+  it("marks neither side when the client's name fits both or none", async () => {
+    bare({ petitioner: "S. Kumar", respondent: "S. Kumar", clientName: "S. Kumar" });
+    expect(await screen.findAllByRole("button", { name: "I act for S. Kumar" })).toHaveLength(2);
+    expect(screen.queryByText("Your client")).not.toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Client" })).toBeInTheDocument();
+  });
+
+  it("a detail added before the side is confirmed doesn't save the side with it", async () => {
+    bare({ petitioner: "Ramesh Kumar", respondent: "Suresh Babu", clientName: "Ramesh Kumar" });
+    const sheet = await open("Add the respondent's phone");
+    fireEvent.change(sheet.getAllByLabelText(/^Phone/)[0] as HTMLElement, {
+      target: { value: "9800000077" },
+    });
+    fireEvent.click(sheet.getByRole("button", { name: "Save" }));
+    await vi.waitFor(() => expect(server.PATCH).toHaveBeenCalled());
+    expect(sent()).toEqual({ opposite_party_phone: "+919800000077" });
   });
 
   it("adds the advance agreed", async () => {
@@ -344,10 +384,11 @@ describe("Case detail", () => {
   it("leads with the next hearing and the way to record it", async () => {
     renderAt(`/cases/${DEMO_IDS.ramesh412}`);
     expect(await screen.findByRole("heading", { name: "Ramesh vs Suresh" })).toBeInTheDocument();
-    expect(screen.getByText("Next hearing · Today")).toBeInTheDocument();
+    const hearing = screen.getByRole("region", { name: "Next hearing" });
+    expect(hearing).toHaveTextContent(`Next hearingToday${TODAY}`);
     expect(screen.getByRole("link", { name: /Record today's update/ })).toHaveAttribute(
       "href",
-      `/capture?case=${DEMO_IDS.ramesh412}`,
+      `/capture?case=${DEMO_IDS.ramesh412}&listen=true`,
     );
   });
 
@@ -360,11 +401,27 @@ describe("Case detail", () => {
       "href",
       "tel:+919800000001",
     );
+    // Each behind its own divider.
+    fireEvent.click(screen.getByRole("tab", { name: /^Tasks/ }));
     expect(screen.getByRole("checkbox", { name: /Bring the rent receipts/ })).not.toBeChecked();
+    fireEvent.click(screen.getByRole("tab", { name: /^Hearings/ }));
     expect(
       screen.getByText("Court directed: Petitioner to file proof affidavit"),
     ).toBeInTheDocument();
     expect(screen.getAllByText("Update shared with client")).toHaveLength(2);
+  });
+
+  it("turns between the sheets with the arrow keys", async () => {
+    renderAt(`/cases/${DEMO_IDS.ramesh412}`);
+    const first = await screen.findByRole("tab", { name: "Case" });
+    expect(first).toHaveAttribute("aria-selected", "true");
+    fireEvent.keyDown(first, { key: "ArrowLeft" });
+    const last = screen.getByRole("tab", { name: /^Hearings/ });
+    expect(last).toHaveFocus();
+    expect(screen.getByRole("tabpanel", { name: /^Hearings/ })).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Parties" })).not.toBeInTheDocument();
+    fireEvent.keyDown(last, { key: "ArrowRight" });
+    expect(screen.getByRole("region", { name: "Parties" })).toBeInTheDocument();
   });
 
   it("shows every detail on the file, with or without a next date", async () => {
@@ -407,20 +464,32 @@ describe("Case detail", () => {
     expect(screen.getByText("No date listed")).toBeInTheDocument();
     expect(screen.getByText(/^No case number yet/)).toBeInTheDocument();
     for (const line of [
-      "Case numberNot added yet",
       "Case typeCriminal",
-      "MatterRental dispute",
       "Allegationscheating, threats",
-      "ComplainantRamesh KumarYour side",
-      "AccusedSuresh Babu+91 98000 00077",
-      "Opposing advocateRaghavan+91 98000 00055",
-      "Court",
-      "HallHall 4",
       "Fee₹1,500 each hearing",
       "Advance₹5,000Not paid yet",
       "BrotherVishnu+91 98000 00066",
     ]) {
       expect(details).toHaveTextContent(line);
+    }
+    // Said once, at the head of the file.
+    expect(screen.getAllByText(/Rental dispute/)).toHaveLength(1);
+    expect(screen.getAllByText("Hall 4")).toHaveLength(1);
+    expect(details).not.toHaveTextContent("Court");
+    // A card for each side, with the same lines on both.
+    expect(screen.getByRole("region", { name: "Complainant" })).toHaveTextContent(
+      "ComplainantRamesh KumarYour clientPhone98000 00001Client updatesIn Tamil",
+    );
+    expect(screen.getByRole("region", { name: "Accused" })).toHaveTextContent(
+      "AccusedSuresh BabuOther sidePhone98000 00077AdvocateRaghavan98000 00055",
+    );
+    expect(screen.queryByRole("region", { name: "Client" })).not.toBeInTheDocument();
+    for (const [name, phone] of [
+      ["Call Ramesh Kumar, client", "+919800000001"],
+      ["Call Suresh Babu, accused", "+919800000077"],
+      ["Call Raghavan, opposing advocate", "+919800000055"],
+    ] as const) {
+      expect(screen.getByRole("link", { name })).toHaveAttribute("href", `tel:${phone}`);
     }
     expect(within(details).getByRole("link", { name: "Call Vishnu, brother" })).toHaveAttribute(
       "href",
@@ -439,21 +508,13 @@ describe("Case detail", () => {
     }));
     renderAt(`/cases/${DEMO_IDS.ramesh412}`, { diary: { ...diary, cases } });
     const details = await screen.findByRole("region", { name: "Case details" });
-    for (const label of [
-      "Case type",
-      "Allegations",
-      "You act for",
-      "Opposing advocate",
-      "Court",
-      "Hall",
-      "Fee",
-      "Advance",
-    ]) {
+    for (const label of ["Case type", "Allegations", "Opposing advocate", "Fee", "Advance"]) {
       const row = within(details).getByText(label).parentElement;
       expect(row).toHaveTextContent(`${label}Not added yet`);
     }
     // The parties are known from the title even on an older kept copy.
-    expect(details).toHaveTextContent("PetitionerRamesh");
+    expect(screen.getByRole("region", { name: "Petitioner" })).toHaveTextContent("Ramesh");
+    expect(screen.getByRole("region", { name: "Respondent" })).toHaveTextContent("Suresh");
     expect(screen.getByRole("region", { name: "Client" })).toHaveTextContent("PhoneNot added yet");
   });
 

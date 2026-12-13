@@ -1,5 +1,6 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { CalendarDays, FolderOpen, Mic } from "lucide-react";
+import { warmAudio } from "@/lib/audio/mic";
 import { cn } from "@/lib/utils";
 import { useStage } from "./stage";
 
@@ -39,7 +40,7 @@ export function BottomNav() {
       className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+18px)] z-30 flex justify-center px-6"
     >
       <div
-        className="pointer-events-auto relative flex h-16 items-center rounded-full border border-pill-line bg-[rgb(22_22_24/0.74)] p-[7px] backdrop-blur-[18px]"
+        className="pointer-events-auto relative flex h-16 items-center rounded-full border border-pill-line bg-[rgb(22_22_24/0.9)] p-[7px] backdrop-blur-[18px]"
         style={{ gap: GAP }}
       >
         <span
@@ -72,6 +73,7 @@ export function BottomNav() {
           <Link
             to="/capture"
             search={{ listen: true }}
+            onClick={warmAudio}
             aria-label="Record an update"
             className={cn(
               "absolute top-1/2 left-1/2 flex size-[76px] -translate-x-1/2 -translate-y-[58%] items-center justify-center rounded-full border-[6px] border-ground transition-[background-color,transform] duration-500 ease-spring active:scale-90",

@@ -1,7 +1,6 @@
 import { Pencil, Phone, Plus } from "lucide-react";
 import { useState } from "react";
 import { SectionTitle } from "@/components/layout/SectionTitle";
-import { otherSlot, ourSlot, roles, type Slot } from "@/features/capture/intakeEdits";
 import { rupees } from "@/features/capture/intent";
 import type { CaseContact, DiaryCase } from "@/features/diary/diary";
 import { LANGUAGES } from "@/features/messages/compose";
@@ -9,7 +8,7 @@ import { displayPhone } from "@/features/messages/whatsapp";
 import { feeNote, feeText } from "@/features/money/CaseMoney";
 import { cn } from "@/lib/utils";
 import { type CaseEdit, CaseEditSheet } from "./CaseEditSheet";
-import { partiesOf } from "./caseEdits";
+import { shownSide } from "./caseEdits";
 
 const CASE_TYPE: Record<NonNullable<DiaryCase["caseType"]>, string> = {
   civil: "Civil",
@@ -46,12 +45,12 @@ interface Fact {
 function Row({ fact, onEdit }: { fact: Fact; onEdit: (edit: CaseEdit) => void }) {
   const Icon = fact.value ? Pencil : Plus;
   return (
-    <div className="relative flex gap-4 border-t border-line py-3.5 has-[[data-edit]:active]:bg-surface">
-      <dt className="w-[104px] shrink-0 text-[15px] leading-[1.6] font-medium text-ink-dim">
+    <div className="relative flex gap-3 border-t border-line py-3.5 has-[[data-edit]:active]:bg-surface">
+      <dt className="w-24 shrink-0 text-[15px] leading-[1.6] font-medium text-ink-dim">
         {fact.label}
       </dt>
       <dd className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="flex items-center gap-3">
+        <span className="flex items-center gap-2">
           <span
             className={cn(
               "min-w-0 flex-1 text-[17px] leading-[1.45] break-words",
@@ -69,7 +68,7 @@ function Row({ fact, onEdit }: { fact: Fact; onEdit: (edit: CaseEdit) => void })
           >
             <Icon
               aria-hidden="true"
-              className={fact.value ? "size-4 text-ink-dim" : "size-5 text-ember"}
+              className={fact.value ? "size-4 text-ink-dim" : "size-5 text-missing"}
             />
           </button>
         </span>
@@ -94,50 +93,22 @@ function Row({ fact, onEdit }: { fact: Fact; onEdit: (edit: CaseEdit) => void })
   );
 }
 
-/** Everything the file holds about the case, in the order the new-case card asks for it. */
+/** What is on the file but not at its head (CaseHead) or on either side's card (CaseParties). */
 function factsOf(c: DiaryCase): Fact[] {
-  const named = roles(c.ourSide, c.caseType);
-  const ours = ourSlot(c.ourSide);
-  const parties = partiesOf(c);
-  const party = (slot: Slot): Fact => ({
-    key: slot,
-    label: named[slot],
-    value: parties[slot],
-    note: ours === slot ? "Your side" : undefined,
-    phone: ours !== null && slot === otherSlot(ours) ? c.oppositePartyPhone : undefined,
-    edit: slot,
-  });
   const facts: Fact[] = [
-    { key: "number", label: "Case number", value: c.caseNumber, edit: "number" },
     {
       key: "type",
       label: "Case type",
       value: c.caseType ? CASE_TYPE[c.caseType] : "",
       edit: "type",
     },
-    // Only when one is on record: what a new case is about is kept as its allegations.
-    ...(c.category
-      ? [{ key: "matter", label: "Matter", value: c.category, edit: "matter" as const }]
-      : []),
     {
       key: "allegations",
       label: "Allegations",
       value: c.allegations.join(", "),
       edit: "allegations",
     },
-    party("petitioner"),
-    party("respondent"),
   ];
-  // Neither party is marked as ours: say it is the side that is missing.
-  if (ours === null) {
-    facts.push({
-      key: "side",
-      label: "You act for",
-      value: c.ourSide === "other" ? "Another party" : "",
-      what: "who you act for",
-      edit: "side",
-    });
-  }
   const advance = c.advancePaise;
   const given = -c.money
     .filter((m) => m.kind === "payment" && m.note === "Advance")
@@ -151,15 +122,18 @@ function factsOf(c: DiaryCase): Fact[] {
     advanceNote = "Not paid yet";
   }
   facts.push(
-    {
-      key: "advocate",
-      label: "Opposing advocate",
-      value: c.oppositeAdvocate,
-      phone: c.oppositeAdvocatePhone,
-      edit: "advocate",
-    },
-    { key: "court", label: "Court", value: c.courtName, edit: "court" },
-    { key: "hall", label: "Hall", value: c.courtHall, edit: "court" },
+    // Beside the party they speak for once we know which that is (CaseParties).
+    ...(shownSide(c).ours
+      ? []
+      : [
+          {
+            key: "advocate",
+            label: "Opposing advocate",
+            value: c.oppositeAdvocate,
+            phone: c.oppositeAdvocatePhone,
+            edit: "advocate" as const,
+          },
+        ]),
     { key: "fee", label: "Fee", value: feeText(c.fee), note: feeNote(c.fee), edit: "fees" },
     {
       key: "advance",
@@ -209,20 +183,21 @@ function clientOf(c: DiaryCase): Fact[] {
 }
 
 /**
- * The whole file at a glance: the client, then its number, the kind of case and what it is
- * about, both parties, the advocate opposite, the court, the fee and advance agreed, and anyone
- * else in it. Every detail always has its line; one that is not on record says so, never a
- * guess. A tap on any line adds or corrects it.
+ * The rest of the file's details: the client while their side isn't known, the kind of case,
+ * the allegations, the fee and advance agreed, and anyone else in it. Every detail always has
+ * its line; one that is not on record says so, never a guess. A tap on any line adds or
+ * corrects it.
  */
 export function CaseFacts({ c }: { c: DiaryCase }) {
   const [edit, setEdit] = useState<CaseEdit | null>(null);
   return (
     <>
       {[
-        { title: "Client", facts: clientOf(c) },
+        // On our side of the page once we know which that is (CaseParties).
+        ...(shownSide(c).ours ? [] : [{ title: "Client", facts: clientOf(c) }]),
         { title: "Case details", facts: factsOf(c) },
       ].map(({ title, facts }) => (
-        <section key={title} aria-label={title} className="mt-8">
+        <section key={title} aria-label={title}>
           <SectionTitle title={title} />
           <dl className="border-b border-line">
             {facts.map((f) => (

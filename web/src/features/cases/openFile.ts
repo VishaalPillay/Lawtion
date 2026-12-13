@@ -2,17 +2,12 @@ import { type RefObject, useLayoutEffect } from "react";
 import { gsap, reducedMotion } from "@/lib/gsap";
 import { endHandoff, releaseHandoff, startHandoff, takeHandoff } from "@/lib/handoff";
 
-/** A ruled order sheet: faint blue-grey lines and the red margin rule of legal paper. */
-const RULED =
-  "linear-gradient(90deg, transparent 34px, rgb(194 58 18 / .4) 34px 35px, transparent 35px), " +
-  "repeating-linear-gradient(180deg, transparent 0 25px, rgb(51 39 26 / .13) 25px 26px)";
-
 /**
- * Opening a file from the deck or the register, the way a bundle is opened on a desk: it
+ * Opening a file from the deck or the search results, the way a bundle is opened on a desk: it
  * lifts, the knot pops and the tape slips off, and the cover swings open on its spine onto
- * the ruled order sheet inside. A copy of the file plays this on the hand-off layer (so the
+ * the first sheet inside. A copy of the file plays this on the hand-off layer (so the
  * deck's 3D turn and the scroll box can't clip it) while `go` changes the route as the
- * cover passes edge-on; the case page then lands over it (`useFileLanding`).
+ * cover passes edge-on; that sheet then grows into the case page (`useFileLanding`).
  * Returns false when it can't run (reduced motion, or a file already opening): navigate
  * the plain way then.
  */
@@ -43,15 +38,14 @@ export function openFile(card: HTMLElement, caseNo: string, go: () => void): boo
   const sheets = file.querySelectorAll<HTMLElement>("[data-sheet]");
   const top = sheets[sheets.length - 1];
   if (top) {
-    top.style.backgroundImage = RULED;
-    // Headed the way an advocate heads an order sheet: the number in pen on the first line.
+    top.dataset.top = "1";
+    top.style.transform = "none";
+    top.style.backgroundColor = "var(--color-leaf)";
+    // Headed with the case number, as the page it grows into is.
     const head = document.createElement("span");
     head.className =
-      "absolute top-[9px] left-[46px] flex items-baseline gap-2 font-pen text-[16px] font-bold text-pen";
-    const label = document.createElement("span");
-    label.className = "font-print text-[9px] font-normal tracking-[0.2em] text-print/80 uppercase";
-    label.textContent = "Order sheet";
-    head.append(label, caseNo);
+      "absolute top-6 left-5 font-display text-[25px] leading-[1.25] tracking-[-0.015em] text-print";
+    head.textContent = caseNo;
     top.append(head);
   }
   const cover = file.querySelector<HTMLElement>("[data-cover]");
@@ -73,7 +67,7 @@ export function openFile(card: HTMLElement, caseNo: string, go: () => void): boo
       { xPercent: 22, autoAlpha: 0, duration: 0.26, ease: "power2.in" },
       0.16,
     )
-    // The cover swings open towards you on its left spine, onto the order sheet.
+    // The cover swings open towards you on its left spine, onto the first sheet.
     .to(
       cover,
       { rotateY: -118, transformOrigin: "0% 50%", duration: 0.56, ease: "power2.inOut" },
@@ -86,32 +80,58 @@ export function openFile(card: HTMLElement, caseNo: string, go: () => void): boo
 }
 
 /**
- * The case page's half: the open file sweeps past the camera and fades while the page
- * lands, settling up into place, its parts arriving one after another.
+ * The case page's half: the sheet in the open file becomes the page. The page starts exactly
+ * over that sheet, at its size, and grows until the file fills the screen, while the writing
+ * on it comes in line by line. One object the whole way, never a cut to another screen.
  */
 export function useFileLanding(page: RefObject<HTMLElement | null>) {
   useLayoutEffect(() => {
     const el = page.current;
     const layer = takeHandoff();
     if (!el || !layer?.dataset.file) return;
+    const file = el.querySelector<HTMLElement>("[data-file]");
+    const front = el.querySelector<HTMLElement>("[data-front]");
+    const sheet = layer.querySelector<HTMLElement>("[data-top]");
+    if (!file || !front || !sheet) return endHandoff(layer);
+
+    const from = sheet.getBoundingClientRect();
+    const board = file.getBoundingClientRect();
+    const to = front.getBoundingClientRect();
+    const scale = from.width / to.width;
+    const inX = to.left - board.left;
+    const inY = to.top - board.top;
+    // The route change puts the new page at its top, perhaps a frame from now.
+    const boardTop = board.top + window.scrollY;
     const ctx = gsap.context(() => {
       gsap
         .timeline({ onComplete: () => endHandoff(layer, 0.01) })
-        .to(
-          layer.firstElementChild,
-          { scale: 1.18, y: -30, autoAlpha: 0, duration: 0.5, ease: "power2.in" },
+        .fromTo(
+          file,
+          {
+            transformOrigin: "0 0",
+            x: from.left - inX * scale - board.left,
+            y: from.top - inY * scale - boardTop,
+            scale,
+            // Only as much of the page as the sheet in the file showed.
+            clipPath: `inset(${inY}px ${inX}px ${Math.max(0, board.height - inY - from.height / scale)}px ${inX}px)`,
+          },
+          {
+            x: 0,
+            y: 0,
+            scale: 1,
+            clipPath: "inset(0px 0px 0px 0px)",
+            duration: 0.7,
+            ease: "settle",
+            clearProps: "all",
+          },
           0,
         )
-        .fromTo(
-          el,
-          { y: 64, autoAlpha: 0 },
-          { y: 0, autoAlpha: 1, duration: 0.75, ease: "settle", clearProps: "all" },
-          0.1,
-        )
+        .to(layer, { opacity: 0, duration: 0.14, ease: "none" }, 0)
+        .from(el.firstElementChild, { autoAlpha: 0, duration: 0.4, clearProps: "all" }, 0.3)
         .from(
-          el.children,
-          { y: 22, autoAlpha: 0, stagger: 0.07, duration: 0.6, ease: "settle", clearProps: "all" },
-          0.2,
+          front.querySelectorAll("[data-lines] > *"),
+          { y: 14, autoAlpha: 0, stagger: 0.09, duration: 0.5, ease: "settle", clearProps: "all" },
+          0.12,
         );
     });
     return () => {

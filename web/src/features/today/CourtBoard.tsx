@@ -5,6 +5,7 @@ import { Fragment, useLayoutEffect, useRef, useState } from "react";
 import { Printed, wobble } from "@/features/cases/paper";
 import type { Diary, ScheduledCase } from "@/features/diary/diary";
 import { caseName } from "@/features/diary/format";
+import { warmAudio } from "@/lib/audio/mic";
 import { gsap, reducedMotion } from "@/lib/gsap";
 import { cn } from "@/lib/utils";
 import { type CourtDay, courtDays, type HallList } from "./courtDays";
@@ -199,6 +200,7 @@ function MyRow({
         <Link
           to="/capture"
           search={{ case: c.id, listen: true }}
+          onClick={warmAudio}
           aria-label={`Record the update for ${c.title}`}
           className="relative z-[1] flex size-12 items-center justify-center rounded-full bg-ember text-on-ember transition-transform duration-300 ease-spring active:scale-90"
         >

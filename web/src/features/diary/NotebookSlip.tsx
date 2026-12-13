@@ -1,6 +1,6 @@
 import { Check } from "lucide-react";
 import type { ReactNode } from "react";
-import { Stamp } from "@/components/law/Stamp";
+import { PenCircle } from "@/components/law/PenCircle";
 import { OWNERS } from "@/features/confirm/draft";
 import { cn } from "@/lib/utils";
 import type { DiaryTask } from "./diary";
@@ -43,8 +43,8 @@ function Strike() {
 
 /**
  * Tasks on a slip torn from the lawyer's notebook: a red margin, the tick in the margin, the
- * task in plain words with who owns it. A ticked task is struck through in pen and stamped
- * SUSTAINED; it stays where it was so a mis-tap is easy to spot.
+ * task in plain words with who owns it. A ticked task is struck through and marked "done" in
+ * pen; it stays where it was so a mis-tap is easy to spot.
  */
 export function NotebookSlip({
   header,
@@ -108,7 +108,9 @@ export function NotebookSlip({
                   </span>
                   {t.done && (
                     <span aria-hidden="true" className="absolute top-3 right-0">
-                      <Stamp tilt={-10}>Sustained</Stamp>
+                      <PenCircle className="px-2.5 py-0.5">
+                        <span className="font-serif text-[20px] leading-none italic">done</span>
+                      </PenCircle>
                     </span>
                   )}
                 </label>

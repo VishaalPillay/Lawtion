@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { differenceInCalendarDays, format } from "date-fns";
 import { useEffect, useRef, useState } from "react";
 import { CricketBall } from "@/components/law/CricketBall";
+import { BackButton } from "@/components/layout/BackButton";
 import { PrimaryButton } from "@/components/ui/PillButton";
 import { Segmented } from "@/components/ui/Segmented";
 import { causeListDate, shortCaseNo } from "@/features/diary/format";
@@ -126,6 +127,7 @@ export function BriefingView({
 
   return (
     <main className="mx-auto max-w-md pt-[calc(env(safe-area-inset-top)+20px)] pb-56">
+      <BackButton className="mx-6 mb-3" />
       <header className="flex min-h-11 items-center px-6">
         <p className="font-display text-[13px] tracking-[0.24em] text-ink-dim uppercase">
           {format(day, FULL)}

@@ -40,6 +40,7 @@ test("type an update, confirm, save, draft the client message", async ({ page })
     .getByRole("link", { name: /Ramesh vs Suresh/ })
     .first()
     .click();
+  await page.getByRole("tab", { name: /^Hearings/ }).click();
   await expect(page.getByText("Update shared with client")).toHaveCount(2); // seeded + this one
 
   await page.goto("/tasks");

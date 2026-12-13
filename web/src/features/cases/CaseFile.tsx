@@ -6,9 +6,9 @@ import { wobble } from "./paper";
 const STEP = 12;
 
 /**
- * A file in the register: the same tied bundle as the deck, each laid down a touch crooked
+ * A file that search found: the same tied bundle as the deck, each laid down a touch crooked
  * the way files land on a desk. They stick as you scroll, each sliding over the last, so the
- * register piles up (CasesPage settles the covered ones back into the shadow of the pile).
+ * list piles up (CasesPage settles the covered ones back into the shadow of the pile).
  */
 export function CaseFile({
   c,

@@ -86,9 +86,11 @@ export function CaseMoney({
   };
 
   return (
-    <section aria-label="Fees" className="mt-8">
-      <h2 className="mb-2 text-[21px] leading-[1.2] font-display">Fees</h2>
-      <div className="rounded-[28px] bg-surface p-6">
+    <section aria-label="Fees">
+      <h2 className="mb-2 flex min-h-12 items-center font-display text-[21px] leading-[1.2]">
+        Fees
+      </h2>
+      <div className="pt-1">
         {feeText(c.fee) || c.money.length > 0 ? (
           <>
             <p className="text-[48px] leading-[0.95] font-display tracking-[-0.02em]">
@@ -126,7 +128,7 @@ export function CaseMoney({
       </div>
 
       {unpaid.length > 0 && (
-        <ul className="mt-3 border-b border-line">
+        <ul className="mt-5 border-b border-line">
           {unpaid.map((h) => (
             <li key={h.id} className="flex min-h-16 items-center gap-3 border-t border-line py-3">
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -155,7 +157,7 @@ export function CaseMoney({
       )}
 
       {payments.length > 0 && (
-        <ul className="mt-3 border-b border-line">
+        <ul className="mt-5 border-b border-line">
           {payments.slice(0, 5).map((p) => (
             <li key={p.id} className="flex min-h-14 items-center gap-3 border-t border-line py-2.5">
               <CircleCheck aria-hidden="true" className="size-4 shrink-0 text-positive" />

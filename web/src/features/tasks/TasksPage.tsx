@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { format, parseISO } from "date-fns";
-import { ChevronLeft } from "lucide-react";
 import { useEffect, useState } from "react";
+import { BackButton } from "@/components/layout/BackButton";
 import { Segmented } from "@/components/ui/Segmented";
 import {
   type Diary,
@@ -78,14 +78,7 @@ export function TasksView({
 
   return (
     <main className="mx-auto max-w-md px-6 pt-[calc(env(safe-area-inset-top)+20px)] pb-40">
-      {/* Tasks live inside Today (the scales open them), so the way out is back to Today. */}
-      <Link
-        to="/"
-        className="mb-6 inline-flex h-11 items-center gap-1 rounded-full border border-pill-line bg-pill pr-4 pl-3 text-[15px] font-medium backdrop-blur-[18px] transition-transform duration-300 ease-spring active:scale-95"
-      >
-        <ChevronLeft aria-hidden="true" className="size-[18px]" />
-        Today
-      </Link>
+      <BackButton className="mb-6" />
       <h1 className="text-[52px] leading-[0.95] font-extralight tracking-[-0.045em] animate-lift-in">
         your <em className="font-serif text-[58px] font-normal tracking-[-0.01em]">tasks.</em>
       </h1>
