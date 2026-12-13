@@ -158,32 +158,58 @@ def phones(view: AnalysisView) -> Phones:
 
 # Case matters in a name, whatever the words around it: "(?-i:...)".
 _NAME = r"(?-i:((?:(?:Mr|Ms|Mrs|Adv|Advocate)\.?\s+)?[A-Z][a-z]+(?:\s+[A-Z][a-z]*\.?){0,2}))"
+# Typed with no capitals ("opposing party advocate name is karur"): only after an explicit
+# "is / name is / named / called", one or two words, never a word from `_NOT_A_NAME`.
+_LOWER_NAME = r"([a-z]+(?:\s+[a-z]+)?)"
+# The other side, however it is said: "their", "opposite party's", "the opposing side",
+# "the other party", "respondent's", "saamne waale ka", "vipakshi", "ethir tharappu".
+_SIDE = (
+    r"(?:the\s+)?(?:(?:opposite|opposing|opposition|other)(?:\s+(?:party|side))?|their"
+    r"|respondents?|defendants?|saamne(?:\s+waa?le)?(?:\s+k[aie])?|vipaksh\w*(?:\s+k[aie])?"
+    r"|ethir\w*(?:\s+(?:tharapp\w*|kakshi\w*))?)(?:'s)?"
+)
+_LAWYER = r"(?:advocate|lawyer|counsel|vakil|vakeel|vakkeel)(?:'s)?"
+_CUE = r"(?:\s+(?:is|name\s+is|named|called|naam|per)|,|:)"
+_FOR_SIDE = (
+    r"(?:the\s+)?(?:(?:opposite|opposing|other)\s+(?:party|side)|respondents?|defendants?"
+    r"|accused)"
+)
 _ADVOCATE_NAME = [
-    re.compile(
-        r"\b(?:their|opposite(?:\s+party)?(?:'s)?|opposing|other\s+side(?:'s)?|other\s+party(?:'s)?"
-        r"|respondent(?:'s)?|the\s+other\s+side(?:'s)?)\s+(?:advocate|lawyer|counsel|vakil|vakeel)"
-        rf"(?:\s+is|\s+name\s+is|\s+named|\s+called|,)?\s+{_NAME}",
-        re.IGNORECASE,
-    ),
-    re.compile(
-        r"\b(?:advocate|lawyer|counsel|vakil|vakeel)\s+for\s+the\s+(?:other\s+side|opposite\s+party"
-        rf"|respondents?|other\s+party)(?:\s+is|,)?\s+{_NAME}",
-        re.IGNORECASE,
-    ),
+    re.compile(rf"\b{_SIDE}\s+{_LAWYER}{_CUE}?\s+{_NAME}", re.IGNORECASE),
+    re.compile(rf"\b{_LAWYER}\s+(?:for|of)\s+{_FOR_SIDE}{_CUE}?\s+{_NAME}", re.IGNORECASE),
+    # "Opposing counsel is X" is covered above; these take a name typed in lower case.
+    re.compile(rf"\b{_SIDE}\s+{_LAWYER}{_CUE}\s+{_LOWER_NAME}\b", re.IGNORECASE),
+    re.compile(rf"\b{_LAWYER}\s+(?:for|of)\s+{_FOR_SIDE}{_CUE}\s+{_LOWER_NAME}\b", re.IGNORECASE),
 ]
-_NOT_A_NAME = {"is", "the", "a", "an", "not", "also", "and", "he", "she", "they", "said"}
+_NOT_A_NAME = {
+    "is", "the", "a", "an", "not", "also", "and", "he", "she", "they", "said", "phone",
+    "number", "mobile", "will", "was", "has", "coming", "appearing", "absent", "from", "of",
+    "in", "at", "sir", "madam", "name", "unknown", "hai", "tha", "thi", "per", "naam", "very",
+    "new", "same", "senior", "junior", "my", "our", "your", "present", "sick", "busy", "late",
+    "today", "tomorrow", "yesterday", "there", "here", "away", "out", "on", "leave", "known",
+}  # fmt: skip
+_TYPED = 2  # patterns from this index take a lower-case name: stricter about what's a name
 
 
 def their_advocate(view: AnalysisView) -> Extracted[str]:
-    for rx in _ADVOCATE_NAME:
-        m = rx.search(view.original)
-        if not m:
-            continue
-        words = m.group(1).split()
-        while words and words[-1].lower().strip(".") in _NOT_A_NAME:
-            words.pop()
-        name = " ".join(words).strip(" .,")
-        if name and name.split()[0][0].isupper() and name.lower() not in _NOT_A_NAME:
+    for n, rx in enumerate(_ADVOCATE_NAME):
+        for m in rx.finditer(view.original):
+            words = m.group(1).split()
+            # A name stops at the first word that can't be one ("Karur will appear" → Karur).
+            for i, w in enumerate(words):
+                if w.lower().strip(".") in _NOT_A_NAME and i > 0:
+                    words = words[:i]
+                    break
+            name = " ".join(words).strip(" .,")
+            if not name or name.lower().strip(".") in _NOT_A_NAME:
+                continue
+            if name.split()[0].lower().strip(".") in _NOT_A_NAME:
+                continue
+            # Typed in lower case: "their advocate is changed" is no name.
+            if n >= _TYPED and re.search(r"(?:ed|ing|ly)$", name.split()[0].lower()):
+                continue
+            if name.islower():
+                name = name.title()
             return Extracted[str](
                 value=name,
                 status=FieldStatus.inferred,
