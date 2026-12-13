@@ -17,6 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 
 from lawtion.config import Settings
 from lawtion.domain.schemas import (
+    CaseEditField,
     CaseSummary,
     CaseType,
     ExtractRequest,
@@ -683,3 +684,118 @@ def test_words_added_on_the_payment_card_stay_a_payment(client: TestClient) -> N
 def test_any_other_screen_leaves_the_intent_to_the_router(client: TestClient) -> None:
     asked = understood(client, "What do I have today?", context={"screen": "today"})
     assert asked.intent is Intent.question
+
+
+# --- Changing a detail of a case (D62) -----------------------------------------------------
+
+
+def test_the_other_sides_name_is_changed_on_the_case_it_names(client: TestClient) -> None:
+    demo(client)
+    case = client.get("/api/cases", params={"q": "Lakshmi"}).json()[0]
+    said = "Change the opposing party's name in Lakshmi versus Karthik from Karthik to Kumar."
+    result = understood(client, said)
+    assert result.intent is Intent.case_edit
+    assert result.choices == []  # no "which did you mean?"
+    edit = result.case_edit
+    assert edit is not None
+    assert edit.case_match.case_id == UUID(case["id"])
+    assert edit.field.value is CaseEditField.respondent  # Karthik is the respondent
+    assert edit.new_value.value == "Kumar"
+    assert edit.said_old_value.value == "Karthik"
+    assert edit.current_value == "Karthik Narayanan"
+
+
+def test_a_phone_change_is_read_as_a_number(client: TestClient) -> None:
+    demo(client)
+    result = understood(client, "Change the client's phone in the Farida case to 98400 12345")
+    assert result.intent is Intent.case_edit
+    assert result.case_edit is not None
+    assert result.case_edit.field.value is CaseEditField.client_phone
+    assert result.case_edit.new_value.value == "+919840012345"
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "Next date changed to 5th January in the Lakshmi case",
+        "Lakshmi case adjourned, client to change his address",
+        "What is the advocate's name in the Lakshmi case?",
+    ],
+)
+def test_a_hearing_or_a_question_is_not_a_change(client: TestClient, said: str) -> None:
+    demo(client)
+    assert understood(client, said).intent is not Intent.case_edit
+
+
+def test_a_change_said_on_the_new_case_card_stays_on_that_card(client: TestClient) -> None:
+    said = "Murugan versus Selvam. Change the client's phone to 98400 12345"
+    result = understood(client, said, context={"screen": "new_case"})
+    assert result.intent is Intent.new_case
+
+
+def test_a_hall_said_alone_is_a_change_not_a_payment(client: TestClient) -> None:
+    demo(client)
+    result = understood(client, "Court hall is 4")
+    assert result.intent is Intent.case_edit
+    assert result.choices == []
+    assert result.case_edit is not None
+    assert result.case_edit.new_value.value == "Hall 4"
+
+
+def test_a_case_number_added_on_the_new_case_card_lands_on_it(client: TestClient) -> None:
+    said = "Murugan versus Selvam. My client is Murugan. Case number is OS 123 of 2026"
+    result = understood(client, said, context={"screen": "new_case"})
+    assert result.intent is Intent.new_case
+    assert result.new_case is not None
+    assert result.new_case.case_number.value == "OS 123 of 2026"
+
+
+# --- One case's details, asked and changed by voice (D62) ---------------------------------
+
+
+@pytest.mark.parametrize(
+    ("asked", "says"),
+    [
+        ("Which court is the Ramesh versus Suresh case in?", "District Court"),
+        ("What is the case number of Lakshmi versus Karthik?", "156"),
+        ("Which hall is the Ramesh versus Suresh case in?", "Hall"),
+    ],
+)
+def test_a_detail_of_one_case_is_answered_from_its_file(
+    client: TestClient, asked: str, says: str
+) -> None:
+    demo(client)
+    result = understood(client, asked)
+    assert result.intent is Intent.question
+    assert result.answer is not None
+    assert answer.NOT_YET not in result.answer.answer_text
+    assert says in result.answer.answer_text
+
+
+def test_the_fee_is_changed_on_a_card_not_read_as_a_payment(client: TestClient) -> None:
+    demo(client)
+    said = "Change the fee amount in Ramesh versus Suresh case from 1500 to 2000 per appearance."
+    result = understood(client, said)
+    assert result.intent is Intent.case_edit
+    assert result.payment is None
+    edit = result.case_edit
+    assert edit is not None
+    assert edit.field.value is CaseEditField.appearance_fee
+    assert edit.new_amount_paise.value == 200_000
+    assert edit.new_value.value == "₹2,000"
+
+
+def test_the_fee_asked_about_is_the_one_on_record(client: TestClient) -> None:
+    demo(client)
+    case = client.get("/api/cases", params={"q": "412"}).json()[0]
+    asked = "What is the fee amount for Ramesh versus Suresh case?"
+    before = understood(client, asked)
+    assert before.answer is not None
+    assert before.answer.answer_text == "No fee is recorded for Ramesh vs Suresh."  # not guessed
+    fee = {"kind": "per_appearance", "appearance_fee_paise": 150_000}
+    assert client.put(f"/api/cases/{case['id']}/fee", json=fee).status_code == 200
+    after = understood(client, asked)
+    assert after.answer is not None
+    assert after.answer.answer_text.startswith(
+        "The fee for Ramesh vs Suresh is ₹1,500 per appearance"
+    )

@@ -59,6 +59,7 @@ class IntakeExpected(_Strict):
     our_side: OurSide | None = None
     client_language: Language | None = None
     court_name: Said | None = None
+    court_hall: Said | None = None
     case_number: Said | None = None
     category: Said | None = None  # the matter
     next_date: date | None = None

@@ -19,7 +19,7 @@ Shared by the whole team (3 developers, each working with Claude). Keep it short
 
 **LAWTION, "your voice munshi"**: a voice-first court diary for **solo district-court lawyers in India** who practise **criminal, civil (incl. small business) and family** law. Final round of Scaler × Wispr "India Runs on Voice" (theme: Livelihoods and small business). Single lawyer per diary: no juniors, clerks or teams.
 
-**One screen, one mic.** The lawyer speaks; the app works out which of four things they meant and shows the right card or answer:
+**One screen, one mic.** The lawyer speaks; the app works out which of five things they meant and shows the right card or answer:
 
 | Intent | Example | Result |
 |---|---|---|
@@ -27,6 +27,7 @@ Shared by the whole team (3 developers, each working with Claude). Keep it short
 | **Hearing update** | after court: outcome, next date, directions, tasks | The case diary updated; the appearance fee added; a client message drafted |
 | **Payment** | "Murugan paid 2,000 by UPI" | Recorded against the client's dues |
 | **Question** | "What do I have tomorrow?", "Who owes me money?" | A spoken answer from the diary only |
+| **Change a detail** (D62) | "Change the other side's name in Murugan's case to Ravi" | A card with the old and new value; the case changes on the lawyer's tap, the old value kept in its history |
 | *unclear* | | Two buttons: "which did you mean?" |
 
 Around it: the **day view** with per-case notes, the **evening check** and reminders (push to the lawyer), the **client message** in the client's language (**Tamil first**, then Hindi and English) shared on WhatsApp by the lawyer's tap, and **money**: "your diary is your bill" (fee agreed at intake, each saved hearing adds its fee, optional UPI line using the lawyer's own UPI ID, "who owes me?" by voice). Contingency fees are not supported (BCI rules forbid them).
@@ -75,7 +76,7 @@ Unknown or ambiguous values are **flagged, never guessed**. Dates are always sho
 2. **Rules first, AI second.** The rules and local models must work on their own. An LLM result is merged field by field; a disagreement is flagged.
 3. **The LLM points, our code parses.** For dates, amounts, phone numbers, case numbers and names the LLM returns only the exact words it found (or a candidate index); our normalisers compute the value. A span not in the transcript makes the field `ambiguous`.
 4. **Five input languages:** `en`, `hi`, `ta`, `ta_en` (Tanglish), `hi_en` (Hinglish). The STT transcript is the record; rules, models and matching run on a Latin transliteration of it. **Never translate before extracting.**
-5. **A router, not an agent.** The mic does one of four fixed things; the AI never runs free-form queries. Questions map to fixed, workspace-scoped queries and answer templates.
+5. **A router, not an agent.** The mic does one of five fixed things (the fifth, changing a case detail, D62); the AI never runs free-form queries. Questions map to fixed, workspace-scoped queries and answer templates.
 6. **Stateless until confirmation.** `POST /api/understand`, `/api/drafts/*` and the `/ws/stt` events never write. Only the lawyer's confirm saves, with the correction history kept for audit.
 7. **Providers behind interfaces** (`StreamingSttProvider`, `SttProvider`, `LlmProvider`, `Translator`, `TtsProvider`), selected by env. Model IDs come from env, never hardcoded. Adding a provider = one adapter file + a registry line + `.env.example`.
 8. **Multi-tenant.** Every row carries `workspace_id`; every query is scoped by it.
@@ -129,6 +130,8 @@ CI (`.github/workflows/ci.yml`) runs all of the above plus `alembic check`, a co
 - Web: Today, Cases, case detail, Tasks, Briefing (read aloud), Settings; offline outbox; PWA install; Playwright e2e on Pixel 7 and iPhone 14 sizes
 
 **Next (agreed, ARCHITECTURE §8 and §21):** trying Sarvam and ElevenLabs streaming with real voices and choosing per language; strict mode and the Gemini backup on live keys; rules for intake, payments and the other questions; the Tamil and Hindi tables; the `preview` event; growing the new eval sets to their gate sizes; the result screens for each intent; trying the 7 pm push on real Android and iPhone; the other reminders in ARCHITECTURE §12.1.
+
+**Change a detail by voice (D62, approved 2026-12-13):** "change / correct X in Y's case (from A) to B" goes, by a fixed rule ahead of the router, to a change card (`understand/extract/case_edit.py`, `CaseEditDraft`): the case, what changes, the diary's value now and the new one; "the other side" is resolved to petitioner or respondent from the matched case. Saved only by the lawyer's tap through `PATCH /api/cases/{id}`, which keeps the old value. A case number, hall or court said on its own ("court hall is 4", "case number for the Murugan case is OS 77 of 2026") goes to the same card, on the case the mic was opened from unless the words name another; the new-case card reads them with the same readers (`understand/extract/case_details.py`). The new-case card also reads the other side said in the passive ("was attacked by X") and flags a fee said to be for the first appearance only. The same card changes a case's fee (per appearance or for the whole case, saved through `PUT /api/cases/{id}/fee`) or its advance, so "change the fee in X's case from 1,500 to 2,000" is never read as a payment. A question about one detail of one case ("what is the fee for X's case?", "which court is it in?", "who is their advocate?") is answered from that case's file (`case_status`); a detail not in the diary is said to be missing, never guessed.
 
 **Questions, rate limits and the other side (2026-12-13, PR #71):** Groq rate limits never slow the mic (cool-down per key and model, `LAWTION_LLM_MODEL_FAST`, a repeat cache: `providers/limits.py`); money and tasks answered by templates; the new-case card reads allegations by their usual names, whose phone is whose and the other side's advocate; a reading that overruled a rule gets the AI check. The diary agent for off-script questions (**D61, approved 2026-12-13**) amends principle 5 for those questions only: fixed read-only tools, max 3 steps, every fact checked against the diary.
 

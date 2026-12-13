@@ -285,7 +285,7 @@ def test_two_phone_numbers_are_flagged() -> None:
 def test_court_and_case_number_as_said() -> None:
     card = _card("HMOP 628/2024, Fast track court Erode")
     assert card.case_number.value == "HMOP 628/2024"
-    assert card.court_name.value == "Fast track court"
+    assert card.court_name.value == "Fast track court Erode"  # the place is kept, as the diary does
 
 
 def test_punctuation_does_not_change_a_hindi_word() -> None:

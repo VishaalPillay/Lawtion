@@ -56,7 +56,7 @@ If code and this document disagree, the code is the truth for **[BUILT]**, and t
 - A solo lawyer carries roughly 50–400 open files and 5–25 hearings a day. These are research estimates, still to be checked with real lawyers.
 - Their pain is not the law. It is dates that change, clients who keep calling for updates, and chasing fees.
 
-**The idea: one screen, one mic.** The lawyer talks; LAWTION works out what they meant and does one of four things:
+**The idea: one screen, one mic.** The lawyer talks; LAWTION works out what they meant and does one of five things:
 
 | The lawyer says | LAWTION understands | What happens |
 |---|---|---|
@@ -64,6 +64,7 @@ If code and this document disagree, the code is the truth for **[BUILT]**, and t
 | "Murugan case adjourned to 14th January for evidence, client to bring the sale deed" | **Hearing update** | Updates the case file, adds the appearance fee, drafts the client's message in their language |
 | "Murugan paid 2,000" | **Payment** | Records it on that case's account |
 | "What do I have tomorrow?" / "Who owes me money?" | **Question** | Answers out loud, from the diary only |
+| "Change the other side's name in Murugan's case from Selvam to Ravi" | **Change a detail** (D62) | Shows the case, the old value and the new one; changes the case on the lawyer's tap, keeping the old value in its history |
 
 If LAWTION is not sure what was meant, it asks one short question with two buttons. It never guesses.
 
@@ -365,7 +366,7 @@ One origin serves the SPA, `/api/*` and `/ws/*`, so there is no CORS and the PWA
 4. **Providers behind interfaces** (`SttProvider`, `LlmProvider`, `Translator`, `TtsProvider`), chosen by env. Model IDs come from env, never code.
 5. **Multi-tenant from day one.** Every row carries `workspace_id`; every query is scoped by the workspace resolved from the session, never by an id the client sends.
 6. **Client messages only from confirmed fields.** Template first, translation second, English gloss for the lawyer.
-7. **Fixed actions, not an open-ended agent.** The mic does one of four known things; the AI never runs free-form database queries (D35).
+7. **Fixed actions, not an open-ended agent.** The mic does one of five known things (the fifth, changing a case detail: D62); the AI never runs free-form database queries (D35).
 
 ---
 
@@ -1176,6 +1177,8 @@ Never lower eval accuracy without saying so in the PR.
 | D59 | 2026-12-13 | The new-case card's details live on `cases`: allegations as `text[]`, the other side's own phone, the agreed advance, and the history of later edits (`corrections` jsonb). "Advance paid" is read from the ledger, never stored twice. Every typed phone is normalised to E.164 or refused | Allegations are read and written whole and never queried one by one (like `hearing_entry.directions`); an unpaid advance with no fee was being dropped; a wrong number must not receive a client's message | A child table for allegations; an `advance_paid` column beside the ledger; waiting for `action_log` |
 | D60 | 2026-12-13 | A detail is kept even before the rest of it is known (migration `0007`): a client or contact with a phone and no name, and a fee amount whose kind isn't clear, which charges nothing until the lawyer sets it. The web files the matter's words as `allegations`, and leaves `category` empty unless both were heard | Filing was dropping what the lawyer said; asking first would hold up the save, and guessing the kind would bill on a guess | Refusing to file until complete; taking "fixed" or "each hearing" as the default |
 | D61 | 2026-12-13 | A small diary agent answers the questions the templates can't (§9): fixed read-only tools over this workspace's diary, max 3 steps, our code computes, every fact in the answer checked against the tool results, template answer kept on any failure. The new-case card reads allegations by their usual names, whose phone is whose and the other side's advocate (`understand/extract/other_side.py`). Amends §9 and CLAUDE.md principle 5 ("the AI never writes the answer") for those questions only | Off-script questions ("how many clients", "who paid me most") got a wrong template answer from a confidently wrong type Approved by Vishaal on 2026-12-13. | LLM writes every answer (slower, costs quota on every question); more templates only (never covers off-script questions) |
+| D62 | 2026-12-13 | The mic does a fifth fixed thing: change one detail of a case already in the diary ("change the opposing party's name in X versus Y from A to B", "correct the client's phone in Z's case to …"). A fixed rule ahead of the router sends these to a change card (`CaseEditDraft`, `understand/extract/case_edit.py`): the case found by matching, what changes (the `CasePatch` field names; "the other side" resolved to petitioner or respondent from the matched case), the diary's value now and the new value as said. Nothing is saved until the lawyer taps; the save is `PATCH /api/cases/{id}`, which keeps the old value. The intent model is unchanged (it never sees this intent). Approved by Vishaal on 2026-12-13. | In phone testing the request was offered "New case / Update" and the update built a hearing card with a guessed outcome. Editing by voice is a real job a lawyer has; one more fixed action keeps it a router (D35), fast and honest | Open the case page and let the lawyer tap the line (no voice edit); a free-form agent |
+| D62a | 2026-12-13 | The change card (D62) also covers a case's fee and advance: fees through `PUT /api/cases/{id}/fee`, so what was already charged keeps its amount. `case_status` answers one detail of one case from its file (`QuestionPlan.asked_about`); a detail not in the diary is said to be missing. | Phone tests: "change the fee in X's case from 1,500 to 2,000" was read as a payment; "what is the fee for X's case?" got "I can't answer that yet". | Leave fees to the case page only (no voice); let the diary agent (D61) answer detail questions (needs a key). |
 
 ### Proposed (not yet signed off: hosting, database, money, sessions, push and UPI; discuss before building on them)
 | # | Date | Proposal | Why | Alternatives considered |
